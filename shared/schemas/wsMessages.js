@@ -3,6 +3,7 @@ import { z } from 'zod';
 // Master message schemas
 export const HostHelloSchema = z.object({
   type: z.literal('host_hello'),
+  sessionCode: z.string().optional(),
 });
 
 export const HostAuthSchema = z.object({
@@ -24,7 +25,7 @@ export const MapUpdateSchema = z.object({
 export const EntityUpdateSchema = z.object({
   type: z.literal('entity_update'),
   data: z.object({
-    id: z.string(),
+    id: z.string().or(z.number()),
     changes: z.record(z.any()),
   }),
 });
@@ -83,11 +84,14 @@ export const GetCharactersSchema = z.object({
 export const DiceRollSchema = z.object({
   type: z.literal('dice_roll'),
   data: z.object({
-    playerName: z.string(),
+    playerName: z.string().optional(),
+    author: z.string().optional(),
     diceType: z.string(),
     result: z.number(),
     advantage: z.boolean().optional(),
     raw: z.array(z.number()).optional(),
+    modifier: z.number().optional(),
+    label: z.string().optional(),
   }),
 });
 
@@ -148,6 +152,14 @@ export const AmbientChangeSchema = z.object({
     theme: z.string(),
     volume: z.number().optional(),
   }),
+});
+
+export const AmbientMusicChangeSchema = z.object({
+  type: z.literal('ambient_music_change'),
+  mood: z.string().optional(),
+  data: z.object({
+    mood: z.string(),
+  }).optional(),
 });
 
 export const HandoutRevealSchema = z.object({
@@ -240,6 +252,7 @@ export const masterMessageSchema = z.discriminatedUnion('type', [
   ChatMessageSchema,
   MapPingSchema,
   AmbientChangeSchema,
+  AmbientMusicChangeSchema,
   HandoutRevealSchema,
   AwardXpSchema,
   QuestUpdateSchema,
@@ -255,6 +268,7 @@ export const playerMessageSchema = z.discriminatedUnion('type', [
   GetCharactersSchema,
   DiceRollSchema,
   TokenMoveSchema,
+  CombatEventSchema,
   NotesSaveSchema,
   PingSchema,
   ResyncRequestSchema,

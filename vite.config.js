@@ -33,7 +33,7 @@ export default defineConfig({
     proxy: {
       // Proxy /api calls to the Node server in dev mode
       '/api': {
-        target: 'http://localhost:3001',
+        target: process.env.VITE_API_TARGET || 'http://localhost:3001',
         changeOrigin: true,
       },
     },

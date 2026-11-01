@@ -60,11 +60,17 @@ export default function CharacterList({ campaignId, onSelectCharacter, onContext
 
   function handleCharUpdate(updated) {
     setViewChar(updated)
-    db.characters.put(updated).then(reloadCharacters).catch(console.error)
+    db.characters.put(updated).then(() => {
+      reloadCharacters()
+      window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
+    }).catch(console.error)
   }
 
   function handleEvolutionSave(updated) {
-    db.characters.put(updated).then(reloadCharacters).catch(console.error)
+    db.characters.put(updated).then(() => {
+      reloadCharacters()
+      window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
+    }).catch(console.error)
   }
 
   function handleContextMenu(e, char) {

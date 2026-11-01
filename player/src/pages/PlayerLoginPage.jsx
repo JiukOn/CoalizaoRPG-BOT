@@ -253,9 +253,11 @@ export default function PlayerLoginPage({ onConnect }) {
           wsUrl,
           playerId:    msg.playerId,
           playerName:  playerName.trim(),
+          characterId: selectedCharacterId || activeChar?.id || null,
           campaignCode,
           gameState:   msg.gameState  || null,
           mapState:    msg.mapState   || null,
+          quests:      msg.quests     || [],
         })
       })
     } catch (err) {

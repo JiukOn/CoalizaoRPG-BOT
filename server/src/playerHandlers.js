@@ -4,8 +4,9 @@
  * Handles messages that originate from or target Players:
  *   - get_characters:   Pre-join character list request
  *   - join:             Player authenticates and joins the session
- *   - dice_roll:        Player rolled dice → relay to host
- *   - token_move:       Player moved their token → relay to host
+ *   - dice_roll:        Player rolled dice → relay to host and other players
+ *   - token_move:       Player moved their token / updated stats → relay to host and players
+ *   - combat_event:     Player combat resolution → relay to host and other players
  *   - notes_save:       Player saves session notes → disk + relay to host
  *   - ping:             Keepalive heartbeat
  */
@@ -35,7 +36,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
 
   const validation = validatePlayerMessage(msg)
   if (!validation.success) {
-    const playerTypes = ['join', 'get_characters', 'dice_roll', 'token_move', 'notes_save', 'ping', 'resync_request', 'chat_message']
+    const playerTypes = ['join', 'get_characters', 'dice_roll', 'token_move', 'combat_event', 'notes_save', 'ping', 'resync_request', 'chat_message']
     if (playerTypes.includes(msg.type)) {
       log('warn', `[WS] Invalid player message payload for ${msg.type}: ${JSON.stringify(validation.error?.issues)}`)
       ws.send(JSON.stringify({ type: 'error', message: 'Payload de mensagem inválido.' }))
@@ -144,9 +145,9 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
       return true
     }
 
-    // ── Player events → relay to host ────────────────────────────────────────
+    // ── Player events → relay to host and other players ──────────────────────
     case 'dice_roll':
-    case 'token_move': {
+    case 'combat_event': {
       if (client.role !== 'player') {
         log('warn', `[WS] Rejected ${msg.type} from non-player client ${clientId}`)
         return true
@@ -157,6 +158,51 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         from: client.playerName,
         playerId: client.playerId,
       })
+      for (const [cid, c] of ctx.clients.entries()) {
+        if (c.role === 'player' && cid !== clientId && c.ws?.readyState === 1) {
+          c.ws.send(JSON.stringify({
+            type: msg.type,
+            data: msg.data,
+            from: client.playerName,
+            playerId: client.playerId,
+          }))
+        }
+      }
+      return true
+    }
+
+    case 'token_move': {
+      if (client.role !== 'player') {
+        log('warn', `[WS] Rejected ${msg.type} from non-player client ${clientId}`)
+        return true
+      }
+      // Normalize (entityId, x, y) into (id, changes) if needed
+      const entityId = msg.data?.id ?? msg.data?.entityId
+      const changes = msg.data?.changes ?? (msg.data?.x != null && msg.data?.y != null ? { mapX: msg.data.x, mapY: msg.data.y } : null)
+
+      if (entityId != null && changes && ctx.cachedGameState?.entityMap) {
+        if (ctx.cachedGameState.entityMap[entityId]) {
+          ctx.cachedGameState.entityMap[entityId] = { ...ctx.cachedGameState.entityMap[entityId], ...changes }
+        }
+      }
+
+      ctx.broadcastToRole('host', {
+        type: msg.type,
+        data: entityId != null && changes ? { ...msg.data, id: entityId, changes } : msg.data,
+        from: client.playerName,
+        playerId: client.playerId,
+      })
+
+      if (entityId != null && changes) {
+        for (const [cid, c] of ctx.clients.entries()) {
+          if (c.role === 'player' && cid !== clientId && c.ws?.readyState === 1) {
+            c.ws.send(JSON.stringify({
+              type: 'entity_update',
+              data: { id: entityId, changes },
+            }))
+          }
+        }
+      }
       return true
     }
 

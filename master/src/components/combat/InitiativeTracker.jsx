@@ -70,6 +70,14 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
     rolled.forEach(e => onLogEntry?.(
       `🎲 ${e.name}: Iniciativa ${e.initiativeTotal} (${e.initiativeRoll} + DEX${e.initiativeBonus >= 0 ? '+' : ''}${e.initiativeBonus}) — ${e.classification.label}`
     ))
+    window.dispatchEvent(new CustomEvent('vtp:turn_change', {
+      detail: {
+        order: rolled,
+        round: 1,
+        currentIndex: 0,
+        currentEntityName: rolled[0]?.name || '',
+      }
+    }))
   }
 
   const handleNextTurn = () => {
@@ -133,6 +141,14 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
 
     setCurrentIndex(next)
     setRound(newRound)
+    window.dispatchEvent(new CustomEvent('vtp:turn_change', {
+      detail: {
+        order,
+        round: newRound,
+        currentIndex: next,
+        currentEntityName: order[next]?.name || '',
+      }
+    }))
   }
 
   const toggleAction = (entityId, key) => {
@@ -148,6 +164,14 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
     setRound(1)
     setActions({})
     onLogEntry?.('🔄 Iniciativa encerrada.')
+    window.dispatchEvent(new CustomEvent('vtp:turn_change', {
+      detail: {
+        order: [],
+        round: 1,
+        currentIndex: 0,
+        currentEntityName: '',
+      }
+    }))
   }
 
   if (!hasOrder) {

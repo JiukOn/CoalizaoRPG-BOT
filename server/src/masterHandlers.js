@@ -96,8 +96,37 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
     }
 
     // ── Delta events (entity, turn, combat) → relay to players ──────────────
-    case 'entity_update':
-    case 'turn_change':
+    case 'entity_update': {
+      if (client.role !== 'host') {
+        log('warn', `[WS] Rejected ${msg.type} from non-host client ${clientId}`)
+        ws.send(JSON.stringify({ type: 'error', message: 'Apenas o Mestre pode enviar este tipo de evento.' }))
+        return true
+      }
+      if (ctx.cachedGameState?.entityMap && msg.data?.id != null) {
+        const key = msg.data.id
+        if (ctx.cachedGameState.entityMap[key]) {
+          ctx.cachedGameState.entityMap[key] = { ...ctx.cachedGameState.entityMap[key], ...msg.data.changes }
+        }
+      }
+      ctx.broadcastToRole('player', { type: msg.type, data: msg.data })
+      return true
+    }
+
+    case 'turn_change': {
+      if (client.role !== 'host') {
+        log('warn', `[WS] Rejected ${msg.type} from non-host client ${clientId}`)
+        ws.send(JSON.stringify({ type: 'error', message: 'Apenas o Mestre pode enviar este tipo de evento.' }))
+        return true
+      }
+      if (ctx.cachedGameState && msg.data) {
+        if (msg.data.order) ctx.cachedGameState.order = msg.data.order
+        if (msg.data.round != null) ctx.cachedGameState.round = msg.data.round
+        if (msg.data.currentIndex != null) ctx.cachedGameState.currentIndex = msg.data.currentIndex
+      }
+      ctx.broadcastToRole('player', { type: msg.type, data: msg.data })
+      return true
+    }
+
     case 'combat_event': {
       if (client.role !== 'host') {
         log('warn', `[WS] Rejected ${msg.type} from non-host client ${clientId}`)
@@ -136,6 +165,14 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
     case 'ambient_change': {
       if (client.role !== 'host') return true;
       ctx.broadcastToRole('player', { type: 'ambient_change', data: msg.data });
+      return true;
+    }
+
+    // ── Ambient Music Mood Broadcast ──────────────────────────────────────────
+    case 'ambient_music_change': {
+      if (client.role !== 'host') return true;
+      const mood = msg.mood || msg.data?.mood;
+      ctx.broadcastToRole('player', { type: 'ambient_music_change', mood, data: { mood } });
       return true;
     }
 

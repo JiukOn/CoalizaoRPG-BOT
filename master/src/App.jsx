@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import Header from './components/layout/Header.jsx'
 import Sidebar from './components/layout/Sidebar.jsx'
 import MainContent from './components/layout/MainContent.jsx'
@@ -53,6 +53,7 @@ function App() {
   const [generatorModalOpen, setGeneratorModalOpen] = useState(false)
 
   const [tableEntities, setTableEntities] = useLocalStorage('vtp_tableEntities', [])
+  const combatStateRef = useRef({ order: null, round: 1, currentIndex: 0 })
 
   const [currentDialogue, setCurrentDialogue] = useState(null)
 
@@ -80,10 +81,26 @@ function App() {
   }
 
   const handleUpdateTableEntity = useCallback((id, updates) => {
-    setTableEntities(prev => prev.map(e =>
-      (e.tableId === id || e.id === id) ? { ...e, ...updates } : e
-    ))
-    // Broadcast HP/effect changes to connected players
+    let matchedCharId = null
+    setTableEntities(prev => prev.map(e => {
+      if (e.tableId === id || e.id === id) {
+        if (e.id != null && (e.classId || e.speciesPrimary || e.species || e.tendencies)) {
+          matchedCharId = e.id
+        }
+        return { ...e, ...updates }
+      }
+      return e
+    }))
+
+    setSelectedEntity(prev =>
+      prev && (prev.tableId === id || prev.id === id) ? { ...prev, ...updates } : prev
+    )
+
+    if (matchedCharId != null && db.characters) {
+      db.characters.update(matchedCharId, updates).catch(() => {})
+    }
+
+    // Broadcast HP/effect/position changes to connected players
     if (serverOnline) {
       broadcast('entity_update', { id, changes: updates })
     }
@@ -133,8 +150,18 @@ function App() {
   // ── Broadcast initiative/turn changes ─────────────────────────────────────
   // Exposed via window event so InitiativeTracker can trigger it without prop-drilling
   useEffect(() => {
-    if (!serverOnline) return
-    const handler = (evt) => broadcast('turn_change', evt.detail)
+    const handler = (evt) => {
+      if (evt.detail) {
+        combatStateRef.current = {
+          order: evt.detail.order || combatStateRef.current.order,
+          round: evt.detail.round ?? combatStateRef.current.round,
+          currentIndex: evt.detail.currentIndex ?? combatStateRef.current.currentIndex,
+        }
+      }
+      if (serverOnline) {
+        broadcast('turn_change', evt.detail)
+      }
+    }
     window.addEventListener('vtp:turn_change', handler)
     return () => window.removeEventListener('vtp:turn_change', handler)
   }, [serverOnline, broadcast])
@@ -142,33 +169,58 @@ function App() {
   // ── Apply player token moves from server ───────────────────────────────────
   useEffect(() => {
     const handler = (evt) => {
-      const { id, changes } = evt.detail?.data || {}
-      if (id && changes) handleUpdateTableEntity(id, changes)
+      const data = evt.detail?.data || {}
+      const id = data.id ?? data.entityId
+      const changes = data.changes ?? (data.x != null && data.y != null ? { mapX: data.x, mapY: data.y } : null)
+      if (id != null && changes) handleUpdateTableEntity(id, changes)
     }
     window.addEventListener('vtp:token_move', handler)
     return () => window.removeEventListener('vtp:token_move', handler)
   }, [handleUpdateTableEntity])
 
-  // Broadcast full state whenever table changes
+  // Broadcast full state whenever table changes or server comes online
   useEffect(() => {
     if (!serverOnline) return
     const entityMap = {}
     tableEntities.forEach(e => {
       entityMap[e.tableId || e.id] = e
     })
+    const defaultOrder = [...tableEntities].sort((a, b) => (Number(b.initiative) || 0) - (Number(a.initiative) || 0))
     broadcast('game_state_update', {
-      order: [...tableEntities].sort((a, b) => (Number(b.initiative) || 0) - (Number(a.initiative) || 0)),
-      round: 1, // To be implemented by a real tracker
-      currentIndex: 0,
+      order: combatStateRef.current.order?.length ? combatStateRef.current.order : defaultOrder,
+      round: combatStateRef.current.round || 1,
+      currentIndex: combatStateRef.current.currentIndex || 0,
       entityMap
     })
   }, [tableEntities, serverOnline, broadcast])
 
-  // ── Sync characters roster to server for player authentication ─────────────
+  // ── Sync characters roster to server for player authentication & table sync ─
   const syncRoster = useCallback(async () => {
-    if (!serverOnline) return
     try {
       const heroes = await db.characters.toArray()
+      if (heroes.length > 0) {
+        setTableEntities(prev => {
+          let changed = false
+          const next = prev.map(e => {
+            const hero = heroes.find(h => h.id != null && e.id === h.id)
+            if (hero) {
+              changed = true
+              return {
+                ...e,
+                ...hero,
+                tableId: e.tableId,
+                mapX: e.mapX ?? hero.mapX,
+                mapY: e.mapY ?? hero.mapY,
+                effects: e.effects ?? hero.effects,
+              }
+            }
+            return e
+          })
+          return changed ? next : prev
+        })
+      }
+
+      if (!serverOnline) return
       broadcast('roster_update', {
         characters: heroes.map(c => {
           const charName = typeof c.name === 'string' ? c.name : (c.name?.['pt-br'] || c.name?.['en-us'] || String(c.id))
@@ -187,7 +239,7 @@ function App() {
     } catch (err) {
       console.error('[App] Failed to sync roster:', err)
     }
-  }, [serverOnline, broadcast])
+  }, [serverOnline, broadcast, setTableEntities])
 
   useEffect(() => {
     syncRoster()

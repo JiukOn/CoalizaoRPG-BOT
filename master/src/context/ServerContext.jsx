@@ -62,20 +62,30 @@ export function ServerProvider({ children }) {
           if (prev.some(p => p.id === msg.playerId)) return prev
           return [...prev, { name: msg.playerName, id: msg.playerId }]
         })
+        window.dispatchEvent(new CustomEvent('vtp:player_joined', { detail: msg }))
         break
       case 'player_left':
         setPlayers(prev => prev.filter(p => p.id !== msg.playerId))
         break
+      case 'dice_roll':
       case 'player_dice':
-        // Dispatched so components can listen via window.addEventListener('vtp:player_dice', ...)
+        // Dispatched so components can listen via window.addEventListener('vtp:dice_roll' / 'vtp:player_dice', ...)
+        window.dispatchEvent(new CustomEvent('vtp:dice_roll', { detail: msg }))
         window.dispatchEvent(new CustomEvent('vtp:player_dice', { detail: msg }))
         break
       case 'token_move':
         window.dispatchEvent(new CustomEvent('vtp:token_move', { detail: msg }))
         break
+      case 'combat_event':
+        window.dispatchEvent(new CustomEvent('vtp:combat_event', { detail: msg }))
+        break
+      case 'chat_message':
+        window.dispatchEvent(new CustomEvent('vtp:chat_message', { detail: msg }))
+        break
       case 'map_ping':
         window.dispatchEvent(new CustomEvent('vtp:map_ping', { detail: msg }))
         break
+      case 'notes_received':
       case 'player_notes':
         window.dispatchEvent(new CustomEvent('vtp:player_notes', { detail: msg }))
         break
@@ -167,6 +177,7 @@ export function ServerProvider({ children }) {
   return (
     <ServerContext.Provider value={{
       status,
+      serverOnline: status === WS_STATUS.CONNECTED,
       wsUrl,
       sessionCode,
       serverIps,

@@ -35,13 +35,15 @@ export default function MasterChatWidget() {
     const handleIncoming = (e) => {
       const msg = e.detail
       if (!msg) return
-      const isRoll = msg.type === 'dice_roll'
+      const isRoll = msg.type === 'dice_roll' || msg.type === 'player_dice'
       const isChat = msg.type === 'chat_message'
 
       if (isChat) {
+        const sender = msg.sender || msg.from || 'Jogador'
+        if (sender === 'Mestre') return // Already added locally on send
         setMessages(prev => [...prev, {
           id: Date.now() + Math.random(),
-          sender: msg.sender || msg.from || 'Jogador',
+          sender,
           text: msg.text || '',
           isWhisper: msg.isWhisper || false,
           target: msg.target || null,
@@ -51,7 +53,7 @@ export default function MasterChatWidget() {
       } else if (isRoll) {
         setMessages(prev => [...prev, {
           id: Date.now() + Math.random(),
-          sender: msg.from || msg.data?.playerName || 'Jogador',
+          sender: msg.from || msg.data?.playerName || msg.data?.author || 'Jogador',
           text: `🎲 Rolou ${msg.data?.diceType || 'd20'}: ${msg.data?.result || '?'}${msg.data?.advantage ? ' (vantagem)' : ''}`,
           time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
           type: 'roll',

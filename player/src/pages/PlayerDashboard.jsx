@@ -74,7 +74,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
   const [activeDiceThrow, setActiveDiceThrow]   = useState(null) // { diceType, result, raw } | null
   const [activeHandout, setActiveHandout]       = useState(null) // Handout object | null
   const [activeScene, setActiveScene]           = useState(null) // Fullscreen scene object | null
-  const [quests, setQuests]                     = useState([])
+  const [quests, setQuests]                     = useState(session.quests || [])
   const [discoveredHandouts, setDiscoveredHandouts] = useState([])
   const [activeVoiceUsers, setActiveVoiceUsers] = useState([])
   const [isMyVoiceSpeaking, setIsMyVoiceSpeaking] = useState(false)
@@ -100,11 +100,15 @@ export default function PlayerDashboard({ session, onDisconnect }) {
     return () => clearInterval(interval)
   }, [ws])
 
-  // Local character data (from entityMap, keyed by playerName)
-  const myEntity = Object.values(entityMap).find(
-    e => e.name?.toLowerCase() === playerName.toLowerCase() ||
-         e.tableId === playerId
-  ) || null
+  // Local character data (from entityMap, keyed by characterId or playerName)
+  const myEntity = Object.values(entityMap).find(e => {
+    if (session.characterId && String(e.id) === String(session.characterId)) return true
+    if (e.tableId === playerId) return true
+    const baseName = typeof e.name === 'string' ? e.name : (e.name?.['pt-br'] || e.name?.['en-us'] || '')
+    const fullName = e.surname ? `${baseName} ${e.surname}`.trim() : baseName
+    const target = playerName.toLowerCase().trim()
+    return baseName.toLowerCase() === target || fullName.toLowerCase() === target
+  }) || null
 
   // Targeted entity
   const targetedEntity = targetedEntityId ? entityMap[targetedEntityId] || Object.values(entityMap).find(e => e.tableId === targetedEntityId || e.id === targetedEntityId) : null
@@ -207,11 +211,13 @@ export default function PlayerDashboard({ session, onDisconnect }) {
         ambientSynth.play(msg.data?.theme)
         if (msg.data?.volume != null) ambientSynth.setVolume(msg.data.volume)
         break
-      case 'ambient_music_change':
-        if (msg.mood) {
-          dynamicMusic.setMood(msg.mood)
+      case 'ambient_music_change': {
+        const mood = msg.mood || msg.data?.mood
+        if (mood) {
+          dynamicMusic.setMood(mood)
         }
         break
+      }
       case 'dice_roll':
         if (msg.data) {
           setActiveDiceThrow({
@@ -249,6 +255,21 @@ export default function PlayerDashboard({ session, onDisconnect }) {
           sfx.init()
           sfx.play('turn_alert')
           addLog(`🏆 **Recompensa do Encontro**: Você recebeu **+${msg.data.amount} XP**! ${msg.data.reason ? `(${msg.data.reason})` : ''}`)
+          setEntityMap(prev => {
+            const target = Object.values(prev).find(e => {
+              if (session.characterId && String(e.id) === String(session.characterId)) return true
+              if (e.tableId === playerId) return true
+              const baseName = typeof e.name === 'string' ? e.name : (e.name?.['pt-br'] || e.name?.['en-us'] || '')
+              const fullName = e.surname ? `${baseName} ${e.surname}`.trim() : baseName
+              const pTarget = playerName.toLowerCase().trim()
+              return baseName.toLowerCase() === pTarget || fullName.toLowerCase() === pTarget
+            })
+            if (!target) return prev
+            const key = target.tableId || target.id
+            const nextXp = (target.xp || 0) + (Number(msg.data.amount) || 0)
+            wsSend('token_move', { data: { id: key, changes: { xp: nextXp } } })
+            return { ...prev, [key]: { ...target, xp: nextXp } }
+          })
         }
         break
       case 'voice_signal':
@@ -289,7 +310,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
       default:
         break
     }
-  }, [addLog])
+  }, [addLog, session.characterId, playerId, playerName, wsSend])
 
   useEffect(() => {
     if (!ws) return

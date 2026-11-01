@@ -41,7 +41,7 @@ app.use((_req, res, next) => {
 
 // ── Room state (in-memory only, resets on restart) ────────────────────────────
 // rooms: Map<sessionCode, Room>
-// Room: { code, host: ClientInfo|null, players: Map<clientId, ClientInfo>, cachedGameState }
+// Room: { code, host: ClientInfo|null, players: Map<clientId, ClientInfo>, cachedGameState, cachedMapState, cachedRoster, cachedQuests }
 // ClientInfo: { clientId, ws, playerName?, playerId? }
 const rooms = new Map()
 
@@ -53,6 +53,8 @@ function getOrCreateRoom(code) {
       players: new Map(),
       cachedGameState: null,
       cachedMapState:  null,
+      cachedRoster:    [],
+      cachedQuests:    [],
     })
   }
   return rooms.get(code)
@@ -194,7 +196,7 @@ function handleMessage(clientId, ws, msg) {
   } else if (meta.role === 'player') {
     isValid = validatePlayerMessage(msg).success
   } else {
-    if (msg.type === 'host_hello') isValid = validateMasterMessage(msg).success
+    if (msg.type === 'host_hello' || msg.type === 'host_auth') isValid = validateMasterMessage(msg).success
     else if (['join', 'get_characters', 'ping'].includes(msg.type)) isValid = validatePlayerMessage(msg).success
   }
 
@@ -209,6 +211,7 @@ function handleMessage(clientId, ws, msg) {
     // ── Host announces itself ──────────────────────────────────────────────────
     // Host sends: { type: 'host_hello', sessionCode?: string }
     // If sessionCode provided and no room exists → use it; else generate new
+    case 'host_auth':
     case 'host_hello': {
       let code = msg.sessionCode?.toUpperCase()?.trim()
       if (!code || !/^[A-Z0-9]{6}$/.test(code)) {
@@ -263,6 +266,19 @@ function handleMessage(clientId, ws, msg) {
         return
       }
 
+      if (room.cachedRoster && room.cachedRoster.length > 0) {
+        const targetHero = room.cachedRoster.find(c =>
+          (msg.characterId && String(c.id) === String(msg.characterId)) ||
+          c.name.toLowerCase() === msg.playerName.trim().toLowerCase()
+        )
+        if (targetHero && targetHero.password && targetHero.password.trim().length > 0) {
+          if (!msg.characterPassword || msg.characterPassword !== targetHero.password.trim()) {
+            safeSend(ws, { type: 'error', message: 'Senha incorreta para este personagem.' })
+            return
+          }
+        }
+      }
+
       const playerId = randomUUID()
       const playerName = msg.playerName.trim()
 
@@ -280,6 +296,7 @@ function handleMessage(clientId, ws, msg) {
         playerName,
         gameState: room.cachedGameState || null,
         mapState:  room.cachedMapState  || null,
+        quests:    room.cachedQuests    || [],
       })
 
       // Notify host
@@ -295,10 +312,35 @@ function handleMessage(clientId, ws, msg) {
         safeSend(ws, { type: 'error', message: 'Código de campanha inválido ou sala não existe.' })
         return
       }
-      const characters = room.cachedGameState?.order
-        ? room.cachedGameState.order.map(e => e.name)
-        : []
+      let characters = []
+      if (room.cachedRoster && room.cachedRoster.length > 0) {
+        characters = room.cachedRoster.map(c => ({
+          id: c.id,
+          name: c.name,
+          classId: c.classId,
+          level: c.level,
+          avatar: c.avatar,
+          hasPassword: Boolean(c.password && c.password.trim().length > 0),
+        }))
+      } else if (room.cachedGameState?.order) {
+        characters = room.cachedGameState.order.map(e => ({
+          id: e.id || e.tableId,
+          name: e.name,
+          hasPassword: false,
+        }))
+      }
       safeSend(ws, { type: 'character_list', characters })
+      break
+    }
+
+    // ── Host → cache character roster ─────────────────────────────────────────
+    case 'roster_update': {
+      if (meta.role !== 'host') return
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      if (Array.isArray(msg.characters)) {
+        room.cachedRoster = msg.characters
+      }
       break
     }
 
@@ -322,9 +364,89 @@ function handleMessage(clientId, ws, msg) {
       break
     }
 
-    case 'entity_update':
-    case 'turn_change':
+    case 'entity_update': {
+      if (meta.role !== 'host') return
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      if (room.cachedGameState?.entityMap && msg.data?.id != null) {
+        const key = msg.data.id
+        if (room.cachedGameState.entityMap[key]) {
+          room.cachedGameState.entityMap[key] = { ...room.cachedGameState.entityMap[key], ...msg.data.changes }
+        }
+      }
+      relayToPlayers(room, { type: 'entity_update', data: msg.data })
+      break
+    }
+
+    case 'turn_change': {
+      if (meta.role !== 'host') return
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      if (room.cachedGameState && msg.data) {
+        if (msg.data.order) room.cachedGameState.order = msg.data.order
+        if (msg.data.round != null) room.cachedGameState.round = msg.data.round
+        if (msg.data.currentIndex != null) room.cachedGameState.currentIndex = msg.data.currentIndex
+      }
+      relayToPlayers(room, { type: 'turn_change', data: msg.data })
+      break
+    }
+
     case 'combat_event': {
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      if (meta.role === 'host') {
+        relayToPlayers(room, { type: 'combat_event', data: msg.data })
+      } else if (meta.role === 'player') {
+        const player = room.players.get(clientId)
+        if (room.host) {
+          safeSend(room.host.ws, {
+            type: 'combat_event',
+            data: msg.data,
+            from: player?.playerName,
+            playerId: player?.playerId,
+          })
+        }
+        for (const [cid, p] of room.players.entries()) {
+          if (cid !== clientId) {
+            safeSend(p.ws, {
+              type: 'combat_event',
+              data: msg.data,
+              from: player?.playerName,
+              playerId: player?.playerId,
+            })
+          }
+        }
+      }
+      break
+    }
+
+    case 'session_snapshot': {
+      break
+    }
+
+    case 'map_ping': {
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      if (meta.role === 'host') {
+        relayToPlayers(room, { type: 'map_ping', data: msg.data })
+      } else if (meta.role === 'player') {
+        const player = room.players.get(clientId)
+        const pingData = { ...msg.data, author: player?.playerName || 'Jogador' }
+        if (room.host) safeSend(room.host.ws, { type: 'map_ping', data: pingData })
+        for (const [cid, p] of room.players.entries()) {
+          if (cid !== clientId) safeSend(p.ws, { type: 'map_ping', data: pingData })
+        }
+      }
+      break
+    }
+
+    case 'ambient_change':
+    case 'handout_reveal':
+    case 'award_xp':
+    case 'scene_reveal':
+    case 'npc_dialogue':
+    case 'weather_change':
+    case 'award_inspiration': {
       if (meta.role !== 'host') return
       const room = rooms.get(meta.roomCode)
       if (!room) return
@@ -332,18 +454,105 @@ function handleMessage(clientId, ws, msg) {
       break
     }
 
-    // ── Events: player → host ──────────────────────────────────────────────────
-    case 'dice_roll':
-    case 'token_move': {
+    case 'ambient_music_change': {
+      if (meta.role !== 'host') return
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      const mood = msg.mood || msg.data?.mood
+      relayToPlayers(room, { type: 'ambient_music_change', mood, data: { mood } })
+      break
+    }
+
+    case 'quest_update': {
+      if (meta.role !== 'host') return
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      const quests = msg.quests || msg.data?.quests || msg.data || []
+      room.cachedQuests = Array.isArray(quests) ? quests : []
+      relayToPlayers(room, { type: 'quest_update', quests: room.cachedQuests })
+      break
+    }
+
+    case 'voice_signal': {
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      if (meta.role === 'host') {
+        relayToPlayers(room, { type: 'voice_signal', data: msg.data })
+      } else if (meta.role === 'player') {
+        const player = room.players.get(clientId)
+        const voiceData = { ...msg.data, sender: player?.playerName || 'Jogador' }
+        if (room.host) safeSend(room.host.ws, { type: 'voice_signal', data: voiceData })
+        for (const [cid, p] of room.players.entries()) {
+          if (cid !== clientId) safeSend(p.ws, { type: 'voice_signal', data: voiceData })
+        }
+      }
+      break
+    }
+
+    // ── Events: player → host & other players ─────────────────────────────────
+    case 'dice_roll': {
       if (meta.role !== 'player') return
       const room = rooms.get(meta.roomCode)
-      if (!room?.host) return
+      if (!room) return
       const player = room.players.get(clientId)
-      safeSend(room.host.ws, {
-        type: msg.type,
+      const payload = {
+        type: 'dice_roll',
         data: msg.data,
         from: player?.playerName,
         playerId: player?.playerId,
+      }
+      if (room.host) safeSend(room.host.ws, payload)
+      for (const [cid, p] of room.players.entries()) {
+        if (cid !== clientId) safeSend(p.ws, payload)
+      }
+      break
+    }
+
+    case 'token_move': {
+      if (meta.role !== 'player') return
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      const player = room.players.get(clientId)
+      const entityId = msg.data?.id ?? msg.data?.entityId
+      const changes = msg.data?.changes ?? (msg.data?.x != null && msg.data?.y != null ? { mapX: msg.data.x, mapY: msg.data.y } : null)
+
+      if (entityId != null && changes && room.cachedGameState?.entityMap) {
+        if (room.cachedGameState.entityMap[entityId]) {
+          room.cachedGameState.entityMap[entityId] = { ...room.cachedGameState.entityMap[entityId], ...changes }
+        }
+      }
+
+      if (room.host) {
+        safeSend(room.host.ws, {
+          type: 'token_move',
+          data: entityId != null && changes ? { ...msg.data, id: entityId, changes } : msg.data,
+          from: player?.playerName,
+          playerId: player?.playerId,
+        })
+      }
+
+      if (entityId != null && changes) {
+        for (const [cid, p] of room.players.entries()) {
+          if (cid !== clientId) {
+            safeSend(p.ws, {
+              type: 'entity_update',
+              data: { id: entityId, changes },
+            })
+          }
+        }
+      }
+      break
+    }
+
+    case 'resync_request': {
+      if (meta.role !== 'player') return
+      const room = rooms.get(meta.roomCode)
+      if (!room) return
+      safeSend(ws, {
+        type: 'resync',
+        gameState: room.cachedGameState || null,
+        mapState: room.cachedMapState || null,
+        quests: room.cachedQuests || [],
       })
       break
     }
@@ -367,22 +576,33 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       if (!room) return
 
+      const text = msg.text || msg.data?.text || ''
+      let sender = msg.sender || msg.data?.sender || 'Mestre'
+      const target = msg.target || msg.data?.target
+      const isWhisper = Boolean(msg.isWhisper || msg.data?.isWhisper)
+
       if (meta.role === 'player') {
         const player = room.players.get(clientId)
-        if (player) msg.sender = player.playerName
-      } else if (meta.role === 'host') {
-        msg.sender = msg.sender || 'Mestre'
+        if (player) sender = player.playerName
       }
 
-      const out = JSON.stringify(msg)
+      const normalizedMsg = {
+        type: 'chat_message',
+        sender,
+        text,
+        target,
+        isWhisper,
+        timestamp: msg.timestamp || new Date().toISOString(),
+      }
+      const out = JSON.stringify(normalizedMsg)
 
-      if (msg.isWhisper && msg.target) {
+      if (isWhisper && target) {
         let targetWs = null
-        if (msg.target === 'host' || msg.target === 'Mestre') {
+        if (target === 'host' || target === 'Mestre') {
           targetWs = room.host?.ws
         } else {
           for (const p of room.players.values()) {
-            if (p.playerName === msg.target) {
+            if (p.playerName === target) {
               targetWs = p.ws
               break
             }
