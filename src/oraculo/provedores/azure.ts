@@ -1,5 +1,11 @@
 import { pedirJson } from './http.ts';
-import { ErroProvedor, type Pedido, type Provedor, type Resposta } from './tipos.ts';
+import {
+  ErroProvedor,
+  type ModeloListado,
+  type Pedido,
+  type Provedor,
+  type Resposta,
+} from './tipos.ts';
 
 interface RespostaChat {
   choices?: {
@@ -25,6 +31,28 @@ export function normalizarEndpointAzure(texto: string): string | null {
   return `https://${url.hostname}`;
 }
 
+/**
+ * Lista os deployments do recurso (o nome que vai em `model`) com o modelo de cada um.
+ * Usa a API de gerenciamento por chave; se o recurso não a oferecer, devolve lista vazia.
+ */
+export async function listarDeploymentsAzure(
+  chave: string,
+  endpoint: string,
+  sinal?: AbortSignal,
+  buscar: typeof fetch = fetch,
+): Promise<ModeloListado[]> {
+  const base = normalizarEndpointAzure(endpoint);
+  if (!base) throw new ErroProvedor('invalido', undefined, 'endpoint da Azure inválido');
+  const r = await pedirJson<{ data?: { id?: string; model?: string; status?: string }[] }>(
+    `${base}/openai/deployments?api-version=2022-12-01`,
+    { method: 'GET', headers: { 'api-key': chave }, sinal },
+    buscar,
+  );
+  return (r.data ?? [])
+    .filter((d) => d.id && (!d.status || d.status === 'succeeded'))
+    .map((d) => ({ id: d.id ?? '', modelo: d.model ?? d.id ?? '' }));
+}
+
 /** Azure OpenAI / Foundry pela API v1 (compatível com Chat Completions), autenticada por `api-key`. */
 export class ProvedorAzure implements Provedor {
   readonly nome = 'azure' as const;
@@ -42,10 +70,10 @@ export class ProvedorAzure implements Provedor {
     this.buscar = buscar;
   }
 
-  private async chamar(corpo: Record<string, unknown>): Promise<RespostaChat> {
+  private async chamar(corpo: Record<string, unknown>, sinal?: AbortSignal): Promise<RespostaChat> {
     return pedirJson<RespostaChat>(
       this.url,
-      { headers: { 'api-key': this.chave }, corpo: { model: this.deployment, ...corpo } },
+      { headers: { 'api-key': this.chave }, corpo: { model: this.deployment, ...corpo }, sinal },
       this.buscar,
     );
   }
@@ -67,10 +95,13 @@ export class ProvedorAzure implements Provedor {
       }
       return { role: m.papel === 'usuario' ? 'user' : 'assistant', content: m.texto };
     });
-    const r = await this.chamar({
-      messages: [{ role: 'system', content: p.sistema }, ...mensagens],
-      max_completion_tokens: p.maxTokens,
-    });
+    const r = await this.chamar(
+      {
+        messages: [{ role: 'system', content: p.sistema }, ...mensagens],
+        max_completion_tokens: p.maxTokens,
+      },
+      p.sinal,
+    );
     const escolha = r.choices?.[0];
     if (escolha?.message?.refusal || escolha?.finish_reason === 'content_filter') {
       throw new ErroProvedor('recusado');

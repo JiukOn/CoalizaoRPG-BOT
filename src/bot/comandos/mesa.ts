@@ -7,7 +7,8 @@ import {
 import { lerParticipantes, MAXIMO_PARTICIPANTES, proximoTurno } from '../../core/iniciativa.ts';
 import { ordenarIniciativa, rolarIniciativa, type EntradaIniciativa } from '../../core/testes.ts';
 import { ehProvedor, SEGREDO_IA } from '../../oraculo/index.ts';
-import { MODELO_PADRAO, NOME_PROVEDOR, PROVEDORES } from '../../oraculo/provedores/tipos.ts';
+import { ProvedorAutomatico } from '../../oraculo/provedores/index.ts';
+import { NOME_PROVEDOR, PROVEDORES } from '../../oraculo/provedores/tipos.ts';
 import type { EstadoIniciativa } from '../../storage/registros.ts';
 import {
   adiar,
@@ -258,7 +259,9 @@ export const configurarCmd: Comando = {
         .addStringOption((o) =>
           o
             .setName('modelo')
-            .setDescription('Modelo (no Azure: nome do deployment). Vazio = padrão do provedor')
+            .setDescription(
+              'Modelo preferido (Azure: deployment). Vazio = o bot escolhe o mais leve e novo',
+            )
             .setMaxLength(100),
         )
         .addStringOption((o) =>
@@ -378,8 +381,10 @@ function descreverIa(guildId: string, s: Servicos): string {
   const c = s.dados.servidores.obter(guildId);
   const r = cofre.resumo(guildId, SEGREDO_IA);
   if (!ehProvedor(c?.provedorIa) || !r) return 'não configurada';
-  const modelo = c.modeloIa ?? MODELO_PADRAO[c.provedorIa] ?? '?';
-  return `${NOME_PROVEDOR[c.provedorIa]} · \`${modelo}\` · chave …${r.final}`;
+  const modelo = c.modeloIa
+    ? `\`${c.modeloIa}\` (com reserva automática)`
+    : 'modelo escolhido automaticamente';
+  return `${NOME_PROVEDOR[c.provedorIa]} · ${modelo} · chave …${r.final}`;
 }
 
 async function configurarIa(
@@ -408,22 +413,28 @@ async function configurarIa(
   if (!chave) throw new ErroUsuario('Informe a chave da API.');
   const modelo = i.options.getString('modelo')?.trim() || null;
   const endpoint = i.options.getString('endpoint')?.trim();
-  if (provedor === 'azure' && (!endpoint || !modelo)) {
-    throw new ErroUsuario('No Azure, informe o endpoint e o nome do deployment (em `modelo`).');
+  if (provedor === 'azure' && !endpoint) {
+    throw new ErroUsuario(
+      'No Azure, informe o endpoint do recurso (o deployment em `modelo` é opcional).',
+    );
   }
   const cred = { chave, ...(endpoint ? { endpoint } : {}) };
 
   // Testa antes de guardar: uma chave errada nunca fica salva.
-  await s.oraculo.criarProvedor(provedor, cred, modelo).testar();
+  const p = s.oraculo.criarProvedor(provedor, cred, modelo);
+  await p.testar();
+  const fila = p instanceof ProvedorAutomatico ? (await p.candidatos()).slice(0, 3) : [];
 
   cofre.guardar(i.guildId, SEGREDO_IA, cred, i.user.id);
   s.dados.servidores.alterar(i.guildId, { provedorIa: provedor, modeloIa: modelo });
   registrar('config.ia', { provedor, modelo, final: chave.slice(-4) });
-  const nomeModelo = modelo ?? MODELO_PADRAO[provedor] ?? '?';
+  const ordem = fila.length
+    ? `\nOrdem de tentativa: ${fila.map((m) => `\`${m}\``).join(' → ')}${modelo ? '' : ' (escolha automática)'}. Se um modelo estiver fora do ar, o Oráculo passa para o próximo.`
+    : '';
   await responder(i, {
     embeds: [
       embed('🔮 Oráculo desperto', COR.sucesso).setDescription(
-        `Chave testada e guardada cifrada. Provedor: **${NOME_PROVEDOR[provedor]}**, modelo \`${nomeModelo}\`, chave terminada em \`${chave.slice(-4)}\`.`,
+        `Chave testada e guardada cifrada. Provedor: **${NOME_PROVEDOR[provedor]}**, chave terminada em \`${chave.slice(-4)}\`.${ordem}`,
       ),
     ],
   });

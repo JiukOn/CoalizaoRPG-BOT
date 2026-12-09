@@ -20,6 +20,7 @@
     "validate:sheet": "node scripts/validate-sheet.ts",
     "start": "node src/main.ts",
     "commands:register": "node scripts/register-commands.ts",
+    "ia:testar": "node scripts/testar-ia.ts",
     "site:gerar": "node scripts/gerar-site.ts",
     "site:dev": "npm run site:gerar && vitepress dev site",
     "site:build": "npm run site:gerar && vitepress build site",

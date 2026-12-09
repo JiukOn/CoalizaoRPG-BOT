@@ -1,5 +1,6 @@
-import { ErroProvedor, erroPorStatus } from './tipos.ts';
+import { erroDeRede, erroPorStatus } from './tipos.ts';
 
+/** Teto de uma chamada sozinha. O seletor usa um tempo menor por tentativa. */
 export const TEMPO_LIMITE_MS = 90_000;
 
 /**
@@ -8,7 +9,12 @@ export const TEMPO_LIMITE_MS = 90_000;
  */
 export async function pedirJson<T>(
   url: string,
-  init: { method?: 'GET' | 'POST'; headers: Record<string, string>; corpo?: unknown },
+  init: {
+    method?: 'GET' | 'POST';
+    headers: Record<string, string>;
+    corpo?: unknown;
+    sinal?: AbortSignal | undefined;
+  },
   buscar: typeof fetch = fetch,
 ): Promise<T> {
   let res: Response;
@@ -17,10 +23,12 @@ export async function pedirJson<T>(
       method: init.method ?? 'POST',
       headers: { 'content-type': 'application/json', ...init.headers },
       ...(init.corpo === undefined ? {} : { body: JSON.stringify(init.corpo) }),
-      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+      signal: init.sinal
+        ? AbortSignal.any([init.sinal, AbortSignal.timeout(TEMPO_LIMITE_MS)])
+        : AbortSignal.timeout(TEMPO_LIMITE_MS),
     });
-  } catch {
-    throw new ErroProvedor('indisponivel');
+  } catch (erro) {
+    throw erroDeRede(erro);
   }
   if (!res.ok) {
     let detalhe: string | undefined;
@@ -32,5 +40,9 @@ export async function pedirJson<T>(
     }
     throw erroPorStatus(res.status, detalhe);
   }
-  return (await res.json()) as T;
+  try {
+    return (await res.json()) as T;
+  } catch (erro) {
+    throw erroDeRede(erro);
+  }
 }

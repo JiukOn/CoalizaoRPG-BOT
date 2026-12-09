@@ -1,6 +1,14 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { TEMPO_LIMITE_MS } from './http.ts';
-import { ErroProvedor, type Pedido, type Provedor, type Resposta } from './tipos.ts';
+import {
+  erroDeRede,
+  erroPorStatus,
+  ErroProvedor,
+  type ModeloListado,
+  type Pedido,
+  type Provedor,
+  type Resposta,
+} from './tipos.ts';
 
 /** Modelos que aceitam `output_config.effort` e o fallback automático no servidor. */
 const MODELOS_ATUAIS = /^claude-(?:opus-5|sonnet-5-5|fable-5|haiku-5-5)/;
@@ -8,23 +16,36 @@ const COM_FALLBACK = /^claude-(?:opus-5|sonnet-5-5|fable-5)/;
 
 function traduzirErro(erro: unknown): ErroProvedor {
   if (erro instanceof ErroProvedor) return erro;
-  if (
-    erro instanceof Anthropic.AuthenticationError ||
-    erro instanceof Anthropic.PermissionDeniedError
-  ) {
-    return new ErroProvedor('chave-invalida', erro.status);
+  if (erro instanceof Anthropic.APIConnectionTimeoutError)
+    return new ErroProvedor('tempo-esgotado');
+  if (erro instanceof Anthropic.APIUserAbortError) return new ErroProvedor('tempo-esgotado');
+  if (erro instanceof Anthropic.APIError && typeof erro.status === 'number') {
+    return erroPorStatus(erro.status, erro.message.slice(0, 200));
   }
-  if (erro instanceof Anthropic.RateLimitError) return new ErroProvedor('cota', erro.status);
-  if (erro instanceof Anthropic.BadRequestError || erro instanceof Anthropic.NotFoundError) {
-    return new ErroProvedor('invalido', erro.status, erro.message.slice(0, 200));
+  return erroDeRede(erro);
+}
+
+function criarCliente(chave: string): Anthropic {
+  // Sem novas tentativas aqui: quem decide tentar de novo (e com qual modelo) é o seletor.
+  return new Anthropic({ apiKey: chave, timeout: TEMPO_LIMITE_MS, maxRetries: 0 });
+}
+
+/** Lista os modelos da chave. */
+export async function listarModelosAnthropic(
+  chave: string,
+  sinal?: AbortSignal,
+  cliente: Anthropic = criarCliente(chave),
+): Promise<ModeloListado[]> {
+  try {
+    const modelos: ModeloListado[] = [];
+    for await (const m of cliente.models.list({ limit: 100 }, sinal ? { signal: sinal } : {})) {
+      modelos.push({ id: m.id, modelo: m.id });
+      if (modelos.length >= 300) break;
+    }
+    return modelos;
+  } catch (erro) {
+    throw traduzirErro(erro);
   }
-  if (erro instanceof Anthropic.APIError) {
-    return new ErroProvedor(
-      'indisponivel',
-      typeof erro.status === 'number' ? erro.status : undefined,
-    );
-  }
-  return new ErroProvedor('indisponivel');
 }
 
 /** Claude pela SDK oficial da Anthropic. */
@@ -34,8 +55,7 @@ export class ProvedorAnthropic implements Provedor {
   private readonly modelo: string;
 
   constructor(chave: string, modelo: string, cliente?: Anthropic) {
-    this.cliente =
-      cliente ?? new Anthropic({ apiKey: chave, timeout: TEMPO_LIMITE_MS, maxRetries: 1 });
+    this.cliente = cliente ?? criarCliente(chave);
     this.modelo = modelo;
   }
 
@@ -63,17 +83,20 @@ export class ProvedorAnthropic implements Provedor {
 
     const atual = MODELOS_ATUAIS.test(this.modelo);
     try {
-      const r = await this.cliente.beta.messages.create({
-        model: this.modelo,
-        max_tokens: p.maxTokens,
-        system: p.sistema,
-        messages: mensagens,
-        ...(atual ? { output_config: { effort: 'medium' as const } } : {}),
-        // Se o modelo recusar por política, o servidor tenta outro modelo na mesma chamada.
-        ...(COM_FALLBACK.test(this.modelo)
-          ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
-          : {}),
-      });
+      const r = await this.cliente.beta.messages.create(
+        {
+          model: this.modelo,
+          max_tokens: p.maxTokens,
+          system: p.sistema,
+          messages: mensagens,
+          ...(atual ? { output_config: { effort: 'medium' as const } } : {}),
+          // Se o modelo recusar por política, o servidor tenta outro modelo na mesma chamada.
+          ...(COM_FALLBACK.test(this.modelo)
+            ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
+            : {}),
+        },
+        p.sinal ? { signal: p.sinal } : {},
+      );
       if (r.stop_reason === 'refusal') throw new ErroProvedor('recusado');
       const texto = r.content
         .flatMap((b) => (b.type === 'text' ? [b.text] : []))

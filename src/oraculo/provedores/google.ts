@@ -1,5 +1,11 @@
 import { pedirJson } from './http.ts';
-import { ErroProvedor, type Pedido, type Provedor, type Resposta } from './tipos.ts';
+import {
+  ErroProvedor,
+  type ModeloListado,
+  type Pedido,
+  type Provedor,
+  type Resposta,
+} from './tipos.ts';
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -10,6 +16,37 @@ interface RespostaGemini {
   }[];
   promptFeedback?: { blockReason?: string };
   modelVersion?: string;
+}
+
+interface ListaGemini {
+  models?: { name?: string; supportedGenerationMethods?: string[] }[];
+  nextPageToken?: string;
+}
+
+/** Lista os modelos da chave que aceitam `generateContent` (até 5 páginas). */
+export async function listarModelosGoogle(
+  chave: string,
+  sinal?: AbortSignal,
+  buscar: typeof fetch = fetch,
+): Promise<ModeloListado[]> {
+  const modelos: ModeloListado[] = [];
+  let pagina: string | undefined;
+  for (let i = 0; i < 5; i++) {
+    const url = `${BASE}/models?pageSize=1000${pagina ? `&pageToken=${encodeURIComponent(pagina)}` : ''}`;
+    const r = await pedirJson<ListaGemini>(
+      url,
+      { method: 'GET', headers: { 'x-goog-api-key': chave }, sinal },
+      buscar,
+    );
+    for (const m of r.models ?? []) {
+      if (!m.name || !(m.supportedGenerationMethods ?? []).includes('generateContent')) continue;
+      const id = m.name.replace(/^models\//, '');
+      modelos.push({ id, modelo: id });
+    }
+    pagina = r.nextPageToken;
+    if (!pagina) break;
+  }
+  return modelos;
 }
 
 /** Gemini pela API REST `generateContent` (Google AI Studio). */
@@ -43,6 +80,7 @@ export class ProvedorGoogle implements Provedor {
       `${BASE}/models/${encodeURIComponent(this.modelo)}:generateContent`,
       {
         headers: this.cabecalhos,
+        sinal: p.sinal,
         corpo: {
           systemInstruction: { parts: [{ text: p.sistema }] },
           contents,

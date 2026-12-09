@@ -14,19 +14,29 @@ A cada pergunta o bot envia ao provedor: a pergunta, as últimas mensagens da co
 
 Cada provedor tem a própria política de uso de dados; confira a do provedor escolhido.
 
+## Escolha automática do modelo
+
+Você não precisa escolher um modelo. O bot lista os modelos que a sua chave pode usar e tenta primeiro os **leves e rápidos** (flash, lite, nano, mini, haiku), do mais novo para o mais antigo. Se um modelo estiver sobrecarregado, lento, sem cota ou fora do ar, o Oráculo passa para o próximo sem você perceber:
+
+- cada tentativa tem **25 segundos**, e a pergunta inteira tem no máximo **90 segundos** e **5 tentativas**;
+- se dois modelos da mesma geração (por exemplo, dois Gemini 3.x) falharem por excesso de procura, o bot pula para a geração seguinte;
+- um modelo que falhou fica no fim da fila por 10 minutos (ou 6 horas, se ele não existir para a sua chave).
+
+Se quiser um modelo específico, informe em `modelo`: ele é tentado primeiro, e os outros continuam como reserva. Quando nada funciona, o Oráculo explica o motivo (chave recusada, cota esgotada, modelos sobrecarregados, demora, pergunta grande demais).
+
 ## Google (Gemini)
 
 1. Entre em [Google AI Studio](https://aistudio.google.com/) com uma conta Google e crie uma chave de API.
 2. No Discord: `/configurar ia provedor:Google (Gemini) chave:<sua chave>`.
 
-Modelo padrão: `gemini-3.8-flash`. Para outro, informe em `modelo`. O Google costuma oferecer uma cota gratuita com limites de uso; confira os limites e preços atuais no AI Studio.
+O bot escolhe sozinho entre os Gemini flash e lite mais novos. O Google costuma oferecer uma cota gratuita com limites de uso; confira os limites e preços atuais no AI Studio.
 
 ## Anthropic (Claude)
 
 1. Entre no [Console da Anthropic](https://console.anthropic.com/), adicione créditos e crie uma chave de API.
 2. No Discord: `/configurar ia provedor:Anthropic (Claude) chave:<sua chave>`.
 
-Modelo padrão: `claude-opus-5-5`, o mais capaz. Para gastar menos, use `modelo:claude-haiku-5-5`.
+Na escolha automática o bot usa o Haiku, que é o mais rápido e barato. Para respostas mais elaboradas, informe `modelo:claude-opus-5-5`.
 
 | Modelo             | Entrada (por milhão de tokens) | Saída (por milhão de tokens) | Uma pergunta típica* |
 | ------------------ | ------------------------------ | ---------------------------- | -------------------- |
@@ -38,8 +48,10 @@ Modelo padrão: `claude-opus-5-5`, o mais capaz. Para gastar menos, use `modelo:
 ## Azure OpenAI / Foundry
 
 1. No portal da Azure, crie um recurso **Azure OpenAI** (ou um projeto do **Foundry**) e faça o deploy de um modelo de chat.
-2. Copie a **chave**, o **endpoint** (`https://<recurso>.openai.azure.com`) e o **nome do deployment**.
-3. No Discord: `/configurar ia provedor:Azure OpenAI / Foundry chave:<chave> endpoint:<endpoint> modelo:<deployment>`.
+2. Copie a **chave** e o **endpoint** (`https://<recurso>.openai.azure.com`).
+3. No Discord: `/configurar ia provedor:Azure OpenAI / Foundry chave:<chave> endpoint:<endpoint>`.
+
+O bot lista os deployments do recurso e escolhe o mais leve. Se ele não conseguir listar (alguns projetos do Foundry), informe o nome do deployment em `modelo`.
 
 O bot só aceita endpoints da própria Azure, para a chave nunca ser enviada a outro endereço. O preço depende do modelo escolhido no deploy.
 

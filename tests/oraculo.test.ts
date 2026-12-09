@@ -290,8 +290,8 @@ describe('provedores', () => {
       [401, 'chave-invalida'],
       [403, 'chave-invalida'],
       [429, 'cota'],
-      [404, 'invalido'],
-      [503, 'indisponivel'],
+      [404, 'modelo-inexistente'],
+      [503, 'sobrecarregado'],
     ];
     for (const [status, tipo] of casos) {
       const { buscar } = fetchFalso([{ status, corpo: { error: { message: 'x' } } }]);
