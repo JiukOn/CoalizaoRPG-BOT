@@ -1,0 +1,106 @@
+import { InteractionContextType, SlashCommandBuilder, type Attachment } from 'discord.js';
+import type { Ficha } from '../../core/ficha.ts';
+import type { Imagem } from '../../oraculo/provedores/tipos.ts';
+import { adiar, exigirJogador, responder, type Comando } from '../comando.ts';
+import { ErroUsuario } from '../erros.ts';
+import { COR, cortar, embed, LIMITE } from '../visual.ts';
+
+const TIPOS_IMAGEM = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+const MAX_IMAGEM = 4 * 1024 * 1024;
+const HOSTS_DISCORD = new Set(['cdn.discordapp.com', 'media.discordapp.net']);
+
+/** Baixa o anexo só do CDN do Discord e só se for imagem pequena. */
+export async function baixarImagem(
+  anexo: Attachment,
+  buscar: typeof fetch = fetch,
+): Promise<Imagem> {
+  const tipo = (anexo.contentType ?? '').split(';')[0]?.trim() ?? '';
+  if (!TIPOS_IMAGEM.has(tipo)) throw new ErroUsuario('Anexe uma imagem PNG, JPG, WEBP ou GIF.');
+  if (anexo.size > MAX_IMAGEM) throw new ErroUsuario('A imagem passa de 4 MB.');
+  const url = new URL(anexo.url);
+  if (url.protocol !== 'https:' || !HOSTS_DISCORD.has(url.hostname)) {
+    throw new ErroUsuario('Não consegui ler esse anexo.');
+  }
+  const res = await buscar(url, { signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) throw new ErroUsuario('Não consegui baixar a imagem.');
+  const bytes = Buffer.from(await res.arrayBuffer());
+  if (bytes.length > MAX_IMAGEM) throw new ErroUsuario('A imagem passa de 4 MB.');
+  return { tipo, base64: bytes.toString('base64') };
+}
+
+export const oraculoCmd: Comando = {
+  dados: new SlashCommandBuilder()
+    .setName('oraculo')
+    .setDescription('Consulta o Oráculo do Planejamento')
+    .setContexts(InteractionContextType.Guild)
+    .addSubcommand((sc) =>
+      sc
+        .setName('perguntar')
+        .setDescription('Faz uma pergunta sobre regras, mundo ou seu personagem')
+        .addStringOption((o) =>
+          o.setName('pergunta').setDescription('Sua pergunta').setRequired(true).setMaxLength(1000),
+        )
+        .addBooleanOption((o) =>
+          o
+            .setName('usar_ficha')
+            .setDescription('Envia a ficha do seu personagem ativo junto (padrão: sim)'),
+        )
+        .addAttachmentOption((o) =>
+          o.setName('imagem').setDescription('Imagem para o Oráculo analisar'),
+        )
+        .addBooleanOption((o) =>
+          o.setName('privado').setDescription('Só você vê a resposta (padrão: não)'),
+        ),
+    )
+    .addSubcommand((sc) =>
+      sc.setName('esquecer').setDescription('Apaga a memória da sua conversa com o Oráculo'),
+    )
+    .toJSON(),
+
+  async executar(i, s) {
+    const papel = exigirJogador(i, s);
+    if (i.options.getSubcommand() === 'esquecer') {
+      s.dados.memoria.esquecer(i.guildId, i.user.id);
+      await responder(i, { privado: true, content: '🔮 O Oráculo esqueceu sua conversa.' });
+      return;
+    }
+
+    const canal = s.dados.servidores.obter(i.guildId)?.canalOraculo;
+    if (canal && canal !== i.channelId) {
+      throw new ErroUsuario(`O Oráculo só responde em <#${canal}>.`);
+    }
+    if (!s.oraculo.disponivel || !s.oraculo.provedorDo(i.guildId)) {
+      throw new ErroUsuario(
+        'O Oráculo ainda não foi despertado neste servidor. Um administrador precisa usar `/configurar ia`.',
+      );
+    }
+
+    const pergunta = i.options.getString('pergunta', true);
+    const anexo = i.options.getAttachment('imagem');
+    await adiar(i, i.options.getBoolean('privado') ?? false);
+
+    let ficha: Ficha | undefined;
+    if (i.options.getBoolean('usar_ficha') ?? true) {
+      const v = s.dados.vinculos.ativo(i.guildId, i.user.id);
+      if (v) ficha = await s.fichas(i.guildId).buscarFicha(v.aba);
+    }
+    const imagem = anexo ? await baixarImagem(anexo) : undefined;
+
+    const r = await s.oraculo.perguntar({
+      guildId: i.guildId,
+      usuarioId: i.user.id,
+      texto: pergunta,
+      acesso: papel === 'mestre' ? 'mestre' : 'publico',
+      ...(ficha ? { ficha } : {}),
+      ...(imagem ? { imagem } : {}),
+    });
+
+    const e = embed('🔮 Oráculo do Planejamento', COR.principal)
+      .setDescription(cortar(r.texto, LIMITE.descricao))
+      .addFields({ name: 'Pergunta', value: cortar(pergunta, LIMITE.campo) })
+      .setFooter({
+        text: `${ficha ? `Ficha: ${ficha.nome ?? ficha.aba} · ` : ''}${r.cortada ? 'resposta cortada · ' : ''}A palavra final é do mestre`,
+      });
+    await responder(i, { embeds: [e] });
+  },
+};

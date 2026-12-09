@@ -1,0 +1,80 @@
+import type { Interaction } from 'discord.js';
+import { EFEMERO, SEP, type Comando } from './comando.ts';
+import { mensagemDeErro } from './erros.ts';
+import { LimiteUso } from './permissoes.ts';
+import type { Servicos } from './servicos.ts';
+
+/** Liga as interações do Discord aos comandos, com limite de uso e tratamento de erros único. */
+export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
+  const porNome = new Map(comandos.map((c) => [c.dados.name, c]));
+  const porPrefixo = new Map(
+    comandos.flatMap((c) => (c.botoes ? [[c.botoes.prefixo, c] as const] : [])),
+  );
+  const limite = new LimiteUso(8, 15_000);
+
+  async function tratar(interacao: Interaction): Promise<void> {
+    // Só servidores (o bot não responde em DM) e com o servidor em cache.
+    if (!interacao.inCachedGuild()) {
+      if (interacao.isRepliable()) {
+        await interacao.reply({ content: 'Use os comandos dentro de um servidor.', ...EFEMERO });
+      }
+      return;
+    }
+
+    if (interacao.isAutocomplete()) {
+      const cmd = porNome.get(interacao.commandName);
+      try {
+        await cmd?.autocompletar?.(interacao, s);
+      } catch (erro) {
+        s.log.debug('falha no autocompletar', { comando: interacao.commandName, erro });
+        if (!interacao.responded) await interacao.respond([]).catch(() => undefined);
+      }
+      return;
+    }
+
+    if (!interacao.isChatInputCommand() && !interacao.isButton()) return;
+
+    const espera = limite.usar(interacao.user.id);
+    if (espera > 0) {
+      await interacao.reply({
+        content: `Calma! Tente de novo em ${Math.ceil(espera / 1000)} s.`,
+        ...EFEMERO,
+      });
+      return;
+    }
+
+    const nome = interacao.isChatInputCommand()
+      ? interacao.commandName
+      : (interacao.customId.split(SEP)[0] ?? '');
+    const inicio = Date.now();
+    try {
+      if (interacao.isChatInputCommand()) {
+        const cmd = porNome.get(nome);
+        if (!cmd) return;
+        await cmd.executar(interacao, s);
+      } else {
+        await porPrefixo.get(nome)?.botoes?.executar(interacao, s);
+      }
+      s.log.debug('comando', { nome, guild: interacao.guildId, ms: Date.now() - inicio });
+    } catch (erro) {
+      const msg = mensagemDeErro(erro);
+      if (msg.inesperado) {
+        s.log.error('erro no comando', { nome, guild: interacao.guildId, erro });
+      }
+      const conteudo = { content: `⚠️ ${msg.texto}`, embeds: [], components: [] };
+      try {
+        if (interacao.deferred || interacao.replied) await interacao.editReply(conteudo);
+        else await interacao.reply({ ...conteudo, ...EFEMERO });
+      } catch (erroResposta) {
+        s.log.warn('não consegui responder com o erro', { nome, erro: erroResposta });
+      }
+    }
+  }
+
+  return {
+    tratar,
+    limpar: () => {
+      limite.limpar();
+    },
+  };
+}

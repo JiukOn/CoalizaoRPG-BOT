@@ -1,0 +1,116 @@
+import {
+  MessageFlags,
+  PermissionFlagsBits,
+  type AutocompleteInteraction,
+  type ButtonInteraction,
+  type ChatInputCommandInteraction,
+  type GuildMember,
+  type InteractionReplyOptions,
+  type RESTPostAPIChatInputApplicationCommandsJSONBody,
+} from 'discord.js';
+import type { Vinculo } from '../storage/vinculos.ts';
+import { ErroUsuario } from './erros.ts';
+import { papelDe, type Papel } from './permissoes.ts';
+import type { Servicos } from './servicos.ts';
+
+export type Interacao = ChatInputCommandInteraction<'cached'>;
+export type Autocompletar = AutocompleteInteraction<'cached'>;
+export type Botao = ButtonInteraction<'cached'>;
+
+export interface Comando {
+  dados: RESTPostAPIChatInputApplicationCommandsJSONBody;
+  executar(i: Interacao, s: Servicos): Promise<void>;
+  autocompletar?(i: Autocompletar, s: Servicos): Promise<void>;
+  /** Botões cujo `customId` começa com `${prefixo}|`. */
+  botoes?: { prefixo: string; executar(i: Botao, s: Servicos): Promise<void> };
+}
+
+/** Separador de partes do customId dos botões. */
+export const SEP = '|';
+
+export const EFEMERO = { flags: MessageFlags.Ephemeral } as const satisfies InteractionReplyOptions;
+
+export function papel(i: { member: GuildMember; guildId: string }, s: Servicos): Papel {
+  return papelDe(
+    {
+      gerenciaServidor: i.member.permissions.has(PermissionFlagsBits.ManageGuild),
+      cargos: new Set(i.member.roles.cache.keys()),
+    },
+    s.dados.servidores.obter(i.guildId),
+  );
+}
+
+export function exigirMestre(i: { member: GuildMember; guildId: string }, s: Servicos): void {
+  if (papel(i, s) !== 'mestre') throw new ErroUsuario('Só o mestre pode fazer isso.');
+}
+
+export function exigirJogador(i: { member: GuildMember; guildId: string }, s: Servicos): Papel {
+  const p = papel(i, s);
+  if (p === 'nenhum') {
+    throw new ErroUsuario('Você precisa do cargo de jogador deste servidor para usar isso.');
+  }
+  return p;
+}
+
+/** Personagem ativo de quem chamou o comando, ou erro explicando como vincular. */
+export function personagemAtivo(
+  i: { guildId: string; user: { id: string } },
+  s: Servicos,
+): Vinculo {
+  const v = s.dados.vinculos.ativo(i.guildId, i.user.id);
+  if (!v) {
+    throw new ErroUsuario(
+      'Você ainda não tem personagem vinculado. Use `/personagem pedir` e aguarde o mestre aprovar.',
+    );
+  }
+  return v;
+}
+
+/**
+ * Resolve qual ficha um comando deve usar: a informada (para o mestre, qualquer uma; para o
+ * jogador, só as dele quando `soDono`) ou o personagem ativo.
+ */
+export async function resolverPersonagem(
+  i: Interacao | Botao,
+  s: Servicos,
+  informado: string | null,
+  soDono: boolean,
+): Promise<string> {
+  if (informado === null) return personagemAtivo(i, s).aba;
+  const aba = await s.fichas(i.guildId).encontrarAba(informado);
+  if (!aba) throw new ErroUsuario(`Não há ficha chamada "${informado}".`);
+  if (soDono && papel(i, s) !== 'mestre') {
+    const dono = s.dados.vinculos.donoDe(i.guildId, aba);
+    if (dono?.usuarioId !== i.user.id) {
+      throw new ErroUsuario(`O personagem "${aba}" não é seu.`);
+    }
+  }
+  return aba;
+}
+
+/** Responde ao autocompletar com até 25 opções, sem estourar os limites do Discord. */
+export async function responderOpcoes(i: Autocompletar, nomes: readonly string[]): Promise<void> {
+  const unicos = [...new Set(nomes)].slice(0, 25);
+  await i.respond(unicos.map((n) => ({ name: n.slice(0, 100), value: n.slice(0, 100) })));
+}
+
+/**
+ * Responde a interação, usando `editReply` se ela já foi adiada com `deferReply`
+ * (necessário quando a planilha pode demorar mais que os 3 s do Discord).
+ */
+export async function responder(
+  i: Interacao | Botao,
+  conteudo: Omit<InteractionReplyOptions, 'flags'> & { privado?: boolean },
+): Promise<void> {
+  const { privado, ...resto } = conteudo;
+  if (i.deferred || i.replied) {
+    await i.editReply(resto);
+  } else {
+    await i.reply({ ...resto, ...(privado ? EFEMERO : {}) } as InteractionReplyOptions);
+  }
+}
+
+/** Adia a resposta se ainda não foi adiada (antes de consultar a planilha). */
+export async function adiar(i: Interacao, privado = false): Promise<void> {
+  if (!i.deferred && !i.replied) await i.deferReply(privado ? EFEMERO : {});
+}

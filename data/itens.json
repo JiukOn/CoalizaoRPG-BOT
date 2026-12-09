@@ -294,6 +294,102 @@
   },
   {
     "id": 32,
+    "nome": "Capacete Avançado",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 33,
+    "nome": "Capacete de Aço",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 34,
+    "nome": "Capacete de Couro",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 3
+  },
+  {
+    "id": 35,
+    "nome": "Capacete de Ferro",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 36,
+    "nome": "Capacete de Lobo",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 3
+  },
+  {
+    "id": 37,
+    "nome": "Capacete de Passos Fofos",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Chamativo, concedendo +1 no dado em testes de CRM, mas impondo -1 no dado em testes de Furtividade.",
+    "durabilidade": 2
+  },
+  {
+    "id": 38,
+    "nome": "Capacete de Treino",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "durabilidade": 2
+  },
+  {
+    "id": 39,
+    "nome": "Capacete HiunRimu",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 40,
+    "nome": "Capacete Rimu",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "durabilidade": 5
+  },
+  {
+    "id": 41,
+    "nome": "Capacete do Rei Undino",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 5
+  },
+  {
+    "id": 42,
+    "nome": "Elmo de Ossos",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "durabilidade": 3
+  },
+  {
+    "id": 43,
+    "nome": "Elmo da Thanatos",
+    "tipo": "Vestimenta",
+    "subtipo": "Cabeça",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 44,
     "nome": "Camisa de Passos Fofos",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
@@ -301,25 +397,118 @@
     "durabilidade": 4
   },
   {
-    "id": 33,
+    "id": 45,
+    "nome": "Camisa da Thanatos",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "bonus": "+1 DEX",
+    "durabilidade": 8
+  },
+  {
+    "id": 46,
+    "nome": "Peitoral Avançado",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 8
+  },
+  {
+    "id": 47,
+    "nome": "Peitoral de Aço",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "bonus": "+1 FRC",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 8
+  },
+  {
+    "id": 48,
+    "nome": "Peitoral de Couro",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 6
+  },
+  {
+    "id": 49,
+    "nome": "Peitoral de Ferro",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 8
+  },
+  {
+    "id": 50,
+    "nome": "Peitoral de Lobo",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "bonus": "+1 DEX",
+    "durabilidade": 6
+  },
+  {
+    "id": 51,
+    "nome": "Peitoral de Ossos",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "bonus": "+2 FRC",
+    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "durabilidade": 6
+  },
+  {
+    "id": 52,
+    "nome": "Peitoral de Treino",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "durabilidade": 4
+  },
+  {
+    "id": 53,
+    "nome": "Peitoral HiunRimu",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "bonus": "+1 FRC, -1 DEX",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 8
+  },
+  {
+    "id": 54,
+    "nome": "Peitoral Rimu",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "bonus": "+1 FRC, -4 DEX",
+    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "durabilidade": 10
+  },
+  {
+    "id": 55,
+    "nome": "Peitoral do Rei Undino",
+    "tipo": "Vestimenta",
+    "subtipo": "Corpo",
+    "bonus": "+1 VIT",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 25
+  },
+  {
+    "id": 56,
     "nome": "Anel Mahil Pya",
     "tipo": "Vestimenta",
-    "subtipo": "Mãos",
+    "subtipo": "Mãos / Acessório das Mãos",
     "bonus": "+4 ENR, +2 RES",
     "modificacao": "Vigoroso: Uma vez por dia, pode tentar remover um efeito psicológico (1d20 > 18).",
     "durabilidade": 20
   },
   {
-    "id": 34,
+    "id": 57,
     "nome": "Anel Vulcânico",
     "tipo": "Vestimenta",
-    "subtipo": "Mãos",
+    "subtipo": "Mãos / Acessório das Mãos",
     "bonus": "+3 ENR",
     "modificacao": "Quente: Ataques adquirem elemento Fogo e podem causar Queimadura.",
     "durabilidade": 20
   },
   {
-    "id": 35,
+    "id": 58,
     "nome": "Escaravelho",
     "tipo": "Vestimenta",
     "subtipo": "Acessório das Mãos",
@@ -329,75 +518,299 @@
     "requisitos": "INT 8"
   },
   {
-    "id": 36,
+    "id": 59,
+    "nome": "Luva Alquímica",
+    "tipo": "Vestimenta",
+    "subtipo": "Mãos / Acessório das Mãos",
+    "modificacao": "Prático, concedendo um dado de vantagem em testes de criação ou reparo de itens quando este item é o principal utilizado na ação.",
+    "durabilidade": 15
+  },
+  {
+    "id": 60,
+    "nome": "Luvas Avançadas",
+    "tipo": "Vestimenta",
+    "subtipo": "Mãos / Acessório das Mãos",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 3
+  },
+  {
+    "id": 61,
+    "nome": "Manoplas Rimu",
+    "tipo": "Vestimenta",
+    "subtipo": "Mãos / Acessório das Mãos",
+    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "durabilidade": 5
+  },
+  {
+    "id": 62,
+    "nome": "Calça Avançada",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 3
+  },
+  {
+    "id": 63,
+    "nome": "Calça de Couro",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 3
+  },
+  {
+    "id": 64,
+    "nome": "Calça de Lobo",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 3
+  },
+  {
+    "id": 65,
+    "nome": "Calça de Passos Fofos",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "durabilidade": 2
+  },
+  {
+    "id": 66,
+    "nome": "Calça de Treino",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "durabilidade": 2
+  },
+  {
+    "id": 67,
+    "nome": "Calça HiunRimu",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 68,
+    "nome": "Calça Rimu",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "durabilidade": 5
+  },
+  {
+    "id": 69,
+    "nome": "Calça da Thanatos",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Mochileiro, que dá maior velocidade para longas distancias.",
+    "durabilidade": 4
+  },
+  {
+    "id": 70,
+    "nome": "Perneira de Aço",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 71,
+    "nome": "Perneira de Ferro",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 72,
+    "nome": "Perneiras de Ossos",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "durabilidade": 3
+  },
+  {
+    "id": 73,
+    "nome": "Perneiras do Rei Undino",
+    "tipo": "Vestimenta",
+    "subtipo": "Perna",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 5
+  },
+  {
+    "id": 74,
+    "nome": "Botas Avançadas",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 3
+  },
+  {
+    "id": 75,
+    "nome": "Botas de Aço",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 76,
+    "nome": "Botas de Couro",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 3
+  },
+  {
+    "id": 77,
+    "nome": "Botas de Ferro",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 78,
+    "nome": "Botas de Lobo",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 3
+  },
+  {
+    "id": 79,
+    "nome": "Botas de Ossos",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "durabilidade": 3
+  },
+  {
+    "id": 80,
+    "nome": "Botas de Passos Fofos",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "durabilidade": 2
+  },
+  {
+    "id": 81,
+    "nome": "Botas de Treino",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "durabilidade": 2
+  },
+  {
+    "id": 82,
+    "nome": "Botas HiunRimu",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 4
+  },
+  {
+    "id": 83,
+    "nome": "Botas Rimu",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "durabilidade": 5
+  },
+  {
+    "id": 84,
     "nome": "Botas Sombras Abaixo",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
     "bonus": "+2 DEX",
-    "modificacao": "Camuflado: +1 no dado em testes de Furtividade.",
+    "modificacao": "Camuflado, concedendo +1 no dado em testes de Furtividade.",
     "durabilidade": 15
   },
   {
-    "id": 37,
+    "id": 85,
+    "nome": "Botas do Rei Undino",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "durabilidade": 5
+  },
+  {
+    "id": 86,
+    "nome": "Sapato da Thanatos",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Mochileiro, que dá maior velocidade para longas distancias.",
+    "durabilidade": 10
+  },
+  {
+    "id": 87,
+    "nome": "Tênis",
+    "tipo": "Vestimenta",
+    "subtipo": "Pé",
+    "modificacao": "Mochileiro, que dá maior velocidade para longas distancias.",
+    "durabilidade": 10
+  },
+  {
+    "id": 88,
     "nome": "Bolas de Metal",
     "tipo": "Projétil",
     "dano": "1d4 + 1"
   },
   {
-    "id": 38,
+    "id": 89,
     "nome": "Dardo",
     "tipo": "Projétil",
     "dano": "1d4 - 2",
     "modificacao": "Frágil: Mais suscetível a quebrar."
   },
   {
-    "id": 39,
+    "id": 90,
     "nome": "Energia",
     "tipo": "Projétil",
     "dano": "1d4 + 5",
     "custo": "-1 ENR temporário por uso."
   },
   {
-    "id": 40,
+    "id": 91,
     "nome": "Flechas Leves",
     "tipo": "Projétil",
     "dano": "1d4"
   },
   {
-    "id": 41,
+    "id": 92,
     "nome": "Flechas Médias",
     "tipo": "Projétil",
     "dano": "1d4 + 2",
     "modificacao": "Perfurador: +1 de dano."
   },
   {
-    "id": 42,
+    "id": 93,
     "nome": "Flechas Pesadas",
     "tipo": "Projétil",
     "dano": "1d4 + 4"
   },
   {
-    "id": 43,
+    "id": 94,
     "nome": "Pedra",
     "tipo": "Projétil",
     "dano": "1d4 - 2"
   },
   {
-    "id": 44,
+    "id": 95,
     "nome": "Rosas Forger",
     "tipo": "Projétil",
     "dano": "1d4",
     "efeito": "Causa 'Envenenado' e pode ativar efeitos psicológicos existentes."
   },
   {
-    "id": 45,
+    "id": 96,
     "nome": "Shuriken",
     "tipo": "Projétil",
     "dano": "1d4 - 1",
     "modificacao": "Afiado: +1 de dano."
   },
   {
-    "id": 46,
+    "id": 97,
     "nome": "Cajado de Carvalho",
     "tipo": "Item Mágico",
     "bonus": "+2 PRE",
@@ -405,7 +818,7 @@
     "durabilidade": 20
   },
   {
-    "id": 47,
+    "id": 98,
     "nome": "Cajado de Grama",
     "tipo": "Item Mágico",
     "bonus": "+1 PRE, +1 DEX",
@@ -413,7 +826,7 @@
     "durabilidade": 15
   },
   {
-    "id": 48,
+    "id": 99,
     "nome": "Cajado de Sangue",
     "tipo": "Item Mágico",
     "bonus": "+1 PRE, +1 ENR",
@@ -421,14 +834,14 @@
     "durabilidade": 20
   },
   {
-    "id": 49,
+    "id": 100,
     "nome": "Vareta",
     "tipo": "Item Mágico",
     "modificacao": "Prático: Vantagem em testes de criação ou reparo.",
     "durabilidade": 5
   },
   {
-    "id": 50,
+    "id": 101,
     "nome": "Vareta Especial",
     "tipo": "Item Mágico",
     "bonus": "+1 PRE",
@@ -436,7 +849,7 @@
     "durabilidade": 10
   },
   {
-    "id": 51,
+    "id": 102,
     "nome": "Martelo de Ferreiro",
     "tipo": "Ferramenta",
     "bonus": "+2 PRE",
@@ -445,124 +858,123 @@
     "durabilidade": 15
   },
   {
-    "id": 52,
+    "id": 103,
     "nome": "Pincel",
     "tipo": "Ferramenta",
     "bonus": "+1 PRE ao criar Arte.",
     "durabilidade": 10
   },
   {
-    "id": 53,
+    "id": 104,
     "nome": "Alma Densa do Potencial",
     "tipo": "Consumível",
     "efeito": "Aumenta 0.5 do multiplicador em um atributo escolhido."
   },
   {
-    "id": 54,
+    "id": 105,
     "nome": "Chá de Bati",
     "tipo": "Consumível",
     "efeito": "Restaura 1d4 - 1 de VIT (1d20 > 10)."
   },
   {
-    "id": 55,
+    "id": 106,
     "nome": "Cogumelo Verde",
     "tipo": "Consumível",
     "efeito": "Adormece qualquer criatura de nível 1."
   },
   {
-    "id": 56,
+    "id": 107,
     "nome": "Coração de Tinta",
     "tipo": "Consumível",
     "habilidade": "Concede a habilidade 'Domínio de Tinta', status 'Rei Tinta' e +2 ENR permanente."
   },
   {
-    "id": 57,
+    "id": 108,
     "nome": "Elixir da Vida",
     "tipo": "Consumível",
     "efeito": "Aumenta 1 ponto de VIT permanentemente."
   },
   {
-    "id": 58,
+    "id": 109,
     "nome": "Ervas Psicodélicas",
     "tipo": "Consumível",
     "efeito": "Gera alucinações. Restaura 1d4 - 1 de VIT (1d20 > 10)."
   },
   {
-    "id": 59,
+    "id": 110,
     "nome": "Estrela de Belém",
     "tipo": "Consumível",
     "efeito": "Recebe o dobro de XP e garante a capacidade de transcender."
   },
   {
-    "id": 60,
+    "id": 111,
     "nome": "Fruta da Aura",
     "tipo": "Consumível",
     "efeito": "Muda a aura do personagem."
   },
   {
-    "id": 61,
+    "id": 112,
     "nome": "Xarope",
     "tipo": "Consumível",
     "efeito": "Cura gripes (1d20 > 10)."
   },
   {
-    "id": 62,
+    "id": 113,
     "nome": "Ricino",
     "tipo": "Veneno",
     "efeito": "Causa 1d4 - 1 de dano de VIT a cada turno."
   },
   {
-    "id": 63,
+    "id": 114,
     "nome": "Veneno Pedroso",
     "tipo": "Veneno",
     "efeito": "Causa o efeito 'Travado' ao alvo."
   },
   {
-    "id": 64,
+    "id": 115,
     "nome": "Bateria Energética",
     "tipo": "Item Diverso",
     "efeito": "Armazena até 5 ENR."
   },
   {
-    "id": 65,
+    "id": 116,
     "nome": "Binóculo",
     "tipo": "Item Diverso",
     "efeito": "+1 PRE em testes de percepção visual."
   },
   {
-    "id": 66,
+    "id": 117,
     "nome": "Câmera Fotográfica Energética",
     "tipo": "Item Diverso",
     "custo": "Requer papel e 1 de energia."
   },
   {
-    "id": 67,
+    "id": 118,
     "nome": "Gema Energética",
     "tipo": "Item Diverso",
     "bonus": "+1 ENR",
     "efeito": "Pode ser usada para melhorar outros itens."
   },
   {
-    "id": 68,
+    "id": 119,
     "nome": "Grimório",
     "tipo": "Item Diverso",
     "efeito": "Pode ensinar uma habilidade energética (teste de INT)."
   },
   {
-    "id": 69,
+    "id": 120,
     "nome": "Livro Religioso",
     "tipo": "Item Diverso",
     "efeito": "Aumenta convencimento. Pode diminuir 1 RES do alvo (1d20 >= 12)."
   },
   {
-    "id": 70,
+    "id": 121,
     "nome": "Livro Satoré",
     "tipo": "Item Diverso",
     "efeito": "O livro religioso da Igreja Unsato."
   },
   {
-
-    "id": 71,
+    "id": 122,
     "nome": "Tela",
     "tipo": "Item Diverso",
     "efeito": "Material para receber pigmento e criar formas."

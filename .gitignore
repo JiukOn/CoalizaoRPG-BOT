@@ -1,1 +1,34 @@
+# dependências e saídas
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# site: cache, build e páginas geradas de data/
+site/.vitepress/cache/
+site/.vitepress/dist/
+site/referencia/
+
+# segredos e credenciais — nunca versionar
+# conteúdo secreto da campanha (bestiário etc.): vai para a VM, nunca para o GitHub público
+knowledge/mestre/*
+!knowledge/mestre/LEIAME.md
+.env
+.env.*
+!.env.example
+root/
+var/
 google.json
+*.pem
+*.key
+
+# sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# logs
+*.log
+npm-debug.log*

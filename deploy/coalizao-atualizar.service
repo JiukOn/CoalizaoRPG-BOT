@@ -1,0 +1,32 @@
+# Baixa a versão do ramo `producao` (só o que passou no CI) antes de o bot subir.
+# Se falhar (sem rede, GitHub fora), o bot sobe com a versão que já está no disco.
+
+[Unit]
+Description=Atualiza o Bot Coalizão
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=coalizao
+Group=coalizao
+EnvironmentFile=/etc/coalizao/env
+Environment=PATH=@NODE_DIR@:/usr/bin:/bin
+Environment=HOME=/var/cache/coalizao
+Environment=npm_config_cache=/var/cache/coalizao/npm
+ExecStart=/opt/coalizao/bin/atualizar.sh
+TimeoutStartSec=600
+CacheDirectory=coalizao
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/coalizao/app
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+UMask=0022

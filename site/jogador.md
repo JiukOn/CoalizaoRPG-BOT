@@ -1,0 +1,42 @@
+# Guia do jogador
+
+Tudo no bot é feito com slash commands: digite `/` no Discord e escolha o comando. As respostas que só interessam a você aparecem só para você.
+
+## 1. Tenha um personagem
+
+Você pode vincular um personagem que já existe na planilha ou criar um novo.
+
+- **Já tenho ficha:** use `/personagem pedir` e escolha o nome. O mestre aprova com `/vinculo aprovar`. Até lá, os testes não usam seus atributos.
+- **Quero criar:** use `/ficha criar`. Você escolhe nome, idade, espécie, classe, aura, personalidade e distribui **25 pontos** de atributo (no máximo 5 em cada um). O bot copia a aba modelo da planilha e preenche para você. As opções estão em [Opções de criação](/referencia/criacao).
+
+Pode ter mais de um personagem. `/personagem meus` lista os seus e `/personagem trocar` escolhe qual está ativo.
+
+## 2. Consulte e edite a ficha
+
+| Comando         | Para quê                                                                            |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `/ficha ver`    | Mostra a ficha em páginas: resumo, atributos, habilidades, equipamento e inventário |
+| `/ficha editar` | Muda os campos do jogador: apelido, altura, aniversário, frase de efeito e história |
+| `/guilda`       | Mostra a guilda e os membros                                                        |
+
+Atributos, XP, nível, dinheiro e os demais campos são do mestre: peça a ele quando algo mudar.
+
+## 3. Role os dados
+
+| Comando              | Para quê                                                                   |
+| -------------------- | -------------------------------------------------------------------------- |
+| `/rolar`             | Rolagem livre, como `2d6+3`                                                |
+| `/teste`             | Teste de atributo com o seu bônus, contra a dificuldade que o mestre pedir |
+| `/investigar`        | Teste de investigação, com o nível de informação obtido                    |
+| `/furtividade`       | Teste de furtividade contra a percepção do alvo                            |
+| `/iniciativa entrar` | Entra na ordem de combate (d20 + DEX)                                      |
+
+## 4. Pergunte ao Oráculo
+
+`/oraculo perguntar` responde dúvidas sobre regras, o mundo e o seu personagem. Por padrão ele recebe a sua ficha ativa junto, para sugerir habilidades, itens ou onde pôr pontos. Você pode anexar uma imagem.
+
+- Ele lembra das últimas mensagens da conversa por algumas horas. `/oraculo esquecer` apaga essa memória.
+- Ele só usa o que está nas regras e nos dados do jogo. Se não souber, diz que não sabe.
+- **O mestre tem a palavra final.** O Oráculo sugere; quem decide é a mesa.
+
+Saiba mais em [Oráculo e chaves de IA](/ia).

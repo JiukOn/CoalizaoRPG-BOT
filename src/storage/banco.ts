@@ -1,0 +1,148 @@
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+/**
+ * Migrações em ordem. Cada uma roda uma única vez, dentro de uma transação, e o número
+ * da última aplicada fica em `PRAGMA user_version`. Nunca edite uma migração já publicada:
+ * acrescente uma nova no fim.
+ */
+export const MIGRACOES: readonly string[] = [
+  `
+  CREATE TABLE servidores (
+    guild_id        TEXT PRIMARY KEY,
+    planilha_id     TEXT,
+    cargo_jogador   TEXT,
+    cargo_mestre    TEXT,
+    canal_oraculo   TEXT,
+    provedor_ia     TEXT,
+    modelo_ia       TEXT,
+    atualizado_em   INTEGER NOT NULL
+  ) STRICT;
+
+  -- Um usuário pode ter vários personagens; uma aba só pode ser de um usuário por servidor.
+  CREATE TABLE vinculos (
+    guild_id      TEXT NOT NULL,
+    usuario_id    TEXT NOT NULL,
+    aba           TEXT NOT NULL,
+    chave_aba     TEXT NOT NULL,
+    status        TEXT NOT NULL CHECK (status IN ('pendente', 'aprovado')),
+    ativo         INTEGER NOT NULL DEFAULT 0 CHECK (ativo IN (0, 1)),
+    pedido_em     INTEGER NOT NULL,
+    aprovado_por  TEXT,
+    aprovado_em   INTEGER,
+    PRIMARY KEY (guild_id, usuario_id, chave_aba)
+  ) STRICT;
+  CREATE UNIQUE INDEX vinculos_aba_unica
+    ON vinculos (guild_id, chave_aba) WHERE status = 'aprovado';
+  CREATE UNIQUE INDEX vinculos_um_ativo
+    ON vinculos (guild_id, usuario_id) WHERE ativo = 1;
+
+  CREATE TABLE iniciativas (
+    guild_id       TEXT NOT NULL,
+    canal_id       TEXT NOT NULL,
+    dados          TEXT NOT NULL,
+    turno          INTEGER NOT NULL DEFAULT 0,
+    atualizado_em  INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, canal_id)
+  ) STRICT;
+
+  CREATE TABLE memoria_oraculo (
+    id          INTEGER PRIMARY KEY,
+    guild_id    TEXT NOT NULL,
+    usuario_id  TEXT NOT NULL,
+    papel       TEXT NOT NULL CHECK (papel IN ('usuario', 'oraculo')),
+    texto       TEXT NOT NULL,
+    criado_em   INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX memoria_oraculo_usuario ON memoria_oraculo (guild_id, usuario_id, criado_em);
+
+  -- Chaves de IA, sempre cifradas pela camada de cima; o banco nunca vê a chave em claro.
+  CREATE TABLE segredos (
+    guild_id       TEXT NOT NULL,
+    nome           TEXT NOT NULL,
+    cifrado        BLOB NOT NULL,
+    final          TEXT NOT NULL,
+    atualizado_por TEXT NOT NULL,
+    atualizado_em  INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, nome)
+  ) STRICT;
+
+  CREATE TABLE auditoria (
+    id          INTEGER PRIMARY KEY,
+    guild_id    TEXT NOT NULL,
+    usuario_id  TEXT NOT NULL,
+    acao        TEXT NOT NULL,
+    alvo        TEXT,
+    detalhes    TEXT,
+    criado_em   INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX auditoria_servidor ON auditoria (guild_id, criado_em);
+  `,
+];
+
+export type Banco = DatabaseSync;
+
+function versao(db: DatabaseSync): number {
+  const linha = db.prepare('PRAGMA user_version').get() as { user_version: number } | undefined;
+  return linha?.user_version ?? 0;
+}
+
+/**
+ * Roda `fn` numa transação e desfaz tudo se lançar erro.
+ * Pode ser aninhada: dentro de outra transação vira um SAVEPOINT.
+ */
+export function transacao<T>(db: DatabaseSync, fn: () => T): T {
+  if (db.isTransaction) {
+    db.exec('SAVEPOINT aninhada');
+    try {
+      const r = fn();
+      db.exec('RELEASE aninhada');
+      return r;
+    } catch (e) {
+      db.exec('ROLLBACK TO aninhada');
+      db.exec('RELEASE aninhada');
+      throw e;
+    }
+  }
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const r = fn();
+    db.exec('COMMIT');
+    return r;
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}
+
+export function migrar(db: DatabaseSync, migracoes: readonly string[] = MIGRACOES): number {
+  const atual = versao(db);
+  if (atual > migracoes.length) {
+    throw new Error(
+      `O banco está na versão ${atual}, mais nova que este código (${migracoes.length}).`,
+    );
+  }
+  for (let i = atual; i < migracoes.length; i++) {
+    const sql = migracoes[i] ?? '';
+    transacao(db, () => {
+      db.exec(sql);
+      db.exec(`PRAGMA user_version = ${i + 1}`);
+    });
+  }
+  return migracoes.length;
+}
+
+/** Abre (ou cria) o banco, aplica as migrações e liga as opções de segurança e desempenho. */
+export function abrirBanco(caminho: string): Banco {
+  if (caminho !== ':memory:') mkdirSync(dirname(caminho), { recursive: true });
+  const db = new DatabaseSync(caminho);
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA synchronous = NORMAL;
+    PRAGMA foreign_keys = ON;
+    PRAGMA busy_timeout = 5000;
+  `);
+  migrar(db);
+  return db;
+}

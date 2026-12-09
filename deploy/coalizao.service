@@ -1,0 +1,50 @@
+# Bot Coalizão. Instalado por deploy/instalar.sh (o @NODE@ é trocado pelo caminho do node).
+# Antes de subir, roda coalizao-atualizar.service, que baixa a versão do ramo `producao`.
+
+[Unit]
+Description=Bot Coalizão (Discord)
+Wants=network-online.target coalizao-atualizar.service
+After=network-online.target coalizao-atualizar.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=coalizao
+Group=coalizao
+WorkingDirectory=/opt/coalizao/app/atual
+EnvironmentFile=/etc/coalizao/env
+Environment=NODE_ENV=production
+ExecStart=@NODE@ src/main.ts
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=20
+
+# Banco SQLite em /var/lib/coalizao, a única pasta em que o bot escreve.
+StateDirectory=coalizao
+StateDirectoryMode=0700
+MemoryMax=700M
+
+# O processo do bot não consegue alterar o próprio código nem o sistema.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

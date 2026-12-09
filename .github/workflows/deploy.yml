@@ -1,0 +1,60 @@
+name: Deploy
+
+# Depois que o CI passa na main, aponta o ramo `producao` para esse commit.
+# A VM baixa o `producao` sempre que o bot inicia; se ela estiver ligada agora,
+# o bot é reiniciado para pegar a versão nova na hora.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: producao
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      VM: ${{ vars.AZURE_VM_NAME }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Aponta o ramo producao para o commit aprovado
+        run: git push --force origin "$SHA:refs/heads/producao"
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Reinicia o bot se a VM estiver ligada
+        run: |
+          estado=$(az vm get-instance-view -g "$RG" -n "$VM" \
+            --query "instanceView.statuses[?starts_with(code, 'PowerState/')].code | [0]" -o tsv)
+          if [ "$estado" != "PowerState/running" ]; then
+            echo "VM em $estado: a versão nova entra no próximo início."
+            exit 0
+          fi
+          saida=$(az vm run-command invoke -g "$RG" -n "$VM" --command-id RunShellScript \
+            --scripts "systemctl restart coalizao.service; sleep 20; systemctl is-active coalizao.service; journalctl -u coalizao-atualizar -n 5 --no-pager" \
+            --query "value[0].message" -o tsv)
+          echo "$saida"
+          echo "$saida" | grep -qx 'active'

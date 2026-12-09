@@ -1,0 +1,12 @@
+node_modules/
+coverage/
+dist/
+package-lock.json
+data/
+docs/
+
+# Textos do jogo: o conteúdo vem do livro e não deve ser reformatado.
+knowledge/
+site/.vitepress/cache/
+site/.vitepress/dist/
+site/referencia/

@@ -1,0 +1,14 @@
+{
+  "Name": "Coalizao operador da VM",
+  "IsCustom": true,
+  "Description": "Só o que o GitHub Actions precisa: ver, ligar, desalocar e reiniciar o bot na VM do Coalizão.",
+  "Actions": [
+    "Microsoft.Compute/virtualMachines/read",
+    "Microsoft.Compute/virtualMachines/instanceView/read",
+    "Microsoft.Compute/virtualMachines/start/action",
+    "Microsoft.Compute/virtualMachines/deallocate/action",
+    "Microsoft.Compute/virtualMachines/runCommand/action"
+  ],
+  "NotActions": [],
+  "AssignableScopes": ["/subscriptions/SUBSCRIPTION_ID/resourceGroups/RESOURCE_GROUP"]
+}

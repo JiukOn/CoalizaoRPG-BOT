@@ -1,0 +1,58 @@
+name: Sessão
+
+# Liga a VM às 17:00 e desliga às 02:30 (horário de Brasília, UTC-3, sem horário de verão).
+# Para mudar o horário, edite os dois `cron` (em UTC). Para uma sessão extra, rode à mão
+# em Actions → Sessão → Run workflow. O desligamento automático da própria Azure às 02:30
+# continua ativo como garantia caso o agendamento do GitHub atrase.
+
+on:
+  schedule:
+    - cron: '0 20 * * *'
+    - cron: '30 5 * * *'
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: O que fazer com a VM
+        type: choice
+        options: [ligar, desligar]
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: sessao
+  cancel-in-progress: false
+
+jobs:
+  vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: producao
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      VM: ${{ vars.AZURE_VM_NAME }}
+      EVENTO: ${{ github.event_name }}
+      AGENDA: ${{ github.event.schedule }}
+      ACAO: ${{ inputs.acao }}
+    steps:
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Liga ou desliga
+        run: |
+          if [ "$EVENTO" = schedule ]; then
+            if [ "$AGENDA" = '0 20 * * *' ]; then ACAO=ligar; else ACAO=desligar; fi
+          fi
+          if [ "$ACAO" = ligar ]; then
+            az vm start -g "$RG" -n "$VM"
+          else
+            # Desalocar (e não só parar) é o que faz a Azure deixar de cobrar a máquina.
+            az vm deallocate -g "$RG" -n "$VM"
+          fi
+          az vm get-instance-view -g "$RG" -n "$VM" \
+            --query "instanceView.statuses[?starts_with(code, 'PowerState/')].displayStatus | [0]" -o tsv

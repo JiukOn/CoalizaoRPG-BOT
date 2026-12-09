@@ -1,0 +1,218 @@
+[
+  {
+    "id": 1,
+    "nome": "Medo",
+    "tipo": "Psicológico Ativo",
+    "descricao": "O usuário faz um teste (1d20 <= 11) no início de seu turno, se falhar ele não pode fazer nenhuma ação no turno."
+  },
+  {
+    "id": 2,
+    "nome": "Confusão",
+    "tipo": "Psicológico Ativo",
+    "descricao": "Da um dado de prejuízo para acertar qualquer ação ou ataque, se o valor for <= 7 o afetado recebe 1d4 de dano. Além disso, o afetado se torna incapaz de compreender palavras."
+  },
+  {
+    "id": 3,
+    "nome": "Ansiedade",
+    "tipo": "Psicológico Ativo",
+    "descricao": "O afetado recebe -1 CRM temporariamente, se torna incapaz de se comunicar por longos períodos e toma decisões incertas."
+  },
+  {
+    "id": 4,
+    "nome": "Depressivo",
+    "tipo": "Psicológico Ativo",
+    "descricao": "O afetado toma decisões que maleficiam a si próprio e recebe -2 CRM temporariamente."
+  },
+  {
+    "id": 5,
+    "nome": "Afasia",
+    "tipo": "Psicológico Ativo",
+    "descricao": "O afetado recebe -2 CRM quando forçado ou induzido a falar, se 1d4 <= 2 o personagem se torna incapaz de compreender e entonar palavras."
+  },
+  {
+    "id": 6,
+    "nome": "Prosopagnosia",
+    "tipo": "Psicológico Ativo",
+    "descricao": "Se 1d4 <= 2 o afetado se torna incapaz de identificar rostos, se o personagem não for capaz de identificar outro personagem já conhecido com esse efeito ativo então recebe -1 CRM temporariamente."
+  },
+  {
+    "id": 7,
+    "nome": "Impostor",
+    "tipo": "Psicológico Ativo",
+    "descricao": "Se 1d4 <= 2 o afetado se sente inferior aos outros, se 1d4 <= 2 o afetado se torna indeciso e perde seu turno."
+  },
+  {
+    "id": 8,
+    "nome": "Protagonista",
+    "tipo": "Psicológico Ativo",
+    "descricao": "O afetado se arrisca mais que outros por acreditar ser especial, se 1d4 <= 2 o personagem pode perder o controle de suas ações."
+  },
+  {
+    "id": 9,
+    "nome": "TDAH",
+    "tipo": "Psicológico Ativo",
+    "descricao": "Se 1d4 <= 2 o afetado pode perder o controle de suas ações. O personagem se torna incapaz de entender o que está fazendo e como as coisas estão acontecendo de maneira clara."
+  },
+  {
+    "id": 10,
+    "nome": "Maníaco",
+    "tipo": "Psicológico Ativo",
+    "descricao": "O afetado perde o controle das ações e age por impulso se 1d4 <= 2."
+  },
+  {
+    "id": 11,
+    "nome": "Hiperfoco",
+    "tipo": "Psicológico Ativo",
+    "descricao": "Se 1d4 <= 2 o afetado esquece do que está acontecendo ao redor e age no automático."
+  },
+  {
+    "id": 12,
+    "nome": "Dislexia",
+    "tipo": "Psicológico Passivo",
+    "descricao": "O afetado recebe -2 no valor dos dados de aprendizado."
+  },
+  {
+    "id": 13,
+    "nome": "Servidão",
+    "tipo": "Psicológico Passivo",
+    "descricao": "O afetado teme o seu 'soberano'."
+  },
+  {
+    "id": 14,
+    "nome": "Florada",
+    "tipo": "Doença",
+    "descricao": "Causa 1d4 de dano por turno ao afetado, não pode reduzir VIT para 0. Se VIT = 1 o personagem recebe o efeito 'Travado'."
+  },
+  {
+    "id": 15,
+    "nome": "Gripe Do Aço",
+    "tipo": "Doença",
+    "descricao": "Causa fraqueza. Se 1d20 <= 7 o personagem recebe 1 de dano no turno. A pele do afetado se torna prateada. (É Transmissível pelo ar)."
+  },
+  {
+    "id": 16,
+    "nome": "Sangue Negro",
+    "tipo": "Doença",
+    "descricao": "Pode ser contraída ao entrar em contato com o sangue de um ser infectado ou ao utilizar magia negra. Se 1d4 <= 2 o personagem recebe temporariamente -1 DEX, -1 FRC e -1 PRE. Se VIT <= 0 enquanto a doença estiver ativa o personagem recebe o efeito 'Morto-Vivo'."
+  },
+  {
+    "id": 17,
+    "nome": "Arritmia",
+    "tipo": "Doença",
+    "descricao": "Em momentos de alto esforço, se 1d4 <= 2, o personagem recebe -1 DEX e -1 VIT temporariamente."
+  },
+  {
+    "id": 18,
+    "nome": "Envenenado",
+    "tipo": "Passivo",
+    "descricao": "O afetado recebe o dano e/ou efeito do veneno utilizado. (Consultar Tabela de Venenos)."
+  },
+  {
+    "id": 19,
+    "nome": "Desmaio",
+    "tipo": "Passivo",
+    "descricao": "O afetado se torna incapaz de realizar qualquer ação e perde seu turno."
+  },
+  {
+    "id": 20,
+    "nome": "Lentidão",
+    "tipo": "Passivo",
+    "descricao": "O afetado joga um dado de prejuízo para ações de movimento."
+  },
+  {
+    "id": 21,
+    "nome": "Travado",
+    "tipo": "Passivo",
+    "descricao": "O afetado é incapaz de realizar qualquer ação ou movimento."
+  },
+  {
+    "id": 22,
+    "nome": "Sangramento",
+    "tipo": "Passivo",
+    "descricao": "O afetado recebe 1 de dano por turno."
+  },
+  {
+    "id": 23,
+    "nome": "Morto-Vivo",
+    "tipo": "Passivo",
+    "descricao": "Se 1d4 <= 2 recebe 1 de dano, mantém o afetado vivo por 2 turnos após atingir VIT = 0."
+  },
+  {
+    "id": 24,
+    "nome": "Fraqueza",
+    "tipo": "Passivo",
+    "descricao": "O afetado perde 1d4 de dano de ataque e perde 2 nos dados de teste de FRC."
+  },
+  {
+    "id": 25,
+    "nome": "Nausea",
+    "tipo": "Passivo",
+    "descricao": "O afetado recebe -1 nos dados de movimentação e 2 nos dados de precisão e percepção."
+  },
+  {
+    "id": 26,
+    "nome": "Afogamento",
+    "tipo": "Passivo",
+    "descricao": "O afetado recebe 1 de dano por turno. A partir do 3º turno, deve realizar um teste (1d4 > 1); se falhar, fica sob o efeito de 'Desmaio' por 2 turnos."
+  },
+  {
+    "id": 27,
+    "nome": "Queimadura",
+    "tipo": "Passivo",
+    "descricao": ""
+  },
+  {
+    "id": 28,
+    "nome": "Congelamento",
+    "tipo": "Passivo",
+    "descricao": ""
+  },
+  {
+    "id": 29,
+    "nome": "Curto",
+    "tipo": "Passivo",
+    "descricao": ""
+  },
+  {
+    "id": 30,
+    "nome": "Envelhecer",
+    "tipo": "Efeito Único",
+    "descricao": ""
+  },
+  {
+    "id": 31,
+    "nome": "Rejuvelhecer",
+    "tipo": "Efeito Único",
+    "descricao": ""
+  },
+  {
+    "id": 32,
+    "nome": "Fraqueza",
+    "tipo": "Maldição",
+    "descricao": "Se o personagem possuir maior valor de FRC que o alvo, ele perde -2 FRC e -1 DEX."
+  },
+  {
+    "id": 33,
+    "nome": "Azar",
+    "tipo": "Maldição",
+    "descricao": "Incapaz de acertar o crítico nos dados."
+  },
+  {
+    "id": 34,
+    "nome": "Sangralisia",
+    "tipo": "Maldição",
+    "descricao": "Quando estiver sob o efeito de 'Sangramento', o afetado deve realizar um teste (1d4 >= 2). Se falhar, ele se torna incapaz de se movimentar."
+  },
+  {
+    "id": 35,
+    "nome": "Nadador",
+    "tipo": "Maldição",
+    "descricao": "O afetado perde a capacidade de nadar."
+  },
+  {
+    "id": 36,
+    "nome": "Restrição",
+    "tipo": "Maldição",
+    "descricao": "O afetado deve jogar um dado de prejuízo em qualquer uso de habilidade."
+  }
+]

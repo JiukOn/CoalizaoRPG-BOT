@@ -1,0 +1,103 @@
+import 'dotenv/config';
+import { ActivityType, Client, Events, GatewayIntentBits, type Guild } from 'discord.js';
+import { COMANDOS } from './bot/comandos/index.ts';
+import { criarRoteador } from './bot/roteador.ts';
+import { criarServicos } from './bot/servicos.ts';
+import { carregarEnv } from './config/env.ts';
+import { carregarCatalogo } from './core/catalogo.ts';
+import { criarLog } from './core/log.ts';
+import { Cofre, lerChaveMestra } from './oraculo/cofre.ts';
+import { carregarConhecimento } from './oraculo/conhecimento.ts';
+import { Oraculo } from './oraculo/index.ts';
+import { abrirArmazenamento } from './storage/index.ts';
+
+const env = carregarEnv();
+const log = criarLog(env.LOG_LEVEL);
+const dados = abrirArmazenamento(env.DATABASE_FILE);
+const catalogo = carregarCatalogo();
+const base = carregarConhecimento(
+  env.CONHECIMENTO_MESTRE_DIR ? { pastaMestre: env.CONHECIMENTO_MESTRE_DIR } : {},
+);
+const oraculo = new Oraculo({
+  base,
+  catalogo,
+  dados,
+  cofre: env.ORACULO_CHAVE_MESTRA
+    ? new Cofre(dados.db, lerChaveMestra(env.ORACULO_CHAVE_MESTRA))
+    : null,
+});
+if (!base.trechos.some((t) => t.acesso === 'mestre')) {
+  log.warn(
+    'nenhum conteúdo do mestre encontrado: o Oráculo responde ao mestre só com o conteúdo público',
+  );
+}
+if (!oraculo.disponivel) log.warn('ORACULO_CHAVE_MESTRA não definida: o Oráculo fica desligado');
+const servicos = criarServicos({ env, log, catalogo, dados, oraculo });
+const roteador = criarRoteador(COMANDOS, servicos);
+
+const client = new Client({
+  // Só o necessário: slash commands não precisam ler mensagens.
+  intents: [GatewayIntentBits.Guilds],
+  // Nenhuma resposta do bot menciona ninguém, mesmo que o texto tenha @everyone.
+  allowedMentions: { parse: [], repliedUser: false },
+});
+
+const permitidos = new Set(env.ALLOWED_GUILD_IDS);
+
+async function conferirServidor(guild: Guild): Promise<void> {
+  if (permitidos.size === 0 || permitidos.has(guild.id)) return;
+  log.warn('saindo de servidor não autorizado', { guild: guild.id });
+  await guild.leave();
+}
+
+client.once(Events.ClientReady, (c) => {
+  void (async () => {
+    log.info('bot online', { usuario: c.user.tag, servidores: c.guilds.cache.size });
+    c.user.setActivity('/ajuda', { type: ActivityType.Listening });
+    for (const guild of c.guilds.cache.values()) await conferirServidor(guild);
+  })();
+});
+client.on(Events.GuildCreate, (guild) => {
+  log.info('entrei num servidor', { guild: guild.id });
+  void conferirServidor(guild);
+});
+client.on(Events.GuildDelete, (guild) => {
+  // Os dados ficam guardados: o bot pode ter sido removido por engano.
+  log.info('saí de um servidor', { guild: guild.id });
+});
+client.on(Events.InteractionCreate, (i) => {
+  void roteador.tratar(i);
+});
+client.on(Events.Error, (erro) => {
+  log.error('erro do cliente Discord', { erro });
+});
+
+// Limpeza periódica de memória vencida, iniciativas abandonadas e limites de uso.
+const faxina = setInterval(() => {
+  try {
+    dados.limpar();
+    roteador.limpar();
+    oraculo.limpar();
+  } catch (erro) {
+    log.error('falha na limpeza', { erro });
+  }
+}, 60 * 60_000);
+faxina.unref();
+
+let encerrando = false;
+async function encerrar(sinal: string): Promise<void> {
+  if (encerrando) return;
+  encerrando = true;
+  log.info('encerrando', { sinal });
+  clearInterval(faxina);
+  await client.destroy();
+  dados.fechar();
+  process.exit(0);
+}
+process.on('SIGINT', () => void encerrar('SIGINT'));
+process.on('SIGTERM', () => void encerrar('SIGTERM'));
+process.on('unhandledRejection', (erro) => {
+  log.error('promessa rejeitada sem tratamento', { erro });
+});
+
+await client.login(env.DISCORD_TOKEN);
