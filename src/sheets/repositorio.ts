@@ -60,12 +60,13 @@ export function prepararValor(pos: PosicaoCampo, entrada: string): string | numb
     case 'inteiro': {
       if (!/^-?\d+$/.test(valor)) throw new ErroEdicao('Digite um número inteiro.');
       const n = Number(valor);
-      if (n < 0 || n > 1_000_000_000) throw new ErroEdicao('Número fora do intervalo permitido.');
+      if (n < 0 || n > 1_000_000_000)
+        throw new ErroEdicao('Esse número está fora do permitido. Use um valor de 0 a 1 bilhão.');
       return n;
     }
     case 'xp': {
       const m = /^(\d{1,7})\s*\/\s*(\d{1,7})$/.exec(valor);
-      if (!m) throw new ErroEdicao('Use o formato atual/próximo, por exemplo 22/120.');
+      if (!m) throw new ErroEdicao('Use o formato atual/próximo, como 22/120.');
       return `${m[1]}/${m[2]}`;
     }
     case 'data': {
@@ -73,7 +74,7 @@ export function prepararValor(pos: PosicaoCampo, entrada: string): string | numb
       const dia = Number(m?.[1]);
       const mes = Number(m?.[2]);
       if (!m || mes < 1 || mes > 12 || dia < 1 || dia > 31) {
-        throw new ErroEdicao('Use o formato DD/MM, por exemplo 07/03.');
+        throw new ErroEdicao('Use o formato dia/mês, como 07/03.');
       }
       return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}`;
     }
@@ -163,7 +164,8 @@ export class RepositorioFichas {
 
   async buscarFicha(nomeAba: string): Promise<Ficha> {
     const aba = await this.encontrarAba(nomeAba);
-    if (!aba) throw new ErroPlanilha('nao-encontrada', `Não há ficha chamada "${nomeAba}".`);
+    if (!aba)
+      throw new ErroPlanilha('nao-encontrada', `Não encontrei a ficha "${nomeAba}" na planilha.`);
     return this.cacheFichas.obter(aba, async () => {
       const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_ABA)]);
       return lerFicha(aba, grade ?? []);
@@ -176,7 +178,7 @@ export class RepositorioFichas {
       nomeAba === undefined
         ? guildas[0]
         : guildas.find((g) => chaveBusca(g) === chaveBusca(nomeAba));
-    if (!aba) throw new ErroPlanilha('nao-encontrada', 'Nenhuma aba de guilda encontrada.');
+    if (!aba) throw new ErroPlanilha('nao-encontrada', 'A planilha não tem nenhuma aba de guilda.');
     const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_GUILDA)]);
     return lerGuilda(aba, grade ?? []);
   }
@@ -235,7 +237,9 @@ export class RepositorioFichas {
   ): Promise<void> {
     if (papel !== 'mestre') throw new ErroEdicao('Só o mestre pode alterar atributos.');
     if (!Number.isInteger(valor) || valor < -999 || valor > 999) {
-      throw new ErroEdicao('O valor do atributo deve ser um inteiro entre -999 e 999.');
+      throw new ErroEdicao(
+        'O valor do atributo precisa ser um número inteiro de até 999, positivo ou negativo.',
+      );
     }
     const aba = await this.exigirAba(nomeAba);
     const celula = enderecoA1(ATRIBUTOS_TABELA.colunas[coluna], ATRIBUTOS_TABELA.linhas[atributo]);
@@ -245,7 +249,8 @@ export class RepositorioFichas {
 
   private async exigirAba(nomeAba: string): Promise<string> {
     const aba = await this.encontrarAba(nomeAba);
-    if (!aba) throw new ErroPlanilha('nao-encontrada', `Não há ficha chamada "${nomeAba}".`);
+    if (!aba)
+      throw new ErroPlanilha('nao-encontrada', `Não encontrei a ficha "${nomeAba}" na planilha.`);
     return aba;
   }
 }

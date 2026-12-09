@@ -231,18 +231,18 @@ describe('auditoria', () => {
 describe('códigos de acesso', () => {
   it('gera códigos legíveis e aceita digitação solta', () => {
     const c = gerarCodigo();
-    expect(c).toMatch(/^[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/);
+    expect(c).toMatch(/^[A-HJKMNP-Z2-9]{4} [A-HJKMNP-Z2-9]{4} [A-HJKMNP-Z2-9]{4}$/);
     expect(normalizarCodigo(' abcd efgh-jk2m ')).toBe('ABCDEFGHJK2M');
   });
 
   it('confere o código, guarda só o hash e invalida o anterior', () => {
     const c1 = a.acessos.gerar(G, 'Ravi', MESTRE);
-    expect(a.acessos.conferir(G, 'ravi', c1.toLowerCase().replaceAll('-', ' '))).toBe(true);
+    expect(a.acessos.conferir(G, 'ravi', c1.toLowerCase().replaceAll(' ', '-'))).toBe(true);
     expect(a.acessos.conferir(G, 'Ravi', 'AAAA-AAAA-AAAA')).toBe(false);
     expect(a.acessos.conferir(G, 'Ling', c1)).toBe(false);
     expect(a.acessos.conferir('200', 'Ravi', c1)).toBe(false);
     const linha = a.db.prepare('SELECT * FROM codigos_acesso').get() as Record<string, unknown>;
-    expect(JSON.stringify(linha)).not.toContain(c1.replaceAll('-', ''));
+    expect(JSON.stringify(linha)).not.toContain(c1.replaceAll(' ', ''));
 
     const c2 = a.acessos.gerar(G, 'Ravi', MESTRE);
     expect(a.acessos.conferir(G, 'Ravi', c1)).toBe(false);

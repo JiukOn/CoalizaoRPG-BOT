@@ -111,31 +111,70 @@ export class ErroProvedor extends Error {
   readonly status: number | undefined;
 
   constructor(tipo: TipoErroProvedor, status?: number, detalhe?: string) {
-    super(MENSAGEM_ERRO[tipo] + (detalhe ? ` (${detalhe})` : ''));
+    super(MENSAGEM_ERRO[tipo] + (detalhe ? `\nDetalhe: ${limparDetalhe(detalhe)}.` : ''));
     this.name = 'ErroProvedor';
     this.tipo = tipo;
     this.status = status;
   }
 }
 
+/**
+ * Nome de modelo para mostrar no Discord: "gemini-2.5-flash" vira "Gemini 2.5 Flash" e
+ * "claude-haiku-5-5" vira "Claude Haiku 5.5". O identificador exato continua sendo usado nas chamadas.
+ */
+export function nomeModelo(id: string): string {
+  return id
+    .replace(/^models\//, '')
+    .replace(/(\d)[-_](?=\d(?:\D|$))/g, '$1.')
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((p) => (/^(gpt|o\d)/i.test(p) ? p.toUpperCase() : p.charAt(0).toUpperCase() + p.slice(1)))
+    .join(' ');
+}
+
+/** Detalhes técnicos (de provedores ou do bot) sem hífens nem sublinhados soltos. */
+function limparDetalhe(texto: string): string {
+  return texto
+    .replace(/`/g, '')
+    .replace(/[-_–—]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[.\s]+$/, '');
+}
+
+/** Como cada falha aparece no resumo de tentativas ("Gemini 2.5 Flash: sobrecarregado"). */
+export const NOME_FALHA: Record<TipoErroProvedor, string> = {
+  'chave-invalida': 'chave recusada',
+  cota: 'cota esgotada',
+  sobrecarregado: 'sobrecarregado',
+  'tempo-esgotado': 'demorou demais',
+  indisponivel: 'fora do ar',
+  'modelo-inexistente': 'modelo não liberado',
+  'grande-demais': 'pedido grande demais',
+  recusado: 'recusou responder',
+  invalido: 'pedido recusado',
+  'sem-modelo': 'nenhum modelo',
+};
+
 /** Respostas padrão para os problemas conhecidos. São mostradas no Discord. */
 export const MENSAGEM_ERRO: Record<TipoErroProvedor, string> = {
   'chave-invalida':
-    'A chave de IA deste servidor foi recusada pelo provedor. Um administrador precisa configurar de novo com `/configurar ia chave` (ou remover com `/configurar ia remover`).',
-  cota: 'A cota da chave de IA acabou ou o limite de uso foi atingido. Tente mais tarde ou peça a um administrador para conferir o plano no provedor.',
+    'O provedor recusou a chave de IA deste servidor. Um administrador precisa cadastrar a chave de novo com `/configurar ia chave` ou apagar com `/configurar ia remover`.',
+  cota: 'A cota da chave de IA acabou ou o limite de uso foi atingido. Tente mais tarde, ou peça a um administrador para conferir o plano no provedor.',
   sobrecarregado:
-    'Os modelos de IA do provedor estão sobrecarregados agora (muita procura). Tente de novo em alguns minutos.',
+    'Os modelos de IA do provedor estão sobrecarregados agora. Tente de novo em alguns minutos.',
   'tempo-esgotado':
     'O provedor de IA demorou demais para responder. Tente de novo daqui a pouco ou faça uma pergunta mais curta.',
   indisponivel: 'O serviço de IA não respondeu. Tente de novo em instantes.',
   'modelo-inexistente':
-    'O modelo escolhido não existe ou não está liberado para esta chave. Um administrador pode usar `/configurar ia modelo` sem `modelo` para o bot escolher sozinho.',
+    'O modelo escolhido não existe ou não está liberado para esta chave. Um administrador pode usar `/configurar ia modelo` com o campo modelo vazio para o bot voltar a escolher sozinho.',
   'grande-demais':
-    'A pergunta, junto com a ficha e a conversa, ficou grande demais para o modelo. Use `/oraculo esquecer` ou mande uma pergunta mais curta (ou uma imagem menor).',
-  recusado: 'O modelo se recusou a responder essa pergunta.',
-  invalido: 'O provedor de IA recusou o pedido (modelo, endpoint ou deployment inválido?).',
+    'A pergunta, somada à ficha e à conversa, ficou grande demais para o modelo. Use `/oraculo esquecer` ou mande uma pergunta mais curta, ou uma imagem menor.',
+  recusado: 'O modelo se recusou a responder essa pergunta. Tente perguntar de outro jeito.',
+  invalido:
+    'O provedor de IA recusou o pedido. Confira o modelo, o endpoint ou o deployment em `/configurar ia ver`.',
   'sem-modelo':
-    'Nenhum modelo de IA conseguiu responder agora. Tente de novo em alguns minutos; se continuar, um administrador pode conferir as chaves com `/configurar ia ver`.',
+    'Nenhum modelo de IA conseguiu responder agora. Tente de novo em alguns minutos. Se continuar, um administrador pode conferir as chaves com `/configurar ia ver`.',
 };
 
 const GRANDE_DEMAIS =

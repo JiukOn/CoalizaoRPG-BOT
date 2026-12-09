@@ -174,9 +174,9 @@ describe('criação de ficha', () => {
     );
     expect(r.ok).toBe(false);
     if (r.ok) return;
-    expect(r.erros.join('\n')).toMatch(/Espécie/);
-    expect(r.erros.join('\n')).toMatch(/Aura/);
-    expect(r.erros.join('\n')).toMatch(/Efeito/);
+    expect(r.erros.join('\n')).toMatch(/espécie/);
+    expect(r.erros.join('\n')).toMatch(/aura/);
+    expect(r.erros.join('\n')).toMatch(/efeito/);
     expect(r.erros.join('\n')).toMatch(/VIT/);
     expect(r.erros.join('\n')).toMatch(/exatamente 25/);
   });

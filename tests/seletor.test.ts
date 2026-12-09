@@ -128,7 +128,7 @@ describe('erros conhecidos', () => {
       { modelo: 'b', tipo: 'invalido' },
     ]);
     expect(e.tipo).toBe('sem-modelo');
-    expect(e.message).toContain('a: indisponivel');
+    expect(e.message).toContain('A (fora do ar)');
   });
 });
 

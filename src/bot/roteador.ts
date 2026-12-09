@@ -19,7 +19,10 @@ export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
     // Só servidores (o bot não responde em DM) e com o servidor em cache.
     if (!interacao.inCachedGuild()) {
       if (interacao.isRepliable()) {
-        await interacao.reply({ content: 'Use os comandos dentro de um servidor.', ...EFEMERO });
+        await interacao.reply({
+          content: 'Os comandos só funcionam dentro de um servidor.',
+          ...EFEMERO,
+        });
       }
       return;
     }
@@ -42,7 +45,7 @@ export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
     const espera = limite.usar(interacao.user.id);
     if (espera > 0) {
       await interacao.reply({
-        content: `Calma! Tente de novo em ${Math.ceil(espera / 1000)} s.`,
+        content: `Muitos comandos seguidos. Espere ${Math.ceil(espera / 1000)} segundos e tente de novo.`,
         ...EFEMERO,
       });
       return;

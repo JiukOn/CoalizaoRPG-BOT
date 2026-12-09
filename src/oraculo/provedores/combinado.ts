@@ -1,6 +1,8 @@
 import { resumirFalhas, type FalhaTentativa } from './seletor.ts';
 import {
   ErroProvedor,
+  NOME_FALHA,
+  NOME_PROVEDOR,
   erroDeRede,
   type NomeProvedor,
   type Pedido,
@@ -71,10 +73,13 @@ function resumirProvedores(falhas: readonly { erro: ErroProvedor; nome: NomeProv
   const [primeira] = falhas;
   if (falhas.length === 1 && primeira) return primeira.erro;
   const tipos = new Set(falhas.map((f) => f.erro.tipo));
-  const detalhe = falhas.map((f) => `${f.nome}: ${f.erro.tipo}`).join(', ');
+  const detalhe = `tentei ${falhas.map((f) => `${NOME_PROVEDOR[f.nome]} (${NOME_FALHA[f.erro.tipo]})`).join(', ')}`;
   const [unico] = tipos;
   if (tipos.size === 1 && unico) return new ErroProvedor(unico, undefined, detalhe);
-  const lista: FalhaTentativa[] = falhas.map((f) => ({ modelo: f.nome, tipo: f.erro.tipo }));
+  const lista: FalhaTentativa[] = falhas.map((f) => ({
+    modelo: NOME_PROVEDOR[f.nome],
+    tipo: f.erro.tipo,
+  }));
   return resumirFalhas(lista);
 }
 

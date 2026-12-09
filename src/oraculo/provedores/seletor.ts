@@ -2,6 +2,8 @@ import { ordenarModelos, versaoDe } from './ranking.ts';
 import {
   ErroProvedor,
   erroDeRede,
+  NOME_FALHA,
+  nomeModelo,
   MODELOS_RESERVA,
   TENTAR_OUTRO_MODELO,
   type ModeloListado,
@@ -100,7 +102,7 @@ export interface FalhaTentativa {
 export function resumirFalhas(falhas: readonly FalhaTentativa[]): ErroProvedor {
   const tipos = new Set(falhas.map((f) => f.tipo));
   const detalhe = falhas.length
-    ? `tentei ${falhas.map((f) => `${f.modelo}: ${f.tipo}`).join(', ')}`
+    ? `tentei ${falhas.map((f) => `${nomeModelo(f.modelo)} (${NOME_FALHA[f.tipo]})`).join(', ')}`
     : undefined;
   const so = (t: TipoErroProvedor) => tipos.size === 1 && tipos.has(t);
   let tipo: TipoErroProvedor = 'sem-modelo';
@@ -187,7 +189,7 @@ export class ProvedorAutomatico implements Provedor {
         'sem-modelo',
         undefined,
         this.nome === 'azure'
-          ? 'não achei deployments; informe o nome do deployment em `modelo`'
+          ? 'não achei deployments, informe o nome do deployment no campo modelo'
           : 'a chave não tem modelos de texto disponíveis',
       );
     }
@@ -242,7 +244,7 @@ export class ProvedorAutomatico implements Provedor {
         'sem-modelo',
         undefined,
         this.nome === 'azure'
-          ? 'não consegui listar os deployments; informe o nome do deployment em `modelo`'
+          ? 'não consegui listar os deployments, informe o nome do deployment no campo modelo'
           : 'a chave não tem modelos de texto disponíveis',
       );
     }

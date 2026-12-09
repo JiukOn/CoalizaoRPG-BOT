@@ -35,7 +35,8 @@ export function mensagemDeErro(erro: unknown): MensagemErro {
     return { texto: erro.message, inesperado: erro.tipo === 'invalido' };
   }
   return {
-    texto: 'Algo deu errado do meu lado. Tente de novo; se continuar, avise o mestre.',
+    texto:
+      'Algo deu errado aqui do lado do bot. Tente de novo, e se continuar acontecendo, avise o mestre.',
     inesperado: true,
   };
 }

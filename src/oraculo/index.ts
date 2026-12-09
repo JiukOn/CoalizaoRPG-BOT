@@ -217,7 +217,9 @@ export class Oraculo {
   /** Define o provedor tentado primeiro; null = ordem automática. Exige chave do provedor. */
   definirPreferido(guildId: string, provedor: NomeProvedor | null): void {
     if (provedor && !this.credenciais(guildId).some((c) => c.provedor === provedor)) {
-      throw new ErroOraculo('Cadastre a chave desse provedor antes de escolhê-lo como preferido.');
+      throw new ErroOraculo(
+        'Cadastre a chave desse provedor primeiro. Só um provedor com chave pode ser o preferido.',
+      );
     }
     this.dados.servidores.alterar(guildId, { provedorIa: provedor, modeloIa: null });
   }
@@ -289,7 +291,7 @@ export class Oraculo {
     if (ultima !== undefined && agora - ultima < this.limites.esperaMs) {
       const s = Math.ceil((this.limites.esperaMs - (agora - ultima)) / 1000);
       throw new ErroOraculo(
-        `O Oráculo ainda medita sobre sua última pergunta. Tente de novo em ${s}s.`,
+        `O Oráculo ainda medita sobre sua última pergunta. Tente de novo em ${s} segundos.`,
       );
     }
     const chaveDia = `${guildId}|${new Date(agora).toISOString().slice(0, 10)}`;
@@ -305,7 +307,7 @@ export class Oraculo {
     const provedor = this.provedorDo(p.guildId);
     if (!provedor) {
       throw new ErroOraculo(
-        'O Oráculo ainda não foi despertado neste servidor. Um administrador precisa usar `/configurar ia chave`.',
+        'O Oráculo ainda não foi despertado neste servidor. Um administrador precisa cadastrar uma chave de IA com `/configurar ia chave`.',
       );
     }
     const chaveDia = this.verificarLimites(p.guildId, p.usuarioId);

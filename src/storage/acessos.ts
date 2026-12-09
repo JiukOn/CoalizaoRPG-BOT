@@ -6,11 +6,11 @@ import type { Banco } from './banco.ts';
 const ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const TAMANHO = 12;
 
-/** Código aleatório no formato XXXX-XXXX-XXXX (~59 bits). */
+/** Código aleatório em três grupos de quatro, como "ABCD EFGH JKLM" (~59 bits). */
 export function gerarCodigo(): string {
   let s = '';
   for (let i = 0; i < TAMANHO; i++) s += ALFABETO.charAt(randomInt(ALFABETO.length));
-  return s.replace(/(.{4})(?=.)/g, '$1-');
+  return s.replace(/(.{4})(?=.)/g, '$1 ');
 }
 
 /** Aceita o código com ou sem hífens, espaços ou minúsculas. */

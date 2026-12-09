@@ -115,7 +115,7 @@ export class Vinculos {
   solicitar(guildId: string, usuarioId: string, aba: string): Vinculo {
     if (this.outros(guildId, usuarioId, aba).length >= MAX_CONTAS_POR_FICHA) {
       throw new ErroVinculo(
-        `O personagem "${aba}" já está ligado a ${MAX_CONTAS_POR_FICHA} contas. Peça ao mestre o código de acesso.`,
+        `O personagem "${aba}" já está ligado a ${MAX_CONTAS_POR_FICHA} contas. Peça ao mestre o código de acesso da ficha.`,
       );
     }
     const existente = this.buscar(guildId, usuarioId, aba);
@@ -205,7 +205,7 @@ export class Vinculos {
   definirAtivo(guildId: string, usuarioId: string, aba: string): Vinculo {
     const v = this.buscar(guildId, usuarioId, aba);
     if (v?.status !== 'aprovado') {
-      throw new ErroVinculo(`Você não tem o personagem "${aba}" vinculado.`);
+      throw new ErroVinculo(`O personagem "${aba}" não está ligado à sua conta.`);
     }
     transacao(this.db, () => {
       this.db

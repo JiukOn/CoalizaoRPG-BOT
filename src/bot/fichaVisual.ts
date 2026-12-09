@@ -52,11 +52,11 @@ export function botoesFicha(aba: string, atual: Pagina): ActionRowBuilder<Button
   return [new ActionRowBuilder<ButtonBuilder>().addComponents(botoes)];
 }
 
-const ou = (v: string | number | null | undefined, padrao = '—') =>
+const ou = (v: string | number | null | undefined, padrao = 'Não informado') =>
   v === null || v === undefined || v === '' ? padrao : seguro(String(v));
 
 function campo(e: EmbedBuilder, nome: string, valor: string, inline = true): void {
-  e.addFields({ name: nome, value: cortar(valor || '—', LIMITE.campo), inline });
+  e.addFields({ name: nome, value: cortar(valor || 'Não informado', LIMITE.campo), inline });
 }
 
 function resumo(e: EmbedBuilder, f: Ficha): void {
@@ -82,10 +82,11 @@ function resumo(e: EmbedBuilder, f: Ficha): void {
 function atributos(e: EmbedBuilder, p: Personagem): void {
   const linhas = ATRIBUTOS.map((a) => {
     const v = p.atributos[a];
-    const ajuste = v.mais || v.menos ? ` (${sinal(v.mais - v.menos)})` : '';
-    return `\`${a}\` ${NOME_ATRIBUTO[a].padEnd(12)} **${v.final}**${ajuste} · bônus **${sinal(v.bonus)}**`;
+    const ajuste = v.mais || v.menos ? ` *(ajuste ${sinal(v.mais - v.menos)})*` : '';
+    return `**${NOME_ATRIBUTO[a]}** (${a}): ${v.final}${ajuste} · bônus **${sinal(v.bonus)}**`;
   });
   e.setDescription(linhas.join('\n'));
+  e.setFooter({ text: 'O bônus é 1 a cada 5 pontos finais e é ele que entra nos testes.' });
 }
 
 function equipamento(e: EmbedBuilder, p: Personagem): void {
@@ -94,15 +95,15 @@ function equipamento(e: EmbedBuilder, p: Personagem): void {
     const nome = (NOME_SLOT as Partial<Record<string, string>>)[slot] ?? slot;
     const extra = [item.atributo, item.caracteristica].filter(Boolean).map((x) => seguro(x ?? ''));
     return [
-      `**${seguro(nome)}:** ${seguro(item.nome)}${extra.length ? ` — ${extra.join(' · ')}` : ''}`,
+      `**${seguro(nome)}:** ${seguro(item.nome)}${extra.length ? ` · ${extra.join(' · ')}` : ''}`,
     ];
   });
-  e.setDescription(linhas.length ? linhas.join('\n') : 'Nada equipado.');
+  e.setDescription(linhas.length ? linhas.join('\n') : 'Nenhum item equipado.');
 }
 
 function inventario(e: EmbedBuilder, p: Personagem): void {
   if (!p.inventario.length) {
-    e.setDescription('Inventário vazio.');
+    e.setDescription('O inventário está vazio.');
     return;
   }
   const linhas = p.inventario.map(
@@ -113,31 +114,32 @@ function inventario(e: EmbedBuilder, p: Personagem): void {
   blocos.slice(1, 6).forEach((b) => {
     campo(e, '​', b, false);
   });
-  e.setFooter({ text: `${p.inventario.length} itens` });
+  const n = p.inventario.length;
+  e.setFooter({ text: n === 1 ? '1 item no inventário' : `${n} itens no inventário` });
 }
 
 function habilidades(e: EmbedBuilder, p: Personagem, catalogo: Catalogo): void {
   const descrever = (nome: string) => {
     const achadas = catalogo.habilidades.exatos(nome);
     const tipo = achadas.length
-      ? ` _(${[...new Set(achadas.map((h) => h.tipo.toLowerCase()))].join('/')})_`
+      ? ` *(${[...new Set(achadas.map((h) => h.tipo.toLowerCase()))].join(' ou ')})*`
       : '';
     return `• ${seguro(nome)}${tipo}`;
   };
   if (p.legado) campo(e, 'Legado', descrever(p.legado), false);
   const blocos = paginarLinhas(p.habilidades.map(descrever));
-  if (blocos.length === 0 && !p.legado) e.setDescription('Nenhuma habilidade.');
+  if (blocos.length === 0 && !p.legado) e.setDescription('Nenhuma habilidade registrada.');
   blocos.slice(0, 5).forEach((b, n) => {
     campo(e, n === 0 ? 'Habilidades' : '​', b, false);
   });
-  e.setFooter({ text: 'Use /habilidade para ver a descrição.' });
+  e.setFooter({ text: 'Para ler o que uma habilidade faz, use /habilidade.' });
 }
 
 /** Monta a página pedida da ficha. */
 export function paginaFicha(f: Ficha, pagina: Pagina, catalogo: Catalogo): EmbedBuilder {
   const titulo = f.apelido ? `${f.nome ?? f.aba} "${f.apelido}"` : (f.nome ?? f.aba);
   const e = embed(`${titulo} · ${ROTULO_PAGINA[pagina]}`, COR.principal);
-  if (f.fraseDeEfeito && pagina === 'resumo') e.setDescription(`_“${seguro(f.fraseDeEfeito)}”_`);
+  if (f.fraseDeEfeito && pagina === 'resumo') e.setDescription(`*“${seguro(f.fraseDeEfeito)}”*`);
   switch (pagina) {
     case 'resumo':
       resumo(e, f);
@@ -155,6 +157,6 @@ export function paginaFicha(f: Ficha, pagina: Pagina, catalogo: Catalogo): Embed
       habilidades(e, f, catalogo);
       break;
   }
-  if (!e.data.footer) e.setFooter({ text: `Aba: ${f.aba}` });
+  if (!e.data.footer) e.setFooter({ text: `Aba na planilha: ${f.aba}` });
   return e;
 }

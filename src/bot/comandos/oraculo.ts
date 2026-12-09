@@ -1,6 +1,6 @@
 import { InteractionContextType, SlashCommandBuilder, type Attachment } from 'discord.js';
 import type { Ficha } from '../../core/ficha.ts';
-import type { Imagem } from '../../oraculo/provedores/tipos.ts';
+import { nomeModelo, type Imagem } from '../../oraculo/provedores/tipos.ts';
 import { adiar, exigirJogador, responder, type Comando, personagemEmUso } from '../comando.ts';
 import type { Acesso } from '../../oraculo/conhecimento.ts';
 import { ErroUsuario } from '../erros.ts';
@@ -19,15 +19,15 @@ export async function baixarImagem(
 ): Promise<Imagem> {
   const tipo = (anexo.contentType ?? '').split(';')[0]?.trim() ?? '';
   if (!TIPOS_IMAGEM.has(tipo)) throw new ErroUsuario('Anexe uma imagem PNG, JPG, WEBP ou GIF.');
-  if (anexo.size > MAX_IMAGEM) throw new ErroUsuario('A imagem passa de 4 MB.');
+  if (anexo.size > MAX_IMAGEM) throw new ErroUsuario('A imagem passa de 4 MB. Envie uma menor.');
   const url = new URL(anexo.url);
   if (url.protocol !== 'https:' || !HOSTS_DISCORD.has(url.hostname)) {
-    throw new ErroUsuario('Não consegui ler esse anexo.');
+    throw new ErroUsuario('Não consegui ler esse anexo. Envie a imagem de novo.');
   }
   const res = await buscar(url, { signal: AbortSignal.timeout(15_000) });
-  if (!res.ok) throw new ErroUsuario('Não consegui baixar a imagem.');
+  if (!res.ok) throw new ErroUsuario('Não consegui baixar a imagem. Tente de novo.');
   const bytes = Buffer.from(await res.arrayBuffer());
-  if (bytes.length > MAX_IMAGEM) throw new ErroUsuario('A imagem passa de 4 MB.');
+  if (bytes.length > MAX_IMAGEM) throw new ErroUsuario('A imagem passa de 4 MB. Envie uma menor.');
   return { tipo, base64: bytes.toString('base64') };
 }
 
@@ -43,25 +43,31 @@ export function acessoOraculo(papel: Papel, assumido: boolean, servidorPrincipal
 export const oraculoCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('oraculo')
-    .setDescription('Consulta o Oráculo do Planejamento')
+    .setDescription('Consulta o Oráculo do Planejamento sobre regras, mundo e personagens')
     .setContexts(InteractionContextType.Guild)
     .addSubcommand((sc) =>
       sc
         .setName('perguntar')
-        .setDescription('Faz uma pergunta sobre regras, mundo ou seu personagem')
+        .setDescription('Faz uma pergunta ao Oráculo sobre regras, o mundo ou seu personagem')
         .addStringOption((o) =>
-          o.setName('pergunta').setDescription('Sua pergunta').setRequired(true).setMaxLength(1000),
+          o
+            .setName('pergunta')
+            .setDescription('O que você quer saber')
+            .setRequired(true)
+            .setMaxLength(1000),
         )
         .addBooleanOption((o) =>
           o
-            .setName('usar_ficha')
-            .setDescription('Envia a ficha do seu personagem ativo junto (padrão: sim)'),
+            .setName('ficha')
+            .setDescription('Envia junto a ficha do seu personagem ativo (padrão: sim)'),
         )
         .addAttachmentOption((o) =>
-          o.setName('imagem').setDescription('Imagem para o Oráculo analisar'),
+          o
+            .setName('imagem')
+            .setDescription('Imagem para o Oráculo analisar (PNG, JPG, WEBP ou GIF de até 4 MB)'),
         )
         .addBooleanOption((o) =>
-          o.setName('privado').setDescription('Só você vê a resposta (padrão: não)'),
+          o.setName('privado').setDescription('Mostra a resposta só para você (padrão: não)'),
         ),
     )
     .addSubcommand((sc) =>
@@ -73,7 +79,10 @@ export const oraculoCmd: Comando = {
     const papel = exigirJogador(i, s);
     if (i.options.getSubcommand() === 'esquecer') {
       s.dados.memoria.esquecer(i.guildId, i.user.id);
-      await responder(i, { privado: true, content: '🔮 O Oráculo esqueceu sua conversa.' });
+      await responder(i, {
+        privado: true,
+        content: '🔮 O Oráculo esqueceu sua conversa. A próxima pergunta começa do zero.',
+      });
       return;
     }
 
@@ -83,7 +92,7 @@ export const oraculoCmd: Comando = {
     }
     if (!s.oraculo.disponivel || !s.oraculo.provedorDo(i.guildId)) {
       throw new ErroUsuario(
-        'O Oráculo ainda não foi despertado neste servidor. Um administrador precisa usar `/configurar ia chave`.',
+        'O Oráculo ainda não foi despertado neste servidor. Um administrador precisa cadastrar uma chave de IA com `/configurar ia chave`.',
       );
     }
 
@@ -94,7 +103,7 @@ export const oraculoCmd: Comando = {
     // Com um personagem assumido, o mestre pergunta como o jogador perguntaria.
     const emUso = personagemEmUso(i, s);
     let ficha: Ficha | undefined;
-    if (emUso && (i.options.getBoolean('usar_ficha') ?? true)) {
+    if (emUso && (i.options.getBoolean('ficha') ?? true)) {
       ficha = await s.fichas(i.guildId).buscarFicha(emUso.aba);
     }
     const imagem = anexo ? await baixarImagem(anexo) : undefined;
@@ -112,7 +121,7 @@ export const oraculoCmd: Comando = {
       .setDescription(cortar(r.texto, LIMITE.descricao))
       .addFields({ name: 'Pergunta', value: cortar(pergunta, LIMITE.campo) })
       .setFooter({
-        text: `${ficha ? `Ficha: ${ficha.nome ?? ficha.aba} · ` : ''}${r.cortada ? 'resposta cortada · ' : ''}${r.modelo} · A palavra final é do mestre`,
+        text: `${ficha ? `Ficha de ${ficha.nome ?? ficha.aba} · ` : ''}${r.cortada ? 'Resposta cortada por tamanho · ' : ''}${nomeModelo(r.modelo)} · A palavra final é sempre do mestre`,
       });
     await responder(i, { embeds: [e] });
   },

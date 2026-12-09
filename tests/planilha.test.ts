@@ -312,7 +312,7 @@ describe('RepositorioFichas', () => {
 
   it('recusa ficha inexistente', async () => {
     await expect(new RepositorioFichas(apiFalsa()).buscarFicha('Ninguém')).rejects.toThrow(
-      'Não há ficha',
+      'Não encontrei a ficha',
     );
   });
 });

@@ -30,7 +30,7 @@ export function embed(titulo: string, cor: number = COR.principal): EmbedBuilder
   return new EmbedBuilder().setTitle(cortar(titulo, LIMITE.titulo)).setColor(cor);
 }
 
-/** "🎲 [**14**, ~~6~~]" — mostra o dado usado e o descartado na vantagem/desvantagem. */
+/** "[**14**, ~~6~~] (vantagem)": mostra o dado usado e o descartado na vantagem ou desvantagem. */
 export function dadosD20(r: RolagemD20): string {
   if (r.dados.length === 1) return `**${r.natural}**`;
   let usado = false;
@@ -45,7 +45,7 @@ export function dadosD20(r: RolagemD20): string {
 }
 
 export function linhaFaixa(f: FaixaD20): string {
-  return `**${f.nome}** — ${f.descricao}`;
+  return `**${f.nome}.** ${f.descricao}`;
 }
 
 /** Junta linhas em blocos que cabem em campos de embed. */

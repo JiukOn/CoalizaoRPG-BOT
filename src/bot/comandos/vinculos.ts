@@ -32,6 +32,7 @@ import type { Servicos } from '../servicos.ts';
 // ---------------------------------------------------------------------------
 
 const PREFIXO = 'personagem';
+const NAO_ACHEI = 'Não encontrei essa ficha na planilha. Confira o nome nas sugestões do campo.';
 const CAMPO_PERSONAGEM = 'personagem';
 const CAMPO_CODIGO = 'codigo';
 const CAMPO_NOVA = 'nova';
@@ -41,7 +42,7 @@ const CAMPO_CONFIRMAR = 'confirmar';
 const TROCANDO_SENHA = new Map<string, { aba: string; ate: number }>();
 const TEMPO_FORMULARIO_MS = 15 * 60_000;
 
-const REGRAS_SENHA = `${SENHA_MIN} a ${SENHA_MAX} caracteres, com letra, número e caractere especial`;
+const REGRAS_SENHA = `De ${SENHA_MIN} a ${SENHA_MAX} caracteres, com letra, número e símbolo`;
 
 function camposSenha(): ActionRowBuilder<TextInputBuilder>[] {
   const campo = (id: string, rotulo: string) =>
@@ -68,7 +69,7 @@ function formularioSenhaJogador(aba: string): ModalBuilder {
 function formularioSenhaMestre(): ModalBuilder {
   return new ModalBuilder()
     .setCustomId(`vinculo${SEP}senha`)
-    .setTitle('Definir senha de um personagem')
+    .setTitle('Senha para um personagem')
     .addComponents(
       new ActionRowBuilder<TextInputBuilder>().addComponents(
         new TextInputBuilder()
@@ -86,7 +87,9 @@ function formularioSenhaMestre(): ModalBuilder {
 async function gravarSenha(i: Formulario, s: Servicos, aba: string, por: 'jogador' | 'mestre') {
   const nova = i.fields.getTextInputValue(CAMPO_NOVA);
   if (nova !== i.fields.getTextInputValue(CAMPO_CONFIRMAR)) {
-    throw new ErroUsuario('As duas senhas não são iguais. Tente de novo.');
+    throw new ErroUsuario(
+      'As duas senhas digitadas são diferentes. Abra o formulário e tente de novo.',
+    );
   }
   s.dados.acessos.definirSenha(i.guildId, aba, nova, i.user.id);
   s.dados.auditoria.registrar({
@@ -104,14 +107,14 @@ async function gravarSenha(i: Formulario, s: Servicos, aba: string, por: 'jogado
     await i.client.users
       .send(
         u,
-        `A senha do personagem **${seguro(aba)}** no servidor **${seguro(i.guild.name)}** foi trocada por <@${i.user.id}>. Você continua ligado(a) à ficha. Se a troca não foi combinada, avise o mestre.`,
+        `A senha de **${seguro(aba)}** no servidor **${seguro(i.guild.name)}** foi trocada por <@${i.user.id}>. Sua conta continua ligada ao personagem. Se você não combinou essa troca, avise o mestre.`,
       )
       .catch(() => undefined);
   }
   await responder(i, {
     embeds: [
       embed('🔑 Senha trocada', COR.sucesso).setDescription(
-        `A nova senha de **${seguro(aba)}** já vale para \`/personagem entrar\`. A senha ou código anterior deixou de funcionar; quem já estava ligado continua ligado.${outros.length ? `\nAvisei ${outros.map((u) => `<@${u}>`).join(' e ')}.` : ''}`,
+        `A partir de agora, **${seguro(aba)}** entra com a nova senha em \`/personagem entrar\`. O código ou a senha anterior não funciona mais, e quem já estava ligado à ficha continua ligado.${outros.length ? `\nAvisei ${outros.map((u) => `<@${u}>`).join(' e ')} por mensagem privada.` : ''}`,
       ),
     ],
   });
@@ -138,7 +141,7 @@ function formularioEntrar(): ModalBuilder {
         new TextInputBuilder()
           .setCustomId(CAMPO_CODIGO)
           .setLabel('Código de acesso ou senha')
-          .setPlaceholder('Código do mestre (XXXX-XXXX-XXXX) ou sua senha')
+          .setPlaceholder('O código que o mestre passou ou a sua senha')
           .setStyle(TextInputStyle.Short)
           .setMinLength(SENHA_MIN)
           .setMaxLength(SENHA_MAX)
@@ -165,7 +168,7 @@ async function concluirEntrada(
       const nome = i.guild.members.cache.get(id)?.displayName ?? `conta ${n + 1}`;
       return new ButtonBuilder()
         .setCustomId(`${PREFIXO}${SEP}substituir${SEP}${id}`)
-        .setLabel(`Substituir ${nome}`.slice(0, 80))
+        .setLabel(`Tirar ${nome}`.slice(0, 80))
         .setStyle(ButtonStyle.Danger);
     });
     botoes.push(
@@ -176,8 +179,8 @@ async function concluirEntrada(
     );
     await responder(i, {
       embeds: [
-        embed('Ficha cheia', COR.aviso).setDescription(
-          `O código está certo, mas **${seguro(aba)}** já está ligado a ${MAX_CONTAS_POR_FICHA} contas: ${erro.contas.map((c) => `<@${c}>`).join(' e ')}.\nEscolha qual conta sai para a sua entrar (ela será avisada). Isto vale por 5 minutos.`,
+        embed('👥 Ficha cheia', COR.aviso).setDescription(
+          `O código está certo, mas **${seguro(aba)}** já tem ${MAX_CONTAS_POR_FICHA} contas ligadas: ${erro.contas.map((c) => `<@${c}>`).join(' e ')}.\nEscolha qual delas sai para a sua entrar. A conta removida recebe um aviso. Você tem 5 minutos para decidir.`,
         ),
       ],
       components: [new ActionRowBuilder<ButtonBuilder>().addComponents(botoes)],
@@ -196,14 +199,14 @@ async function concluirEntrada(
     await i.client.users
       .send(
         r.substituido,
-        `Sua conta foi desligada do personagem **${seguro(aba)}** no servidor **${seguro(i.guild.name)}**, porque outra conta entrou com o código da ficha. Se não foi você, avise o mestre.`,
+        `Sua conta foi desligada de **${seguro(aba)}** no servidor **${seguro(i.guild.name)}** porque outra conta entrou com o código da ficha. Se isso não foi combinado, avise o mestre.`,
       )
       .catch(() => undefined);
   }
   await responder(i, {
     embeds: [
       embed('🔓 Você entrou', COR.sucesso).setDescription(
-        `Agora você joga com **${seguro(aba)}**. Seus testes, \`/ficha ver\` e o Oráculo usam esta ficha.${r.substituido ? `\n<@${r.substituido}> foi desligado(a) da ficha.` : ''}`,
+        `Agora você joga com **${seguro(aba)}**. Os testes, \`/ficha ver\`, \`/iniciativa entrar\` e o Oráculo passam a usar esta ficha.${r.substituido ? `\n<@${r.substituido}> saiu da ficha.` : ''}\n\nQuer entrar com uma senha sua da próxima vez? Use \`/personagem senha\`.`,
       ),
     ],
     components: [],
@@ -217,10 +220,10 @@ async function aoEnviarFormulario(i: Formulario, s: Servicos): Promise<void> {
     const pedido = TROCANDO_SENHA.get(chave);
     TROCANDO_SENHA.delete(chave);
     if (!pedido || pedido.ate < Date.now()) {
-      throw new ErroUsuario('O formulário expirou. Use `/personagem senha` de novo.');
+      throw new ErroUsuario('Esse formulário expirou. Use `/personagem senha` de novo.');
     }
     if (!s.dados.vinculos.ehDono(i.guildId, i.user.id, pedido.aba)) {
-      throw new ErroUsuario(`Você não está mais ligado a "${pedido.aba}".`);
+      throw new ErroUsuario(`Sua conta não está mais ligada a "${pedido.aba}".`);
     }
     await i.deferReply(EFEMERO);
     await gravarSenha(i, s, pedido.aba, 'jogador');
@@ -231,7 +234,7 @@ async function aoEnviarFormulario(i: Formulario, s: Servicos): Promise<void> {
   const espera = acessos.bloqueio(i.guildId, i.user.id);
   if (espera > 0) {
     throw new ErroUsuario(
-      `Muitas tentativas erradas. Tente de novo em ${Math.ceil(espera / 60_000)} min.`,
+      `Foram muitas tentativas erradas. Espere ${minutos(espera)} e tente de novo.`,
     );
   }
   const nome = i.fields.getTextInputValue(CAMPO_PERSONAGEM).trim();
@@ -239,7 +242,7 @@ async function aoEnviarFormulario(i: Formulario, s: Servicos): Promise<void> {
   const aba = nome ? await s.fichas(i.guildId).encontrarAba(nome) : null;
   if (aba && acessos.bloqueioDaFicha(i.guildId, aba) > 0) {
     throw new ErroUsuario(
-      `O login de **${seguro(aba)}** está travado por excesso de tentativas erradas. Tente mais tarde ou fale com o mestre.`,
+      `O acesso a **${seguro(aba)}** foi travado depois de muitas tentativas erradas. Tente mais tarde ou fale com o mestre.`,
     );
   }
   // Confere sempre (mesmo sem ficha) para a resposta não revelar quais fichas existem.
@@ -260,8 +263,8 @@ async function aoEnviarFormulario(i: Formulario, s: Servicos): Promise<void> {
     }
     throw new ErroUsuario(
       restam > 0
-        ? `Personagem ou código incorretos. Restam ${restam} tentativa(s) nos próximos 15 minutos.`
-        : 'Personagem ou código incorretos. Tentativas esgotadas: espere 15 minutos.',
+        ? `Personagem ou código incorretos. Você ainda tem ${restam === 1 ? '1 tentativa' : `${restam} tentativas`} nos próximos 15 minutos.`
+        : 'Personagem ou código incorretos. Suas tentativas acabaram; espere 15 minutos.',
     );
   }
   acessos.acertou(i.guildId, i.user.id);
@@ -276,14 +279,20 @@ async function aoClicar(i: Botao, s: Servicos): Promise<void> {
   await i.deferUpdate();
   if (acao === 'cancelar') {
     ESPERANDO_TROCA.delete(chave);
-    await responder(i, { content: 'Entrada cancelada.', embeds: [], components: [] });
+    await responder(i, { content: 'Entrada cancelada. Nada mudou.', embeds: [], components: [] });
     return;
   }
   if (!espera || espera.ate < Date.now() || !alvo) {
     ESPERANDO_TROCA.delete(chave);
-    throw new ErroUsuario('Este pedido expirou. Use `/personagem entrar` de novo.');
+    throw new ErroUsuario('Esse pedido expirou. Use `/personagem entrar` de novo.');
   }
   await concluirEntrada(i, s, espera.aba, alvo);
+}
+
+/** "1 minuto", "5 minutos". */
+function minutos(ms: number): string {
+  const n = Math.max(1, Math.ceil(ms / 60_000));
+  return n === 1 ? '1 minuto' : `${n} minutos`;
 }
 
 function limparEsperas(): void {
@@ -295,16 +304,16 @@ function limparEsperas(): void {
 export const personagemCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('personagem')
-    .setDescription('Seus personagens neste servidor')
+    .setDescription('Entra, troca e sai dos seus personagens neste servidor')
     .setContexts(InteractionContextType.Guild)
     .addSubcommand((sc) =>
       sc
         .setName('pedir')
-        .setDescription('Pede ao mestre para vincular uma ficha a você')
+        .setDescription('Pede ao mestre para ligar uma ficha à sua conta')
         .addStringOption((o) =>
           o
             .setName('personagem')
-            .setDescription('Aba da ficha')
+            .setDescription('Ficha que você quer usar')
             .setRequired(true)
             .setAutocomplete(true),
         ),
@@ -312,27 +321,31 @@ export const personagemCmd: Comando = {
     .addSubcommand((sc) =>
       sc
         .setName('trocar')
-        .setDescription('Escolhe qual dos seus personagens está ativo')
+        .setDescription('Escolhe com qual dos seus personagens você joga agora')
         .addStringOption((o) =>
           o
             .setName('personagem')
-            .setDescription('Personagem')
+            .setDescription('Personagem que passa a ser o ativo')
             .setRequired(true)
             .setAutocomplete(true),
         ),
     )
-    .addSubcommand((sc) => sc.setName('meus').setDescription('Lista seus personagens'))
     .addSubcommand((sc) =>
-      sc.setName('entrar').setDescription('Entra com um personagem usando o código da ficha'),
+      sc.setName('meus').setDescription('Mostra os personagens ligados à sua conta'),
+    )
+    .addSubcommand((sc) =>
+      sc
+        .setName('entrar')
+        .setDescription('Entra com um personagem usando o código ou a senha da ficha'),
     )
     .addSubcommand((sc) =>
       sc
         .setName('senha')
-        .setDescription('Troca a senha de um personagem seu')
+        .setDescription('Cria uma senha sua para entrar com um personagem')
         .addStringOption((o) =>
           o
             .setName('personagem')
-            .setDescription('Personagem (padrão: o ativo)')
+            .setDescription('Personagem (se vazio, o ativo)')
             .setAutocomplete(true),
         ),
     )
@@ -343,7 +356,7 @@ export const personagemCmd: Comando = {
         .addStringOption((o) =>
           o
             .setName('personagem')
-            .setDescription('Personagem (padrão: o ativo)')
+            .setDescription('Personagem (se vazio, o ativo)')
             .setAutocomplete(true),
         ),
     )
@@ -373,7 +386,7 @@ export const personagemCmd: Comando = {
         : v.ativo(i.guildId, i.user.id)?.aba;
       if (!aba) {
         throw new ErroUsuario(
-          'Você só pode trocar a senha de um personagem com que já entrou (`/personagem meus`).',
+          'Você só pode criar senha para um personagem com que já entrou. Veja os seus com `/personagem meus`.',
         );
       }
       TROCANDO_SENHA.set(`${i.guildId}|${i.user.id}`, {
@@ -388,7 +401,7 @@ export const personagemCmd: Comando = {
       const informado = i.options.getString('personagem');
       const aba = informado ?? v.ativo(i.guildId, i.user.id)?.aba;
       if (!aba || !v.remover(i.guildId, i.user.id, aba)) {
-        throw new ErroUsuario('Você não está ligado a esse personagem.');
+        throw new ErroUsuario('Sua conta não está ligada a esse personagem.');
       }
       s.dados.auditoria.registrar({
         guildId: i.guildId,
@@ -400,8 +413,8 @@ export const personagemCmd: Comando = {
       await responder(i, {
         privado: true,
         embeds: [
-          embed('Você saiu', COR.neutro).setDescription(
-            `Sua conta não está mais ligada a **${seguro(aba)}**.${ativo ? ` Personagem ativo agora: **${seguro(ativo.aba)}**.` : ''}`,
+          embed('👋 Você saiu', COR.neutro).setDescription(
+            `Sua conta não está mais ligada a **${seguro(aba)}**.${ativo ? ` Agora você joga com **${seguro(ativo.aba)}**.` : ' Para jogar de novo, use `/personagem entrar`.'}`,
           ),
         ],
       });
@@ -412,18 +425,16 @@ export const personagemCmd: Comando = {
       const meus = v.personagens(i.guildId, i.user.id);
       const pendentes = v.pendentes(i.guildId).filter((p) => p.usuarioId === i.user.id);
       const linhas = [
-        ...meus.map((p) => `${p.ativo ? '⭐' : '•'} ${seguro(p.aba)}`),
-        ...pendentes.map((p) => `⏳ ${seguro(p.aba)} _(aguardando o mestre)_`),
+        ...meus.map((p) => (p.ativo ? `⭐ **${seguro(p.aba)}** *(ativo)*` : `• ${seguro(p.aba)}`)),
+        ...pendentes.map((p) => `⏳ ${seguro(p.aba)} *(esperando o mestre aprovar)*`),
       ];
-      await responder(i, {
-        privado: true,
-        embeds: [
-          embed('Seus personagens').setDescription(
-            linhas.join('\n') ||
-              'Nenhum ainda. Use `/personagem entrar` com o código do mestre, `/personagem pedir` ou `/ficha criar`.',
-          ),
-        ],
-      });
+      const e = embed('🎭 Seus personagens').setDescription(
+        linhas.join('\n') ||
+          'Você ainda não tem personagem neste servidor.\n\n• Recebeu um código do mestre? Use `/personagem entrar`.\n• Quer uma ficha que já existe? Use `/personagem pedir`.\n• Quer começar do zero? Use `/ficha criar`.',
+      );
+      if (meus.length > 1)
+        e.setFooter({ text: 'Para trocar o personagem ativo, use /personagem trocar.' });
+      await responder(i, { privado: true, embeds: [e] });
       return;
     }
 
@@ -443,13 +454,15 @@ export const personagemCmd: Comando = {
     // pedir
     await adiar(i, true);
     const aba = await s.fichas(i.guildId).encontrarAba(i.options.getString('personagem', true));
-    if (!aba) throw new ErroUsuario('Essa ficha não existe na planilha.');
+    if (!aba) throw new ErroUsuario(NAO_ACHEI);
     const r = v.solicitar(i.guildId, i.user.id, aba);
     const texto =
       r.status === 'aprovado'
-        ? `**${seguro(aba)}** já é seu.`
-        : `Pedido enviado. Um mestre precisa aprovar com \`/vinculo aprovar\`.`;
-    await responder(i, { embeds: [embed('Vínculo', COR.principal).setDescription(texto)] });
+        ? `**${seguro(aba)}** já está ligado à sua conta.`
+        : `Pedido enviado para **${seguro(aba)}**. O mestre aprova com \`/vinculo aprovar\`, e até lá o pedido aparece em \`/personagem meus\`.`;
+    await responder(i, {
+      embeds: [embed('📨 Pedido de personagem', COR.principal).setDescription(texto)],
+    });
   },
 
   async autocompletar(i, s) {
@@ -476,17 +489,19 @@ export const personagemCmd: Comando = {
 export const vinculoCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('vinculo')
-    .setDescription('(Mestre) Liga jogadores a fichas')
+    .setDescription('Só o mestre: liga jogadores a fichas e cuida dos códigos de acesso')
     .setContexts(InteractionContextType.Guild)
     .addSubcommand((sc) =>
       sc
         .setName('aprovar')
-        .setDescription('Vincula uma ficha a um jogador (aprova o pedido, se houver)')
-        .addUserOption((o) => o.setName('jogador').setDescription('Jogador').setRequired(true))
+        .setDescription('Liga uma ficha a um jogador e aprova o pedido, se houver')
+        .addUserOption((o) =>
+          o.setName('jogador').setDescription('Quem vai jogar com a ficha').setRequired(true),
+        )
         .addStringOption((o) =>
           o
             .setName('personagem')
-            .setDescription('Aba da ficha')
+            .setDescription('Ficha a ligar')
             .setRequired(true)
             .setAutocomplete(true),
         ),
@@ -494,12 +509,14 @@ export const vinculoCmd: Comando = {
     .addSubcommand((sc) =>
       sc
         .setName('remover')
-        .setDescription('Desfaz um vínculo ou recusa um pedido')
-        .addUserOption((o) => o.setName('jogador').setDescription('Jogador').setRequired(true))
+        .setDescription('Desliga um jogador de uma ficha ou recusa um pedido')
+        .addUserOption((o) =>
+          o.setName('jogador').setDescription('Jogador a desligar').setRequired(true),
+        )
         .addStringOption((o) =>
           o
             .setName('personagem')
-            .setDescription('Aba da ficha')
+            .setDescription('Ficha da qual ele sai')
             .setRequired(true)
             .setAutocomplete(true),
         ),
@@ -507,23 +524,27 @@ export const vinculoCmd: Comando = {
     .addSubcommand((sc) =>
       sc
         .setName('codigo')
-        .setDescription('Gera (ou revoga) o código de acesso de uma ficha')
+        .setDescription('Gera um código de acesso para uma ficha, ou apaga o atual')
         .addStringOption((o) =>
           o
             .setName('personagem')
-            .setDescription('Aba da ficha')
+            .setDescription('Ficha do código')
             .setRequired(true)
             .setAutocomplete(true),
         )
         .addBooleanOption((o) =>
-          o.setName('revogar').setDescription('Apaga o código em vez de gerar um novo'),
+          o.setName('revogar').setDescription('Apaga o código atual sem gerar outro'),
         ),
     )
     .addSubcommand((sc) =>
-      sc.setName('senha').setDescription('Define uma senha escolhida para um personagem'),
+      sc.setName('senha').setDescription('Define uma senha para uma ficha, no lugar do código'),
     )
-    .addSubcommand((sc) => sc.setName('pendentes').setDescription('Pedidos aguardando aprovação'))
-    .addSubcommand((sc) => sc.setName('lista').setDescription('Quem joga com qual personagem'))
+    .addSubcommand((sc) =>
+      sc.setName('pendentes').setDescription('Mostra os pedidos de personagem esperando aprovação'),
+    )
+    .addSubcommand((sc) =>
+      sc.setName('lista').setDescription('Mostra quem joga com cada personagem'),
+    )
     .toJSON(),
 
   formularios: {
@@ -533,7 +554,10 @@ export const vinculoCmd: Comando = {
       await i.deferReply(EFEMERO);
       const nome = i.fields.getTextInputValue(CAMPO_PERSONAGEM).trim();
       const aba = await s.fichas(i.guildId).encontrarAba(nome);
-      if (!aba) throw new ErroUsuario(`Não há ficha chamada "${nome}".`);
+      if (!aba)
+        throw new ErroUsuario(
+          `Não encontrei a ficha "${nome}". Confira como o nome aparece na planilha.`,
+        );
       await gravarSenha(i, s, aba, 'mestre');
     },
   },
@@ -545,18 +569,27 @@ export const vinculoCmd: Comando = {
 
     if (sub === 'pendentes' || sub === 'lista') {
       const itens = sub === 'pendentes' ? v.pendentes(i.guildId) : v.todos(i.guildId);
+      const pendentes = sub === 'pendentes';
       const linhas = itens.map(
-        (x) => `<@${x.usuarioId}> → **${seguro(x.aba)}**${x.ativo ? ' ⭐' : ''}`,
+        (x) => `<@${x.usuarioId}> → **${seguro(x.aba)}**${x.ativo && !pendentes ? ' ⭐' : ''}`,
       );
       const [primeiro, ...resto] = paginarLinhas(linhas, 4000);
+      const capa = embed(
+        pendentes ? '⏳ Pedidos esperando aprovação' : '🔗 Quem joga com quem',
+      ).setDescription(
+        primeiro ??
+          (pendentes ? 'Nenhum pedido esperando.' : 'Nenhum jogador ligado a fichas ainda.'),
+      );
+      if (primeiro) {
+        capa.setFooter({
+          text: pendentes
+            ? 'Para aprovar, use /vinculo aprovar. Para recusar, use /vinculo remover.'
+            : 'A estrela marca o personagem ativo de cada jogador.',
+        });
+      }
       await responder(i, {
         privado: true,
-        embeds: [
-          embed(sub === 'pendentes' ? '⏳ Pedidos pendentes' : '🔗 Vínculos').setDescription(
-            primeiro ?? 'Nada por aqui.',
-          ),
-          ...resto.slice(0, 4).map((b) => embed('…').setDescription(b)),
-        ],
+        embeds: [capa, ...resto.slice(0, 4).map((b) => embed('Continuação').setDescription(b))],
       });
       return;
     }
@@ -569,7 +602,7 @@ export const vinculoCmd: Comando = {
     if (sub === 'codigo') {
       await adiar(i, true);
       const aba = await s.fichas(i.guildId).encontrarAba(i.options.getString('personagem', true));
-      if (!aba) throw new ErroUsuario('Essa ficha não existe na planilha.');
+      if (!aba) throw new ErroUsuario(NAO_ACHEI);
       if (i.options.getBoolean('revogar')) {
         const havia = s.dados.acessos.revogar(i.guildId, aba);
         s.dados.auditoria.registrar({
@@ -580,10 +613,10 @@ export const vinculoCmd: Comando = {
         });
         await responder(i, {
           embeds: [
-            embed('🔒 Código revogado', COR.neutro).setDescription(
+            embed('🔒 Código apagado', COR.neutro).setDescription(
               havia
-                ? `Ninguém mais entra em **${seguro(aba)}** com código até você gerar outro. Quem já entrou continua ligado (use \`/vinculo remover\` para desligar).`
-                : `**${seguro(aba)}** não tinha código.`,
+                ? `Ninguém mais entra em **${seguro(aba)}** com código até você gerar outro. Quem já entrou continua ligado; para desligar alguém, use \`/vinculo remover\`.`
+                : `**${seguro(aba)}** não tinha código nem senha ativos.`,
             ),
           ],
         });
@@ -600,7 +633,7 @@ export const vinculoCmd: Comando = {
         embeds: [
           embed('🔑 Código de acesso', COR.principal)
             .setDescription(
-              `Passe para o jogador **em particular**. Ele usa \`/personagem entrar\` e preenche o nome do personagem e o código.\n\n• Até ${MAX_CONTAS_POR_FICHA} contas podem usar a mesma ficha.\n• Depois de entrar, o jogador pode trocar por uma senha dele com \`/personagem senha\`.\n• Gerar outro código invalida este (e qualquer senha); quem já entrou continua ligado.\n• O código não será mostrado de novo.`,
+              `Envie este código ao jogador **em particular**. Ele usa \`/personagem entrar\` e preenche o nome do personagem e o código.\n\n• Até ${MAX_CONTAS_POR_FICHA} contas podem usar a mesma ficha.\n• Depois de entrar, o jogador pode criar uma senha própria com \`/personagem senha\`.\n• Gerar outro código anula este e qualquer senha da ficha. Quem já entrou continua ligado.\n• Este código não será mostrado de novo.`,
             )
             .addFields(
               { name: 'Personagem', value: seguro(aba), inline: true },
@@ -612,10 +645,10 @@ export const vinculoCmd: Comando = {
     }
 
     const jogador = i.options.getUser('jogador', true);
-    if (jogador.bot) throw new ErroUsuario('Bots não jogam (ainda).');
+    if (jogador.bot) throw new ErroUsuario('Bots não podem jogar com fichas.');
     await adiar(i, true);
     const aba = await s.fichas(i.guildId).encontrarAba(i.options.getString('personagem', true));
-    if (!aba) throw new ErroUsuario('Essa ficha não existe na planilha.');
+    if (!aba) throw new ErroUsuario(NAO_ACHEI);
 
     if (sub === 'aprovar') {
       v.aprovar(i.guildId, jogador.id, aba, i.user.id);
@@ -628,7 +661,7 @@ export const vinculoCmd: Comando = {
       });
       await responder(i, {
         embeds: [
-          embed('🔗 Vínculo aprovado', COR.sucesso).setDescription(
+          embed('🔗 Jogador ligado à ficha', COR.sucesso).setDescription(
             `<@${jogador.id}> agora joga com **${seguro(aba)}**.`,
           ),
         ],
@@ -638,7 +671,8 @@ export const vinculoCmd: Comando = {
 
     // remover
     const removido = v.remover(i.guildId, jogador.id, aba);
-    if (!removido) throw new ErroUsuario('Esse jogador não tem vínculo nem pedido com essa ficha.');
+    if (!removido)
+      throw new ErroUsuario('Esse jogador não está ligado a essa ficha nem tem pedido para ela.');
     s.dados.auditoria.registrar({
       guildId: i.guildId,
       usuarioId: i.user.id,
@@ -648,7 +682,7 @@ export const vinculoCmd: Comando = {
     });
     await responder(i, {
       embeds: [
-        embed('Vínculo removido', COR.neutro).setDescription(
+        embed('✂️ Jogador desligado', COR.neutro).setDescription(
           `<@${jogador.id}> não está mais ligado a **${seguro(aba)}**.`,
         ),
       ],
@@ -663,28 +697,30 @@ export const vinculoCmd: Comando = {
 export const mestreCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('mestre')
-    .setDescription('(Mestre) Age temporariamente como um personagem')
+    .setDescription('Só o mestre: joga por um tempo como um dos personagens')
     .setContexts(InteractionContextType.Guild)
     .addSubcommand((sc) =>
       sc
         .setName('assumir')
-        .setDescription('Testes, ficha e Oráculo passam a usar este personagem')
+        .setDescription('Testes, ficha e Oráculo passam a usar a ficha deste personagem')
         .addStringOption((o) =>
           o
             .setName('personagem')
-            .setDescription('Aba da ficha')
+            .setDescription('Ficha a assumir')
             .setRequired(true)
             .setAutocomplete(true),
         )
         .addIntegerOption((o) =>
           o
             .setName('horas')
-            .setDescription('Por quanto tempo (padrão: 2 h)')
+            .setDescription('Por quantas horas (se vazio, 2)')
             .setMinValue(1)
             .setMaxValue(12),
         ),
     )
-    .addSubcommand((sc) => sc.setName('soltar').setDescription('Volta a agir como você mesmo'))
+    .addSubcommand((sc) =>
+      sc.setName('soltar').setDescription('Para de jogar como o personagem e volta a ser o mestre'),
+    )
     .toJSON(),
 
   async executar(i, s) {
@@ -703,13 +739,13 @@ export const mestreCmd: Comando = {
         privado: true,
         content: antes
           ? `Você soltou **${seguro(antes.aba)}** e voltou a agir como mestre.`
-          : 'Você não estava com nenhum personagem assumido.',
+          : 'Você não estava jogando como nenhum personagem.',
       });
       return;
     }
     await adiar(i, true);
     const aba = await s.fichas(i.guildId).encontrarAba(i.options.getString('personagem', true));
-    if (!aba) throw new ErroUsuario('Essa ficha não existe na planilha.');
+    if (!aba) throw new ErroUsuario(NAO_ACHEI);
     const horas = i.options.getInteger('horas') ?? 2;
     const r = s.dados.assumidos.assumir(i.guildId, i.user.id, aba, horas * 60 * 60_000);
     s.dados.auditoria.registrar({
@@ -721,8 +757,8 @@ export const mestreCmd: Comando = {
     });
     await responder(i, {
       embeds: [
-        embed('🎭 Personagem assumido', COR.principal).setDescription(
-          `Você está agindo como **${seguro(aba)}** até <t:${Math.floor(r.ate / 1000)}:t>.\n\`/teste\`, \`/investigar\`, \`/furtividade\`, \`/ficha ver\` e o Oráculo usam esta ficha, e o Oráculo responde como responderia ao jogador. Use \`/mestre soltar\` para voltar.`,
+        embed(`🎭 Jogando como ${seguro(aba)}`, COR.principal).setDescription(
+          `Até <t:${Math.floor(r.ate / 1000)}:t>, \`/teste\`, \`/investigar\`, \`/furtividade\`, \`/ficha ver\` e o Oráculo usam a ficha de **${seguro(aba)}**.\nO Oráculo responde como responderia ao jogador, sem o conteúdo secreto do mestre. Para voltar, use \`/mestre soltar\`.`,
         ),
       ],
     });
@@ -736,9 +772,14 @@ export const mestreCmd: Comando = {
 export const guildaCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('guilda')
-    .setDescription('Mostra a guilda: membros e inventário')
+    .setDescription('Mostra os membros e o inventário de uma guilda')
     .setContexts(InteractionContextType.Guild)
-    .addStringOption((o) => o.setName('nome').setDescription('Aba da guilda').setAutocomplete(true))
+    .addStringOption((o) =>
+      o
+        .setName('nome')
+        .setDescription('Guilda a mostrar (se vazio, a primeira da planilha)')
+        .setAutocomplete(true),
+    )
     .toJSON(),
 
   async executar(i, s) {
@@ -746,7 +787,7 @@ export const guildaCmd: Comando = {
     await adiar(i);
     const g = await s.fichas(i.guildId).buscarGuilda(i.options.getString('nome') ?? undefined);
     const membros = g.membros.map(
-      (m) => `• ${seguro(m.nome)}${m.cargo ? ` — _${seguro(m.cargo)}_` : ''}`,
+      (m) => `• ${seguro(m.nome)}${m.cargo ? ` *(${seguro(m.cargo)})*` : ''}`,
     );
     const itens = g.inventario.map(
       (x) => `• ${seguro(x.nome)}${x.quantidade > 1 ? ` ×${x.quantidade}` : ''}`,
@@ -766,7 +807,8 @@ export const guildaCmd: Comando = {
         inline: true,
       });
     }
-    if (!membros.length && !itens.length) e.setDescription('Nada encontrado nesta aba.');
+    if (!membros.length && !itens.length)
+      e.setDescription('Esta guilda ainda não tem membros nem itens na planilha.');
     await responder(i, { embeds: [e] });
   },
 

@@ -81,7 +81,7 @@ export function personagemAtivo(
   const p = personagemEmUso(i, s);
   if (!p) {
     throw new ErroUsuario(
-      'Você ainda não entrou com nenhum personagem. Use `/personagem entrar` com o código que o mestre te passou (ou `/personagem pedir`).',
+      'Você ainda não está jogando com nenhum personagem. Use `/personagem entrar` com o código que o mestre passou, ou peça uma ficha com `/personagem pedir`.',
     );
   }
   return p;
@@ -99,10 +99,10 @@ export async function resolverPersonagem(
 ): Promise<string> {
   if (informado === null) return personagemAtivo(i, s).aba;
   const aba = await s.fichas(i.guildId).encontrarAba(informado);
-  if (!aba) throw new ErroUsuario(`Não há ficha chamada "${informado}".`);
+  if (!aba) throw new ErroUsuario(`Não encontrei a ficha "${informado}" na planilha.`);
   if (soDono && papel(i, s) !== 'mestre') {
     if (!s.dados.vinculos.ehDono(i.guildId, i.user.id, aba)) {
-      throw new ErroUsuario(`O personagem "${aba}" não é seu.`);
+      throw new ErroUsuario(`A ficha "${aba}" não está ligada à sua conta.`);
     }
   }
   return aba;

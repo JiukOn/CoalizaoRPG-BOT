@@ -1,5 +1,5 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
-import { ATRIBUTOS, NOME_ATRIBUTO, type Atributo } from '../../core/atributos.ts';
+import { ATRIBUTOS, ehAtributo, NOME_ATRIBUTO, type Atributo } from '../../core/atributos.ts';
 import { MAXIMO_POR_ATRIBUTO, PONTOS_INICIAIS, validarCriacao } from '../../core/criacao.ts';
 import {
   CAMPOS_PRINCIPAL,
@@ -22,7 +22,7 @@ import {
 import { ErroUsuario } from '../erros.ts';
 import { botoesFicha, lerIdBotaoFicha, paginaFicha, PREFIXO_FICHA } from '../fichaVisual.ts';
 import type { Servicos } from '../servicos.ts';
-import { COR, embed, seguro } from '../visual.ts';
+import { COR, cortar, embed, LIMITE, seguro } from '../visual.ts';
 
 export const NOME_CAMPO: Record<CampoPrincipal, string> = {
   nome: 'Nome',
@@ -38,8 +38,8 @@ export const NOME_CAMPO: Record<CampoPrincipal, string> = {
   fraseDeEfeito: 'Frase de efeito',
   aura: 'Aura',
   guilda: 'Guilda',
-  historia1: 'História (linha 1)',
-  historia2: 'História (linha 2)',
+  historia1: 'História, primeira linha',
+  historia2: 'História, segunda linha',
   tendencias: 'Tendências',
   efeito: 'Efeito',
   observacao: 'Observação',
@@ -53,8 +53,8 @@ const CAMPOS_EDITAVEIS = (Object.keys(CAMPOS_PRINCIPAL) as CampoPrincipal[]).fil
 const NOME_COLUNA: Record<ColunaAtributoEditavel, string> = {
   multiplo: 'Múltiplo',
   base: 'Base',
-  mais: 'Valor +',
-  menos: 'Valor −',
+  mais: 'Valor a somar',
+  menos: 'Valor a subtrair',
 };
 
 /** Sugestões de personagem: todas as abas para o mestre; para jogadores, as próprias primeiro. */
@@ -98,7 +98,7 @@ function sugerirCatalogo(i: Autocompletar, s: Servicos): Promise<void> {
     aura: () => c.auras.sugerir(termo).map((x) => x.nome),
     efeito: () => c.efeitosIniciais.sugerir(termo).map((x) => x.nome),
   };
-  return responderOpcoes(i, nomes[foco.name]?.() ?? []);
+  return responderOpcoes(i, nomes[foco.name === 'espécie' ? 'especie' : foco.name]?.() ?? []);
 }
 
 async function ver(i: Interacao, s: Servicos): Promise<void> {
@@ -114,7 +114,9 @@ async function ver(i: Interacao, s: Servicos): Promise<void> {
 async function editar(i: Interacao, s: Servicos): Promise<void> {
   const p = exigirJogador(i, s);
   const campo = i.options.getString('campo', true) as CampoPrincipal;
-  if (!CAMPOS_EDITAVEIS.includes(campo)) throw new ErroUsuario('Campo inválido.');
+  if (!CAMPOS_EDITAVEIS.includes(campo)) {
+    throw new ErroUsuario('Esse campo não existe na ficha. Escolha um da lista.');
+  }
   await adiar(i, true);
   const aba = await resolverPersonagem(i, s, i.options.getString('personagem'), true);
   const repo = s.fichas(i.guildId);
@@ -132,13 +134,20 @@ async function editar(i: Interacao, s: Servicos): Promise<void> {
     alvo: aba,
     detalhes: { campo, de: antes ? valorAtual(antes, campo) : null, para: valor },
   });
-  await responder(i, {
-    embeds: [
-      embed('✏️ Ficha atualizada', COR.sucesso).setDescription(
-        `**${NOME_CAMPO[campo]}** de **${seguro(aba)}** agora é: ${seguro(String(valor))}`,
-      ),
-    ],
-  });
+  const anterior = antes ? comoTexto(valorAtual(antes, campo)) : '';
+  const e = embed('✏️ Ficha atualizada', COR.sucesso).setDescription(
+    `O campo **${NOME_CAMPO[campo]}** de **${seguro(aba)}** foi atualizado.`,
+  );
+  if (anterior !== '') {
+    e.addFields({ name: 'Antes', value: cortar(seguro(anterior), LIMITE.campo) });
+  }
+  e.addFields({ name: 'Agora', value: cortar(seguro(String(valor)), LIMITE.campo) });
+  await responder(i, { embeds: [e] });
+}
+
+/** Texto de um valor simples (texto, número, sim/não); qualquer outra coisa vira vazio. */
+function comoTexto(v: unknown): string {
+  return typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? String(v) : '';
 }
 
 function valorAtual(
@@ -164,7 +173,7 @@ async function atributo(i: Interacao, s: Servicos): Promise<void> {
   const coluna = i.options.getString('coluna', true) as ColunaAtributoEditavel;
   const valor = i.options.getInteger('valor', true);
   if (!ATRIBUTOS.includes(atr) || !COLUNAS_ATRIBUTO_EDITAVEIS.includes(coluna)) {
-    throw new ErroUsuario('Atributo ou coluna inválidos.');
+    throw new ErroUsuario('Esse atributo ou essa coluna não existe. Escolha um da lista.');
   }
   await s.fichas(i.guildId).editarAtributo(aba, atr, coluna, valor, 'mestre');
   s.dados.auditoria.registrar({
@@ -177,7 +186,7 @@ async function atributo(i: Interacao, s: Servicos): Promise<void> {
   await responder(i, {
     embeds: [
       embed('✏️ Atributo atualizado', COR.sucesso).setDescription(
-        `**${atr}** (${NOME_COLUNA[coluna]}) de **${seguro(aba)}** agora é **${valor}**.`,
+        `A coluna **${NOME_COLUNA[coluna]}** de **${NOME_ATRIBUTO[atr]}** (${atr}) em **${seguro(aba)}** agora vale **${valor}**.\nO valor final e o bônus são recalculados pela planilha.`,
       ),
     ],
   });
@@ -199,12 +208,12 @@ export function motivoCriacaoBloqueada(o: {
   criandoAgora: boolean;
   criadasNaJanela: number;
 }): string | null {
-  if (o.criandoAgora) return 'Sua ficha anterior ainda está sendo criada. Espere um instante.';
+  if (o.criandoAgora) return 'Sua ficha anterior ainda está sendo criada. Espere alguns segundos.';
   if (o.temPedidoPendente) {
-    return 'Você já tem um pedido de personagem aguardando o mestre. Espere a aprovação.';
+    return 'Você já tem um pedido de personagem esperando o mestre. Assim que ele responder, você pode criar outro.';
   }
   if (o.criadasNaJanela >= CRIACOES_POR_DIA) {
-    return `Você já criou ${CRIACOES_POR_DIA} fichas nas últimas 24 h. Tente amanhã ou peça ao mestre.`;
+    return `Você já criou ${CRIACOES_POR_DIA} fichas nas últimas 24 horas. Tente de novo amanhã ou fale com o mestre.`;
   }
   return null;
 }
@@ -234,12 +243,12 @@ async function criar(i: Interacao, s: Servicos): Promise<void> {
     {
       nome: i.options.getString('nome', true),
       idade: i.options.getInteger('idade', true),
-      especie: i.options.getString('especie', true),
+      especie: i.options.getString('espécie', true),
       classe: i.options.getString('classe', true),
       personalidade: i.options.getString('personalidade', true),
       aura: i.options.getString('aura', true),
       efeito: i.options.getString('efeito') ?? undefined,
-      historia: i.options.getString('historia', true),
+      historia: i.options.getString('história', true),
       atributos,
       aba: i.options.getString('aba') ?? undefined,
     },
@@ -249,8 +258,8 @@ async function criar(i: Interacao, s: Servicos): Promise<void> {
     await responder(i, {
       privado: true,
       embeds: [
-        embed('Não deu para criar a ficha', COR.falha).setDescription(
-          r.erros.map((e) => `• ${e}`).join('\n'),
+        embed('A ficha não foi criada', COR.falha).setDescription(
+          `Corrija estes pontos e tente de novo:\n${r.erros.map((e) => `• ${e}`).join('\n')}`,
         ),
       ],
     });
@@ -271,16 +280,17 @@ async function criar(i: Interacao, s: Servicos): Promise<void> {
   } finally {
     CRIANDO.delete(chaveCriacao);
   }
-  let aviso = 'Como mestre, use `/vinculo aprovar` para ligar a ficha a um jogador.';
+  let aviso =
+    'Para entregar a ficha a um jogador, gere um código com `/vinculo codigo` ou ligue direto com `/vinculo aprovar`.';
   if (p !== 'mestre') {
     s.dados.vinculos.solicitar(i.guildId, i.user.id, aba);
     aviso =
-      'Pedi ao mestre para vincular este personagem a você. Assim que ele aprovar, a ficha é sua.';
+      'O pedido para ligar esta ficha à sua conta foi enviado ao mestre. Quando ele aprovar, o personagem aparece em `/personagem meus`.';
   }
   await responder(i, {
     embeds: [
-      embed(`🆕 Ficha criada: ${seguro(r.ficha.nome)}`, COR.sucesso)
-        .setDescription(`Aba **${seguro(aba)}** criada na planilha.\n\n${aviso}`)
+      embed(`🆕 Nova ficha: ${seguro(r.ficha.nome)}`, COR.sucesso)
+        .setDescription(`A aba **${seguro(aba)}** foi criada na planilha.\n\n${aviso}`)
         .addFields(
           { name: 'Espécie', value: seguro(r.ficha.especie), inline: true },
           { name: 'Classe', value: seguro(r.ficha.classe), inline: true },
@@ -294,81 +304,146 @@ async function criar(i: Interacao, s: Servicos): Promise<void> {
   });
 }
 
+/** Uma linha legível do histórico: quem fez o quê, em qual ficha. */
+export function descreverRegistro(r: {
+  acao: string;
+  alvo: string | null;
+  detalhes: Record<string, unknown> | null;
+}): string {
+  const d = r.detalhes ?? {};
+  const alvo = r.alvo ? `**${seguro(r.alvo)}**` : '';
+  const texto = (v: unknown) => cortar(seguro(comoTexto(v)), 80);
+  const jogador = typeof d.jogador === 'string' ? `<@${d.jogador}>` : 'um jogador';
+  switch (r.acao) {
+    case 'ficha.editar': {
+      const campo =
+        (NOME_CAMPO as Partial<Record<string, string>>)[comoTexto(d.campo)] ?? 'um campo';
+      return `mudou ${campo} de ${alvo} para "${texto(d.para)}"`;
+    }
+    case 'ficha.atributo': {
+      const nomeAtr = comoTexto(d.atributo);
+      const atr = ehAtributo(nomeAtr) ? NOME_ATRIBUTO[nomeAtr] : 'um atributo';
+      const col =
+        (NOME_COLUNA as Partial<Record<string, string>>)[comoTexto(d.coluna)] ?? 'uma coluna';
+      return `mudou ${col} de ${atr} em ${alvo} para ${texto(d.para)}`;
+    }
+    case 'ficha.criar':
+      return `criou a ficha ${alvo}`;
+    case 'vinculo.entrar':
+      return `entrou com ${alvo}${typeof d.substituido === 'string' ? ` no lugar de <@${d.substituido}>` : ''}`;
+    case 'vinculo.sair':
+      return `saiu de ${alvo}`;
+    case 'vinculo.senha':
+      return `trocou a senha de ${alvo}`;
+    case 'vinculo.codigo':
+      return `gerou um código de acesso para ${alvo}`;
+    case 'vinculo.codigo.revogar':
+      return `apagou o código de acesso de ${alvo}`;
+    case 'vinculo.travado':
+      return `errou o código de ${alvo} vezes demais e travou o acesso`;
+    case 'vinculo.aprovar':
+      return `ligou ${jogador} a ${alvo}`;
+    case 'vinculo.remover':
+      return `desligou ${jogador} de ${alvo}`;
+    case 'mestre.assumir':
+      return `passou a jogar como ${alvo}`;
+    case 'mestre.soltar':
+      return `deixou de jogar como ${alvo}`;
+    default:
+      return r.acao.startsWith('config.')
+        ? 'mudou a configuração do servidor'
+        : `fez uma alteração em ${alvo}`;
+  }
+}
+
 async function historico(i: Interacao, s: Servicos): Promise<void> {
   exigirMestre(i, s);
   const informado = i.options.getString('personagem');
   const aba = informado ? await resolverPersonagem(i, s, informado, false) : undefined;
   const registros = s.dados.auditoria.recentes(i.guildId, 15, aba);
-  const linhas = registros.map((r) => {
-    const quando = `<t:${Math.floor(r.criadoEm / 1000)}:R>`;
-    const det = r.detalhes ? ` \`${JSON.stringify(r.detalhes).slice(0, 120)}\`` : '';
-    return `${quando} <@${r.usuarioId}> **${r.acao}** ${r.alvo ? seguro(r.alvo) : ''}${det}`;
-  });
+  const linhas = registros.map(
+    (r) => `<t:${Math.floor(r.criadoEm / 1000)}:R> <@${r.usuarioId}> ${descreverRegistro(r)}`,
+  );
   await responder(i, {
     privado: true,
     embeds: [
-      embed(`📜 Histórico${aba ? ` de ${seguro(aba)}` : ''}`).setDescription(
-        linhas.join('\n') || 'Nada registrado ainda.',
-      ),
+      embed(`📜 Histórico${aba ? ` de ${seguro(aba)}` : ''}`)
+        .setDescription(
+          cortar(linhas.join('\n'), LIMITE.descricao) || 'Nenhuma mudança registrada ainda.',
+        )
+        .setFooter({ text: 'As 15 mudanças mais recentes feitas pelo bot.' }),
     ],
   });
 }
 
-const ESCOLHAS_ATRIBUTO = ATRIBUTOS.map((a) => ({ name: `${a} — ${NOME_ATRIBUTO[a]}`, value: a }));
+const ESCOLHAS_ATRIBUTO = ATRIBUTOS.map((a) => ({ name: `${NOME_ATRIBUTO[a]} (${a})`, value: a }));
 
 export const fichaCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('ficha')
-    .setDescription('Fichas de personagem')
+    .setDescription('Vê, edita e cria fichas de personagem')
     .setContexts(InteractionContextType.Guild)
     .addSubcommand((sc) =>
       sc
         .setName('ver')
-        .setDescription('Mostra uma ficha (a sua, se não informar outra)')
+        .setDescription('Mostra uma ficha; sem escolher, mostra a do seu personagem')
         .addStringOption((o) =>
-          o.setName('personagem').setDescription('Aba do personagem').setAutocomplete(true),
+          o
+            .setName('personagem')
+            .setDescription('Nome da ficha (a aba na planilha)')
+            .setAutocomplete(true),
         )
-        .addBooleanOption((o) => o.setName('privado').setDescription('Só você vê')),
+        .addBooleanOption((o) =>
+          o.setName('privado').setDescription('Mostra a ficha só para você'),
+        ),
     )
     .addSubcommand((sc) =>
       sc
         .setName('editar')
-        .setDescription('Altera um campo da ficha (jogador: só campos pessoais)')
+        .setDescription('Muda um campo da ficha; jogadores editam só os campos pessoais')
         .addStringOption((o) =>
           o
             .setName('campo')
-            .setDescription('Campo')
+            .setDescription('O que mudar')
             .setRequired(true)
             .addChoices(...CAMPOS_EDITAVEIS.map((c) => ({ name: NOME_CAMPO[c], value: c }))),
         )
         .addStringOption((o) =>
-          o.setName('valor').setDescription('Novo valor').setRequired(true).setMaxLength(500),
+          o
+            .setName('valor')
+            .setDescription('Novo conteúdo do campo')
+            .setRequired(true)
+            .setMaxLength(500),
         )
         .addStringOption((o) =>
           o
             .setName('personagem')
-            .setDescription('Aba (padrão: seu personagem ativo)')
+            .setDescription('Ficha a editar (se vazio, a do seu personagem ativo)')
             .setAutocomplete(true),
         ),
     )
     .addSubcommand((sc) =>
       sc
         .setName('atributo')
-        .setDescription('(Mestre) Altera um valor da tabela de atributos')
+        .setDescription('Só o mestre: muda um número da tabela de atributos')
         .addStringOption((o) =>
-          o.setName('personagem').setDescription('Aba').setRequired(true).setAutocomplete(true),
+          o
+            .setName('personagem')
+            .setDescription('Ficha a mudar')
+            .setRequired(true)
+            .setAutocomplete(true),
         )
         .addStringOption((o) =>
           o
             .setName('atributo')
-            .setDescription('Atributo')
+            .setDescription('Atributo a mudar')
             .setRequired(true)
             .addChoices(...ESCOLHAS_ATRIBUTO),
         )
         .addStringOption((o) =>
           o
             .setName('coluna')
-            .setDescription('Coluna')
+            .setDescription('Coluna da tabela')
             .setRequired(true)
             .addChoices(
               ...COLUNAS_ATRIBUTO_EDITAVEIS.map((c) => ({ name: NOME_COLUNA[c], value: c })),
@@ -377,7 +452,7 @@ export const fichaCmd: Comando = {
         .addIntegerOption((o) =>
           o
             .setName('valor')
-            .setDescription('Novo valor')
+            .setDescription('Novo número para a coluna')
             .setRequired(true)
             .setMinValue(-999)
             .setMaxValue(999),
@@ -386,23 +461,27 @@ export const fichaCmd: Comando = {
     .addSubcommand((sc) => {
       sc.setName('criar')
         .setDescription(
-          `Cria um personagem novo (${PONTOS_INICIAIS} pontos, até ${MAXIMO_POR_ATRIBUTO} por atributo)`,
+          `Cria um personagem novo com ${PONTOS_INICIAIS} pontos de atributo (no máximo ${MAXIMO_POR_ATRIBUTO} em cada)`,
         )
         .addStringOption((o) =>
-          o.setName('nome').setDescription('Nome completo').setRequired(true).setMaxLength(80),
+          o
+            .setName('nome')
+            .setDescription('Nome completo do personagem')
+            .setRequired(true)
+            .setMaxLength(80),
         )
         .addIntegerOption((o) =>
           o
             .setName('idade')
-            .setDescription('Idade')
+            .setDescription('Idade em anos')
             .setRequired(true)
             .setMinValue(1)
             .setMaxValue(100000),
         )
         .addStringOption((o) =>
           o
-            .setName('especie')
-            .setDescription('Espécie ou Espécie1/Espécie2')
+            .setName('espécie')
+            .setDescription('Espécie inicial; para um híbrido, junte duas com barra')
             .setRequired(true)
             .setAutocomplete(true),
         )
@@ -416,17 +495,21 @@ export const fichaCmd: Comando = {
         .addStringOption((o) =>
           o
             .setName('personalidade')
-            .setDescription('Personalidade')
+            .setDescription('Personalidade do personagem')
             .setRequired(true)
             .setAutocomplete(true),
         )
         .addStringOption((o) =>
-          o.setName('aura').setDescription('Aura').setRequired(true).setAutocomplete(true),
+          o
+            .setName('aura')
+            .setDescription('Aura do personagem')
+            .setRequired(true)
+            .setAutocomplete(true),
         )
         .addStringOption((o) =>
           o
-            .setName('historia')
-            .setDescription('História em 1 ou 2 frases')
+            .setName('história')
+            .setDescription('A história do personagem em uma ou duas frases')
             .setRequired(true)
             .setMinLength(10)
             .setMaxLength(400),
@@ -435,7 +518,7 @@ export const fichaCmd: Comando = {
         sc.addIntegerOption((o) =>
           o
             .setName(a.toLowerCase())
-            .setDescription(`Pontos em ${NOME_ATRIBUTO[a]}`)
+            .setDescription(`Pontos em ${NOME_ATRIBUTO[a]} (0 a ${MAXIMO_POR_ATRIBUTO})`)
             .setRequired(true)
             .setMinValue(0)
             .setMaxValue(MAXIMO_POR_ATRIBUTO),
@@ -443,18 +526,27 @@ export const fichaCmd: Comando = {
       }
       return sc
         .addStringOption((o) =>
-          o.setName('efeito').setDescription('Efeito inicial (opcional)').setAutocomplete(true),
+          o
+            .setName('efeito')
+            .setDescription('Efeito inicial, se o personagem tiver um')
+            .setAutocomplete(true),
         )
         .addStringOption((o) =>
-          o.setName('aba').setDescription('Nome da aba (padrão: primeiro nome)').setMaxLength(50),
+          o
+            .setName('aba')
+            .setDescription('Nome da aba na planilha (se vazio, usa o primeiro nome)')
+            .setMaxLength(50),
         );
     })
     .addSubcommand((sc) =>
       sc
         .setName('historico')
-        .setDescription('(Mestre) Últimas alterações feitas pelo bot')
+        .setDescription('Só o mestre: mostra as últimas mudanças feitas pelo bot')
         .addStringOption((o) =>
-          o.setName('personagem').setDescription('Filtrar por aba').setAutocomplete(true),
+          o
+            .setName('personagem')
+            .setDescription('Mostra só as mudanças desta ficha')
+            .setAutocomplete(true),
         ),
     )
     .toJSON(),
@@ -482,7 +574,9 @@ export const fichaCmd: Comando = {
       if (!alvo) return;
       const dono = i.message.interactionMetadata?.user.id;
       if (dono && dono !== i.user.id) {
-        throw new ErroUsuario('Só quem abriu a ficha pode trocar a página. Use `/ficha ver`.');
+        throw new ErroUsuario(
+          'Só quem abriu esta ficha pode trocar de página. Para ver por conta própria, use `/ficha ver`.',
+        );
       }
       await i.deferUpdate();
       const ficha = await s.fichas(i.guildId).buscarFicha(alvo.aba);

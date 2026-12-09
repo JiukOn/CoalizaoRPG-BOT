@@ -521,7 +521,7 @@ describe('Oraculo', () => {
   it('aplica espera por usuário e cota diária por servidor', async () => {
     configurar();
     await perguntar('u1');
-    await expect(perguntar('u1')).rejects.toThrow(/Tente de novo em 10s/);
+    await expect(perguntar('u1')).rejects.toThrow(/Tente de novo em 10 segundos/);
     await perguntar('u2');
     agora += 20_000;
     await expect(perguntar('u3')).rejects.toThrow(/demais hoje/);

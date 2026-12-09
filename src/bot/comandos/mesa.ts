@@ -35,7 +35,7 @@ export function textoIniciativa(estado: Pick<EstadoIniciativa, 'participantes' |
   return estado.participantes
     .map((p, n) => {
       const marca = n === estado.turno ? '▶️' : `\`${String(n + 1).padStart(2)}\``;
-      return `${marca} **${seguro(p.nome)}** — ${p.resultado} _(d20 ${p.rolagem} ${sinal(p.bonus)})_`;
+      return `${marca} **${seguro(p.nome)}**: ${p.resultado} *(d20 ${p.rolagem} ${sinal(p.bonus)})*`;
     })
     .join('\n');
 }
@@ -49,9 +49,11 @@ function mostrar(
   return responder(i, {
     embeds: [
       embed(`⚔️ ${titulo}`)
-        .setDescription(textoIniciativa(estado) || 'Ninguém na iniciativa.')
+        .setDescription(textoIniciativa(estado) || 'Ninguém na iniciativa ainda.')
         .setFooter({
-          text: atual ? `Vez de ${atual.nome}` : 'Use /iniciativa entrar ou adicionar',
+          text: atual
+            ? `Vez de ${atual.nome}`
+            : 'Jogadores entram com /iniciativa entrar; o mestre adiciona inimigos com /iniciativa adicionar',
         }),
     ],
   });
@@ -61,7 +63,7 @@ function estadoOuErro(i: Interacao, s: Servicos): EstadoIniciativa {
   const e = s.dados.iniciativas.obter(i.guildId, i.channelId);
   if (!e)
     throw new ErroUsuario(
-      'Não há iniciativa neste canal. O mestre pode usar `/iniciativa iniciar`.',
+      'Não há combate neste canal. O mestre começa um com `/iniciativa iniciar`.',
     );
   return e;
 }
@@ -83,7 +85,7 @@ function inserir(
   const daVez = estado.participantes[estado.turno];
   const semRepetir = estado.participantes.filter((p) => !novos.some((n) => n.nome === p.nome));
   if (semRepetir.length + novos.length > MAXIMO_PARTICIPANTES) {
-    throw new ErroUsuario(`A iniciativa aceita até ${MAXIMO_PARTICIPANTES} participantes.`);
+    throw new ErroUsuario(`A iniciativa aceita no máximo ${MAXIMO_PARTICIPANTES} participantes.`);
   }
   const participantes = ordenarIniciativa([...semRepetir, ...novos]);
   const turno = daVez
@@ -98,27 +100,32 @@ function inserir(
 export const iniciativaCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('iniciativa')
-    .setDescription('Ordem de combate deste canal')
+    .setDescription('Controla a ordem dos turnos de combate neste canal')
     .setContexts(InteractionContextType.Guild)
     .addSubcommand((sc) =>
       sc
         .setName('iniciar')
-        .setDescription('(Mestre) Começa um combate novo neste canal')
+        .setDescription('Só o mestre: começa um combate novo neste canal')
         .addStringOption((o) =>
-          o.setName('inimigos').setDescription('Ex.: Lobo +2, Goblin -1, Orc').setMaxLength(1000),
+          o
+            .setName('inimigos')
+            .setDescription('Inimigos e seus bônus de Destreza, como: Lobo +2, Goblin +1, Orc')
+            .setMaxLength(1000),
         ),
     )
     .addSubcommand((sc) =>
-      sc.setName('entrar').setDescription('Rola a iniciativa do seu personagem (d20 + DEX)'),
+      sc
+        .setName('entrar')
+        .setDescription('Rola a iniciativa do seu personagem (d20 mais o bônus de Destreza)'),
     )
     .addSubcommand((sc) =>
       sc
         .setName('adicionar')
-        .setDescription('(Mestre) Adiciona participantes')
+        .setDescription('Só o mestre: coloca mais participantes no combate')
         .addStringOption((o) =>
           o
             .setName('participantes')
-            .setDescription('Ex.: Lobo +2, Goblin -1')
+            .setDescription('Nomes e bônus separados por vírgula, como: Lobo +2, Goblin +1')
             .setRequired(true)
             .setMaxLength(1000),
         ),
@@ -126,12 +133,20 @@ export const iniciativaCmd: Comando = {
     .addSubcommand((sc) =>
       sc
         .setName('remover')
-        .setDescription('(Mestre) Tira alguém da iniciativa')
-        .addStringOption((o) => o.setName('nome').setDescription('Nome').setRequired(true)),
+        .setDescription('Só o mestre: tira alguém da ordem de combate')
+        .addStringOption((o) =>
+          o.setName('nome').setDescription('Nome como aparece na iniciativa').setRequired(true),
+        ),
     )
-    .addSubcommand((sc) => sc.setName('proximo').setDescription('(Mestre) Passa a vez'))
-    .addSubcommand((sc) => sc.setName('ver').setDescription('Mostra a ordem atual'))
-    .addSubcommand((sc) => sc.setName('encerrar').setDescription('(Mestre) Termina o combate'))
+    .addSubcommand((sc) =>
+      sc.setName('proximo').setDescription('Só o mestre: passa a vez para o próximo da ordem'),
+    )
+    .addSubcommand((sc) =>
+      sc.setName('ver').setDescription('Mostra a ordem de combate e de quem é a vez'),
+    )
+    .addSubcommand((sc) =>
+      sc.setName('encerrar').setDescription('Só o mestre: termina o combate deste canal'),
+    )
     .toJSON(),
 
   async executar(i, s) {
@@ -152,13 +167,13 @@ export const iniciativaCmd: Comando = {
       const estado = estadoOuErro(i, s);
       if (estaNaIniciativa(estado, nome)) {
         throw new ErroUsuario(
-          `${nome} já está na iniciativa. Para rolar de novo, peça ao mestre para te remover.`,
+          `${nome} já está na iniciativa. Para rolar de novo, peça ao mestre para tirar você com /iniciativa remover.`,
         );
       }
       const entrada = rolarIniciativa({ nome, bonus: ficha.atributos.DEX.bonus });
       const novo = inserir(estado, [entrada]);
       ini.salvar(i.guildId, i.channelId, novo);
-      return mostrar(i, novo, `${nome} entrou: ${entrada.resultado}`);
+      return mostrar(i, novo, `${nome} entrou com ${entrada.resultado}`);
     }
 
     exigirMestre(i, s);
@@ -167,19 +182,25 @@ export const iniciativaCmd: Comando = {
       const texto = i.options.getString('inimigos');
       const inimigos = texto ? lerParticipantes(texto) : [];
       if (!inimigos)
-        throw new ErroUsuario('Lista inválida. Use algo como `Lobo +2, Goblin -1, Orc`.');
+        throw new ErroUsuario(
+          'Não entendi a lista. Separe os nomes por vírgula e coloque o bônus depois do nome, como `Lobo +2, Goblin +1, Orc`.',
+        );
       const participantes = ordenarIniciativa(inimigos.map((p) => rolarIniciativa(p)));
       ini.salvar(i.guildId, i.channelId, { participantes, turno: 0 });
       return mostrar(
         i,
         { participantes, turno: 0 },
-        'Combate iniciado! Jogadores: `/iniciativa entrar`',
+        'Combate iniciado. Jogadores, usem /iniciativa entrar',
       );
     }
 
     if (sub === 'adicionar') {
       const lista = lerParticipantes(i.options.getString('participantes', true));
-      if (!lista) throw new ErroUsuario('Lista inválida. Use algo como `Lobo +2, Goblin -1`.');
+      if (!lista) {
+        throw new ErroUsuario(
+          'Não entendi a lista. Separe os nomes por vírgula e coloque o bônus depois do nome, como `Lobo +2, Goblin +1`.',
+        );
+      }
       const novo = inserir(
         estadoOuErro(i, s),
         lista.map((p) => rolarIniciativa(p)),
@@ -192,7 +213,7 @@ export const iniciativaCmd: Comando = {
       const estado = estadoOuErro(i, s);
       const nome = i.options.getString('nome', true).toLowerCase();
       const indice = estado.participantes.findIndex((p) => p.nome.toLowerCase() === nome);
-      if (indice < 0) throw new ErroUsuario('Ninguém com esse nome na iniciativa.');
+      if (indice < 0) throw new ErroUsuario('Não há ninguém com esse nome na iniciativa.');
       const participantes = estado.participantes.filter((_, n) => n !== indice);
       let turno = indice < estado.turno ? estado.turno - 1 : estado.turno;
       if (turno >= participantes.length) turno = 0;
@@ -207,14 +228,20 @@ export const iniciativaCmd: Comando = {
       return mostrar(
         i,
         { participantes: estado.participantes, turno },
-        novaRodada ? 'Nova rodada!' : 'Próximo',
+        novaRodada ? 'Nova rodada' : 'Próximo turno',
       );
     }
 
     if (sub === 'encerrar') {
       if (!ini.encerrar(i.guildId, i.channelId))
-        throw new ErroUsuario('Não há iniciativa neste canal.');
-      return responder(i, { embeds: [embed('🏁 Combate encerrado', COR.neutro)] });
+        throw new ErroUsuario('Não há combate neste canal.');
+      return responder(i, {
+        embeds: [
+          embed('🏁 Combate encerrado', COR.neutro).setDescription(
+            'A ordem de iniciativa deste canal foi apagada.',
+          ),
+        ],
+      });
     }
   },
 };
@@ -226,18 +253,20 @@ export const iniciativaCmd: Comando = {
 export const configurarCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('configurar')
-    .setDescription('(Admin) Configura o bot neste servidor')
+    .setDescription('Só administradores: configura o bot neste servidor')
     .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand((sc) => sc.setName('ver').setDescription('Mostra a configuração atual'))
+    .addSubcommand((sc) =>
+      sc.setName('ver').setDescription('Mostra a configuração atual do servidor'),
+    )
     .addSubcommand((sc) =>
       sc
         .setName('planilha')
-        .setDescription('Define a planilha de fichas')
+        .setDescription('Define a planilha do Google com as fichas deste servidor')
         .addStringOption((o) =>
           o
             .setName('link')
-            .setDescription('Link ou ID da planilha do Google')
+            .setDescription('Link ou ID da planilha')
             .setRequired(true)
             .setMaxLength(300),
         ),
@@ -245,21 +274,24 @@ export const configurarCmd: Comando = {
     .addSubcommand((sc) =>
       sc
         .setName('cargos')
-        .setDescription('Define os cargos de jogador e de mestre')
-        .addRoleOption((o) => o.setName('mestre').setDescription('Cargo de mestre'))
+        .setDescription('Define quais cargos contam como mestre e como jogador')
+        .addRoleOption((o) => o.setName('mestre').setDescription('Cargo de quem mestra'))
         .addRoleOption((o) =>
-          o.setName('jogador').setDescription('Cargo de jogador (vazio = todos jogam)'),
+          o.setName('jogador').setDescription('Cargo de quem joga (se vazio, todos podem jogar)'),
         )
         .addBooleanOption((o) =>
-          o.setName('limpar').setDescription('Remove os dois cargos configurados'),
+          o.setName('limpar').setDescription('Apaga os dois cargos configurados'),
         ),
     )
     .addSubcommand((sc) =>
       sc
         .setName('oraculo')
-        .setDescription('Canal onde o Oráculo responde (vazio = qualquer canal)')
+        .setDescription('Escolhe o canal do Oráculo (se vazio, ele responde em qualquer canal)')
         .addChannelOption((o) =>
-          o.setName('canal').setDescription('Canal').addChannelTypes(ChannelType.GuildText),
+          o
+            .setName('canal')
+            .setDescription('Canal de texto do Oráculo')
+            .addChannelTypes(ChannelType.GuildText),
         ),
     )
     .addSubcommandGroup(grupoIa)
@@ -283,7 +315,11 @@ export const configurarCmd: Comando = {
 
     if (sub === 'planilha') {
       const id = extrairPlanilhaId(i.options.getString('link', true));
-      if (!id) throw new ErroUsuario('Não reconheci o link. Cole o endereço completo da planilha.');
+      if (!id) {
+        throw new ErroUsuario(
+          'Não reconheci esse link. Cole o endereço completo da planilha, copiado da barra do navegador.',
+        );
+      }
       const recusada = () =>
         motivoPlanilhaRecusada(i.guildId, id, s.env, srv.planilhaEmUsoPorOutro(id, i.guildId));
       // Confere antes de abrir a planilha, para não revelar nada de uma planilha alheia.
@@ -298,7 +334,7 @@ export const configurarCmd: Comando = {
         problemas = await repo.validarAbas();
       } catch {
         throw new ErroUsuario(
-          `Não consegui abrir essa planilha. Compartilhe-a (como Editor) com \`${s.emailContaServico}\` e tente de novo.`,
+          `Não consegui abrir essa planilha. Compartilhe a planilha como Editor com \`${s.emailContaServico}\` e tente de novo.`,
         );
       }
       // De novo, sem nenhum await até gravar: outro servidor pode ter pego a planilha enquanto líamos.
@@ -312,8 +348,8 @@ export const configurarCmd: Comando = {
         .join('\n');
       await responder(i, {
         embeds: [
-          embed('📄 Planilha configurada', COR.sucesso).setDescription(
-            `Encontrei **${fichas.length}** fichas.${avisos ? `\n\nAbas fora do layout esperado:\n${avisos}` : ''}`,
+          embed('📄 Planilha conectada', COR.sucesso).setDescription(
+            `Encontrei **${fichas.length}** ${fichas.length === 1 ? 'ficha' : 'fichas'}.${avisos ? `\n\nEstas abas não seguem o modelo esperado e podem ser lidas errado:\n${avisos}` : ''}`,
           ),
         ],
       });
@@ -347,28 +383,33 @@ export const configurarCmd: Comando = {
     await responder(i, {
       privado: true,
       embeds: [
-        embed('⚙️ Configuração').addFields(
+        embed('⚙️ Configuração do servidor').addFields(
           {
-            name: 'Planilha',
-            value: planilha ? `\`${planilha}\`${c?.planilhaId ? '' : ' (padrão)'}` : 'não definida',
+            name: 'Planilha de fichas',
+            value: planilha
+              ? `\`${planilha}\`${c?.planilhaId ? '' : ' *(planilha padrão do grupo)*'}`
+              : 'Nenhuma. Defina com `/configurar planilha`.',
           },
           {
             name: 'Cargo de mestre',
-            value: c?.cargoMestre ? `<@&${c.cargoMestre}>` : 'quem gerencia o servidor',
+            value: c?.cargoMestre ? `<@&${c.cargoMestre}>` : 'Quem gerencia o servidor',
             inline: true,
           },
           {
             name: 'Cargo de jogador',
-            value: c?.cargoJogador ? `<@&${c.cargoJogador}>` : 'todos',
+            value: c?.cargoJogador ? `<@&${c.cargoJogador}>` : 'Todos os membros',
             inline: true,
           },
           {
             name: 'Canal do Oráculo',
-            value: c?.canalOraculo ? `<#${c.canalOraculo}>` : 'qualquer',
+            value: c?.canalOraculo ? `<#${c.canalOraculo}>` : 'Qualquer canal',
             inline: true,
           },
           { name: 'IA do Oráculo', value: cortar(descreverIa(i.guildId, s), LIMITE.campo) },
-          { name: 'Conta de serviço', value: `\`${s.emailContaServico}\`` },
+          {
+            name: 'Conta de serviço do Google',
+            value: `\`${s.emailContaServico}\`\nCompartilhe a planilha com este endereço, como Editor.`,
+          },
         ),
       ],
     });

@@ -1,0 +1,361 @@
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  InteractionContextType,
+  SlashCommandBuilder,
+  type EmbedBuilder,
+} from 'discord.js';
+import { MAXIMO_POR_ATRIBUTO, PONTOS_INICIAIS } from '../../core/criacao.ts';
+import { MAX_CONTAS_POR_FICHA } from '../../storage/vinculos.ts';
+import { EFEMERO, SEP, type Comando } from '../comando.ts';
+import { COR, embed } from '../visual.ts';
+
+/**
+ * `/ajuda`: um guia de verdade, dividido por assunto. Cada página explica como as coisas
+ * funcionam (regras, passos, limites) e os botões levam de um assunto a outro.
+ */
+
+export const ASSUNTOS = [
+  'inicio',
+  'testes',
+  'fichas',
+  'combate',
+  'consulta',
+  'oraculo',
+  'mestre',
+  'admin',
+] as const;
+export type Assunto = (typeof ASSUNTOS)[number];
+
+interface Pagina {
+  botao: string;
+  emoji: string;
+  titulo: string;
+  descricao: string;
+  campos: { nome: string; valor: string }[];
+}
+
+export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
+  inicio: {
+    botao: 'Começo',
+    emoji: '🧭',
+    titulo: 'Guia do bot Coalizão',
+    descricao:
+      'O bot cuida das fichas, dos dados e das consultas da mesa. Tudo funciona por comandos de barra: digite `/` no chat e escolha o comando. Use os botões abaixo para ler sobre cada assunto.',
+    campos: [
+      {
+        nome: '🎒 Primeiros passos do jogador',
+        valor: [
+          '**1.** Peça ao mestre o código de acesso do seu personagem.',
+          '**2.** Use `/personagem entrar` e preencha o nome da ficha e o código.',
+          '**3.** Confira sua ficha com `/ficha ver`.',
+          '**4.** Quando o mestre pedir um teste, use `/teste` com o atributo e a dificuldade.',
+          '',
+          'Ainda não tem personagem? Crie um com `/ficha criar` ou peça uma ficha que já existe com `/personagem pedir`.',
+        ].join('\n'),
+      },
+      {
+        nome: '🛡️ Primeiros passos do mestre',
+        valor: [
+          '**1.** Um administrador conecta a planilha com `/configurar planilha`.',
+          '**2.** Gere o código de cada ficha com `/vinculo codigo` e entregue em particular.',
+          '**3.** Para o Oráculo responder, cadastre uma chave de IA com `/configurar ia chave`.',
+        ].join('\n'),
+      },
+      {
+        nome: '📌 Onde achar cada coisa',
+        valor: [
+          '🎲 **Testes:** rolagens, testes de atributo, investigação e furtividade',
+          '📜 **Fichas:** ver, editar, criar e trocar de personagem',
+          '⚔️ **Combate:** ordem de iniciativa',
+          '📚 **Consulta:** itens, habilidades, efeitos e listas',
+          '🔮 **Oráculo:** perguntas sobre regras e história',
+          '🛡️ **Mestre** e ⚙️ **Admin:** ferramentas de quem conduz a mesa',
+        ].join('\n'),
+      },
+    ],
+  },
+
+  testes: {
+    botao: 'Testes',
+    emoji: '🎲',
+    titulo: 'Dados e testes',
+    descricao:
+      'Num teste, você rola **1d20 e soma o bônus do atributo**. Se o total **igualar ou superar** a dificuldade dada pelo mestre, a ação dá certo. O bônus vem da ficha: é 1 a cada 5 pontos finais do atributo.',
+    campos: [
+      {
+        nome: 'O dado natural',
+        valor: [
+          'O número que saiu no d20, antes do bônus, também conta:',
+          '**20, Crítico:** sucesso extraordinário, sempre dá certo.',
+          '**13 a 19, Bom:** sucesso competente.',
+          '**10 a 12, Normal:** sucesso com pequenas imperfeições.',
+          '**2 a 9, Ruim:** fracasso claro ou sucesso com custo.',
+          '**1, Desastre:** sempre falha, com consequências graves.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Vantagem e desvantagem',
+        valor:
+          'Com vantagem, o bot rola 2d20 e fica com o maior. Com desvantagem, fica com o menor. Escolha no campo `modo` de qualquer teste. O campo `modificador` soma bônus ou penalidades de itens, habilidades e condições.',
+      },
+      {
+        nome: 'Comandos',
+        valor: [
+          '`/teste`: atributo contra uma dificuldade.',
+          '`/investigar`: busca de pistas com Inteligência, Precisão, Carisma ou Resiliência. Dificuldade 8 é fácil, 12 comum, 16 complexa e 18 ou mais é oculta. Dados baixos podem trazer complicações, mesmo quando você acha algo.',
+          '`/furtividade`: você contra quem observa. Destreza enfrenta Precisão, Carisma enfrenta Inteligência e Precisão enfrenta Destreza. É preciso **superar** o observador; empate favorece quem vigia.',
+          '`/rolar`: qualquer rolagem livre, como `3d6` ou `2d8+3`.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Dica',
+        valor:
+          'Os testes usam a ficha do seu personagem ativo. Para um NPC ou um teste avulso, preencha o campo `bônus` e a ficha é ignorada.',
+      },
+    ],
+  },
+
+  fichas: {
+    botao: 'Fichas',
+    emoji: '📜',
+    titulo: 'Fichas e personagens',
+    descricao:
+      'As fichas ficam numa planilha do Google, uma aba por personagem. O bot lê e escreve nela, então o que muda aqui aparece lá e vice versa.',
+    campos: [
+      {
+        nome: 'Entrar e trocar de personagem',
+        valor: [
+          '`/personagem entrar`: entra com o código do mestre ou com a sua senha.',
+          '`/personagem meus`: mostra seus personagens; a estrela marca o ativo.',
+          '`/personagem trocar`: escolhe com qual você joga agora.',
+          '`/personagem senha`: cria uma senha sua para entrar da próxima vez.',
+          '`/personagem sair`: desliga sua conta de um personagem.',
+          `Cada ficha aceita até ${MAX_CONTAS_POR_FICHA} contas do Discord.`,
+        ].join('\n'),
+      },
+      {
+        nome: 'Ver e editar',
+        valor: [
+          '`/ficha ver`: mostra a ficha com botões para Resumo, Atributos, Equipamento, Inventário e Habilidades.',
+          '`/ficha editar`: o jogador muda os campos pessoais (apelido, altura, aniversário, frase de efeito e história). Os outros campos são do mestre.',
+          '`/guilda`: membros e inventário da guilda.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Criar um personagem',
+        valor: [
+          `\`/ficha criar\` monta a ficha a partir das opções iniciais. Distribua exatamente **${PONTOS_INICIAIS} pontos** entre os oito atributos, de 0 a ${MAXIMO_POR_ATRIBUTO} em cada.`,
+          'Para um híbrido, escreva duas espécies separadas por barra.',
+          'A ficha criada por um jogador vira um pedido, e o mestre aprova antes de ela ser sua. Cada jogador cria até 2 fichas a cada 24 horas.',
+        ].join('\n'),
+      },
+    ],
+  },
+
+  combate: {
+    botao: 'Combate',
+    emoji: '⚔️',
+    titulo: 'Combate e iniciativa',
+    descricao:
+      'No início de um confronto, todos rolam iniciativa: **1d20 mais o bônus de Destreza**. A ordem vai do maior resultado para o menor; no empate, vence o maior bônus. Cada canal tem a sua própria ordem.',
+    campos: [
+      {
+        nome: 'Para os jogadores',
+        valor: [
+          '`/iniciativa entrar`: rola a iniciativa do seu personagem e entra na ordem.',
+          '`/iniciativa ver`: mostra a ordem e de quem é a vez (marcado com ▶️).',
+        ].join('\n'),
+      },
+      {
+        nome: 'Para o mestre',
+        valor: [
+          '`/iniciativa iniciar`: abre o combate, já com os inimigos se quiser.',
+          '`/iniciativa adicionar`: coloca mais participantes.',
+          '`/iniciativa proximo`: passa a vez; ao fim da ordem, começa uma nova rodada.',
+          '`/iniciativa remover`: tira alguém da ordem.',
+          '`/iniciativa encerrar`: termina o combate.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Como escrever os inimigos',
+        valor:
+          'Separe por vírgula e ponha o bônus depois do nome: `Lobo +2, Goblin +1, Orc`. Sem número, o bônus é zero.',
+      },
+      {
+        nome: 'No seu turno',
+        valor:
+          'Você tem uma ação principal (atacar, usar habilidade ativa), uma ação cognitiva (analisar, procurar, manter foco) e uma ação de movimento. Para atacar, faça um `/teste` contra a defesa do alvo: Força para corpo a corpo, Precisão para distância e Energia para habilidades energéticas.',
+      },
+    ],
+  },
+
+  consulta: {
+    botao: 'Consulta',
+    emoji: '📚',
+    titulo: 'Consultas',
+    descricao:
+      'Todo o material do jogo pode ser consultado direto no Discord. Comece a digitar o nome e escolha uma das sugestões do campo.',
+    campos: [
+      {
+        nome: 'Comandos',
+        valor: [
+          '`/item`: dano, defesa, custo, requisitos e efeitos de um item. Aceita o nome ou o número, como `#12`.',
+          '`/habilidade`: o que a habilidade faz, peculiaridades e requisitos.',
+          '`/efeito`: condições, doenças, maldições e outros efeitos.',
+          '`/lista`: lista auras, personalidades, espécies, classes, efeitos, habilidades ou itens. Preencha o campo `nome` para ver os detalhes de um deles.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Dica',
+        valor:
+          'Na página de Habilidades da sua ficha aparece o tipo de cada uma. Para ler a descrição completa, use `/habilidade` com o nome.',
+      },
+    ],
+  },
+
+  oraculo: {
+    botao: 'Oráculo',
+    emoji: '🔮',
+    titulo: 'O Oráculo do Planejamento',
+    descricao:
+      'O Oráculo responde perguntas sobre as **regras atuais** e a **história que os jogadores já viveram**. Ele não inventa regras nem conta segredos da campanha. Em caso de dúvida, a palavra final é sempre do mestre.',
+    campos: [
+      {
+        nome: 'Como perguntar',
+        valor: [
+          '`/oraculo perguntar`: escreva a pergunta. Por padrão, a ficha do seu personagem ativo vai junto, para respostas sobre você; desligue no campo `ficha` se não quiser.',
+          'Dá para anexar uma imagem (PNG, JPG, WEBP ou GIF até 4 MB) e marcar `privado` para só você ver a resposta.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Memória',
+        valor:
+          'O Oráculo lembra das suas últimas perguntas, então dá para continuar o assunto. Para começar do zero, use `/oraculo esquecer`.',
+      },
+      {
+        nome: 'Limites',
+        valor:
+          'Cada pessoa espera alguns segundos entre uma pergunta e outra, e cada servidor tem um limite de perguntas por dia. Se o Oráculo não responder, a mensagem de erro explica o motivo.',
+      },
+    ],
+  },
+
+  mestre: {
+    botao: 'Mestre',
+    emoji: '🛡️',
+    titulo: 'Ferramentas do mestre',
+    descricao:
+      'É mestre quem pode gerenciar o servidor ou tem o cargo de mestre definido em `/configurar cargos`.',
+    campos: [
+      {
+        nome: 'Ligar jogadores às fichas',
+        valor: [
+          '`/vinculo codigo`: gera o código de acesso de uma ficha. Ele aparece uma vez só; entregue em particular. Gerar outro anula o anterior.',
+          '`/vinculo senha`: define uma senha para a ficha no lugar do código.',
+          '`/vinculo aprovar` e `/vinculo remover`: ligam ou desligam um jogador direto, e aprovam ou recusam pedidos.',
+          '`/vinculo pendentes` e `/vinculo lista`: pedidos esperando e quem joga com quem.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Fichas',
+        valor: [
+          '`/ficha editar`: o mestre pode mudar qualquer campo editável, em qualquer ficha.',
+          '`/ficha atributo`: muda a tabela de atributos (múltiplo, base e ajustes). A planilha recalcula o valor final e o bônus.',
+          '`/ficha historico`: as últimas mudanças feitas pelo bot, com quem fez cada uma.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Jogar como um personagem',
+        valor:
+          '`/mestre assumir` faz os testes, a ficha e o Oráculo usarem a ficha de um personagem por algumas horas (2 se não disser). O Oráculo responde como responderia ao jogador. `/mestre soltar` volta ao normal.',
+      },
+    ],
+  },
+
+  admin: {
+    botao: 'Admin',
+    emoji: '⚙️',
+    titulo: 'Configuração do servidor',
+    descricao:
+      'Estes comandos são de quem tem a permissão **Gerenciar servidor**. Use `/configurar ver` para conferir tudo de uma vez.',
+    campos: [
+      {
+        nome: 'Planilha e cargos',
+        valor: [
+          '`/configurar planilha`: cole o link da planilha de fichas. Antes, compartilhe a planilha como Editor com a conta de serviço que aparece em `/configurar ver`.',
+          '`/configurar cargos`: define o cargo de mestre e o de jogador. Sem cargo de jogador, todos os membros podem jogar.',
+          '`/configurar oraculo`: limita o Oráculo a um canal.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Chaves de IA',
+        valor: [
+          'O Oráculo usa uma chave de IA do próprio servidor: Gemini, Claude ou Azure.',
+          '`/configurar ia chave`: cadastra a chave. Ela é testada na hora e guardada cifrada.',
+          '`/configurar ia modelo` e `/configurar ia preferido`: escolhem o modelo e qual provedor vem primeiro. Se nada for escolhido, o bot decide e troca sozinho quando um modelo falha.',
+          '`/configurar ia ver` e `/configurar ia remover`: conferem e apagam as chaves.',
+        ].join('\n'),
+      },
+    ],
+  },
+};
+
+export function paginaAjuda(assunto: Assunto): EmbedBuilder {
+  const p = PAGINAS_AJUDA[assunto];
+  const e = embed(`${p.emoji} ${p.titulo}`, COR.principal).setDescription(p.descricao);
+  for (const c of p.campos) e.addFields({ name: c.nome, value: c.valor });
+  return e.setFooter({ text: 'Só você vê esta mensagem. Use os botões para mudar de assunto.' });
+}
+
+export function botoesAjuda(atual: Assunto): ActionRowBuilder<ButtonBuilder>[] {
+  const botao = (a: Assunto) =>
+    new ButtonBuilder()
+      .setCustomId(['ajuda', a].join(SEP))
+      .setLabel(PAGINAS_AJUDA[a].botao)
+      .setEmoji(PAGINAS_AJUDA[a].emoji)
+      .setStyle(a === atual ? ButtonStyle.Primary : ButtonStyle.Secondary)
+      .setDisabled(a === atual);
+  return [
+    new ActionRowBuilder<ButtonBuilder>().addComponents(ASSUNTOS.slice(0, 4).map(botao)),
+    new ActionRowBuilder<ButtonBuilder>().addComponents(ASSUNTOS.slice(4).map(botao)),
+  ];
+}
+
+function ehAssunto(valor: string | null | undefined): valor is Assunto {
+  return (ASSUNTOS as readonly string[]).includes(valor ?? '');
+}
+
+export const ajudaCmd: Comando = {
+  dados: new SlashCommandBuilder()
+    .setName('ajuda')
+    .setDescription('Guia do bot: como jogar, fazer testes, usar fichas e o Oráculo')
+    .setContexts(InteractionContextType.Guild)
+    .addStringOption((o) =>
+      o
+        .setName('assunto')
+        .setDescription('Abre direto num assunto')
+        .addChoices(...ASSUNTOS.map((a) => ({ name: PAGINAS_AJUDA[a].titulo, value: a }))),
+    )
+    .toJSON(),
+
+  async executar(i) {
+    const escolhido = i.options.getString('assunto');
+    const assunto = ehAssunto(escolhido) ? escolhido : 'inicio';
+    await i.reply({
+      embeds: [paginaAjuda(assunto)],
+      components: botoesAjuda(assunto),
+      ...EFEMERO,
+    });
+  },
+
+  botoes: {
+    prefixo: 'ajuda',
+    async executar(i) {
+      const assunto = i.customId.split(SEP)[1];
+      if (!ehAssunto(assunto)) return;
+      await i.update({ embeds: [paginaAjuda(assunto)], components: botoesAjuda(assunto) });
+    },
+  },
+};

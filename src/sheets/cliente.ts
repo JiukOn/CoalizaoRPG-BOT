@@ -52,22 +52,32 @@ function classificar(erro: unknown): ErroPlanilha {
   if (erro instanceof ErroPlanilha) return erro;
   const status = statusDe(erro);
   if (status === 404) {
-    return new ErroPlanilha('nao-encontrada', 'Planilha ou aba não encontrada.', status, erro);
+    return new ErroPlanilha(
+      'nao-encontrada',
+      'Não encontrei a planilha ou a aba pedida.',
+      status,
+      erro,
+    );
   }
   if (status === 401 || status === 403) {
     return new ErroPlanilha(
       'sem-permissao',
-      'O bot não tem acesso à planilha. Compartilhe-a com o e-mail da conta de serviço.',
+      'O bot não tem acesso à planilha. Um administrador precisa compartilhar a planilha com a conta de serviço que aparece em `/configurar ver`.',
       status,
       erro,
     );
   }
   if (status === 400) {
-    return new ErroPlanilha('invalido', 'Pedido inválido para a planilha.', status, erro);
+    return new ErroPlanilha(
+      'invalido',
+      'A planilha recusou o pedido do bot. Avise o mestre.',
+      status,
+      erro,
+    );
   }
   return new ErroPlanilha(
     'indisponivel',
-    'O Google Sheets não respondeu. Tente de novo em instantes.',
+    'O Google Planilhas não respondeu. Tente de novo em instantes.',
     status,
     erro,
   );

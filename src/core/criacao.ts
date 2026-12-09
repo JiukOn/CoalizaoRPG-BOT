@@ -1,4 +1,4 @@
-import { ATRIBUTOS, PONTOS_POR_NIVEL, type Atributo } from './atributos.ts';
+import { ATRIBUTOS, NOME_ATRIBUTO, PONTOS_POR_NIVEL, type Atributo } from './atributos.ts';
 import { resolverEspecie, type Catalogo } from './catalogo.ts';
 
 /** Máximo de pontos que um atributo pode receber na criação. */
@@ -55,44 +55,47 @@ export function validarCriacao(
 ): { ok: true; ficha: FichaNova } | { ok: false; erros: string[] } {
   const erros: string[] = [];
   const nome = pedido.nome.replace(/\s+/g, ' ').trim();
-  if (nome.length < 2 || nome.length > 80) erros.push('O nome deve ter entre 2 e 80 caracteres.');
+  if (nome.length < 2 || nome.length > 80)
+    erros.push('O nome precisa ter entre 2 e 80 caracteres.');
 
   const aba = nomeDeAba(pedido.aba ?? nome.split(' ')[0] ?? '');
-  if (aba.length < 2) erros.push('O nome da aba precisa de pelo menos 2 letras válidas.');
+  if (aba.length < 2) erros.push('O nome da aba precisa de pelo menos 2 letras ou números.');
 
   if (!Number.isInteger(pedido.idade) || pedido.idade < 1 || pedido.idade > 100_000) {
-    erros.push('Idade inválida.');
+    erros.push('A idade precisa ser um número inteiro entre 1 e 100000.');
   }
 
   const especie = resolverEspecie(catalogo, pedido.especie);
   if (!especie)
-    erros.push(`Espécie "${pedido.especie}" não existe (use Espécie ou Espécie1/Espécie2).`);
+    erros.push(
+      `A espécie "${pedido.especie}" não existe. Para um híbrido, junte duas espécies com barra.`,
+    );
 
   const classe = catalogo.classesIniciais.exato(pedido.classe)?.classe;
-  if (!classe) erros.push(`Classe "${pedido.classe}" não existe.`);
+  if (!classe) erros.push(`A classe "${pedido.classe}" não existe. Veja as opções em /lista.`);
 
   const personalidade = catalogo.personalidades.exato(pedido.personalidade)?.nome;
-  if (!personalidade) erros.push(`Personalidade "${pedido.personalidade}" não existe.`);
+  if (!personalidade) erros.push(`A personalidade "${pedido.personalidade}" não existe.`);
 
   const aura = catalogo.auras.exato(pedido.aura)?.nome;
-  if (!aura) erros.push(`Aura "${pedido.aura}" não existe.`);
+  if (!aura) erros.push(`A aura "${pedido.aura}" não existe.`);
 
   let efeito: string | null = null;
   if (pedido.efeito !== undefined && pedido.efeito.trim() !== '') {
     efeito = catalogo.efeitosIniciais.exato(pedido.efeito)?.nome ?? null;
-    if (!efeito) erros.push(`Efeito "${pedido.efeito}" não existe.`);
+    if (!efeito) erros.push(`O efeito "${pedido.efeito}" não existe.`);
   }
 
   const historia = pedido.historia.replace(/\s+/g, ' ').trim();
   if (historia.length < 10 || historia.length > 400) {
-    erros.push('A história deve ter entre 10 e 400 caracteres.');
+    erros.push('A história precisa ter entre 10 e 400 caracteres.');
   }
 
   let total = 0;
   for (const a of ATRIBUTOS) {
     const v = pedido.atributos[a];
     if (!Number.isInteger(v) || v < 0 || v > MAXIMO_POR_ATRIBUTO) {
-      erros.push(`${a} deve ficar entre 0 e ${MAXIMO_POR_ATRIBUTO}.`);
+      erros.push(`${NOME_ATRIBUTO[a]} (${a}) precisa ficar entre 0 e ${MAXIMO_POR_ATRIBUTO}.`);
     }
     total += v;
   }

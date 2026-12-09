@@ -93,7 +93,7 @@ export const NIVEIS_INVESTIGACAO: Record<
   complexa: {
     nome: 'Complexa',
     referencia: 16,
-    descricao: 'Uma informação bem escondida ou um quebra-cabeça desafiador.',
+    descricao: 'Uma informação bem escondida ou um enigma desafiador.',
   },
   oculta: {
     nome: 'Oculta/Proibida',
