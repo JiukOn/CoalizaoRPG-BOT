@@ -1,7 +1,7 @@
 import { InteractionContextType, SlashCommandBuilder, type Attachment } from 'discord.js';
 import type { Ficha } from '../../core/ficha.ts';
 import type { Imagem } from '../../oraculo/provedores/tipos.ts';
-import { adiar, exigirJogador, responder, type Comando } from '../comando.ts';
+import { adiar, exigirJogador, responder, type Comando, personagemEmUso } from '../comando.ts';
 import { ErroUsuario } from '../erros.ts';
 import { COR, cortar, embed, LIMITE } from '../visual.ts';
 
@@ -79,10 +79,11 @@ export const oraculoCmd: Comando = {
     const anexo = i.options.getAttachment('imagem');
     await adiar(i, i.options.getBoolean('privado') ?? false);
 
+    // Com um personagem assumido, o mestre pergunta como o jogador perguntaria.
+    const emUso = personagemEmUso(i, s);
     let ficha: Ficha | undefined;
-    if (i.options.getBoolean('usar_ficha') ?? true) {
-      const v = s.dados.vinculos.ativo(i.guildId, i.user.id);
-      if (v) ficha = await s.fichas(i.guildId).buscarFicha(v.aba);
+    if (emUso && (i.options.getBoolean('usar_ficha') ?? true)) {
+      ficha = await s.fichas(i.guildId).buscarFicha(emUso.aba);
     }
     const imagem = anexo ? await baixarImagem(anexo) : undefined;
 
@@ -90,7 +91,7 @@ export const oraculoCmd: Comando = {
       guildId: i.guildId,
       usuarioId: i.user.id,
       texto: pergunta,
-      acesso: papel === 'mestre' ? 'mestre' : 'publico',
+      acesso: papel === 'mestre' && !emUso?.assumido ? 'mestre' : 'publico',
       ...(ficha ? { ficha } : {}),
       ...(imagem ? { imagem } : {}),
     });

@@ -15,7 +15,10 @@ O bot Coalizão é um projeto de fãs, sem fins lucrativos, mantido no [GitHub](
 | Dado                                                                       | Para quê                                     | Por quanto tempo                    |
 | -------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------- |
 | Configuração do servidor (planilha, cargos, canal do Oráculo)              | Funcionar no seu servidor                    | Enquanto o servidor usar o bot      |
-| Vínculo entre seu ID e o nome do personagem                                | Saber qual ficha é sua                       | Até ser removido pelo mestre        |
+| Vínculo entre seu ID e o nome do personagem                                | Saber qual ficha é sua                       | Até você sair ou o mestre remover   |
+| Código de acesso da ficha (só um resumo irreversível, nunca o código)      | Conferir o login com `/personagem entrar`    | Até o mestre gerar outro ou revogar |
+| Tentativas erradas de código (seu ID e o horário)                          | Bloquear quem tenta adivinhar códigos        | 15 minutos                          |
+| Personagem que o mestre assumiu                                            | `/mestre assumir`                            | Até o prazo escolhido (máximo 12 h) |
 | Ordem de iniciativa do canal                                               | Controlar o combate                          | Até 2 dias depois do último uso     |
 | Conversa com o Oráculo (texto das perguntas e respostas)                   | Dar contexto às próximas perguntas           | 6 horas, ou até `/oraculo esquecer` |
 | Registro de alterações (quem mudou qual campo da ficha ou da configuração) | Histórico para o mestre (`/ficha historico`) | 1 ano                               |

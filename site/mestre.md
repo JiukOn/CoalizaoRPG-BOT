@@ -4,14 +4,29 @@ O mestre é quem tem o cargo de mestre configurado em `/configurar cargos` ou, s
 
 ## Vínculos entre jogadores e personagens
 
-| Comando              | Para quê                                                |
-| -------------------- | ------------------------------------------------------- |
-| `/vinculo pendentes` | Lista os pedidos de `/personagem pedir`                 |
-| `/vinculo aprovar`   | Liga um jogador a uma ficha; aprova o pedido, se houver |
-| `/vinculo remover`   | Desfaz um vínculo ou recusa um pedido                   |
-| `/vinculo lista`     | Mostra quem joga com qual personagem                    |
+| Comando              | Para quê                                                        |
+| -------------------- | --------------------------------------------------------------- |
+| `/vinculo codigo`    | Gera o código de acesso de uma ficha (ou revoga, com `revogar`) |
+| `/vinculo pendentes` | Lista os pedidos de `/personagem pedir`                         |
+| `/vinculo aprovar`   | Liga um jogador a uma ficha; aprova o pedido, se houver         |
+| `/vinculo remover`   | Desfaz um vínculo ou recusa um pedido                           |
+| `/vinculo lista`     | Mostra quem joga com qual personagem                            |
 
-Um personagem tem um dono só; um jogador pode ter vários personagens.
+O jeito mais simples é o **código de acesso**: gere com `/vinculo codigo`, passe ao jogador em particular, e ele entra com `/personagem entrar`.
+
+- O código aparece uma única vez. O bot guarda só um resumo cifrado dele, então nem quem tiver acesso ao banco consegue ler.
+- Gerar outro código invalida o anterior, mas não desliga quem já entrou (para isso, `/vinculo remover`).
+- Cada ficha aceita até **2 contas** do Discord ao mesmo tempo; um jogador pode ter vários personagens.
+- Depois de 5 códigos errados em 15 minutos, a conta fica bloqueada para novas tentativas até a janela passar.
+
+## Agir como um personagem
+
+| Comando           | Para quê                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| `/mestre assumir` | Por algumas horas (padrão 2, até 12), seus testes, `/ficha ver` e o Oráculo usam a ficha escolhida |
+| `/mestre soltar`  | Volta a agir como você mesmo                                                                       |
+
+Enquanto você está com um personagem assumido, o Oráculo responde como responderia ao jogador (sem o conteúdo secreto do mestre). Assumir e soltar ficam no registro do servidor.
 
 ## Fichas
 

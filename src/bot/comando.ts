@@ -6,6 +6,7 @@ import {
   type ChatInputCommandInteraction,
   type GuildMember,
   type InteractionReplyOptions,
+  type ModalSubmitInteraction,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from 'discord.js';
 import type { Vinculo } from '../storage/vinculos.ts';
@@ -16,6 +17,7 @@ import type { Servicos } from './servicos.ts';
 export type Interacao = ChatInputCommandInteraction<'cached'>;
 export type Autocompletar = AutocompleteInteraction<'cached'>;
 export type Botao = ButtonInteraction<'cached'>;
+export type Formulario = ModalSubmitInteraction<'cached'>;
 
 export interface Comando {
   dados: RESTPostAPIChatInputApplicationCommandsJSONBody;
@@ -23,6 +25,8 @@ export interface Comando {
   autocompletar?(i: Autocompletar, s: Servicos): Promise<void>;
   /** Botões cujo `customId` começa com `${prefixo}|`. */
   botoes?: { prefixo: string; executar(i: Botao, s: Servicos): Promise<void> };
+  /** Formulários (modais) cujo `customId` começa com `${prefixo}|`. */
+  formularios?: { prefixo: string; executar(i: Formulario, s: Servicos): Promise<void> };
 }
 
 /** Separador de partes do customId dos botões. */
@@ -52,18 +56,35 @@ export function exigirJogador(i: { member: GuildMember; guildId: string }, s: Se
   return p;
 }
 
-/** Personagem ativo de quem chamou o comando, ou erro explicando como vincular. */
-export function personagemAtivo(
-  i: { guildId: string; user: { id: string } },
+/** Personagem em uso: o que o mestre assumiu (se assumiu) ou o ativo do jogador. */
+export interface PersonagemEmUso {
+  aba: string;
+  /** O mestre está agindo como este personagem (`/mestre assumir`). */
+  assumido: boolean;
+}
+
+export function personagemEmUso(
+  i: { guildId: string; user: { id: string }; member: GuildMember },
   s: Servicos,
-): Vinculo {
-  const v = s.dados.vinculos.ativo(i.guildId, i.user.id);
-  if (!v) {
+): PersonagemEmUso | undefined {
+  const assumido = s.dados.assumidos.atual(i.guildId, i.user.id);
+  if (assumido && papel(i, s) === 'mestre') return { aba: assumido.aba, assumido: true };
+  const v: Vinculo | undefined = s.dados.vinculos.ativo(i.guildId, i.user.id);
+  return v ? { aba: v.aba, assumido: false } : undefined;
+}
+
+/** Personagem em uso de quem chamou o comando, ou erro explicando como entrar. */
+export function personagemAtivo(
+  i: { guildId: string; user: { id: string }; member: GuildMember },
+  s: Servicos,
+): PersonagemEmUso {
+  const p = personagemEmUso(i, s);
+  if (!p) {
     throw new ErroUsuario(
-      'Você ainda não tem personagem vinculado. Use `/personagem pedir` e aguarde o mestre aprovar.',
+      'Você ainda não entrou com nenhum personagem. Use `/personagem entrar` com o código que o mestre te passou (ou `/personagem pedir`).',
     );
   }
-  return v;
+  return p;
 }
 
 /**
@@ -80,8 +101,7 @@ export async function resolverPersonagem(
   const aba = await s.fichas(i.guildId).encontrarAba(informado);
   if (!aba) throw new ErroUsuario(`Não há ficha chamada "${informado}".`);
   if (soDono && papel(i, s) !== 'mestre') {
-    const dono = s.dados.vinculos.donoDe(i.guildId, aba);
-    if (dono?.usuarioId !== i.user.id) {
+    if (!s.dados.vinculos.ehDono(i.guildId, i.user.id, aba)) {
       throw new ErroUsuario(`O personagem "${aba}" não é seu.`);
     }
   }
@@ -99,7 +119,7 @@ export async function responderOpcoes(i: Autocompletar, nomes: readonly string[]
  * (necessário quando a planilha pode demorar mais que os 3 s do Discord).
  */
 export async function responder(
-  i: Interacao | Botao,
+  i: Interacao | Botao | Formulario,
   conteudo: Omit<InteractionReplyOptions, 'flags'> & { privado?: boolean },
 ): Promise<void> {
   const { privado, ...resto } = conteudo;

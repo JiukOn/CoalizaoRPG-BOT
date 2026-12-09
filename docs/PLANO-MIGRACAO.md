@@ -186,7 +186,7 @@ Falta fazer com o bot no ar (precisa da VM e do Discord):
 1. Revogar as credenciais que estavam no `.env` do commit antigo (token do Discord e chave do Gemini) e gerar novas.
 2. Seguir `docs/DEPLOY.md`: identidade na Azure, ambiente `producao` no GitHub, preparar a VM.
 3. Desligar o bot antigo e subir o novo; testar num canal de teste.
-4. Vincular os 14 personagens atuais com `/vinculo aprovar`.
+4. Gerar o código de cada um dos 14 personagens atuais com `/vinculo codigo` e passar a cada jogador, que entra com `/personagem entrar` (ou vincular direto com `/vinculo aprovar`).
 5. Ativar o GitHub Pages (fonte: GitHub Actions) e a variável `DISCORD_APPLICATION_ID`.
 
 ## 5. Multi-servidor

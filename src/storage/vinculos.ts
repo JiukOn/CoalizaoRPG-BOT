@@ -14,11 +14,26 @@ export interface Vinculo {
   aprovadoEm: number | null;
 }
 
+/** Quantas contas do Discord podem estar ligadas à mesma ficha ao mesmo tempo. */
+export const MAX_CONTAS_POR_FICHA = 2;
+
 /** Vínculo recusado por regra do jogo (aba de outro jogador, pedido inexistente…). */
 export class ErroVinculo extends Error {
   constructor(mensagem: string) {
     super(mensagem);
     this.name = 'ErroVinculo';
+  }
+}
+
+/** A ficha já tem o máximo de contas; `contas` são os IDs atuais, para escolher qual substituir. */
+export class ErroFichaCheia extends ErroVinculo {
+  readonly contas: readonly string[];
+  constructor(aba: string, contas: readonly string[]) {
+    super(
+      `O personagem "${aba}" já está ligado a ${contas.length} contas (${contas.map((c) => `<@${c}>`).join(', ')}).`,
+    );
+    this.name = 'ErroFichaCheia';
+    this.contas = contas;
   }
 }
 
@@ -46,8 +61,9 @@ const paraVinculo = (l: Linha): Vinculo => ({
 
 /**
  * Liga usuários do Discord a abas de personagem.
- * Fluxo: o jogador pede (`solicitar`), o mestre aprova (`aprovar`) — ou o mestre vincula direto.
- * Cada aba pertence a no máximo um usuário aprovado por servidor; cada usuário tem um personagem ativo.
+ * Fluxos: o jogador entra com o código da ficha (`entrar`); ou pede (`solicitar`) e o mestre
+ * aprova (`aprovar`); ou o mestre vincula direto. Cada aba tem até `MAX_CONTAS_POR_FICHA`
+ * contas aprovadas por servidor; cada usuário tem um personagem ativo.
  */
 export class Vinculos {
   private readonly db: Banco;
@@ -58,12 +74,35 @@ export class Vinculos {
     this.agora = agora;
   }
 
-  private dono(guildId: string, aba: string): Linha | undefined {
+  private donos(guildId: string, aba: string): Linha[] {
     return this.db
       .prepare(
-        `SELECT * FROM vinculos WHERE guild_id = ? AND chave_aba = ? AND status = 'aprovado'`,
+        `SELECT * FROM vinculos WHERE guild_id = ? AND chave_aba = ? AND status = 'aprovado'
+         ORDER BY aprovado_em`,
       )
-      .get(guildId, chaveBusca(aba)) as Linha | undefined;
+      .all(guildId, chaveBusca(aba)) as unknown as Linha[];
+  }
+
+  /** Outras contas aprovadas na aba (sem contar `usuarioId`). */
+  private outros(guildId: string, usuarioId: string, aba: string): string[] {
+    return this.donos(guildId, aba)
+      .map((l) => l.usuario_id)
+      .filter((u) => u !== usuarioId);
+  }
+
+  /** Se a aba lotou, descarta os pedidos pendentes de outras pessoas. */
+  private descartarPedidosSeCheia(guildId: string, aba: string): void {
+    if (this.donos(guildId, aba).length < MAX_CONTAS_POR_FICHA) return;
+    this.db
+      .prepare(`DELETE FROM vinculos WHERE guild_id = ? AND chave_aba = ? AND status = 'pendente'`)
+      .run(guildId, chaveBusca(aba));
+  }
+
+  /** Se o usuário ficou sem personagem ativo, o aprovado mais antigo assume. */
+  private corrigirAtivo(guildId: string, usuarioId: string): void {
+    if (this.ativo(guildId, usuarioId)) return;
+    const proximo = this.personagens(guildId, usuarioId)[0];
+    if (proximo) this.definirAtivo(guildId, usuarioId, proximo.aba);
   }
 
   private buscar(guildId: string, usuarioId: string, aba: string): Linha | undefined {
@@ -74,9 +113,10 @@ export class Vinculos {
 
   /** Jogador pede para ser dono de uma aba. Idempotente. */
   solicitar(guildId: string, usuarioId: string, aba: string): Vinculo {
-    const dono = this.dono(guildId, aba);
-    if (dono && dono.usuario_id !== usuarioId) {
-      throw new ErroVinculo(`O personagem "${aba}" já está vinculado a outro jogador.`);
+    if (this.outros(guildId, usuarioId, aba).length >= MAX_CONTAS_POR_FICHA) {
+      throw new ErroVinculo(
+        `O personagem "${aba}" já está ligado a ${MAX_CONTAS_POR_FICHA} contas. Peça ao mestre o código de acesso.`,
+      );
     }
     const existente = this.buscar(guildId, usuarioId, aba);
     if (existente) return paraVinculo(existente);
@@ -90,17 +130,13 @@ export class Vinculos {
   }
 
   /**
-   * Mestre aprova um pedido ou vincula direto. Outros pedidos pendentes para a mesma aba são
-   * descartados. Se o jogador ainda não tem personagem ativo, este vira o ativo.
+   * Mestre aprova um pedido ou vincula direto. Se a aba lotar, os outros pedidos pendentes
+   * são descartados. Se o jogador ainda não tem personagem ativo, este vira o ativo.
    */
   aprovar(guildId: string, usuarioId: string, aba: string, mestreId: string): Vinculo {
     return transacao(this.db, () => {
-      const dono = this.dono(guildId, aba);
-      if (dono && dono.usuario_id !== usuarioId) {
-        throw new ErroVinculo(
-          `O personagem "${aba}" já está vinculado a outro jogador. Desvincule antes.`,
-        );
-      }
+      const outros = this.outros(guildId, usuarioId, aba);
+      if (outros.length >= MAX_CONTAS_POR_FICHA) throw new ErroFichaCheia(aba, outros);
       const chave = chaveBusca(aba);
       const agora = this.agora();
       this.db
@@ -112,13 +148,44 @@ export class Vinculos {
                          aprovado_por = excluded.aprovado_por, aprovado_em = excluded.aprovado_em`,
         )
         .run(guildId, usuarioId, aba, chave, agora, mestreId, agora);
-      this.db
-        .prepare(
-          `DELETE FROM vinculos WHERE guild_id = ? AND chave_aba = ? AND usuario_id <> ? AND status = 'pendente'`,
-        )
-        .run(guildId, chave, usuarioId);
+      this.descartarPedidosSeCheia(guildId, aba);
       if (!this.ativo(guildId, usuarioId)) this.definirAtivo(guildId, usuarioId, aba);
       return this.exigir(guildId, usuarioId, aba);
+    });
+  }
+
+  /**
+   * Login com o código da ficha (o código já foi conferido por quem chama). Liga a conta à
+   * ficha e a torna o personagem ativo. Se a ficha já tem o máximo de contas, lança
+   * `ErroFichaCheia`, a menos que `substituir` aponte uma delas, que é desligada.
+   */
+  entrar(
+    guildId: string,
+    usuarioId: string,
+    aba: string,
+    substituir?: string,
+  ): { vinculo: Vinculo; substituido: string | null } {
+    return transacao(this.db, () => {
+      const outros = this.outros(guildId, usuarioId, aba);
+      let substituido: string | null = null;
+      if (outros.length >= MAX_CONTAS_POR_FICHA) {
+        if (!substituir || !outros.includes(substituir)) throw new ErroFichaCheia(aba, outros);
+        this.remover(guildId, substituir, aba);
+        substituido = substituir;
+      }
+      const agora = this.agora();
+      this.db
+        .prepare(
+          `INSERT INTO vinculos (guild_id, usuario_id, aba, chave_aba, status, pedido_em, aprovado_por, aprovado_em)
+           VALUES (?, ?, ?, ?, 'aprovado', ?, 'codigo', ?)
+           ON CONFLICT (guild_id, usuario_id, chave_aba)
+           DO UPDATE SET status = 'aprovado', aba = excluded.aba,
+                         aprovado_por = COALESCE(vinculos.aprovado_por, 'codigo'),
+                         aprovado_em = COALESCE(vinculos.aprovado_em, excluded.aprovado_em)`,
+        )
+        .run(guildId, usuarioId, aba, chaveBusca(aba), agora, agora);
+      this.descartarPedidosSeCheia(guildId, aba);
+      return { vinculo: this.definirAtivo(guildId, usuarioId, aba), substituido };
     });
   }
 
@@ -129,10 +196,7 @@ export class Vinculos {
         .prepare(`DELETE FROM vinculos WHERE guild_id = ? AND usuario_id = ? AND chave_aba = ?`)
         .run(guildId, usuarioId, chaveBusca(aba));
       // Se removeu o ativo, o personagem aprovado mais antigo assume.
-      if (!this.ativo(guildId, usuarioId)) {
-        const proximo = this.personagens(guildId, usuarioId)[0];
-        if (proximo) this.definirAtivo(guildId, usuarioId, proximo.aba);
-      }
+      this.corrigirAtivo(guildId, usuarioId);
       return Number(r.changes) > 0;
     });
   }
@@ -178,10 +242,19 @@ export class Vinculos {
     ).map(paraVinculo);
   }
 
-  /** Dono aprovado de uma aba. */
-  donoDe(guildId: string, aba: string): Vinculo | undefined {
-    const l = this.dono(guildId, aba);
-    return l && paraVinculo(l);
+  /** Contas aprovadas de uma aba, da mais antiga para a mais nova. */
+  donosDe(guildId: string, aba: string): Vinculo[] {
+    return this.donos(guildId, aba).map(paraVinculo);
+  }
+
+  /** O usuário tem esta aba aprovada. */
+  ehDono(guildId: string, usuarioId: string, aba: string): boolean {
+    return this.buscar(guildId, usuarioId, aba)?.status === 'aprovado';
+  }
+
+  /** A aba ainda aceita mais uma conta. */
+  temVaga(guildId: string, aba: string): boolean {
+    return this.donos(guildId, aba).length < MAX_CONTAS_POR_FICHA;
   }
 
   pendentes(guildId: string): Vinculo[] {

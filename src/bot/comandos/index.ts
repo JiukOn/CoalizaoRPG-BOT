@@ -6,13 +6,16 @@ import { comandosDados } from './dados.ts';
 import { fichaCmd } from './ficha.ts';
 import { configurarCmd, iniciativaCmd } from './mesa.ts';
 import { oraculoCmd } from './oraculo.ts';
-import { guildaCmd, personagemCmd, vinculoCmd } from './vinculos.ts';
+import { guildaCmd, mestreCmd, personagemCmd, vinculoCmd } from './vinculos.ts';
 
 const SECOES: [string, string[]][] = [
   ['🎲 Dados e testes', ['/rolar', '/teste', '/investigar', '/furtividade', '/iniciativa']],
   ['📜 Fichas', ['/ficha ver', '/ficha editar', '/ficha criar', '/personagem', '/guilda']],
   ['📚 Consulta', ['/item', '/habilidade', '/efeito', '/lista', '/oraculo']],
-  ['🛡️ Mestre e admin', ['/vinculo', '/ficha atributo', '/ficha historico', '/configurar']],
+  [
+    '🛡️ Mestre e admin',
+    ['/vinculo', '/mestre', '/ficha atributo', '/ficha historico', '/configurar'],
+  ],
 ];
 
 export const ajudaCmd: Comando = {
@@ -23,7 +26,7 @@ export const ajudaCmd: Comando = {
     .toJSON(),
   async executar(i) {
     const e = embed('Coalizão — comandos').setDescription(
-      'Para usar seus atributos nos testes, vincule seu personagem com `/personagem pedir` (o mestre aprova) ou crie um com `/ficha criar`.',
+      'Para usar seus atributos nos testes, entre com seu personagem usando `/personagem entrar` e o código que o mestre te passou. Também dá para pedir com `/personagem pedir` ou criar um com `/ficha criar`.',
     );
     for (const [nome, cmds] of SECOES) e.addFields({ name: nome, value: cmds.join(' · ') });
     await i.reply({ embeds: [e], ...EFEMERO });
@@ -36,6 +39,7 @@ export const COMANDOS: readonly Comando[] = [
   fichaCmd,
   personagemCmd,
   vinculoCmd,
+  mestreCmd,
   guildaCmd,
   ...comandosCatalogo,
   iniciativaCmd,

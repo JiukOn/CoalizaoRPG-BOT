@@ -5,7 +5,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MIGRACOES, migrar, transacao } from '../src/storage/banco.ts';
 import { abrirArmazenamento, type Armazenamento } from '../src/storage/index.ts';
-import { ErroVinculo } from '../src/storage/vinculos.ts';
+import { gerarCodigo, normalizarCodigo } from '../src/storage/acessos.ts';
+import { ErroFichaCheia, ErroVinculo } from '../src/storage/vinculos.ts';
 
 const G = '100';
 const MESTRE = '900';
@@ -74,22 +75,63 @@ describe('vínculos', () => {
     const aprovado = a.vinculos.aprovar(G, 'u1', 'ravi', MESTRE);
     expect(aprovado).toMatchObject({ status: 'aprovado', ativo: true, aprovadoPor: MESTRE });
     expect(a.vinculos.pendentes(G)).toHaveLength(0);
-    expect(a.vinculos.donoDe(G, 'RAVI')?.usuarioId).toBe('u1');
+    expect(a.vinculos.donosDe(G, 'RAVI').map((x) => x.usuarioId)).toEqual(['u1']);
+    expect(a.vinculos.ehDono(G, 'u1', 'RAVI')).toBe(true);
   });
 
-  it('uma aba tem um único dono por servidor', () => {
+  it('uma aba tem no máximo 2 contas por servidor', () => {
     a.vinculos.aprovar(G, 'u1', 'Ravi', MESTRE);
-    expect(() => a.vinculos.solicitar(G, 'u2', 'Ravi')).toThrow(ErroVinculo);
-    expect(() => a.vinculos.aprovar(G, 'u2', 'Ravi', MESTRE)).toThrow(ErroVinculo);
+    a.vinculos.aprovar(G, 'u2', 'Ravi', MESTRE);
+    expect(a.vinculos.temVaga(G, 'Ravi')).toBe(false);
+    expect(() => a.vinculos.solicitar(G, 'u3', 'Ravi')).toThrow(ErroVinculo);
+    expect(() => a.vinculos.aprovar(G, 'u3', 'Ravi', MESTRE)).toThrow(ErroFichaCheia);
     // Outro servidor é independente.
-    expect(a.vinculos.aprovar('200', 'u2', 'Ravi', MESTRE).status).toBe('aprovado');
+    expect(a.vinculos.aprovar('200', 'u3', 'Ravi', MESTRE).status).toBe('aprovado');
   });
 
-  it('aprovar descarta os pedidos concorrentes', () => {
+  it('quando a aba lota, os pedidos concorrentes são descartados', () => {
     a.vinculos.solicitar(G, 'u1', 'Ravi');
     a.vinculos.solicitar(G, 'u2', 'Ravi');
+    a.vinculos.solicitar(G, 'u3', 'Ravi');
     a.vinculos.aprovar(G, 'u2', 'Ravi', MESTRE);
+    expect(a.vinculos.pendentes(G).map((p) => p.usuarioId)).toEqual(['u1', 'u3']);
+    a.vinculos.aprovar(G, 'u3', 'Ravi', MESTRE);
     expect(a.vinculos.pendentes(G)).toEqual([]);
+  });
+
+  it('entrar com código liga a conta, ativa o personagem e substitui quando cheia', () => {
+    a.vinculos.aprovar(G, 'u1', 'Ling', MESTRE);
+    const r = a.vinculos.entrar(G, 'u1', 'Ravi');
+    expect(r.substituido).toBeNull();
+    expect(r.vinculo).toMatchObject({ aba: 'Ravi', ativo: true, aprovadoPor: 'codigo' });
+    expect(a.vinculos.ativo(G, 'u1')?.aba).toBe('Ravi');
+    // Entrar de novo é idempotente.
+    expect(a.vinculos.entrar(G, 'u1', 'Ravi').substituido).toBeNull();
+
+    agora += 1;
+    a.vinculos.entrar(G, 'u2', 'Ravi');
+    const cheia = (() => {
+      try {
+        a.vinculos.entrar(G, 'u3', 'Ravi');
+      } catch (e) {
+        return e;
+      }
+    })();
+    expect(cheia).toBeInstanceOf(ErroFichaCheia);
+    expect((cheia as ErroFichaCheia).contas).toEqual(['u1', 'u2']);
+    // Substituir só aceita uma das contas atuais.
+    expect(() => a.vinculos.entrar(G, 'u3', 'Ravi', 'u9')).toThrow(ErroFichaCheia);
+
+    const troca = a.vinculos.entrar(G, 'u3', 'Ravi', 'u1');
+    expect(troca.substituido).toBe('u1');
+    expect(
+      a.vinculos
+        .donosDe(G, 'Ravi')
+        .map((x) => x.usuarioId)
+        .sort(),
+    ).toEqual(['u2', 'u3']);
+    // u1 perdeu Ravi e o outro personagem dele volta a ser o ativo.
+    expect(a.vinculos.ativo(G, 'u1')?.aba).toBe('Ling');
   });
 
   it('jogador com vários personagens troca o ativo', () => {
@@ -178,5 +220,53 @@ describe('auditoria', () => {
     expect(ravi).toHaveLength(1);
     expect(ravi[0]?.detalhes).toEqual({ campo: 'nivel', de: 5, para: 6 });
     expect(a.auditoria.recentes(G).map((r) => r.acao)).toEqual(['vinculo.aprovar', 'ficha.editar']);
+  });
+});
+
+describe('códigos de acesso', () => {
+  it('gera códigos legíveis e aceita digitação solta', () => {
+    const c = gerarCodigo();
+    expect(c).toMatch(/^[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/);
+    expect(normalizarCodigo(' abcd efgh-jk2m ')).toBe('ABCDEFGHJK2M');
+  });
+
+  it('confere o código, guarda só o hash e invalida o anterior', () => {
+    const c1 = a.acessos.gerar(G, 'Ravi', MESTRE);
+    expect(a.acessos.conferir(G, 'ravi', c1.toLowerCase().replaceAll('-', ' '))).toBe(true);
+    expect(a.acessos.conferir(G, 'Ravi', 'AAAA-AAAA-AAAA')).toBe(false);
+    expect(a.acessos.conferir(G, 'Ling', c1)).toBe(false);
+    expect(a.acessos.conferir('200', 'Ravi', c1)).toBe(false);
+    const linha = a.db.prepare('SELECT * FROM codigos_acesso').get() as Record<string, unknown>;
+    expect(JSON.stringify(linha)).not.toContain(c1.replaceAll('-', ''));
+
+    const c2 = a.acessos.gerar(G, 'Ravi', MESTRE);
+    expect(a.acessos.conferir(G, 'Ravi', c1)).toBe(false);
+    expect(a.acessos.conferir(G, 'Ravi', c2)).toBe(true);
+    expect(a.acessos.revogar(G, 'Ravi')).toBe(true);
+    expect(a.acessos.conferir(G, 'Ravi', c2)).toBe(false);
+  });
+
+  it('bloqueia depois de 5 erros em 15 minutos', () => {
+    for (let n = 4; n >= 1; n--) expect(a.acessos.falhou(G, 'u1')).toBe(n);
+    expect(a.acessos.bloqueio(G, 'u1')).toBe(0);
+    expect(a.acessos.falhou(G, 'u1')).toBe(0);
+    expect(a.acessos.bloqueio(G, 'u1')).toBe(15 * 60_000);
+    expect(a.acessos.bloqueio(G, 'u2')).toBe(0);
+    agora += 15 * 60_000;
+    expect(a.acessos.bloqueio(G, 'u1')).toBe(0);
+    a.acessos.falhou(G, 'u2');
+    a.acessos.acertou(G, 'u2');
+    expect(a.acessos.falhou(G, 'u2')).toBe(4);
+  });
+
+  it('mestre assume um personagem por um tempo', () => {
+    a.assumidos.assumir(G, MESTRE, 'Ravi', 1000);
+    expect(a.assumidos.atual(G, MESTRE)?.aba).toBe('Ravi');
+    expect(a.assumidos.atual('200', MESTRE)).toBeUndefined();
+    agora += 1000;
+    expect(a.assumidos.atual(G, MESTRE)).toBeUndefined();
+    a.assumidos.assumir(G, MESTRE, 'Ling', 1000);
+    expect(a.assumidos.soltar(G, MESTRE)?.aba).toBe('Ling');
+    expect(a.assumidos.atual(G, MESTRE)).toBeUndefined();
   });
 });

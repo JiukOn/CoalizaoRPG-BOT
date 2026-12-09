@@ -4,9 +4,13 @@ Tudo no bot é feito com slash commands: digite `/` no Discord e escolha o coman
 
 ## 1. Tenha um personagem
 
-Você pode vincular um personagem que já existe na planilha ou criar um novo.
+Você pode entrar com um personagem que já existe na planilha ou criar um novo.
 
-- **Já tenho ficha:** use `/personagem pedir` e escolha o nome. O mestre aprova com `/vinculo aprovar`. Até lá, os testes não usam seus atributos.
+- **Já tenho ficha:** peça ao mestre o **código de acesso** do seu personagem. Use `/personagem entrar`: abre um formulário onde você digita o nome do personagem e o código. Pronto, sua conta do Discord fica ligada à ficha.
+  - Até **2 contas** podem usar a mesma ficha (por exemplo, se você tiver uma conta nova). Se as duas vagas estiverem ocupadas, o bot pergunta qual conta sai, e ela é avisada.
+  - Mudou de conta? Entre com o mesmo código pela conta nova. `/personagem sair` desliga uma conta da ficha.
+  - Errou o código 5 vezes? Espere 15 minutos.
+  - Sem código, ainda dá para usar `/personagem pedir` e esperar o mestre aprovar.
 - **Quero criar:** use `/ficha criar`. Você escolhe nome, idade, espécie, classe, aura, personalidade e distribui **25 pontos** de atributo (no máximo 5 em cada um). O bot copia a aba modelo da planilha e preenche para você. As opções estão em [Opções de criação](/referencia/criacao).
 
 Pode ter mais de um personagem. `/personagem meus` lista os seus e `/personagem trocar` escolhe qual está ativo.

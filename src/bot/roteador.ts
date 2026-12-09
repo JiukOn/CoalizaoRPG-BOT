@@ -10,6 +10,9 @@ export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
   const porPrefixo = new Map(
     comandos.flatMap((c) => (c.botoes ? [[c.botoes.prefixo, c] as const] : [])),
   );
+  const porFormulario = new Map(
+    comandos.flatMap((c) => (c.formularios ? [[c.formularios.prefixo, c] as const] : [])),
+  );
   const limite = new LimiteUso(8, 15_000);
 
   async function tratar(interacao: Interaction): Promise<void> {
@@ -32,7 +35,9 @@ export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
       return;
     }
 
-    if (!interacao.isChatInputCommand() && !interacao.isButton()) return;
+    if (!interacao.isChatInputCommand() && !interacao.isButton() && !interacao.isModalSubmit()) {
+      return;
+    }
 
     const espera = limite.usar(interacao.user.id);
     if (espera > 0) {
@@ -52,6 +57,8 @@ export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
         const cmd = porNome.get(nome);
         if (!cmd) return;
         await cmd.executar(interacao, s);
+      } else if (interacao.isModalSubmit()) {
+        await porFormulario.get(nome)?.formularios?.executar(interacao, s);
       } else {
         await porPrefixo.get(nome)?.botoes?.executar(interacao, s);
       }

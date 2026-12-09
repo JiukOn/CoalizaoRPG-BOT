@@ -1,3 +1,4 @@
+import { Acessos, Assumidos } from './acessos.ts';
 import { abrirBanco, type Banco } from './banco.ts';
 import { Auditoria, Iniciativas, MemoriaOraculo, type OpcoesMemoria } from './registros.ts';
 import { Servidores } from './servidores.ts';
@@ -7,6 +8,10 @@ export interface Armazenamento {
   db: Banco;
   servidores: Servidores;
   vinculos: Vinculos;
+  /** Códigos de acesso das fichas e tentativas de login. */
+  acessos: Acessos;
+  /** Personagem que cada mestre assumiu. */
+  assumidos: Assumidos;
   iniciativas: Iniciativas;
   memoria: MemoriaOraculo;
   auditoria: Auditoria;
@@ -26,10 +31,14 @@ export function abrirArmazenamento(
   const iniciativas = new Iniciativas(db, agora);
   const memoria = new MemoriaOraculo(db, opcoes.memoria, agora);
   const auditoria = new Auditoria(db, agora);
+  const acessos = new Acessos(db, agora);
+  const assumidos = new Assumidos(db, agora);
   return {
     db,
     servidores: new Servidores(db, agora),
     vinculos: new Vinculos(db, agora),
+    acessos,
+    assumidos,
     iniciativas,
     memoria,
     auditoria,
@@ -37,6 +46,8 @@ export function abrirArmazenamento(
       memoria.limpar();
       iniciativas.limpar(2 * DIA);
       auditoria.limpar(365 * DIA);
+      acessos.limpar();
+      assumidos.limpar();
     },
     fechar() {
       db.close();

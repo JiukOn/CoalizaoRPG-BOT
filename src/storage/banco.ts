@@ -79,6 +79,40 @@ export const MIGRACOES: readonly string[] = [
   ) STRICT;
   CREATE INDEX auditoria_servidor ON auditoria (guild_id, criado_em);
   `,
+  // 2: login por código. Uma ficha pode ter até 2 contas (limite controlado em Vinculos).
+  `
+  DROP INDEX vinculos_aba_unica;
+
+  -- Código de acesso de cada ficha. Só o hash (scrypt com sal) é guardado, nunca o código.
+  CREATE TABLE codigos_acesso (
+    guild_id    TEXT NOT NULL,
+    chave_aba   TEXT NOT NULL,
+    aba         TEXT NOT NULL,
+    sal         BLOB NOT NULL,
+    hash        BLOB NOT NULL,
+    criado_por  TEXT NOT NULL,
+    criado_em   INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, chave_aba)
+  ) STRICT;
+
+  -- Tentativas erradas de login, para bloquear quem fica chutando códigos.
+  CREATE TABLE tentativas_acesso (
+    id          INTEGER PRIMARY KEY,
+    guild_id    TEXT NOT NULL,
+    usuario_id  TEXT NOT NULL,
+    criado_em   INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX tentativas_acesso_usuario ON tentativas_acesso (guild_id, usuario_id, criado_em);
+
+  -- Personagem que o mestre assumiu temporariamente.
+  CREATE TABLE personagens_assumidos (
+    guild_id   TEXT NOT NULL,
+    mestre_id  TEXT NOT NULL,
+    aba        TEXT NOT NULL,
+    ate        INTEGER NOT NULL,
+    PRIMARY KEY (guild_id, mestre_id)
+  ) STRICT;
+  `,
 ];
 
 export type Banco = DatabaseSync;
