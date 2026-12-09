@@ -1,12 +1,14 @@
 # Deploy na VM da Azure
 
-O bot roda na VM `CoalizaoBot` (Ubuntu 24.04, Standard_B2ats_v2) como um serviço do systemd. O GitHub Actions faz três coisas:
+O bot roda na VM `CoalizaoBotUS` (Ubuntu 24.04, Standard_B2ats_v2, região North Central US) como um serviço do systemd. A região fica perto dos servidores do Discord e do Google: as chamadas levam ~100 ms, contra ~330–680 ms na South Africa North usada antes.
+
+A VM **não tem IP público** (o IP fixo Standard era o único item cobrado, ~US$ 3,6/mês). A sub-rede `snet-bot` tem a saída padrão da Azure ligada (`defaultOutboundAccess=true`), então o bot sai para a internet por um IP implícito da Microsoft, sem custo. Não há entrada: manutenção é por `az vm run-command` (veja Operação). O GitHub Actions faz três coisas:
 
 | Workflow | Quando | O que faz |
 |---|---|---|
 | `ci.yml` | todo push e PR | tipos, lint, formatação, testes e dados |
 | `deploy.yml` | CI aprovado na `main` (ou manual) | aponta o ramo `producao` para o commit aprovado e, se a VM estiver ligada, reinicia o bot |
-| `sessao.yml` | 17:00 e 02:30 (Brasília), ou manual | liga (`az vm start`) e desaloca (`az vm deallocate`) a VM |
+| `sessao.yml` | 14:00 e 03:00 (Brasília), ou manual | liga (`az vm start`) e desaloca (`az vm deallocate`) a VM |
 
 A VM nunca recebe código empurrado: a cada início, o serviço `coalizao-atualizar` baixa o ramo `producao` do repositório público, instala as dependências numa pasta nova e troca o link `atual`. Se o download falhar, o bot sobe com a versão que já estava no disco. As últimas 3 versões ficam guardadas.
 
@@ -32,7 +34,7 @@ No portal da Azure, abra o **Cloud Shell** (ícone `>_` no topo, modo Bash) e ro
 
 ```bash
 RG=<grupo-de-recursos-da-vm>
-VM=CoalizaoBot
+VM=CoalizaoBotUS
 REPO=JiukOn/CoalizaoRPG-BOT
 SUB=$(az account show --query id -o tsv)
 
@@ -68,22 +70,36 @@ O papel inclui `runCommand`, que executa comandos como root na VM. É o que perm
 Em **Settings → Environments → New environment**, crie `producao`. Em **Deployment branches**, restrinja a `main`. Depois, dentro do ambiente:
 
 - **Secrets**: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` (os três valores que o Cloud Shell imprimiu).
-- **Variables**: `AZURE_RESOURCE_GROUP` (o grupo da VM) e `AZURE_VM_NAME` = `CoalizaoBot`.
+- **Variables**: `AZURE_RESOURCE_GROUP` (o grupo da VM) e `AZURE_VM_NAME` = `CoalizaoBotUS`.
 
 Esses IDs não são senhas, mas ficam como secrets para não aparecerem nos logs públicos.
 
 ## Passo 3: preparar a VM (uma vez)
 
-Com a VM ligada, do seu computador (PowerShell, na pasta do repositório):
-
-```powershell
-scp -i "$env:USERPROFILE\.ssh\CoalizaoBot_key.pem" -r deploy root\google.json knowledge\mestre jiuk@<ip-da-vm>:~
-ssh -i "$env:USERPROFILE\.ssh\CoalizaoBot_key.pem" jiuk@<ip-da-vm>
-```
-
-Na VM:
+Como a VM não tem IP público, a preparação usa um IP temporário (centavos pelas poucas horas) e uma regra de SSH aberta só para o seu IP:
 
 ```bash
+az network public-ip create -g "$RG" -n CoalizaoBotUS-ip-temp -l northcentralus --sku Standard -o none
+az network nic ip-config update -g "$RG" --nic-name CoalizaoBotUSVMNic -n ipconfigCoalizaoBotUS --public-ip-address CoalizaoBotUS-ip-temp -o none
+az network nsg rule create -g "$RG" --nsg-name CoalizaoBotUS-nsg -n SSH-temporario --priority 300 \
+  --access Allow --protocol Tcp --destination-port-ranges 22 --source-address-prefixes <seu-ip>/32 -o none
+```
+
+Do seu computador (PowerShell, na pasta do repositório):
+
+```powershell
+scp -i "$env:USERPROFILE\.ssh\CoalizaoBot_key.pem" -r deploy root\google.json knowledge\mestre jiuk@<ip-temporario>:~
+ssh -i "$env:USERPROFILE\.ssh\CoalizaoBot_key.pem" jiuk@<ip-temporario>
+```
+
+Na VM (o Node 26 vai em `/usr/local` pelo tarball oficial e precisa do `libatomic1`):
+
+```bash
+sudo apt-get install -y git sqlite3 xz-utils libatomic1
+curl -fsSLO https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz
+sudo tar -xJf node-v26.15.0-linux-x64.tar.xz -C /usr/local --strip-components=1
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+echo "/swapfile none swap sw 0 0" | sudo tee -a /etc/fstab
 sudo install -d -m 750 -o root -g root /etc/coalizao
 sudo mv ~/google.json /etc/coalizao/google.json
 rm -f ~/mestre/LEIAME.md && sudo mv ~/mestre /etc/coalizao/mestre   # conteúdo secreto do Oráculo
@@ -93,20 +109,30 @@ sudo bash ~/deploy/instalar.sh     # agora inicia o bot
 journalctl -u coalizao -u coalizao-atualizar -f
 ```
 
+Com o bot online, tire o IP e a regra (a VM continua saindo para a internet pela saída padrão):
+
+```bash
+az network nic ip-config update -g "$RG" --nic-name CoalizaoBotUSVMNic -n ipconfigCoalizaoBotUS --remove publicIpAddress -o none
+az network public-ip delete -g "$RG" -n CoalizaoBotUS-ip-temp -o none
+az network nsg rule delete -g "$RG" --nsg-name CoalizaoBotUS-nsg -n SSH-temporario -o none
+```
+
 Guarde uma cópia da `ORACULO_CHAVE_MESTRA` fora da VM (num gerenciador de senhas): se ela se perder, as chaves de IA dos servidores precisam ser configuradas de novo.
 
 Na primeira execução o ramo `producao` ainda não existe. Ele é criado pelo `deploy.yml` no primeiro push à `main` com o CI verde, ou rodando **Actions → Deploy → Run workflow**.
 
 **Atenção:** se o bot antigo (tag `legado-v1`) ainda estiver ligado em algum lugar com o mesmo token, os dois respondem ao mesmo tempo. Desligue-o antes de subir o novo.
 
-## Passo 4 (opcional): fechar o SSH
+## Manutenção sem SSH
 
-Depois que tudo funcionar, remova a regra de entrada **SSH (22)** do grupo de segurança `CoalizaoBot-nsg`. Para manutenção sem SSH, use **Executar comando → RunShellScript** no portal, ou no Cloud Shell:
+Use **Executar comando → RunShellScript** no portal, ou no Cloud Shell:
 
 ```bash
-az vm run-command invoke -g "$RG" -n CoalizaoBot --command-id RunShellScript \
+az vm run-command invoke -g "$RG" -n CoalizaoBotUS --command-id RunShellScript \
   --scripts "journalctl -u coalizao -n 50 --no-pager"
 ```
+
+Para algo mais longo (copiar arquivos, por exemplo), repita o IP temporário do passo 3 e tire-o no fim.
 
 ## Alerta de gasto (recomendado)
 
@@ -117,7 +143,7 @@ No portal: **Gerenciamento de Custos → Orçamentos → Adicionar**, escopo da 
 | Tarefa | Como |
 |---|---|
 | Sessão extra fora do horário | Actions → Sessão → Run workflow → `ligar` |
-| Ver logs | `journalctl -u coalizao -n 100` na VM |
+| Ver logs | `journalctl -u coalizao -n 100` via run-command |
 | Reiniciar | `sudo systemctl restart coalizao` (também busca versão nova) |
 | Voltar uma versão | `git push --force origin <commit-bom>:producao` e reinicie o bot |
 | Mudar uma variável | edite `/etc/coalizao/env` e reinicie |
@@ -125,4 +151,4 @@ No portal: **Gerenciamento de Custos → Orçamentos → Adicionar**, escopo da 
 | Atualizar os arquivos de `deploy/` na VM | copie a pasta de novo e rode `sudo bash deploy/instalar.sh` |
 | Backup do banco | `sudo sqlite3 /var/lib/coalizao/coalizao.db ".backup /tmp/coalizao.db"` (ou copie com o bot parado) |
 
-O agendamento do GitHub pode atrasar alguns minutos e é pausado se o repositório ficar 60 dias sem atividade. Nesse caso, ligue pelo portal ou pelo Run workflow; o desligamento das 02:30 continua garantido pelo desligamento automático da própria Azure.
+O agendamento do GitHub pode atrasar alguns minutos e é pausado se o repositório ficar 60 dias sem atividade. Nesse caso, ligue pelo portal ou pelo Run workflow; o desligamento das 03:00 continua garantido pelo desligamento automático da própria Azure.

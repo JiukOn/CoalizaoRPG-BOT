@@ -1,14 +1,14 @@
 name: Sessão
 
-# Liga a VM às 17:00 e desliga às 02:30 (horário de Brasília, UTC-3, sem horário de verão).
+# Liga a VM às 14:00 e desliga às 03:00 (horário de Brasília, UTC-3, sem horário de verão).
 # Para mudar o horário, edite os dois `cron` (em UTC). Para uma sessão extra, rode à mão
-# em Actions → Sessão → Run workflow. O desligamento automático da própria Azure às 02:30
+# em Actions → Sessão → Run workflow. O desligamento automático da própria Azure às 03:00
 # continua ativo como garantia caso o agendamento do GitHub atrase.
 
 on:
   schedule:
-    - cron: '0 20 * * *'
-    - cron: '30 5 * * *'
+    - cron: '0 17 * * *'
+    - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       acao:
@@ -46,7 +46,7 @@ jobs:
       - name: Liga ou desliga
         run: |
           if [ "$EVENTO" = schedule ]; then
-            if [ "$AGENDA" = '0 20 * * *' ]; then ACAO=ligar; else ACAO=desligar; fi
+            if [ "$AGENDA" = '0 17 * * *' ]; then ACAO=ligar; else ACAO=desligar; fi
           fi
           if [ "$ACAO" = ligar ]; then
             az vm start -g "$RG" -n "$VM"

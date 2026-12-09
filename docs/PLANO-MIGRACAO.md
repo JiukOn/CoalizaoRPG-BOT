@@ -157,13 +157,13 @@ Permissões por cargo configurado em `/configurar` e pelas permissões nativas d
 
 ### Fase 7 — Azure e automação (feita na VM, plano B)
 
-A hospedagem ficou na VM `CoalizaoBot` (seção 9). Detalhes e passo a passo em [DEPLOY.md](DEPLOY.md).
+A hospedagem ficou na VM `CoalizaoBotUS`, em North Central US e sem IP público (seção 9). Detalhes e passo a passo em [DEPLOY.md](DEPLOY.md).
 
 - `deploy/`: serviços do systemd (`coalizao` e `coalizao-atualizar`), script de instalação e papel mínimo da Azure.
 - Workflows:
   - `ci.yml` — a cada push e PR.
   - `deploy.yml` — com o CI verde na `main`, aponta o ramo `producao` para o commit e reinicia o bot se a VM estiver ligada. A VM baixa o `producao` a cada início e registra os slash commands. Login na Azure por OIDC com identidade gerenciada (sem senha no GitHub).
-  - `sessao.yml` — liga a VM às 17:00 e desaloca às 02:30 (Brasília); também manual, para sessão extra.
+  - `sessao.yml` — liga a VM às 14:00 e desaloca às 03:00 (Brasília); também manual, para sessão extra.
   - `pages.yml` — fica para a fase 8.
 - Segredos do bot só na VM, em `/etc/coalizao/`; no GitHub só os IDs da identidade.
 
