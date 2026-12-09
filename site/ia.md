@@ -1,12 +1,26 @@
 # Oráculo e chaves de IA
 
-O Oráculo usa a chave de IA do próprio servidor (o famoso "traga sua chave"). Assim cada mesa escolhe o provedor, controla o gasto e pode remover a chave quando quiser. As perguntas e respostas são as mesmas em qualquer provedor; só muda o modelo que responde.
+O Oráculo usa as chaves de IA do próprio servidor (o famoso "traga sua chave"). Assim cada mesa escolhe o provedor, controla o gasto e pode remover a chave quando quiser. As perguntas e respostas são as mesmas em qualquer provedor; só muda o modelo que responde.
+
+## Uma, duas ou três chaves
+
+Cada servidor pode cadastrar uma chave de cada provedor: Google (Gemini), Anthropic (Claude) e Azure OpenAI / Foundry. Uma basta para o Oráculo funcionar. Com mais de uma, as outras viram **reserva**: se um provedor inteiro falhar (cota esgotada, fora do ar, chave recusada), a pergunta passa para o próximo sem ninguém precisar fazer nada.
+
+| Comando                    | O que faz                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `/configurar ia chave`     | Adiciona ou troca a chave de um provedor. Opcional: `modelo` e `preferido`                       |
+| `/configurar ia modelo`    | Escolhe o modelo preferido de um provedor, entre os que a sua chave enxerga (vazio = automático) |
+| `/configurar ia preferido` | Qual provedor é tentado primeiro, ou **Automático**                                              |
+| `/configurar ia remover`   | Apaga a chave de um provedor, ou todas                                                           |
+| `/configurar ia ver`       | Mostra as chaves (só os 4 últimos caracteres), os modelos e a ordem de tentativa                 |
+
+**Ordem de tentativa.** Com um provedor preferido, ele vai primeiro. No automático, a ordem é Google, Anthropic e Azure: o Gemini Flash costuma ser o mais rápido e tem cota gratuita, o Claude Haiku vem em seguida, e o Azure depende de quais modelos o seu recurso tem. Em qualquer caso, um provedor que falhou há pouco vai para o fim da fila por um tempo (5 minutos a 1 hora, conforme o erro), para ninguém ficar esperando por quem está fora do ar.
 
 ## Como o bot guarda a chave
 
 - A chave é **testada antes de ser salva**: uma chave errada nunca fica guardada.
 - Ela fica **cifrada** (AES-256-GCM) no banco do bot e nunca aparece em mensagens ou logs. O bot só mostra os 4 últimos caracteres, para você saber qual está configurada.
-- `/configurar ia` com **Remover chave** apaga a chave na hora.
+- `/configurar ia remover` apaga a chave na hora.
 
 ## O que vai para o provedor
 
@@ -22,21 +36,21 @@ Você não precisa escolher um modelo. O bot lista os modelos que a sua chave po
 - se dois modelos da mesma geração (por exemplo, dois Gemini 3.x) falharem por excesso de procura, o bot pula para a geração seguinte;
 - um modelo que falhou fica no fim da fila por 10 minutos (ou 6 horas, se ele não existir para a sua chave).
 
-Se quiser um modelo específico, informe em `modelo`: ele é tentado primeiro, e os outros continuam como reserva. Quando nada funciona, o Oráculo explica o motivo (chave recusada, cota esgotada, modelos sobrecarregados, demora, pergunta grande demais).
+Se quiser um modelo específico, use `/configurar ia modelo` (ou `modelo` ao cadastrar a chave): ele é tentado primeiro, e os outros continuam como reserva. Com mais de uma chave, cada provedor tem até 60 segundos e 3 tentativas, para sobrar tempo para os outros. Quando nada funciona, o Oráculo explica o motivo (chave recusada, cota esgotada, modelos sobrecarregados, demora, pergunta grande demais).
 
 ## Google (Gemini)
 
 1. Entre em [Google AI Studio](https://aistudio.google.com/) com uma conta Google e crie uma chave de API.
-2. No Discord: `/configurar ia provedor:Google (Gemini) chave:<sua chave>`.
+2. No Discord: `/configurar ia chave provedor:Google (Gemini) chave:<sua chave>`.
 
 O bot escolhe sozinho entre os Gemini flash e lite mais novos. O Google costuma oferecer uma cota gratuita com limites de uso; confira os limites e preços atuais no AI Studio.
 
 ## Anthropic (Claude)
 
 1. Entre no [Console da Anthropic](https://console.anthropic.com/), adicione créditos e crie uma chave de API.
-2. No Discord: `/configurar ia provedor:Anthropic (Claude) chave:<sua chave>`.
+2. No Discord: `/configurar ia chave provedor:Anthropic (Claude) chave:<sua chave>`.
 
-Na escolha automática o bot usa o Haiku, que é o mais rápido e barato. Para respostas mais elaboradas, informe `modelo:claude-opus-5-5`.
+Na escolha automática o bot usa o Haiku, que é o mais rápido e barato. Para respostas mais elaboradas, use `/configurar ia modelo provedor:Anthropic (Claude) modelo:claude-opus-5-5`.
 
 | Modelo             | Entrada (por milhão de tokens) | Saída (por milhão de tokens) | Uma pergunta típica* |
 | ------------------ | ------------------------------ | ---------------------------- | -------------------- |
@@ -49,7 +63,7 @@ Na escolha automática o bot usa o Haiku, que é o mais rápido e barato. Para r
 
 1. No portal da Azure, crie um recurso **Azure OpenAI** (ou um projeto do **Foundry**) e faça o deploy de um modelo de chat.
 2. Copie a **chave** e o **endpoint** (`https://<recurso>.openai.azure.com`).
-3. No Discord: `/configurar ia provedor:Azure OpenAI / Foundry chave:<chave> endpoint:<endpoint>`.
+3. No Discord: `/configurar ia chave provedor:Azure OpenAI / Foundry chave:<chave> endpoint:<endpoint>`.
 
 O bot lista os deployments do recurso e escolhe o mais leve. Se ele não conseguir listar (alguns projetos do Foundry), informe o nome do deployment em `modelo`.
 

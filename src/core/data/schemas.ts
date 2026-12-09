@@ -70,6 +70,8 @@ export const itemSchema = z.strictObject({
   nome: texto,
   tipo: z.enum(tiposItem),
   subtipo: texto.optional(),
+  /** Texto completo do item, como está no documento de itens. */
+  descricao: texto,
   bonus: texto.optional(),
   dano: texto.optional(),
   defesa: texto.optional(),

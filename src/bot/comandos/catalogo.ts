@@ -26,7 +26,9 @@ const ROTULOS_ITEM: [keyof Item, string][] = [
 ];
 
 export function embedItem(item: Item): EmbedBuilder {
-  const e = embed(`🗡️ ${item.nome}`).setFooter({ text: `#${item.id} · ${item.tipo}` });
+  const e = embed(`🗡️ ${item.nome}`)
+    .setDescription(cortar(seguro(item.descricao), LIMITE.descricao))
+    .setFooter({ text: `#${item.id} · ${item.tipo}` });
   for (const [chave, rotulo] of ROTULOS_ITEM) {
     const v = item[chave];
     if (v !== undefined)

@@ -32,6 +32,14 @@ if (!base.trechos.some((t) => t.acesso === 'mestre')) {
   );
 }
 if (!oraculo.disponivel) log.warn('ORACULO_CHAVE_MESTRA não definida: o Oráculo fica desligado');
+if (env.DISCORD_GUILD_ID === undefined) {
+  log.warn(
+    'DISCORD_GUILD_ID não definido: nenhum servidor usa a planilha do .env nem o conteúdo do mestre',
+  );
+}
+if (env.NODE_ENV === 'production' && env.ALLOWED_GUILD_IDS.length === 0) {
+  log.warn('ALLOWED_GUILD_IDS vazio: o bot aceita qualquer servidor que o adicionar');
+}
 const servicos = criarServicos({ env, log, catalogo, dados, oraculo });
 const roteador = criarRoteador(COMANDOS, servicos);
 

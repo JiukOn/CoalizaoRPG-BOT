@@ -2,6 +2,7 @@ import { ErroOraculo } from '../oraculo/index.ts';
 import { ErroProvedor } from '../oraculo/provedores/tipos.ts';
 import { ErroPlanilha } from '../sheets/cliente.ts';
 import { ErroEdicao } from '../sheets/repositorio.ts';
+import { ErroSenha } from '../storage/acessos.ts';
 import { ErroVinculo } from '../storage/vinculos.ts';
 
 /** Erro com mensagem pronta para o usuário (entrada inválida, falta de permissão…). */
@@ -20,7 +21,12 @@ export interface MensagemErro {
 
 /** Traduz qualquer erro numa mensagem segura para mostrar no Discord. */
 export function mensagemDeErro(erro: unknown): MensagemErro {
-  if (erro instanceof ErroUsuario || erro instanceof ErroEdicao || erro instanceof ErroVinculo) {
+  if (
+    erro instanceof ErroUsuario ||
+    erro instanceof ErroEdicao ||
+    erro instanceof ErroVinculo ||
+    erro instanceof ErroSenha
+  ) {
     return { texto: erro.message, inesperado: false };
   }
   if (erro instanceof ErroOraculo) return { texto: erro.message, inesperado: false };

@@ -32,8 +32,16 @@ export function extrairPlanilhaId(texto: string): string | null {
 }
 
 /**
+ * O servidor do grupo (DISCORD_GUILD_ID). Só ele usa a planilha do .env e recebe o conteúdo
+ * secreto do mestre no Oráculo. Sem DISCORD_GUILD_ID, nenhum servidor é o principal.
+ */
+export function ehServidorPrincipal(guildId: string, env: Pick<Env, 'DISCORD_GUILD_ID'>): boolean {
+  return env.DISCORD_GUILD_ID !== undefined && env.DISCORD_GUILD_ID === guildId;
+}
+
+/**
  * Planilha usada por um servidor: a configurada por `/configurar planilha` ou, só no servidor
- * principal (DISCORD_GUILD_ID), a do .env. Outros servidores nunca leem a planilha do grupo.
+ * principal, a do .env. Outros servidores nunca leem a planilha do grupo.
  */
 export function planilhaDoServidor(
   guildId: string,
@@ -41,8 +49,23 @@ export function planilhaDoServidor(
   env: Pick<Env, 'DISCORD_GUILD_ID' | 'GOOGLE_SHEET_ID'>,
 ): string | null {
   if (configurada) return configurada;
-  if (env.DISCORD_GUILD_ID === undefined || env.DISCORD_GUILD_ID === guildId) {
-    return env.GOOGLE_SHEET_ID;
+  return ehServidorPrincipal(guildId, env) ? env.GOOGLE_SHEET_ID : null;
+}
+
+/**
+ * Por que um servidor não pode usar esta planilha, ou null se pode. A planilha do .env é só do
+ * servidor principal, e cada planilha fica ligada a um único servidor: assim, quem tem o link da
+ * planilha de outra mesa não vira mestre dela criando um servidor próprio.
+ */
+export function motivoPlanilhaRecusada(
+  guildId: string,
+  planilhaId: string,
+  env: Pick<Env, 'DISCORD_GUILD_ID' | 'GOOGLE_SHEET_ID'>,
+  usadaPorOutro: boolean,
+): string | null {
+  const doEnv = planilhaId === env.GOOGLE_SHEET_ID && !ehServidorPrincipal(guildId, env);
+  if (doEnv || usadaPorOutro) {
+    return 'Essa planilha já está ligada a outro servidor. Use uma cópia própria da planilha modelo.';
   }
   return null;
 }

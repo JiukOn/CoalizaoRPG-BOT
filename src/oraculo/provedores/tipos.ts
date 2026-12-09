@@ -54,6 +54,8 @@ export interface Resposta {
   modelo: string;
   /** Quantos modelos foram tentados até esta resposta (1 = o primeiro respondeu). */
   tentativas?: number;
+  /** Provedor que respondeu (com várias chaves, pode não ser o preferido). */
+  provedor?: NomeProvedor;
 }
 
 /** Um modelo disponível para a chave. No Azure, `id` é o deployment e `modelo` o modelo por trás dele. */
@@ -67,6 +69,8 @@ export interface Credenciais {
   chave: string;
   /** Só Azure: https://<recurso>.openai.azure.com ou .services.ai.azure.com */
   endpoint?: string;
+  /** Modelo preferido deste provedor (no Azure, o deployment). Sem ele, o bot escolhe. */
+  modelo?: string;
 }
 
 export interface Provedor {
@@ -117,7 +121,7 @@ export class ErroProvedor extends Error {
 /** Respostas padrão para os problemas conhecidos. São mostradas no Discord. */
 export const MENSAGEM_ERRO: Record<TipoErroProvedor, string> = {
   'chave-invalida':
-    'A chave de IA deste servidor foi recusada pelo provedor. Um administrador precisa configurar de novo com `/configurar ia`.',
+    'A chave de IA deste servidor foi recusada pelo provedor. Um administrador precisa configurar de novo com `/configurar ia chave` (ou remover com `/configurar ia remover`).',
   cota: 'A cota da chave de IA acabou ou o limite de uso foi atingido. Tente mais tarde ou peça a um administrador para conferir o plano no provedor.',
   sobrecarregado:
     'Os modelos de IA do provedor estão sobrecarregados agora (muita procura). Tente de novo em alguns minutos.',
@@ -125,13 +129,13 @@ export const MENSAGEM_ERRO: Record<TipoErroProvedor, string> = {
     'O provedor de IA demorou demais para responder. Tente de novo daqui a pouco ou faça uma pergunta mais curta.',
   indisponivel: 'O serviço de IA não respondeu. Tente de novo em instantes.',
   'modelo-inexistente':
-    'O modelo escolhido não existe ou não está liberado para esta chave. Um administrador pode usar `/configurar ia` sem `modelo` para o bot escolher sozinho.',
+    'O modelo escolhido não existe ou não está liberado para esta chave. Um administrador pode usar `/configurar ia modelo` sem `modelo` para o bot escolher sozinho.',
   'grande-demais':
     'A pergunta, junto com a ficha e a conversa, ficou grande demais para o modelo. Use `/oraculo esquecer` ou mande uma pergunta mais curta (ou uma imagem menor).',
   recusado: 'O modelo se recusou a responder essa pergunta.',
   invalido: 'O provedor de IA recusou o pedido (modelo, endpoint ou deployment inválido?).',
   'sem-modelo':
-    'Nenhum modelo de IA conseguiu responder agora. Tente de novo em alguns minutos; se continuar, um administrador pode conferir a chave com `/configurar ia`.',
+    'Nenhum modelo de IA conseguiu responder agora. Tente de novo em alguns minutos; se continuar, um administrador pode conferir as chaves com `/configurar ia ver`.',
 };
 
 const GRANDE_DEMAIS =

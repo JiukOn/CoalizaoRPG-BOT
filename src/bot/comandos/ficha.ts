@@ -183,15 +183,49 @@ async function atributo(i: Interacao, s: Servicos): Promise<void> {
   });
 }
 
+/** Fichas que um jogador (não mestre) pode criar a cada 24 h. */
+export const CRIACOES_POR_DIA = 2;
+const JANELA_CRIACAO_MS = 24 * 60 * 60_000;
+
+/** Criações em andamento, para dois `/ficha criar` ao mesmo tempo não passarem juntos pelo limite. */
+const CRIANDO = new Set<string>();
+
+/**
+ * Por que o jogador não pode criar outra ficha agora, ou null. Cada ficha vira uma aba na
+ * planilha, então o limite vale mesmo que ele desista do pedido (`/personagem sair`).
+ */
+export function motivoCriacaoBloqueada(o: {
+  temPedidoPendente: boolean;
+  criandoAgora: boolean;
+  criadasNaJanela: number;
+}): string | null {
+  if (o.criandoAgora) return 'Sua ficha anterior ainda está sendo criada. Espere um instante.';
+  if (o.temPedidoPendente) {
+    return 'Você já tem um pedido de personagem aguardando o mestre. Espere a aprovação.';
+  }
+  if (o.criadasNaJanela >= CRIACOES_POR_DIA) {
+    return `Você já criou ${CRIACOES_POR_DIA} fichas nas últimas 24 h. Tente amanhã ou peça ao mestre.`;
+  }
+  return null;
+}
+
 async function criar(i: Interacao, s: Servicos): Promise<void> {
   const p = exigirJogador(i, s);
-  if (
-    p !== 'mestre' &&
-    s.dados.vinculos.pendentes(i.guildId).some((v) => v.usuarioId === i.user.id)
-  ) {
-    throw new ErroUsuario(
-      'Você já tem um pedido de personagem aguardando o mestre. Espere a aprovação.',
-    );
+  const chaveCriacao = `${i.guildId}|${i.user.id}`;
+  if (p !== 'mestre') {
+    const motivo = motivoCriacaoBloqueada({
+      temPedidoPendente: s.dados.vinculos
+        .pendentes(i.guildId)
+        .some((v) => v.usuarioId === i.user.id),
+      criandoAgora: CRIANDO.has(chaveCriacao),
+      criadasNaJanela: s.dados.auditoria.contar(
+        i.guildId,
+        i.user.id,
+        'ficha.criar',
+        JANELA_CRIACAO_MS,
+      ),
+    });
+    if (motivo) throw new ErroUsuario(motivo);
   }
   const atributos = Object.fromEntries(
     ATRIBUTOS.map((a) => [a, i.options.getInteger(a.toLowerCase(), true)]),
@@ -222,14 +256,21 @@ async function criar(i: Interacao, s: Servicos): Promise<void> {
     });
     return;
   }
-  await adiar(i, true);
-  const aba = await s.fichas(i.guildId).criarFicha(r.ficha);
-  s.dados.auditoria.registrar({
-    guildId: i.guildId,
-    usuarioId: i.user.id,
-    acao: 'ficha.criar',
-    alvo: aba,
-  });
+  // Marcado antes do primeiro await: um segundo /ficha criar simultâneo já vê a criação em curso.
+  CRIANDO.add(chaveCriacao);
+  let aba: string;
+  try {
+    await adiar(i, true);
+    aba = await s.fichas(i.guildId).criarFicha(r.ficha);
+    s.dados.auditoria.registrar({
+      guildId: i.guildId,
+      usuarioId: i.user.id,
+      acao: 'ficha.criar',
+      alvo: aba,
+    });
+  } finally {
+    CRIANDO.delete(chaveCriacao);
+  }
   let aviso = 'Como mestre, use `/vinculo aprovar` para ligar a ficha a um jogador.';
   if (p !== 'mestre') {
     s.dados.vinculos.solicitar(i.guildId, i.user.id, aba);

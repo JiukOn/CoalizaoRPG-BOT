@@ -1,6 +1,7 @@
 ---
 titulo: Furtividade
 palavras: furtividade esconder furtivo dex pre crm percepcao
+tags: regra, testes, furtividade
 ---
 
 Furtividade:

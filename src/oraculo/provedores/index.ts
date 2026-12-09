@@ -6,8 +6,20 @@ import { MemoriaModelos, ProvedorAutomatico, type Listar, type OpcoesSeletor } f
 import { ErroProvedor, type Credenciais, type NomeProvedor, type Provedor } from './tipos.ts';
 
 export * from './tipos.ts';
+export {
+  castigoProvedor,
+  OPCOES_COMBINADO,
+  ORDEM_PADRAO,
+  ordenarProvedores,
+  ProvedorCombinado,
+} from './combinado.ts';
 export { ordenarModelos } from './ranking.ts';
-export { MemoriaModelos, OPCOES_SELETOR, ProvedorAutomatico } from './seletor.ts';
+export {
+  MemoriaModelos,
+  OPCOES_SELETOR,
+  ProvedorAutomatico,
+  type OpcoesSeletor,
+} from './seletor.ts';
 
 /** O que o seletor lembra (lista de modelos, castigos) vale para o processo todo. */
 const MEMORIA = new MemoriaModelos();

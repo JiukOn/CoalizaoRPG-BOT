@@ -26,7 +26,7 @@ As fichas ficam numa planilha do Google Sheets da sua mesa.
 
 ## 4. Ligue o Oráculo (opcional)
 
-O Oráculo usa uma chave de IA do próprio servidor. Veja [Oráculo e chaves de IA](/ia) para gerar a chave e depois rode `/configurar ia`. Com `/configurar oraculo` você restringe as perguntas a um canal.
+O Oráculo usa chaves de IA do próprio servidor: uma de cada provedor que quiser (Gemini, Claude e/ou Azure). Veja [Oráculo e chaves de IA](/ia) para gerar a chave e depois rode `/configurar ia chave`. Com `/configurar oraculo` você restringe as perguntas a um canal.
 
 ## 5. Avise os jogadores
 

@@ -1,6 +1,7 @@
 ---
 titulo: Pontos especiais
 palavras: ponto estilo criatividade
+tags: regra, interpretacao, progressao
 ---
 
 Pontos Especiais

@@ -5,7 +5,12 @@ import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MIGRACOES, migrar, transacao } from '../src/storage/banco.ts';
 import { abrirArmazenamento, type Armazenamento } from '../src/storage/index.ts';
-import { gerarCodigo, normalizarCodigo } from '../src/storage/acessos.ts';
+import {
+  ErroSenha,
+  gerarCodigo,
+  normalizarCodigo,
+  problemaDaSenha,
+} from '../src/storage/acessos.ts';
 import { ErroFichaCheia, ErroVinculo } from '../src/storage/vinculos.ts';
 
 const G = '100';
@@ -268,5 +273,53 @@ describe('códigos de acesso', () => {
     a.assumidos.assumir(G, MESTRE, 'Ling', 1000);
     expect(a.assumidos.soltar(G, MESTRE)?.aba).toBe('Ling');
     expect(a.assumidos.atual(G, MESTRE)).toBeUndefined();
+  });
+});
+
+describe('senhas escolhidas', () => {
+  it('aplica as regras da senha', () => {
+    const ok = (s: string) => problemaDaSenha(s, 'Akira');
+    expect(ok('Lua#42')).toBeNull();
+    expect(ok('café-7')).toBeNull();
+    expect(ok('a1!')).toMatch(/de 6 a 64/);
+    expect(ok('x'.repeat(65))).toMatch(/de 6 a 64/);
+    expect(ok('abcdef')).toMatch(/letra, um número e um caractere especial/);
+    expect(ok('abc123')).toMatch(/caractere especial/);
+    expect(ok(' Lua#42')).toMatch(/espaço/);
+    expect(ok('akira#1')).toMatch(/nome do personagem/);
+    expect(ok('Senha1!')).toMatch(/fácil demais/);
+    expect(ok('abc123!')).toMatch(/fácil demais/);
+    // Base comum com tamanho e números variados já passa.
+    expect(ok('senha-do-dragao-73!')).toBeNull();
+  });
+
+  it('senha é exata (diferencia maiúsculas) e substitui o código', () => {
+    const codigo = a.acessos.gerar(G, 'Ravi', MESTRE);
+    a.acessos.definirSenha(G, 'Ravi', 'Lua#42x', 'u1');
+    expect(a.acessos.tipo(G, 'Ravi')).toBe('senha');
+    expect(a.acessos.conferir(G, 'Ravi', codigo)).toBe(false);
+    expect(a.acessos.conferir(G, 'Ravi', 'Lua#42x')).toBe(true);
+    expect(a.acessos.conferir(G, 'Ravi', 'lua#42x')).toBe(false);
+    expect(() => {
+      a.acessos.definirSenha(G, 'Ravi', '123456', 'u1');
+    }).toThrow(ErroSenha);
+    // O mestre gera outro código: a senha deixa de valer.
+    const novo = a.acessos.gerar(G, 'Ravi', MESTRE);
+    expect(a.acessos.tipo(G, 'Ravi')).toBe('codigo');
+    expect(a.acessos.conferir(G, 'Ravi', 'Lua#42x')).toBe(false);
+    expect(a.acessos.conferir(G, 'Ravi', novo)).toBe(true);
+  });
+
+  it('trava o login do personagem depois de 20 erros em 1 hora, de qualquer conta', () => {
+    for (let n = 0; n < 20; n++) {
+      a.acessos.falhou(G, `u${n}`, 'Ravi');
+      // Acertar outro personagem não zera a trava deste.
+      a.acessos.acertou(G, `u${n}`);
+    }
+    expect(a.acessos.bloqueioDaFicha(G, 'ravi')).toBe(60 * 60_000);
+    expect(a.acessos.bloqueioDaFicha(G, 'Ling')).toBe(0);
+    expect(a.acessos.bloqueio(G, 'u1')).toBe(0);
+    agora += 60 * 60_000;
+    expect(a.acessos.bloqueioDaFicha(G, 'Ravi')).toBe(0);
   });
 });

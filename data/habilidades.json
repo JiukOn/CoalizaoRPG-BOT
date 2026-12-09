@@ -57,6 +57,13 @@
   },
   {
     "tipo": "LEGADO",
+    "nome": "Escudo de Vitalidade",
+    "descricao": "O usuário manifesta uma barreira de energia vital, protegendo a si mesmo ou a um aliado. O usuário gasta 3 VIT para conceder um bônus de defesa única ao alvo. O escudo é ativado no primeiro turno, e nos turnos 2 e 3, o alvo recupera 2 VIT em cada um. Para reativar esta habilidade na mesma situação/combate após seus efeitos cessarem, o usuário deve ter sucesso em um teste 1d20 > 16. Se o teste falhar, o usuário não pode usar a habilidade por 3 turnos. Efeito Secundário: Quando a VIT do usuário for 3 ou menos, ele ganha um dado extra de esquiva de uso único.",
+    "peculiaridades": "Classe: Guardião",
+    "requisitos": null
+  },
+  {
+    "tipo": "LEGADO",
     "nome": "Esgrima Avançada",
     "descricao": "Ao utilizar lâminas, o usuário causa +1 de dano por 3 turnos. Para reativar esta habilidade na mesma situação/combate após seus efeitos cessarem, o usuário deve ter sucesso em um teste (1d20 > 16).",
     "peculiaridades": "Classe: Espadachim",
@@ -253,13 +260,6 @@
   },
   {
     "tipo": "LEGADO",
-    "nome": "Pacto de Sangue",
-    "descricao": "O usuário é capaz de manter até 2 contratos simultâneos com seres não inteligentes. Esse contrato adicional além do primeiro impõe um redutor permanente de -2 no atributo (INT ou CRM) do usuário (o que for maior) permanentemente, representando o esforço mental e espiritual para manter os laços. Ao gastar 20 XP, o usuário pode tentar estabelecer um contrato com um ser não inteligente. Faça um teste comparando (1d20 + o maior valor entre sua INT ou CRM) contra (1d20 + o maior valor entre a INT ou CRM do alvo). Se o resultado do usuário for superior, o contrato é aceito. Se o teste inicial falhar, o usuário faz outro teste (1d20 >= 18) se este último também falhar, o usuário perde 15 XP adicionais (o nível não regride, mas o XP pode ficar negativo). Se uma criatura contratada morrer, o usuário pode absorver 1 ponto de um atributo da escolha do usuário que a criatura possuía permanentemente. Esse efeito só pode ocorrer uma vez por sessão.",
-    "peculiaridades": "Evolução de Contrato de Sangue, Classe: Domador",
-    "requisitos": "CRM 6 INT 6, ter usado com sucesso a habilidade Contrato de Sangue e Domínio sobre ao menos 1 criatura contratada há mais de uma sessão"
-  },
-  {
-    "tipo": "ATIVA",
     "nome": "Pacto de Sangue",
     "descricao": "O usuário é capaz de manter até 2 contratos simultâneos com seres não inteligentes. Esse contrato adicional além do primeiro impõe um redutor permanente de -2 no atributo (INT ou CRM) do usuário (o que for maior) permanentemente, representando o esforço mental e espiritual para manter os laços. Ao gastar 20 XP, o usuário pode tentar estabelecer um contrato com um ser não inteligente. Faça um teste comparando (1d20 + o maior valor entre sua INT ou CRM) contra (1d20 + o maior valor entre a INT ou CRM do alvo). Se o resultado do usuário for superior, o contrato é aceito. Se o teste inicial falhar, o usuário faz outro teste (1d20 >= 18) se este último também falhar, o usuário perde 15 XP adicionais (o nível não regride, mas o XP pode ficar negativo). Se uma criatura contratada morrer, o usuário pode absorver 1 ponto de um atributo da escolha do usuário que a criatura possuía permanentemente. Esse efeito só pode ocorrer uma vez por sessão.",
     "peculiaridades": "Evolução de Contrato de Sangue, Classe: Domador",

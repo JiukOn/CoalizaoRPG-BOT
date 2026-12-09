@@ -59,6 +59,15 @@ export class Servidores {
     };
   }
 
+  /** Algum servidor além de `guildId` já usa esta planilha. */
+  planilhaEmUsoPorOutro(planilhaId: string, guildId: string): boolean {
+    return (
+      this.db
+        .prepare('SELECT 1 FROM servidores WHERE planilha_id = ? AND guild_id <> ? LIMIT 1')
+        .get(planilhaId, guildId) !== undefined
+    );
+  }
+
   /** Altera só os campos informados; `null` limpa o campo. */
   alterar(guildId: string, alteracao: AlteracaoServidor): ConfigServidor {
     const campos = (Object.keys(alteracao) as (keyof AlteracaoServidor)[]).filter(

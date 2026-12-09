@@ -12,7 +12,9 @@ const envSchema = z.object({
     .string()
     .regex(/^\d+$/, 'deve ser o ID numérico do servidor')
     .optional()
-    .describe('Se definido, os comandos são registrados só neste servidor (atualiza na hora).'),
+    .describe(
+      'Servidor principal do grupo: registra os comandos só nele (sem --global), e só ele usa a planilha do .env e o conteúdo do mestre.',
+    ),
   GOOGLE_SHEET_ID: z.string().min(1, 'defina GOOGLE_SHEET_ID'),
   GOOGLE_CREDENTIALS_FILE: z.string().default('root/google.json'),
   DATABASE_FILE: z.string().default('var/coalizao.db'),

@@ -6,23 +6,23 @@ Bot de Discord do RPG de mesa **Coalizão**: fichas de personagem (Google Sheets
 
 ## Estrutura
 
-| Pasta          | Conteúdo                                                                 |
-| -------------- | ------------------------------------------------------------------------ |
-| `src/`         | Código novo (TypeScript, executado direto pelo Node, sem etapa de build) |
-| `src/core/`    | Regras e dados do jogo, sem dependência do Discord                       |
-| `src/config/`  | Leitura e validação das variáveis de ambiente                            |
-| `src/sheets/`  | Leitura e escrita da planilha de fichas (layout em `layout.ts`)          |
-| `src/storage/` | Banco SQLite: vínculos jogador↔personagem, configurações, auditoria      |
-| `src/bot/`     | Slash commands do Discord e o roteador de interações                     |
-| `src/oraculo/` | Oráculo (IA): seleção de contexto, prompt, adaptadores e cofre de chaves |
-| `knowledge/`   | Textos do Oráculo: `public/` versionado; `mestre/` fica fora do Git      |
-| `data/`        | Dados do jogo em JSON (itens, habilidades, efeitos, classes…)            |
-| `tests/`       | Testes automatizados (Vitest)                                            |
-| `scripts/`     | Ferramentas de linha de comando (ex.: validação dos dados)               |
-| `site/`        | Site do GitHub Pages (VitePress): guias e referência                     |
-| `docs/`        | Documentação, plano de migração e [deploy](docs/DEPLOY.md)               |
-| `deploy/`      | Serviços do systemd e scripts da VM da Azure                             |
-| `.github/`     | CI e atualização automática de dependências                              |
+| Pasta          | Conteúdo                                                                                                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/`         | Código novo (TypeScript, executado direto pelo Node, sem etapa de build)                                                                                                |
+| `src/core/`    | Regras e dados do jogo, sem dependência do Discord                                                                                                                      |
+| `src/config/`  | Leitura e validação das variáveis de ambiente                                                                                                                           |
+| `src/sheets/`  | Leitura e escrita da planilha de fichas (layout em `layout.ts`)                                                                                                         |
+| `src/storage/` | Banco SQLite: vínculos jogador↔personagem, configurações, auditoria                                                                                                     |
+| `src/bot/`     | Slash commands do Discord e o roteador de interações                                                                                                                    |
+| `src/oraculo/` | Oráculo (IA): seleção de contexto, prompt, adaptadores e cofre de chaves                                                                                                |
+| `knowledge/`   | Textos do Oráculo: `public/` versionado (história em `public/historia/`, um arquivo por evento); `mestre/` fica fora do Git; `fontes/` guarda os originais e não é lida |
+| `data/`        | Dados do jogo em JSON (itens, habilidades, efeitos, classes…)                                                                                                           |
+| `tests/`       | Testes automatizados (Vitest)                                                                                                                                           |
+| `scripts/`     | Ferramentas de linha de comando (ex.: validação dos dados)                                                                                                              |
+| `site/`        | Site do GitHub Pages (VitePress): guias e referência                                                                                                                    |
+| `docs/`        | Documentação, plano de migração e [deploy](docs/DEPLOY.md)                                                                                                              |
+| `deploy/`      | Serviços do systemd e scripts da VM da Azure                                                                                                                            |
+| `.github/`     | CI e atualização automática de dependências                                                                                                                             |
 
 ## Requisitos
 
@@ -61,7 +61,7 @@ Os arquivos de `data/` são validados por esquema a cada push. Para adicionar um
 
 ## Oráculo (IA)
 
-Cada servidor traz a própria chave de IA (BYOK): um administrador usa `/configurar ia` com o provedor (Google Gemini, Anthropic Claude ou Azure OpenAI/Foundry), a chave e, se quiser, o modelo. A chave é testada antes de ser guardada e fica cifrada (AES-256-GCM) no banco com a `ORACULO_CHAVE_MESTRA` do `.env`; sem essa variável o Oráculo fica desligado.
+Cada servidor traz as próprias chaves de IA (BYOK): um administrador usa `/configurar ia chave` para cada provedor que quiser (Google Gemini, Anthropic Claude e/ou Azure OpenAI/Foundry). Uma chave basta; com mais, as outras viram reserva automática. Dá para escolher o provedor preferido (`/configurar ia preferido`) e o modelo de cada provedor (`/configurar ia modelo`), ou deixar o bot decidir. Cada chave é testada antes de ser guardada e fica cifrada (AES-256-GCM) no banco com a `ORACULO_CHAVE_MESTRA` do `.env`; sem essa variável o Oráculo fica desligado.
 
 Os prompts são os mesmos para todos os provedores. A persona fica em `knowledge/oraculo.md`; a cada pergunta o bot escolhe os trechos mais relevantes de `knowledge/` e do catálogo de `data/` e envia junto a ficha do personagem ativo. Jogadores só recebem `knowledge/public/`; o mestre também recebe o conteúdo secreto (bestiário e segredos), que **não é versionado**: fica em `knowledge/mestre/` localmente (ignorada pelo Git) e em `/etc/coalizao/mestre` na VM, apontado por `CONHECIMENTO_MESTRE_DIR`. Há espera de 20 s por pessoa, teto diário por servidor e memória curta (10 mensagens, 6 h) que `/oraculo esquecer` apaga.
 

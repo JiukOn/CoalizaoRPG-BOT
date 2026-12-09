@@ -6,9 +6,7 @@ import {
 } from 'discord.js';
 import { lerParticipantes, MAXIMO_PARTICIPANTES, proximoTurno } from '../../core/iniciativa.ts';
 import { ordenarIniciativa, rolarIniciativa, type EntradaIniciativa } from '../../core/testes.ts';
-import { ehProvedor, SEGREDO_IA } from '../../oraculo/index.ts';
-import { ProvedorAutomatico } from '../../oraculo/provedores/index.ts';
-import { NOME_PROVEDOR, PROVEDORES } from '../../oraculo/provedores/tipos.ts';
+import { chaveBusca } from '../../core/text.ts';
 import type { EstadoIniciativa } from '../../storage/registros.ts';
 import {
   adiar,
@@ -20,8 +18,14 @@ import {
   type Interacao,
 } from '../comando.ts';
 import { ErroUsuario } from '../erros.ts';
-import { extrairPlanilhaId, planilhaDoServidor, type Servicos } from '../servicos.ts';
-import { COR, embed, seguro, sinal } from '../visual.ts';
+import {
+  extrairPlanilhaId,
+  motivoPlanilhaRecusada,
+  planilhaDoServidor,
+  type Servicos,
+} from '../servicos.ts';
+import { COR, cortar, embed, LIMITE, seguro, sinal } from '../visual.ts';
+import { autocompletarIa, descreverIa, executarIa, grupoIa } from './configurarIa.ts';
 
 // ---------------------------------------------------------------------------
 // /iniciativa
@@ -60,6 +64,15 @@ function estadoOuErro(i: Interacao, s: Servicos): EstadoIniciativa {
       'Não há iniciativa neste canal. O mestre pode usar `/iniciativa iniciar`.',
     );
   return e;
+}
+
+/** Já há alguém com esse nome na iniciativa (sem diferenciar acento e caixa). */
+export function estaNaIniciativa(
+  estado: Pick<EstadoIniciativa, 'participantes'>,
+  nome: string,
+): boolean {
+  const chave = chaveBusca(nome);
+  return estado.participantes.some((p) => chaveBusca(p.nome) === chave);
 }
 
 /** Insere mantendo a ordem e sem mudar de quem é a vez. */
@@ -130,10 +143,18 @@ export const iniciativaCmd: Comando = {
     if (sub === 'entrar') {
       exigirJogador(i, s);
       const v = personagemAtivo(i, s);
-      const estado = estadoOuErro(i, s);
+      estadoOuErro(i, s); // falha rápido, antes de consultar a planilha
       await adiar(i);
       const ficha = await s.fichas(i.guildId).buscarFicha(v.aba);
       const nome = ficha.apelido ?? ficha.nome ?? ficha.aba;
+      // Relê só agora: outros jogadores podem ter entrado enquanto a planilha respondia, e daqui
+      // até salvar não há nenhum await, então ninguém é sobrescrito.
+      const estado = estadoOuErro(i, s);
+      if (estaNaIniciativa(estado, nome)) {
+        throw new ErroUsuario(
+          `${nome} já está na iniciativa. Para rolar de novo, peça ao mestre para te remover.`,
+        );
+      }
       const entrada = rolarIniciativa({ nome, bonus: ficha.atributos.DEX.bonus });
       const novo = inserir(estado, [entrada]);
       ini.salvar(i.guildId, i.channelId, novo);
@@ -241,36 +262,7 @@ export const configurarCmd: Comando = {
           o.setName('canal').setDescription('Canal').addChannelTypes(ChannelType.GuildText),
         ),
     )
-    .addSubcommand((sc) =>
-      sc
-        .setName('ia')
-        .setDescription('Define a chave de IA do Oráculo; ela é testada e guardada cifrada')
-        .addStringOption((o) =>
-          o
-            .setName('provedor')
-            .setDescription('Provedor da IA, ou remover a chave')
-            .setRequired(true)
-            .addChoices(...PROVEDORES.map((p) => ({ name: NOME_PROVEDOR[p], value: p })), {
-              name: 'Remover chave',
-              value: 'remover',
-            }),
-        )
-        .addStringOption((o) => o.setName('chave').setDescription('Chave da API').setMaxLength(400))
-        .addStringOption((o) =>
-          o
-            .setName('modelo')
-            .setDescription(
-              'Modelo preferido (Azure: deployment). Vazio = o bot escolhe o mais leve e novo',
-            )
-            .setMaxLength(100),
-        )
-        .addStringOption((o) =>
-          o
-            .setName('endpoint')
-            .setDescription('Só Azure: https://<recurso>.openai.azure.com')
-            .setMaxLength(200),
-        ),
-    )
+    .addSubcommandGroup(grupoIa)
     .toJSON(),
 
   async executar(i, s) {
@@ -284,9 +276,19 @@ export const configurarCmd: Comando = {
       s.dados.auditoria.registrar({ guildId: i.guildId, usuarioId: i.user.id, acao, detalhes });
     };
 
+    if (i.options.getSubcommandGroup() === 'ia') {
+      await executarIa(i, s, registrar);
+      return;
+    }
+
     if (sub === 'planilha') {
       const id = extrairPlanilhaId(i.options.getString('link', true));
       if (!id) throw new ErroUsuario('Não reconheci o link. Cole o endereço completo da planilha.');
+      const recusada = () =>
+        motivoPlanilhaRecusada(i.guildId, id, s.env, srv.planilhaEmUsoPorOutro(id, i.guildId));
+      // Confere antes de abrir a planilha, para não revelar nada de uma planilha alheia.
+      const motivo = recusada();
+      if (motivo) throw new ErroUsuario(motivo);
       await adiar(i, true);
       const repo = s.fichasDaPlanilha(id);
       let fichas: string[];
@@ -299,6 +301,9 @@ export const configurarCmd: Comando = {
           `Não consegui abrir essa planilha. Compartilhe-a (como Editor) com \`${s.emailContaServico}\` e tente de novo.`,
         );
       }
+      // De novo, sem nenhum await até gravar: outro servidor pode ter pego a planilha enquanto líamos.
+      const motivoAgora = recusada();
+      if (motivoAgora) throw new ErroUsuario(motivoAgora);
       srv.alterar(i.guildId, { planilhaId: id });
       registrar('config.planilha', { planilha: id });
       const avisos = problemas
@@ -329,11 +334,6 @@ export const configurarCmd: Comando = {
             },
       );
       registrar('config.cargos', { mestre: c.cargoMestre, jogador: c.cargoJogador });
-    }
-
-    if (sub === 'ia') {
-      await configurarIa(i, s, registrar);
-      return;
     }
 
     if (sub === 'oraculo') {
@@ -367,75 +367,14 @@ export const configurarCmd: Comando = {
             value: c?.canalOraculo ? `<#${c.canalOraculo}>` : 'qualquer',
             inline: true,
           },
-          { name: 'IA do Oráculo', value: descreverIa(i.guildId, s), inline: true },
+          { name: 'IA do Oráculo', value: cortar(descreverIa(i.guildId, s), LIMITE.campo) },
           { name: 'Conta de serviço', value: `\`${s.emailContaServico}\`` },
         ),
       ],
     });
   },
+
+  async autocompletar(i, s) {
+    if (i.options.getSubcommandGroup() === 'ia') await autocompletarIa(i, s);
+  },
 };
-
-function descreverIa(guildId: string, s: Servicos): string {
-  const cofre = s.oraculo.cofreAtivo;
-  if (!cofre) return 'desligada (falta ORACULO_CHAVE_MESTRA no bot)';
-  const c = s.dados.servidores.obter(guildId);
-  const r = cofre.resumo(guildId, SEGREDO_IA);
-  if (!ehProvedor(c?.provedorIa) || !r) return 'não configurada';
-  const modelo = c.modeloIa
-    ? `\`${c.modeloIa}\` (com reserva automática)`
-    : 'modelo escolhido automaticamente';
-  return `${NOME_PROVEDOR[c.provedorIa]} · ${modelo} · chave …${r.final}`;
-}
-
-async function configurarIa(
-  i: Interacao,
-  s: Servicos,
-  registrar: (acao: string, detalhes: Record<string, unknown>) => void,
-): Promise<void> {
-  const cofre = s.oraculo.cofreAtivo;
-  if (!cofre) {
-    throw new ErroUsuario(
-      'O Oráculo está desligado neste bot (falta a chave mestra no servidor do bot).',
-    );
-  }
-  const provedor = i.options.getString('provedor', true);
-  await adiar(i, true);
-
-  if (provedor === 'remover') {
-    cofre.apagar(i.guildId, SEGREDO_IA);
-    s.dados.servidores.alterar(i.guildId, { provedorIa: null, modeloIa: null });
-    registrar('config.ia.remover', {});
-    await responder(i, { content: '🔮 Chave de IA removida. O Oráculo adormeceu.' });
-    return;
-  }
-  if (!ehProvedor(provedor)) throw new ErroUsuario('Provedor desconhecido.');
-  const chave = i.options.getString('chave')?.trim();
-  if (!chave) throw new ErroUsuario('Informe a chave da API.');
-  const modelo = i.options.getString('modelo')?.trim() || null;
-  const endpoint = i.options.getString('endpoint')?.trim();
-  if (provedor === 'azure' && !endpoint) {
-    throw new ErroUsuario(
-      'No Azure, informe o endpoint do recurso (o deployment em `modelo` é opcional).',
-    );
-  }
-  const cred = { chave, ...(endpoint ? { endpoint } : {}) };
-
-  // Testa antes de guardar: uma chave errada nunca fica salva.
-  const p = s.oraculo.criarProvedor(provedor, cred, modelo);
-  await p.testar();
-  const fila = p instanceof ProvedorAutomatico ? (await p.candidatos()).slice(0, 3) : [];
-
-  cofre.guardar(i.guildId, SEGREDO_IA, cred, i.user.id);
-  s.dados.servidores.alterar(i.guildId, { provedorIa: provedor, modeloIa: modelo });
-  registrar('config.ia', { provedor, modelo, final: chave.slice(-4) });
-  const ordem = fila.length
-    ? `\nOrdem de tentativa: ${fila.map((m) => `\`${m}\``).join(' → ')}${modelo ? '' : ' (escolha automática)'}. Se um modelo estiver fora do ar, o Oráculo passa para o próximo.`
-    : '';
-  await responder(i, {
-    embeds: [
-      embed('🔮 Oráculo desperto', COR.sucesso).setDescription(
-        `Chave testada e guardada cifrada. Provedor: **${NOME_PROVEDOR[provedor]}**, chave terminada em \`${chave.slice(-4)}\`.${ordem}`,
-      ),
-    ],
-  });
-}

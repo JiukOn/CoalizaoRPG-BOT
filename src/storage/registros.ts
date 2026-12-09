@@ -219,6 +219,18 @@ export class Auditoria {
     }));
   }
 
+  /** Quantas vezes o usuário fez `acao` no servidor nos últimos `janelaMs`. */
+  contar(guildId: string, usuarioId: string, acao: string, janelaMs: number): number {
+    return (
+      this.db
+        .prepare(
+          `SELECT COUNT(*) AS n FROM auditoria
+           WHERE guild_id = ? AND usuario_id = ? AND acao = ? AND criado_em > ?`,
+        )
+        .get(guildId, usuarioId, acao, this.agora() - janelaMs) as { n: number }
+    ).n;
+  }
+
   /** Apaga registros mais velhos que `idadeMs`. */
   limpar(idadeMs: number): number {
     const r = this.db

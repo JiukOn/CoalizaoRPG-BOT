@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, type Dirent } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chaveBusca } from '../core/text.ts';
@@ -7,7 +7,12 @@ export type Acesso = 'publico' | 'mestre';
 
 export interface Trecho {
   arquivo: string;
+  /** Título do arquivo; nos arquivos de história vem com o ID na frente ("H090 · …"). */
   titulo: string;
+  /** ID cronológico dos arquivos de história (H010, L020…), se houver. */
+  id?: string;
+  /** Tags do cabeçalho (vocabulário em `knowledge/TAGS.md`). */
+  tags: string[];
   acesso: Acesso;
   texto: string;
   /** Palavras normalizadas do trecho, do título e das palavras-chave do arquivo. */
@@ -25,10 +30,15 @@ const VAZIAS = new Set(
   ).split(' '),
 );
 
+/**
+ * Palavras normalizadas para a busca. O plural vira singular tirando o "s" final ("mortes" →
+ * "morte", "guerras" → "guerra"), igual no texto e na pergunta, para casar com as tags.
+ */
 export function termosDe(texto: string): string[] {
   return chaveBusca(texto)
     .split(/[^a-z0-9]+/)
-    .filter((t) => t.length > 2 && !VAZIAS.has(t));
+    .filter((t) => t.length > 2 && !VAZIAS.has(t))
+    .map((t) => (t.length > 4 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t));
 }
 
 function contar(termos: string[]): Map<string, number> {
@@ -37,18 +47,40 @@ function contar(termos: string[]): Map<string, number> {
   return m;
 }
 
-/** Lê o cabeçalho "---\ntitulo: …\npalavras: …\n---". */
-export function lerArquivo(conteudo: string): { titulo: string; palavras: string; corpo: string } {
-  const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(conteudo.replace(/\r/g, ''));
-  if (!m) return { titulo: '', palavras: '', corpo: conteudo };
-  const meta = Object.fromEntries(
-    (m[1] ?? '').split('\n').map((l) => {
-      const i = l.indexOf(':');
-      return [l.slice(0, i).trim(), l.slice(i + 1).trim()];
-    }),
-  ) as Record<string, string | undefined>;
-  return { titulo: meta.titulo ?? '', palavras: meta.palavras ?? '', corpo: m[2] ?? '' };
+export interface Arquivo {
+  titulo: string;
+  palavras: string;
+  corpo: string;
+  /** Todos os campos do cabeçalho (id, resumo, local, personagens, data, fontes, tags…). */
+  meta: Record<string, string>;
 }
+
+/** Tags do campo `tags:` ("evento, arco-rebeldes, guerra"), sem vazias. */
+export function tagsDe(meta: Record<string, string>): string[] {
+  return (meta.tags ?? '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Lê o cabeçalho "---\ntitulo: …\npalavras: …\n---". Comentários `<!-- … -->` do corpo são
+ * notas para quem edita (divergências entre fontes) e não vão para o Oráculo.
+ */
+export function lerArquivo(conteudo: string): Arquivo {
+  const texto = conteudo.replace(/\r/g, '');
+  const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(texto);
+  const meta: Record<string, string> = {};
+  for (const l of (m?.[1] ?? '').split('\n')) {
+    const i = l.indexOf(':');
+    if (i > 0) meta[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+  }
+  const corpo = (m ? (m[2] ?? '') : texto).replace(/<!--[\s\S]*?-->/g, '').trim();
+  return { titulo: meta.titulo ?? '', palavras: meta.palavras ?? '', corpo, meta };
+}
+
+/** Eventos da campanha (H…) e documentos (L…): letra maiúscula seguida de 3 dígitos. */
+export const ID_HISTORIA = /^[HL]\d{3}$/;
 
 /** Divide o texto em trechos de até `max` caracteres, sem quebrar parágrafos. */
 export function dividir(corpo: string, max = 1500): string[] {
@@ -81,19 +113,37 @@ export function dividir(corpo: string, max = 1500): string[] {
 export class BaseConhecimento {
   readonly persona: string;
   readonly trechos: readonly Trecho[];
+  /** Uma linha por evento (H…), em ordem cronológica: "H010 · Título: resumo". */
+  readonly linhaDoTempo: Partial<Record<Acesso, string>> = {};
   private readonly df = new Map<string, number>();
 
   constructor(persona: string, arquivos: { nome: string; acesso: Acesso; conteudo: string }[]) {
     this.persona = persona.trim();
     const trechos: Trecho[] = [];
+    const eventos: { id: string; acesso: Acesso; linha: string }[] = [];
     for (const a of arquivos) {
-      const { titulo, palavras, corpo } = lerArquivo(a.conteudo);
-      const chave = new Set(termosDe(`${titulo} ${palavras}`));
+      const { titulo, palavras, corpo, meta } = lerArquivo(a.conteudo);
+      const id = meta.id && ID_HISTORIA.test(meta.id) ? meta.id : undefined;
+      const rotulo = id ? `${id} · ${titulo}` : titulo;
+      const tags = tagsDe(meta);
+      const chave = new Set(
+        termosDe(
+          [titulo, palavras, meta.personagens, meta.local, ...tags].filter(Boolean).join(' '),
+        ),
+      );
+      if (id?.startsWith('H'))
+        eventos.push({
+          id,
+          acesso: a.acesso,
+          linha: `${rotulo}${meta.resumo ? `: ${meta.resumo}` : ''}`,
+        });
       for (const texto of dividir(corpo)) {
         const termos = contar([...termosDe(texto), ...chave, ...chave]);
         trechos.push({
           arquivo: a.nome,
-          titulo,
+          titulo: rotulo,
+          ...(id ? { id } : {}),
+          tags,
           acesso: a.acesso,
           texto,
           termos,
@@ -102,6 +152,10 @@ export class BaseConhecimento {
       }
     }
     this.trechos = trechos;
+    eventos.sort((x, y) => x.id.localeCompare(y.id));
+    const publico = eventos.filter((e) => e.acesso === 'publico').map((e) => e.linha);
+    if (publico.length) this.linhaDoTempo.publico = publico.join('\n');
+    if (eventos.length) this.linhaDoTempo.mestre = eventos.map((e) => e.linha).join('\n');
     for (const t of trechos)
       for (const termo of t.termos.keys()) this.df.set(termo, (this.df.get(termo) ?? 0) + 1);
   }
@@ -142,24 +196,38 @@ export class BaseConhecimento {
 
 const RAIZ = new URL('../../knowledge/', import.meta.url);
 
-function lerPasta(acesso: Acesso, url: URL, rotulo: string) {
-  let nomes: string[];
+/** Lê os `.md` da pasta e das subpastas (como `public/historia/`), menos os LEIAME. */
+function lerPasta(
+  acesso: Acesso,
+  url: URL,
+  rotulo: string,
+): { nome: string; acesso: Acesso; conteudo: string }[] {
+  let itens: Dirent[];
   try {
-    nomes = readdirSync(url)
-      .filter((n) => n.endsWith('.md') && n !== 'LEIAME.md')
-      .sort();
+    itens = readdirSync(url, { withFileTypes: true });
   } catch {
     return [];
   }
-  return nomes.map((nome) => ({
-    nome: `${rotulo}/${nome}`,
-    acesso,
-    conteudo: readFileSync(new URL(nome, url), 'utf8'),
-  }));
+  return itens
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap((d) =>
+      d.isDirectory()
+        ? lerPasta(acesso, new URL(`${d.name}/`, url), `${rotulo}/${d.name}`)
+        : d.name.endsWith('.md') && d.name !== 'LEIAME.md'
+          ? [
+              {
+                nome: `${rotulo}/${d.name}`,
+                acesso,
+                conteudo: readFileSync(new URL(d.name, url), 'utf8'),
+              },
+            ]
+          : [],
+    );
 }
 
 /**
- * Carrega `knowledge/oraculo.md` e `knowledge/public/*.md` (versionados) e o conteúdo só do
+ * Carrega `knowledge/oraculo.md` e `knowledge/public/` com subpastas (versionados; a história
+ * da campanha fica em `public/historia/`, um arquivo por evento) e o conteúdo só do
  * mestre. Este fica fora do repositório público: por padrão em `knowledge/mestre/` (ignorada
  * pelo Git) ou na pasta de `CONHECIMENTO_MESTRE_DIR`. Sem a pasta, o Oráculo funciona sem ele.
  */

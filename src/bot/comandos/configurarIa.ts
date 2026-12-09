@@ -1,0 +1,293 @@
+import { PermissionFlagsBits, type SlashCommandSubcommandGroupBuilder } from 'discord.js';
+import { ehProvedor } from '../../oraculo/index.ts';
+import {
+  NOME_PROVEDOR,
+  ProvedorAutomatico,
+  PROVEDORES,
+  type Credenciais,
+  type NomeProvedor,
+} from '../../oraculo/provedores/index.ts';
+import {
+  adiar,
+  responder,
+  responderOpcoes,
+  type Autocompletar,
+  type Interacao,
+} from '../comando.ts';
+import { ErroUsuario } from '../erros.ts';
+import type { Servicos } from '../servicos.ts';
+import { COR, embed, seguro } from '../visual.ts';
+
+/**
+ * `/configurar ia`: cada servidor traz as próprias chaves (BYOK), uma de cada provedor que quiser.
+ * Com uma chave o Oráculo já funciona; com mais, os outros provedores viram reserva.
+ */
+
+const ESCOLHAS_PROVEDOR = PROVEDORES.map((p) => ({ name: NOME_PROVEDOR[p], value: p }));
+const AUTOMATICO = 'automatico';
+const TODAS = 'todas';
+
+export function grupoIa(g: SlashCommandSubcommandGroupBuilder): SlashCommandSubcommandGroupBuilder {
+  return g
+    .setName('ia')
+    .setDescription('Chaves de IA do Oráculo: Gemini, Claude e/ou Azure')
+    .addSubcommand((sc) =>
+      sc
+        .setName('chave')
+        .setDescription('Adiciona ou troca a chave de um provedor (testada e guardada cifrada)')
+        .addStringOption((o) =>
+          o
+            .setName('provedor')
+            .setDescription('Provedor da chave')
+            .setRequired(true)
+            .addChoices(...ESCOLHAS_PROVEDOR),
+        )
+        .addStringOption((o) =>
+          o.setName('chave').setDescription('Chave da API').setRequired(true).setMaxLength(400),
+        )
+        .addStringOption((o) =>
+          o
+            .setName('endpoint')
+            .setDescription('Só Azure: https://<recurso>.openai.azure.com')
+            .setMaxLength(200),
+        )
+        .addStringOption((o) =>
+          o
+            .setName('modelo')
+            .setDescription('Modelo preferido (Azure: deployment). Vazio = o bot escolhe')
+            .setMaxLength(100),
+        )
+        .addBooleanOption((o) =>
+          o.setName('preferido').setDescription('Tentar este provedor antes dos outros'),
+        ),
+    )
+    .addSubcommand((sc) =>
+      sc
+        .setName('modelo')
+        .setDescription('Escolhe o modelo preferido de um provedor (vazio = automático)')
+        .addStringOption((o) =>
+          o
+            .setName('provedor')
+            .setDescription('Provedor')
+            .setRequired(true)
+            .addChoices(...ESCOLHAS_PROVEDOR),
+        )
+        .addStringOption((o) =>
+          o
+            .setName('modelo')
+            .setDescription('Um dos modelos da sua chave; vazio = o bot escolhe')
+            .setMaxLength(100)
+            .setAutocomplete(true),
+        ),
+    )
+    .addSubcommand((sc) =>
+      sc
+        .setName('preferido')
+        .setDescription('Qual provedor o Oráculo tenta primeiro')
+        .addStringOption((o) =>
+          o
+            .setName('provedor')
+            .setDescription('Provedor, ou automático (o bot decide)')
+            .setRequired(true)
+            .addChoices({ name: 'Automático', value: AUTOMATICO }, ...ESCOLHAS_PROVEDOR),
+        ),
+    )
+    .addSubcommand((sc) =>
+      sc
+        .setName('remover')
+        .setDescription('Apaga a chave de um provedor, ou todas')
+        .addStringOption((o) =>
+          o
+            .setName('provedor')
+            .setDescription('Provedor')
+            .setRequired(true)
+            .addChoices(...ESCOLHAS_PROVEDOR, { name: 'Todas', value: TODAS }),
+        ),
+    )
+    .addSubcommand((sc) =>
+      sc.setName('ver').setDescription('Mostra as chaves, os modelos e a ordem de tentativa'),
+    );
+}
+
+/** Resumo das chaves e da ordem de tentativa, para `/configurar ver` e as respostas. */
+export function descreverIa(guildId: string, s: Servicos): string {
+  if (!s.oraculo.disponivel) return 'desligada (falta ORACULO_CHAVE_MESTRA no bot)';
+  const chaves = s.oraculo.chaves(guildId);
+  if (chaves.length === 0) return 'nenhuma chave configurada';
+  const preferido = s.oraculo.preferido(guildId);
+  const ordem = s.oraculo.ordem(guildId);
+  const linhas = ordem.flatMap((p, n) => {
+    const c = chaves.find((x) => x.provedor === p);
+    if (!c) return [];
+    const modelo = c.modelo ? `\`${seguro(c.modelo)}\`` : 'modelo automático';
+    const marca = p === preferido ? ' ⭐' : '';
+    return [`${n + 1}. **${NOME_PROVEDOR[p]}**${marca} · ${modelo} · chave …${c.resumo.final}`];
+  });
+  linhas.push(
+    preferido
+      ? '-# ⭐ preferido: tentado primeiro, a não ser que tenha falhado há pouco.'
+      : '-# Ordem automática: o mais rápido primeiro; quem falhou há pouco vai para o fim.',
+  );
+  return linhas.join('\n');
+}
+
+function lerProvedor(i: Interacao): NomeProvedor {
+  const p = i.options.getString('provedor', true);
+  if (!ehProvedor(p)) throw new ErroUsuario('Provedor desconhecido.');
+  return p;
+}
+
+function exigirOraculo(s: Servicos): void {
+  if (!s.oraculo.disponivel) {
+    throw new ErroUsuario(
+      'O Oráculo está desligado neste bot (falta a chave mestra no servidor do bot).',
+    );
+  }
+}
+
+async function mostrar(i: Interacao, s: Servicos, titulo: string, texto = ''): Promise<void> {
+  await responder(i, {
+    privado: true,
+    embeds: [
+      embed(titulo, COR.sucesso).setDescription(
+        `${texto ? `${texto}\n\n` : ''}${descreverIa(i.guildId, s)}`,
+      ),
+    ],
+  });
+}
+
+/** Testa a credencial (chave e, se houver, o modelo) e mostra os primeiros modelos da fila. */
+async function testar(s: Servicos, provedor: NomeProvedor, cred: Credenciais): Promise<string[]> {
+  const p = s.oraculo.criarProvedor(provedor, cred, cred.modelo ?? null);
+  await p.testar();
+  return p instanceof ProvedorAutomatico ? (await p.candidatos()).slice(0, 3) : [];
+}
+
+export async function executarIa(
+  i: Interacao,
+  s: Servicos,
+  registrar: (acao: string, detalhes: Record<string, unknown>) => void,
+): Promise<void> {
+  exigirOraculo(s);
+  const sub = i.options.getSubcommand();
+  await adiar(i, true);
+
+  if (sub === 'ver') {
+    await mostrar(i, s, '🔮 IA do Oráculo');
+    return;
+  }
+
+  if (sub === 'preferido') {
+    const escolha = i.options.getString('provedor', true);
+    const provedor = escolha === AUTOMATICO ? null : ehProvedor(escolha) ? escolha : undefined;
+    if (provedor === undefined) throw new ErroUsuario('Provedor desconhecido.');
+    if (provedor && !s.oraculo.credencialDe(i.guildId, provedor)) {
+      throw new ErroUsuario(
+        `Cadastre antes a chave do ${NOME_PROVEDOR[provedor]} com \`/configurar ia chave\`.`,
+      );
+    }
+    s.oraculo.definirPreferido(i.guildId, provedor);
+    registrar('config.ia.preferido', { provedor });
+    await mostrar(i, s, '🔮 Preferência salva');
+    return;
+  }
+
+  if (sub === 'remover') {
+    const escolha = i.options.getString('provedor', true);
+    const alvo = escolha === TODAS ? TODAS : ehProvedor(escolha) ? escolha : undefined;
+    if (!alvo) throw new ErroUsuario('Provedor desconhecido.');
+    const removeu = s.oraculo.removerChave(i.guildId, alvo);
+    if (!removeu) throw new ErroUsuario('Não havia chave para remover.');
+    registrar('config.ia.remover', { provedor: alvo });
+    const restam = s.oraculo.chaves(i.guildId).length;
+    await mostrar(
+      i,
+      s,
+      '🔮 Chave removida',
+      restam ? 'O Oráculo segue com as outras chaves.' : 'Sem chaves, o Oráculo adormeceu.',
+    );
+    return;
+  }
+
+  const provedor = lerProvedor(i);
+
+  if (sub === 'modelo') {
+    const atual = s.oraculo.credencialDe(i.guildId, provedor);
+    if (!atual) {
+      throw new ErroUsuario(
+        `Este servidor não tem chave do ${NOME_PROVEDOR[provedor]}. Use \`/configurar ia chave\`.`,
+      );
+    }
+    const modelo = i.options.getString('modelo')?.trim() || null;
+    const cred: Credenciais = { chave: atual.chave };
+    if (atual.endpoint) cred.endpoint = atual.endpoint;
+    if (modelo) cred.modelo = modelo;
+    // Confere que o modelo existe para esta chave antes de salvar.
+    if (modelo) await testar(s, provedor, cred);
+    s.oraculo.guardarChave(i.guildId, provedor, cred, i.user.id);
+    registrar('config.ia.modelo', { provedor, modelo });
+    await mostrar(
+      i,
+      s,
+      '🔮 Modelo salvo',
+      modelo
+        ? `O ${NOME_PROVEDOR[provedor]} vai tentar \`${seguro(modelo)}\` primeiro; os outros modelos da chave continuam de reserva.`
+        : `O ${NOME_PROVEDOR[provedor]} volta a escolher o modelo sozinho.`,
+    );
+    return;
+  }
+
+  // chave
+  const chave = i.options.getString('chave', true).trim();
+  if (!chave) throw new ErroUsuario('Informe a chave da API.');
+  const endpoint = i.options.getString('endpoint')?.trim();
+  if (provedor === 'azure' && !endpoint) {
+    throw new ErroUsuario(
+      'No Azure, informe o endpoint do recurso (o deployment em `modelo` é opcional).',
+    );
+  }
+  const modelo = i.options.getString('modelo')?.trim();
+  const cred: Credenciais = { chave };
+  if (provedor === 'azure' && endpoint) cred.endpoint = endpoint;
+  if (modelo) cred.modelo = modelo;
+
+  // Testa antes de guardar: uma chave errada nunca fica salva.
+  const fila = await testar(s, provedor, cred);
+  s.oraculo.guardarChave(i.guildId, provedor, cred, i.user.id);
+  const preferido = i.options.getBoolean('preferido') ?? false;
+  if (preferido) s.oraculo.definirPreferido(i.guildId, provedor);
+  registrar('config.ia.chave', {
+    provedor,
+    modelo: modelo ?? null,
+    preferido,
+    final: chave.slice(-4),
+  });
+  const ordemModelos = fila.length
+    ? `Modelos do ${NOME_PROVEDOR[provedor]}, em ordem: ${fila.map((m) => `\`${seguro(m)}\``).join(' → ')}. Se um falhar, o Oráculo passa para o próximo.`
+    : '';
+  await mostrar(
+    i,
+    s,
+    '🔮 Chave guardada',
+    `Chave do **${NOME_PROVEDOR[provedor]}** testada e guardada cifrada (termina em \`${chave.slice(-4)}\`).\n${ordemModelos}`.trim(),
+  );
+}
+
+/** Autocompletar de `/configurar ia modelo`: os modelos que a chave guardada enxerga. */
+export async function autocompletarIa(i: Autocompletar, s: Servicos): Promise<void> {
+  if (!i.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+    await i.respond([]);
+    return;
+  }
+  const provedor = i.options.getString('provedor');
+  if (!ehProvedor(provedor)) {
+    await i.respond([]);
+    return;
+  }
+  const termo = i.options.getFocused().toLowerCase();
+  const modelos = await s.oraculo.modelosDisponiveis(i.guildId, provedor);
+  await responderOpcoes(
+    i,
+    modelos.filter((m) => m.toLowerCase().includes(termo)),
+  );
+}

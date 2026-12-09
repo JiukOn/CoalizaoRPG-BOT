@@ -11,7 +11,9 @@ const LIMITE_CATALOGO = 4_000;
 
 /** Remove marcadores que poderiam fechar os blocos de dados do prompt. */
 function limpar(texto: string): string {
-  return texto.replace(/<\/?(?:ficha|referencias|referencia|catalogo)[^>]*>/gi, '').trim();
+  return texto
+    .replace(/<\/?(?:ficha|referencias|referencia|catalogo|linha_do_tempo)[^>]*>/gi, '')
+    .trim();
 }
 
 /** Ficha em texto compacto, só com o que ajuda o Oráculo. */
@@ -75,6 +77,7 @@ export function entradasDoCatalogo(catalogo: Catalogo, consulta: string, ficha?:
     if (!cita(i.nome)) continue;
     const extras = (
       [
+        ['modificação', i.modificacao],
         ['bônus', i.bonus],
         ['dano', i.dano],
         ['defesa', i.defesa],
@@ -87,7 +90,7 @@ export function entradasDoCatalogo(catalogo: Catalogo, consulta: string, ficha?:
       .filter(([, v]) => v)
       .map(([k, v]) => `${k}: ${v ?? ''}`)
       .join('; ');
-    saida.push(`Item (${i.tipo}) "${i.nome}"${extras ? ` — ${extras}` : ''}`);
+    saida.push(`Item (${i.tipo}) "${i.nome}": ${i.descricao}${extras ? ` (${extras})` : ''}`);
   }
   for (const a of catalogo.auras.todos)
     if (nomesAura(a.nome).some(cita)) saida.push(`Aura "${a.nome}": ${a.descricao}`);
@@ -99,6 +102,10 @@ export function entradasDoCatalogo(catalogo: Catalogo, consulta: string, ficha?:
   }
   return saida;
 }
+
+/** Palavras que indicam pergunta sobre a história da campanha. */
+const SOBRE_HISTORIA =
+  /\b(?:historia|aconteceu|acontecimentos?|campanha|cronologia|linha do tempo|agora|recente|ultim[oa]s?|antes|depois|primeir[oa])\b/;
 
 export interface EntradaPrompt {
   pergunta: string;
@@ -135,7 +142,7 @@ export function montarPrompt(
   const partes = [base.persona];
   if (e.acesso === 'mestre') {
     partes.push(
-      'Quem pergunta é o mestre da mesa: você pode usar também as referências secretas (bestiário, segredos da campanha).',
+      'Quem pergunta é o mestre da mesa: você pode usar também as referências secretas da campanha.',
     );
   } else {
     partes.push('Quem pergunta é um jogador. Não revele segredos de mestre.');
@@ -144,12 +151,26 @@ export function montarPrompt(
     '<referencias>\n' +
       (trechos.length
         ? trechos
-            .map((t) => `<referencia titulo="${t.titulo}">\n${t.texto}\n</referencia>`)
+            .map((t) => {
+              const tags = t.tags.length ? ` tags="${t.tags.join(', ')}"` : '';
+              return `<referencia titulo="${t.titulo}"${tags}>\n${t.texto}\n</referencia>`;
+            })
             .join('\n')
         : '(nenhum trecho encontrado para esta pergunta)') +
       '\n</referencias>',
   );
   if (catalogoTexto) partes.push(`<catalogo>\n${catalogoTexto.trim()}\n</catalogo>`);
+
+  // A linha do tempo situa os trechos de história (quando o trecho mais relevante é de história
+  // ou a pergunta fala dela): o que veio antes, depois e onde o grupo está.
+  const linhaDoTempo = base.linhaDoTempo[e.acesso];
+  if (linhaDoTempo && (trechos[0]?.id || SOBRE_HISTORIA.test(chaveBusca(e.pergunta)))) {
+    partes.push(
+      '<linha_do_tempo>\nEventos da campanha em ordem cronológica; o último é o mais recente. ' +
+        'Os detalhes de cada evento estão nas referências com o mesmo ID.\n' +
+        `${linhaDoTempo}\n</linha_do_tempo>`,
+    );
+  }
 
   const ultima = e.ficha
     ? `<ficha>\n${fichaEmTexto(e.ficha)}\n</ficha>\n\nPergunta: ${e.pergunta}`

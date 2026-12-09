@@ -40,6 +40,11 @@
     "habilidade_descricao": "O usuário invoca raízes que prendem o alvo. Se o teste (1d20 + ENR) for maior que o teste do alvo (1d20 + o maior entre FRC ou DEX), o alvo fica imobilizado por 2 turnos."
   },
   {
+    "classe": "Guardião",
+    "habilidade_nome": "Escudo de Vitalidade",
+    "habilidade_descricao": "O usuário manifesta uma barreira de energia vital, protegendo a si mesmo ou a um aliado. O usuário gasta 3 VIT para conceder um bônus de defesa única ao alvo. O escudo é ativado no primeiro turno, e nos turnos 2 e 3, o alvo recupera 2 VIT em cada um. Para reativar esta habilidade na mesma situação/combate após seus efeitos cessarem, o usuário deve ter sucesso em um teste 1d20 > 16. Se o teste falhar, o usuário não pode usar a habilidade por 3 turnos. Efeito Secundário: Quando a VIT do usuário for 3 ou menos, ele ganha um dado extra de esquiva de uso único."
+  },
+  {
     "classe": "Espadachim",
     "habilidade_nome": "Esgrima Avançada",
     "habilidade_descricao": "Ao utilizar lâminas, o usuário causa +1 de dano por 3 turnos. Para reativar esta habilidade na mesma situação/combate após seus efeitos cessarem, o usuário deve ter sucesso em um teste (1d20 > 16)."

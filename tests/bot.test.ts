@@ -106,7 +106,8 @@ describe('servidores e planilhas', () => {
     expect(planilhaDoServidor('10', null, env)).toBe('padrao');
     expect(planilhaDoServidor('20', null, env)).toBeNull();
     expect(planilhaDoServidor('20', 'propria', env)).toBe('propria');
-    expect(planilhaDoServidor('20', null, { GOOGLE_SHEET_ID: 'padrao' })).toBe('padrao');
+    // Sem servidor principal definido, ninguém herda a planilha do grupo.
+    expect(planilhaDoServidor('20', null, { GOOGLE_SHEET_ID: 'padrao' })).toBeNull();
   });
 });
 

@@ -18,20 +18,86 @@ export function normalizarCodigo(texto: string): string {
   return texto.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-function resumo(codigo: string, sal: Buffer): Buffer {
-  return scryptSync(normalizarCodigo(codigo), sal, 32);
+/** Código gerado pelo bot (aceita digitação solta) ou senha escolhida (exata). */
+export type TipoCredencial = 'codigo' | 'senha';
+
+export const SENHA_MIN = 6;
+export const SENHA_MAX = 64;
+
+/** Senhas e bases de senha fáceis demais de adivinhar. */
+const BASES_FRACAS = new Set([
+  'senha',
+  'password',
+  'pass',
+  'abc',
+  'abcd',
+  'abcdef',
+  'qwe',
+  'qwer',
+  'qwerty',
+  'asdf',
+  'admin',
+  'teste',
+  'test',
+  'coalizao',
+  'mestre',
+  'rpg',
+  'aaa',
+  'mudar',
+  'senhanova',
+]);
+
+/**
+ * Confere as regras da senha escolhida. Devolve o problema (para mostrar ao usuário) ou null.
+ * Regras: 6 a 64 caracteres, com letra, número e caractere especial; sem espaços nas pontas;
+ * não pode conter o nome do personagem nem ser uma senha óbvia.
+ */
+export function problemaDaSenha(senha: string, aba: string): string | null {
+  if (senha.length < SENHA_MIN || senha.length > SENHA_MAX) {
+    return `A senha precisa ter de ${SENHA_MIN} a ${SENHA_MAX} caracteres.`;
+  }
+  if (senha !== senha.trim()) return 'A senha não pode começar nem terminar com espaço.';
+  if (!/\p{L}/u.test(senha) || !/\p{N}/u.test(senha) || !/[^\p{L}\p{N}\s]/u.test(senha)) {
+    return 'A senha precisa ter pelo menos uma letra, um número e um caractere especial (como ! @ # $ %).';
+  }
+  const simples = chaveBusca(senha).replace(/[^a-z0-9]/g, '');
+  const nome = chaveBusca(aba).replace(/[^a-z0-9]/g, '');
+  if (nome.length >= 3 && simples.includes(nome)) {
+    return 'A senha não pode conter o nome do personagem.';
+  }
+  const letras = simples.replace(/[0-9]/g, '');
+  const numeros = simples.replace(/[^0-9]/g, '');
+  const sequencia = '01234567890'.includes(numeros) || /^(\d)\1*$/.test(numeros);
+  if (/^(.)\1+$/.test(senha) || (BASES_FRACAS.has(letras) && (sequencia || senha.length < 10))) {
+    return 'Essa senha é fácil demais de adivinhar. Escolha outra.';
+  }
+  return null;
+}
+
+function resumo(tipo: TipoCredencial, valor: string, sal: Buffer): Buffer {
+  return scryptSync(tipo === 'codigo' ? normalizarCodigo(valor) : valor.trim(), sal, 32);
 }
 
 export interface LimiteTentativas {
+  /** Erros por conta antes de bloquear a conta. */
   maximo: number;
   janelaMs: number;
+  /** Erros num mesmo personagem (de qualquer conta) antes de travar o login dele. */
+  maximoPorFicha: number;
+  janelaFichaMs: number;
 }
 
-export const LIMITE_TENTATIVAS: LimiteTentativas = { maximo: 5, janelaMs: 15 * 60_000 };
+export const LIMITE_TENTATIVAS: LimiteTentativas = {
+  maximo: 5,
+  janelaMs: 15 * 60_000,
+  maximoPorFicha: 20,
+  janelaFichaMs: 60 * 60_000,
+};
 
 /**
- * Códigos de acesso das fichas (o "login" do personagem) e o controle de tentativas erradas.
- * O código só existe em claro no momento em que é gerado e mostrado ao mestre.
+ * Credenciais das fichas (o "login" do personagem) e o controle de tentativas erradas.
+ * A credencial é um código gerado pelo bot ou uma senha escolhida; em ambos os casos só o
+ * resumo scrypt com sal é guardado.
  */
 export class Acessos {
   private readonly db: Banco;
@@ -44,23 +110,49 @@ export class Acessos {
     this.limite = limite;
   }
 
-  /** Gera um código novo para a ficha. O anterior deixa de valer. */
-  gerar(guildId: string, aba: string, mestreId: string): string {
-    const codigo = gerarCodigo();
+  private guardar(
+    guildId: string,
+    aba: string,
+    tipo: TipoCredencial,
+    valor: string,
+    autorId: string,
+  ): void {
     const sal = randomBytes(16);
     this.db
       .prepare(
-        `INSERT INTO codigos_acesso (guild_id, chave_aba, aba, sal, hash, criado_por, criado_em)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO codigos_acesso (guild_id, chave_aba, aba, sal, hash, criado_por, criado_em, tipo)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT (guild_id, chave_aba) DO UPDATE SET
-           aba = excluded.aba, sal = excluded.sal, hash = excluded.hash,
+           aba = excluded.aba, sal = excluded.sal, hash = excluded.hash, tipo = excluded.tipo,
            criado_por = excluded.criado_por, criado_em = excluded.criado_em`,
       )
-      .run(guildId, chaveBusca(aba), aba, sal, resumo(codigo, sal), mestreId, this.agora());
+      .run(
+        guildId,
+        chaveBusca(aba),
+        aba,
+        sal,
+        resumo(tipo, valor, sal),
+        autorId,
+        this.agora(),
+        tipo,
+      );
+  }
+
+  /** Gera um código aleatório novo para a ficha. A credencial anterior deixa de valer. */
+  gerar(guildId: string, aba: string, mestreId: string): string {
+    const codigo = gerarCodigo();
+    this.guardar(guildId, aba, 'codigo', codigo, mestreId);
     return codigo;
   }
 
-  /** Apaga o código da ficha (ninguém mais entra com código até gerar outro). */
+  /** Define uma senha escolhida. Lança erro com a explicação se ela não cumprir as regras. */
+  definirSenha(guildId: string, aba: string, senha: string, autorId: string): void {
+    const problema = problemaDaSenha(senha, aba);
+    if (problema) throw new ErroSenha(problema);
+    this.guardar(guildId, aba, 'senha', senha, autorId);
+  }
+
+  /** Apaga a credencial da ficha (ninguém mais entra até gerar outra). */
   revogar(guildId: string, aba: string): boolean {
     const r = this.db
       .prepare(`DELETE FROM codigos_acesso WHERE guild_id = ? AND chave_aba = ?`)
@@ -68,67 +160,101 @@ export class Acessos {
     return Number(r.changes) > 0;
   }
 
-  tem(guildId: string, aba: string): boolean {
-    return (
-      this.db
-        .prepare(`SELECT 1 FROM codigos_acesso WHERE guild_id = ? AND chave_aba = ?`)
-        .get(guildId, chaveBusca(aba)) !== undefined
-    );
+  /** Tipo da credencial atual, ou undefined se a ficha não tem. */
+  tipo(guildId: string, aba: string): TipoCredencial | undefined {
+    const l = this.db
+      .prepare(`SELECT tipo FROM codigos_acesso WHERE guild_id = ? AND chave_aba = ?`)
+      .get(guildId, chaveBusca(aba)) as { tipo: TipoCredencial } | undefined;
+    return l?.tipo;
   }
 
-  /** Confere o código em tempo constante. */
-  conferir(guildId: string, aba: string, codigo: string): boolean {
+  tem(guildId: string, aba: string): boolean {
+    return this.tipo(guildId, aba) !== undefined;
+  }
+
+  /** Confere o código ou a senha em tempo constante. */
+  conferir(guildId: string, aba: string, valor: string): boolean {
     const l = this.db
-      .prepare(`SELECT sal, hash FROM codigos_acesso WHERE guild_id = ? AND chave_aba = ?`)
-      .get(guildId, chaveBusca(aba)) as { sal: Uint8Array; hash: Uint8Array } | undefined;
-    // Sem código cadastrado, calcula mesmo assim para não revelar pelo tempo de resposta.
+      .prepare(`SELECT sal, hash, tipo FROM codigos_acesso WHERE guild_id = ? AND chave_aba = ?`)
+      .get(guildId, chaveBusca(aba)) as
+      { sal: Uint8Array; hash: Uint8Array; tipo: TipoCredencial } | undefined;
+    // Sem credencial cadastrada, calcula mesmo assim para não revelar pelo tempo de resposta.
     const sal = l ? Buffer.from(l.sal) : randomBytes(16);
-    const calculado = resumo(codigo, sal);
+    const calculado = resumo(l?.tipo ?? 'senha', valor, sal);
     return l !== undefined && timingSafeEqual(calculado, Buffer.from(l.hash));
   }
 
-  /** Quanto falta (ms) para o usuário poder tentar de novo; 0 se pode agora. */
+  private restante(falhas: { criado_em: number }[], maximo: number, janela: number): number {
+    if (falhas.length < maximo) return 0;
+    const primeira = falhas[falhas.length - maximo]?.criado_em ?? this.agora();
+    return Math.max(0, primeira + janela - this.agora());
+  }
+
+  /** Quanto falta (ms) para a conta poder tentar de novo; 0 se pode agora. */
   bloqueio(guildId: string, usuarioId: string): number {
-    const corte = this.agora() - this.limite.janelaMs;
     const falhas = this.db
       .prepare(
         `SELECT criado_em FROM tentativas_acesso
-         WHERE guild_id = ? AND usuario_id = ? AND criado_em > ? ORDER BY criado_em`,
+         WHERE guild_id = ? AND usuario_id = ? AND perdoada = 0 AND criado_em > ?
+         ORDER BY criado_em`,
       )
-      .all(guildId, usuarioId, corte) as { criado_em: number }[];
-    if (falhas.length < this.limite.maximo) return 0;
-    const primeira = falhas[falhas.length - this.limite.maximo]?.criado_em ?? this.agora();
-    return Math.max(0, primeira + this.limite.janelaMs - this.agora());
+      .all(guildId, usuarioId, this.agora() - this.limite.janelaMs) as { criado_em: number }[];
+    return this.restante(falhas, this.limite.maximo, this.limite.janelaMs);
   }
 
-  /** Registra uma tentativa errada e devolve quantas restam na janela. */
-  falhou(guildId: string, usuarioId: string): number {
+  /** Quanto falta (ms) para destravar o login do personagem; 0 se está liberado. */
+  bloqueioDaFicha(guildId: string, aba: string): number {
+    const falhas = this.db
+      .prepare(
+        `SELECT criado_em FROM tentativas_acesso
+         WHERE guild_id = ? AND chave_aba = ? AND criado_em > ? ORDER BY criado_em`,
+      )
+      .all(guildId, chaveBusca(aba), this.agora() - this.limite.janelaFichaMs) as {
+      criado_em: number;
+    }[];
+    return this.restante(falhas, this.limite.maximoPorFicha, this.limite.janelaFichaMs);
+  }
+
+  /** Registra uma tentativa errada e devolve quantas restam para a conta na janela. */
+  falhou(guildId: string, usuarioId: string, aba?: string | null): number {
     this.db
-      .prepare(`INSERT INTO tentativas_acesso (guild_id, usuario_id, criado_em) VALUES (?, ?, ?)`)
-      .run(guildId, usuarioId, this.agora());
-    const corte = this.agora() - this.limite.janelaMs;
+      .prepare(
+        `INSERT INTO tentativas_acesso (guild_id, usuario_id, chave_aba, criado_em) VALUES (?, ?, ?, ?)`,
+      )
+      .run(guildId, usuarioId, aba ? chaveBusca(aba) : null, this.agora());
     const n = (
       this.db
         .prepare(
           `SELECT COUNT(*) AS n FROM tentativas_acesso
-           WHERE guild_id = ? AND usuario_id = ? AND criado_em > ?`,
+           WHERE guild_id = ? AND usuario_id = ? AND perdoada = 0 AND criado_em > ?`,
         )
-        .get(guildId, usuarioId, corte) as { n: number }
+        .get(guildId, usuarioId, this.agora() - this.limite.janelaMs) as { n: number }
     ).n;
     return Math.max(0, this.limite.maximo - n);
   }
 
-  /** Login certo zera as tentativas erradas do usuário. */
+  /**
+   * Login certo libera a conta. As falhas continuam contando para a trava do personagem,
+   * para ninguém zerar essa trava entrando no próprio personagem entre uma tentativa e outra.
+   */
   acertou(guildId: string, usuarioId: string): void {
     this.db
-      .prepare(`DELETE FROM tentativas_acesso WHERE guild_id = ? AND usuario_id = ?`)
+      .prepare(`UPDATE tentativas_acesso SET perdoada = 1 WHERE guild_id = ? AND usuario_id = ?`)
       .run(guildId, usuarioId);
   }
 
   limpar(): void {
     this.db
       .prepare(`DELETE FROM tentativas_acesso WHERE criado_em <= ?`)
-      .run(this.agora() - this.limite.janelaMs);
+      .run(this.agora() - Math.max(this.limite.janelaMs, this.limite.janelaFichaMs));
+  }
+}
+
+/** Senha fora das regras; a mensagem explica o que mudar. */
+export class ErroSenha extends Error {
+  constructor(mensagem: string) {
+    super(mensagem);
+    this.name = 'ErroSenha';
   }
 }
 

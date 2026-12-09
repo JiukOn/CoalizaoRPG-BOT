@@ -4,9 +4,10 @@
     "nome": "Adaga de Aço",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Uma adaga afiada que fornece +1 PRE ao seu portador. Causa 1d4 - 1 de dano. Possui a modificação Afiado, aumentando sua capacidade de corte em +1 de dano.",
     "bonus": "+1 PRE",
     "dano": "1d4 - 1",
-    "modificacao": "Afiado: +1 de dano.",
+    "modificacao": "Afiado: +1 de dano em ataques cortantes.",
     "durabilidade": 15
   },
   {
@@ -14,8 +15,9 @@
     "nome": "Adaga de Cobre",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Uma lâmina simples e leve, ideal para tarefas do campo, mas de pouca resistência em combate. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
     "dano": "1d4 - 2",
-    "modificacao": "Frágil: Mais suscetível a quebrar.",
+    "modificacao": "Frágil: Em testes de dano direcionado ao item, o atacante recebe +1 no dado.",
     "durabilidade": 10
   },
   {
@@ -23,8 +25,9 @@
     "nome": "Adaga de Ferro",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Uma adaga de tamanho médio, com durabilidade mediana. Causa 1d4 - 1 de dano. Possui a modificação Perfurador, aumentando sua capacidade de perfuração em +1 de dano.",
     "dano": "1d4 - 1",
-    "modificacao": "Perfurador: +1 de dano.",
+    "modificacao": "Perfurador: +1 de dano em ataques perfurantes.",
     "durabilidade": 15
   },
   {
@@ -32,9 +35,10 @@
     "nome": "Adaga Gêmea (Água)",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Item pequeno e leve de alta durabilidade, que conferem +4 FRC e +3 PRE. Causam 1d4 + 2 de dano. Possui a modificação Aquático, fazendo seus ataques adquirirem o elemento Água e poderem causar Afogamento.",
     "bonus": "+4 FRC, +3 PRE",
     "dano": "1d4 + 2",
-    "modificacao": "Aquático: Adquire o elemento Água, pode causar Afogamento.",
+    "modificacao": "Aquático: Ações adquirem o elemento Água e podem causar Afogamento (1d20 > 1d20 + FRC do alvo).",
     "durabilidade": 25
   },
   {
@@ -42,9 +46,10 @@
     "nome": "Adaga Gêmea (Fogo)",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Item pequeno e leve de alta durabilidade, que conferem +3 FRC e +4 PRE. Causam 1d4 + 2 de dano. Possui a modificação Quente, fazendo seus ataques adquirirem o elemento Fogo e poderem causar Queimadura.",
     "bonus": "+3 FRC, +4 PRE",
     "dano": "1d4 + 2",
-    "modificacao": "Quente: Adquire o elemento Fogo, pode causar Queimadura.",
+    "modificacao": "Quente: Ações adquirem o elemento Fogo e podem causar Queimadura (1d20 > 1d20 + FRC do alvo).",
     "durabilidade": 25
   },
   {
@@ -52,9 +57,10 @@
     "nome": "Bastão de Madeira",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Um item fraco, leve e de baixa durabilidade que fornece +1 PRE. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
     "bonus": "+1 PRE",
     "dano": "1d4 - 2",
-    "modificacao": "Frágil: Mais suscetível a quebrar.",
+    "modificacao": "Frágil: Em testes de dano direcionado ao item, o atacante recebe +1 no dado.",
     "durabilidade": 8
   },
   {
@@ -62,6 +68,7 @@
     "nome": "Chicote de Couro",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Este item flexível, de baixa durabilidade, concede +1 DEX ao seu portador. Causa 1d4 - 1 de dano. Possui a modificação Leve, conferindo agilidade ao portador e +1 no dado em testes de ataque com PRE.",
     "bonus": "+1 DEX",
     "dano": "1d4 - 1",
     "modificacao": "Leve: +1 no dado em testes de ataque com PRE.",
@@ -72,6 +79,7 @@
     "nome": "Corrente Laminada",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Uma corrente flexível e de alta durabilidade, ideal para controle. Causa 1d4 - 2 de dano. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
     "dano": "1d4 - 2",
     "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 25
@@ -81,9 +89,10 @@
     "nome": "Espada de Madeira",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Feita de madeira, esta espada é mais leve do que as de metal e confere +1 FRC ao seu portador. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
     "bonus": "+1 FRC",
     "dano": "1d4 - 2",
-    "modificacao": "Frágil: Mais suscetível a quebrar.",
+    "modificacao": "Frágil: Em testes de dano direcionado ao item, o atacante recebe +1 no dado.",
     "durabilidade": 10
   },
   {
@@ -91,20 +100,23 @@
     "nome": "Espada do Vazio",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Uma espada média e pesada que impõe -4 DEX, mas concede +8 FRC. Causa 2d4 + 4 de dano. Possui a modificação Energizador, permitindo, uma vez por combate, anular 1 de dano elemental que o usuário sofreria. Além disso, pode absorver a força do ataque do oponente, reduzindo o dado do oponente em 2.",
     "bonus": "+8 FRC, -4 DEX",
     "dano": "2d4 + 4",
-    "modificacao": "Energizador: Uma vez por combate, anula 1 de dano elemental. Pode reduzir o dado de ataque do oponente em 2.",
-    "durabilidade": 20,
-    "requisitos": "20 FRC"
+    "modificacao": "Energizador: Uma vez por combate, anula 1 de dano elemental que o usuário sofreria.",
+    "efeito": "Pode absorver a força do ataque do oponente, reduzindo o dado do oponente em 2.",
+    "requisitos": "20 FRC",
+    "durabilidade": 20
   },
   {
     "id": 11,
     "nome": "Estrela da Meia-Noite",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Um item pesado de durabilidade média, que impõe -1 DEX, mas concede +1 FRC. Causa 1d4 de dano. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva.",
     "bonus": "+1 FRC, -1 DEX",
     "dano": "1d4",
-    "modificacao": "Pesado: +1 no dado em testes de ataque, -1 em testes de esquiva.",
+    "modificacao": "Pesado: +1 no dado em testes de ataque, -1 no dado em testes de esquiva.",
     "durabilidade": 20
   },
   {
@@ -112,8 +124,9 @@
     "nome": "Faca de Serra",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Uma faca pequena e pouco cortante, com baixa resistência. Causa 1d4 - 2 de dano. Possui a modificação Afiado, aumentando sua capacidade de corte em +1 de dano.",
     "dano": "1d4 - 2",
-    "modificacao": "Afiado: +1 de dano.",
+    "modificacao": "Afiado: +1 de dano em ataques cortantes.",
     "durabilidade": 8
   },
   {
@@ -121,8 +134,9 @@
     "nome": "Foice de Jardinagem",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Uma lâmina simples e leve, ideal para tarefas do campo, mas de pouca resistência em combate. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
     "dano": "1d4 - 2",
-    "modificacao": "Frágil: Mais suscetível a quebrar.",
+    "modificacao": "Frágil: Em testes de dano direcionado ao item, o atacante recebe +1 no dado.",
     "durabilidade": 8
   },
   {
@@ -130,8 +144,9 @@
     "nome": "Lâmina do Bardo",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Uma lâmina de tamanho médio que produz sons musicais quando usada em batalha. Causa 1d4 + 1 de dano. Possui a modificação Barulhento, emitindo sons notáveis que podem desorientar oponentes e causar confusão.",
     "dano": "1d4 + 1",
-    "modificacao": "Barulhento: Pode desorientar oponentes.",
+    "modificacao": "Barulhento: Emite sons notáveis; em batalha pode causar Confusão (1d20 > 1d20 + RES do alvo).",
     "durabilidade": 15
   },
   {
@@ -139,9 +154,10 @@
     "nome": "Martelo Kilicêkan",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Um martelo médio e pesado, de alta durabilidade, capaz de imbuir energia e conferir +3 ENR e +1 FRC ao seu usuário. Causa 1d4 + 3 de dano. Possui a modificação Imbuídor, permitindo ao usuário gastar temporariamente 1 ponto de sua ENR por turno para aumentar o dano do ataque em 1.",
     "bonus": "+3 ENR, +1 FRC",
     "dano": "1d4 + 3",
-    "modificacao": "Imbuídor: Pode gastar 1 ENR para aumentar o dano em 1.",
+    "modificacao": "Imbuídor: Pode gastar temporariamente 1 ENR por turno para aumentar o dano do ataque em 1.",
     "durabilidade": 25
   },
   {
@@ -149,19 +165,32 @@
     "nome": "Martelo de Guerra",
     "tipo": "Arma",
     "subtipo": "Proximidade",
+    "descricao": "Este é um item grande e pesado, feito para causar impacto. Apesar de sua potência, ele impõe -1 DEX, mas concede +1 FRC. Causa 1d4 + 1 de dano. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva.",
     "bonus": "+1 FRC, -1 DEX",
     "dano": "1d4 + 1",
-    "modificacao": "Pesado: +1 no dado em testes de ataque, -1 em testes de esquiva.",
+    "modificacao": "Pesado: +1 no dado em testes de ataque, -1 no dado em testes de esquiva.",
     "durabilidade": 20
+  },
+  {
+    "id": 123,
+    "nome": "Porrete de Ossos",
+    "tipo": "Arma",
+    "subtipo": "Proximidade",
+    "descricao": "Um item fraco, leve e de baixa durabilidade que fornece +1 PRE. Causa 1d4 - 1 de dano. Possui a modificação Feroz.",
+    "bonus": "+1 PRE",
+    "dano": "1d4 - 1",
+    "modificacao": "Feroz: Após um acerto crítico com este item, o próximo ataque recebe +1 no dado de dano.",
+    "durabilidade": 8
   },
   {
     "id": 17,
     "nome": "Arco de Guerra",
     "tipo": "Arma",
     "subtipo": "Distância",
+    "descricao": "Capaz de lançar projéteis finos e alongados, confere +3 PRE. Distância Máxima de lançamento: 16 metros. Possui a modificação Perceptivo, permitindo, uma vez por combate, ignorar a defesa do alvo em um ataque.",
     "bonus": "+3 PRE",
     "distancia": "16 metros",
-    "modificacao": "Perceptivo: Uma vez por combate, pode ignorar a defesa do alvo.",
+    "modificacao": "Perceptivo: Uma vez por combate, pode ignorar a defesa do alvo em um ataque (1d20 + PRE > 10 + DEX do alvo).",
     "durabilidade": 18
   },
   {
@@ -169,6 +198,7 @@
     "nome": "Arco de Treino",
     "tipo": "Arma",
     "subtipo": "Distância",
+    "descricao": "Capaz de lançar projéteis finos e alongados, confere +1 PRE. Distância Máxima de lançamento: 8 metros. Possui a modificação Leve, concedendo +1 no dado em testes de ataque com PRE.",
     "bonus": "+1 PRE",
     "distancia": "8 metros",
     "modificacao": "Leve: +1 no dado em testes de ataque com PRE.",
@@ -179,9 +209,10 @@
     "nome": "Besta de Guarda",
     "tipo": "Arma",
     "subtipo": "Distância",
+    "descricao": "Capaz de lançar projéteis finos e alongados, confere +2 PRE. Distância Máxima de lançamento: 12 metros. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva.",
     "bonus": "+2 PRE",
     "distancia": "12 metros",
-    "modificacao": "Pesado: +1 no dado em testes de ataque, -1 em testes de esquiva.",
+    "modificacao": "Pesado: +1 no dado em testes de ataque, -1 no dado em testes de esquiva.",
     "durabilidade": 18
   },
   {
@@ -189,6 +220,7 @@
     "nome": "Core Beast",
     "tipo": "Arma",
     "subtipo": "Distância",
+    "descricao": "Uma arma feita com a carapaça de um Gran e 3 núcleos pequenos, fornece +2 PRE e +3 ENR. Distância Máxima de lançamento: 20 metros. Possui a modificação Leve, conferindo uma agilidade surpreendente ao portador e concedendo +1 no dado em testes de ataque com PRE.",
     "bonus": "+2 PRE, +3 ENR",
     "distancia": "20 metros",
     "modificacao": "Leve: +1 no dado em testes de ataque com PRE.",
@@ -199,9 +231,11 @@
     "nome": "Culverin",
     "tipo": "Arma",
     "subtipo": "Distância",
+    "descricao": "Capaz de lançar projéteis esféricos e duráveis, necessita de pólvora, e confere +3 PRE. Distância Máxima de lançamento: 20 metros. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva.",
     "bonus": "+3 PRE",
     "distancia": "20 metros",
-    "modificacao": "Pesado: +1 no dado em testes de ataque, -1 em testes de esquiva.",
+    "municao": "Projéteis esféricos; necessita de pólvora.",
+    "modificacao": "Pesado: +1 no dado em testes de ataque, -1 no dado em testes de esquiva.",
     "durabilidade": 20
   },
   {
@@ -209,6 +243,7 @@
     "nome": "Estilingue",
     "tipo": "Arma",
     "subtipo": "Distância",
+    "descricao": "Capaz de lançar projéteis pequenos e confere +1 PRE. Distância Máxima de lançamento: 8 metros. Possui a modificação Leve, concedendo +1 no dado em testes de ataque com PRE.",
     "bonus": "+1 PRE",
     "distancia": "8 metros",
     "modificacao": "Leve: +1 no dado em testes de ataque com PRE.",
@@ -219,8 +254,9 @@
     "nome": "Funda",
     "tipo": "Arma",
     "subtipo": "Distância",
+    "descricao": "Capaz de lançar projéteis pequenos e pesados. Distância Máxima de lançamento: 4 metros. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
     "distancia": "4 metros",
-    "modificacao": "Frágil: Mais suscetível a quebrar.",
+    "modificacao": "Frágil: Em testes de dano direcionado ao item, o atacante recebe +1 no dado.",
     "durabilidade": 10
   },
   {
@@ -228,32 +264,39 @@
     "nome": "Lançador Energético",
     "tipo": "Arma",
     "subtipo": "Distância",
+    "descricao": "Atira feixes de energia. É inofensivo contra inimigos sem energia e confere +2 PRE. Distância Máxima de lançamento: 32 metros. Possui a modificação Imbuídor, permitindo gastar temporariamente 1 ponto de sua ENR por turno para aumentar o dano do ataque em 1.",
     "bonus": "+2 PRE",
     "distancia": "32 metros",
-    "modificacao": "Imbuídor: Pode gastar 1 ENR para aumentar o dano em 1.",
-    "durabilidade": 20,
-    "municao": "1 ENR do usuário"
+    "municao": "1 ENR do usuário",
+    "modificacao": "Imbuídor: Pode gastar temporariamente 1 ENR por turno para aumentar o dano do ataque em 1.",
+    "efeito": "Atira feixes de energia; inofensivo contra inimigos sem energia.",
+    "durabilidade": 20
   },
   {
     "id": 25,
     "nome": "Correntes de Defesa",
     "tipo": "Escudo",
+    "descricao": "Cadeias de alta durabilidade projetadas para imobilizar armas de proximidade. Concedem 1d4 - 3 de defesa de dano.",
     "defesa": "1d4 - 3",
+    "efeito": "Projetadas para imobilizar armas de proximidade.",
     "durabilidade": 25
   },
   {
     "id": 26,
     "nome": "Escudo do Vazio",
     "tipo": "Escudo",
-    "defesa": "1d4 + 2",
+    "descricao": "Um escudo poderoso que reduz o dado de ataque do oponente em 4. Concede 1d4 + 2 de defesa de dano e modifica seus atributos com -2 DEX e +2 FRC. Possui a modificação Energizador, permitindo, uma vez por combate, anular 1 de dano elemental que o usuário sofreria.",
     "bonus": "+2 FRC, -2 DEX",
-    "modificacao": "Reduz o dado de ataque do oponente em 4. Energizador: Uma vez por combate, anula 1 de dano elemental.",
+    "defesa": "1d4 + 2",
+    "modificacao": "Energizador: Uma vez por combate, anula 1 de dano elemental que o usuário sofreria.",
+    "efeito": "Reduz o dado de ataque do oponente em 4.",
     "durabilidade": 25
   },
   {
     "id": 27,
     "nome": "Escudo Largo de Madeira",
     "tipo": "Escudo",
+    "descricao": "Um escudo grande de durabilidade média. Concede 1d4 - 2 de defesa. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
     "defesa": "1d4 - 2",
     "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 15
@@ -262,15 +305,18 @@
     "id": 28,
     "nome": "Escudo Redondo de Madeira",
     "tipo": "Escudo",
+    "descricao": "Um escudo pequeno e de baixa durabilidade. Concede 1d4 - 3 de defesa. Possui a modificação Frágil, tornando-o mais suscetível a quebrar sob pressão.",
     "defesa": "1d4 - 3",
-    "modificacao": "Frágil: Mais suscetível a quebrar.",
+    "modificacao": "Frágil: Em testes de dano direcionado ao item, o atacante recebe +1 no dado.",
     "durabilidade": 10
   },
   {
     "id": 29,
     "nome": "Quebrador de Espada",
     "tipo": "Escudo",
+    "descricao": "Embora possa oferecer uma defesa mínima, este item é primariamente projetado para quebrar espadas de baixa durabilidade. Concede 1d4 - 3 de defesa.",
     "defesa": "1d4 - 3",
+    "efeito": "Projetado para quebrar espadas de baixa durabilidade.",
     "durabilidade": 20
   },
   {
@@ -278,8 +324,9 @@
     "nome": "Cabeça Ancestral",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
+    "descricao": "O esqueleto de uma criatura mágica talhado como um capacete, que confere +2 ENR e +3 INT. Possui a modificação Vigoroso, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente.",
     "bonus": "+2 ENR, +3 INT",
-    "modificacao": "Vigoroso: Uma vez por dia, pode tentar remover um efeito psicológico (1d20 > 18).",
+    "modificacao": "Vigoroso: Uma vez por dia, teste (1d20 > 18) para remover permanentemente um efeito psicológico de nível 1 ou 2.",
     "durabilidade": 20
   },
   {
@@ -287,17 +334,19 @@
     "nome": "Colar do Abismo",
     "tipo": "Vestimenta",
     "subtipo": "Pescoço",
+    "descricao": "Um item Mito único feito das sombras, de alta durabilidade. Possui a modificação Malicioso, infundido com uma aura sombria e corruptora. Sua Habilidade Mito, Olhar do Abismo, faz a maioria dos seres que fitam os olhos do usuário ficarem com MEDO por 2 turnos, e concede 1 dado bônus para convencimento forçado.",
+    "modificacao": "Malicioso: Ações adquirem o elemento Maligno e podem ativar efeitos psicológicos já existentes do alvo (1d20 > 1d20 + RES do alvo).",
     "habilidade": "Olhar do Abismo: Causa MEDO por 2 turnos. Concede 1 dado bônus para convencimento forçado.",
-    "modificacao": "Malicioso",
-    "durabilidade": 50,
-    "requisitos": "ENR 8, CRM < 5"
+    "requisitos": "ENR 8, CRM < 5",
+    "durabilidade": 50
   },
   {
     "id": 32,
     "nome": "Capacete Avançado",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Capacete robusto de liga metálica, projetado para a armadura avançada. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -305,7 +354,8 @@
     "nome": "Capacete de Aço",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Capacete forjado em aço, resistente e durável. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -313,7 +363,8 @@
     "nome": "Capacete de Couro",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Capacete de couro simples, leve e flexível. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 3
   },
   {
@@ -321,7 +372,8 @@
     "nome": "Capacete de Ferro",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Capacete forjado em ferro, oferecendo proteção sólida. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -329,7 +381,8 @@
     "nome": "Capacete de Lobo",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Capacete feito de couro de lobo, com acabamento rústico. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 3
   },
   {
@@ -337,7 +390,8 @@
     "nome": "Capacete de Passos Fofos",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Chamativo, concedendo +1 no dado em testes de CRM, mas impondo -1 no dado em testes de Furtividade.",
+    "descricao": "Um chapéu de pele macia, com design chamativo. Possui a modificação Chamativo, concedendo +1 no dado em testes de CRM, mas impondo -1 no dado em testes de Furtividade.",
+    "modificacao": "Chamativo: +1 no dado em testes de Carisma em interações sociais, -1 no dado em testes de Furtividade.",
     "durabilidade": 2
   },
   {
@@ -345,7 +399,8 @@
     "nome": "Capacete de Treino",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "descricao": "Capacete básico e leve, ideal para sessões de treino. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "modificacao": "Conforto: 1 dado de vantagem em testes de descanso.",
     "durabilidade": 2
   },
   {
@@ -353,7 +408,8 @@
     "nome": "Capacete HiunRimu",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Capacete feito de casco de HiunRimu, proporcionando uma defesa exótica. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -361,7 +417,8 @@
     "nome": "Capacete Rimu",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "descricao": "Capacete resistente de couro alquimizado, moldado para alta proteção. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 5
   },
   {
@@ -369,7 +426,8 @@
     "nome": "Capacete do Rei Undino",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Capacete feito com materiais do Rei Undino, com detalhes ornamentados. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 5
   },
   {
@@ -377,7 +435,8 @@
     "nome": "Elmo de Ossos",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "descricao": "Elmo esculpido em ossos, com aparência intimidadora e robusta. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 3
   },
   {
@@ -385,7 +444,8 @@
     "nome": "Elmo da Thanatos",
     "tipo": "Vestimenta",
     "subtipo": "Cabeça",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Elmo de couro de quimera, parte do conjunto Thanatos, com design sutil. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -393,6 +453,7 @@
     "nome": "Camisa de Passos Fofos",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
+    "descricao": "Camisa feita de pele macia que aumenta o calor corporal. (Maldição: Fraqueza - Se o personagem possuir maior FRC que o alvo, ele perde -2 FRC e -1 DEX).",
     "efeito": "Maldição: Fraqueza - Se FRC > FRC do alvo, perde -2 FRC e -1 DEX.",
     "durabilidade": 4
   },
@@ -401,6 +462,7 @@
     "nome": "Camisa da Thanatos",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
+    "descricao": "Camisa que compõe o conjunto da Thanatos, fornecendo +1 DEX.",
     "bonus": "+1 DEX",
     "durabilidade": 8
   },
@@ -409,7 +471,8 @@
     "nome": "Peitoral Avançado",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Peitoral robusto de liga metálica, resistente e ergonômico para a armadura avançada. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 8
   },
   {
@@ -417,8 +480,9 @@
     "nome": "Peitoral de Aço",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
+    "descricao": "Peitoral forjado em aço, oferecendo proteção frontal robusta. Fornece +1 FRC. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
     "bonus": "+1 FRC",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 8
   },
   {
@@ -426,7 +490,8 @@
     "nome": "Peitoral de Couro",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Peitoral de couro simples, leve e confortável para o torso. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 6
   },
   {
@@ -434,7 +499,8 @@
     "nome": "Peitoral de Ferro",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Peitoral forjado em ferro, pesado e durável. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 8
   },
   {
@@ -442,6 +508,7 @@
     "nome": "Peitoral de Lobo",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
+    "descricao": "Peitoral feito de couro de lobo, oferecendo proteção leve e agilidade. Fornece +1 DEX.",
     "bonus": "+1 DEX",
     "durabilidade": 6
   },
@@ -450,8 +517,9 @@
     "nome": "Peitoral de Ossos",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
+    "descricao": "Peitoral robusto, feito de ossos reforçados, fortalece seu usuário (+2 FRC). Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
     "bonus": "+2 FRC",
-    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 6
   },
   {
@@ -459,7 +527,8 @@
     "nome": "Peitoral de Treino",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
-    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "descricao": "Peça principal da armadura, focada em conforto. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "modificacao": "Conforto: 1 dado de vantagem em testes de descanso.",
     "durabilidade": 4
   },
   {
@@ -467,8 +536,9 @@
     "nome": "Peitoral HiunRimu",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
+    "descricao": "Peitoral feito de casco de HiunRimu, com resistência exótica. Concede +1 FRC, -1 DEX. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
     "bonus": "+1 FRC, -1 DEX",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 8
   },
   {
@@ -476,8 +546,9 @@
     "nome": "Peitoral Rimu",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
+    "descricao": "Peitoral pesado de couro alquimizado, com grande capacidade de proteção. Concede +1 FRC, -4 DEX. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
     "bonus": "+1 FRC, -4 DEX",
-    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 10
   },
   {
@@ -485,8 +556,9 @@
     "nome": "Peitoral do Rei Undino",
     "tipo": "Vestimenta",
     "subtipo": "Corpo",
+    "descricao": "Peitoral feito do couro resistente de um rei undino, com acabamento majestoso. Possui a modificação Blindado, diminuindo em 1 o dano recebido. Confere +1 VIT.",
     "bonus": "+1 VIT",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 25
   },
   {
@@ -494,8 +566,9 @@
     "nome": "Anel Mahil Pya",
     "tipo": "Vestimenta",
     "subtipo": "Mãos / Acessório das Mãos",
+    "descricao": "Um item Sentimental de alta durabilidade que confere +4 ENR e +2 RES. Possui a modificação Vigoroso, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente.",
     "bonus": "+4 ENR, +2 RES",
-    "modificacao": "Vigoroso: Uma vez por dia, pode tentar remover um efeito psicológico (1d20 > 18).",
+    "modificacao": "Vigoroso: Uma vez por dia, teste (1d20 > 18) para remover permanentemente um efeito psicológico de nível 1 ou 2.",
     "durabilidade": 20
   },
   {
@@ -503,8 +576,9 @@
     "nome": "Anel Vulcânico",
     "tipo": "Vestimenta",
     "subtipo": "Mãos / Acessório das Mãos",
+    "descricao": "Um anel que confere +3 ENR. Possui a modificação Quente, fazendo seus ataques possuírem o elemento Fogo e poderem causar Queimadura.",
     "bonus": "+3 ENR",
-    "modificacao": "Quente: Ataques adquirem elemento Fogo e podem causar Queimadura.",
+    "modificacao": "Quente: Ações adquirem o elemento Fogo e podem causar Queimadura (1d20 > 1d20 + FRC do alvo).",
     "durabilidade": 20
   },
   {
@@ -512,17 +586,20 @@
     "nome": "Escaravelho",
     "tipo": "Vestimenta",
     "subtipo": "Acessório das Mãos",
+    "descricao": "Um item Mito, um bracelete mágico especial que confere +2 ENR e +3 INT. Sua Habilidade Mito, Impulso Espectral, utiliza a própria alma como combustível, recebendo +2 em um atributo físico (FRC ou DEX) por 4 turnos e perdendo 1 de XP (Limitado ao XP 0 e sem regressão de nível).",
     "bonus": "+2 ENR, +3 INT",
     "habilidade": "Impulso Espectral: Ganha +2 FRC ou DEX por 4 turnos e perde 1 XP.",
-    "durabilidade": 50,
-    "requisitos": "INT 8"
+    "requisitos": "INT 8",
+    "durabilidade": 50
   },
   {
     "id": 59,
     "nome": "Luva Alquímica",
     "tipo": "Vestimenta",
     "subtipo": "Mãos / Acessório das Mãos",
-    "modificacao": "Prático, concedendo um dado de vantagem em testes de criação ou reparo de itens quando este item é o principal utilizado na ação.",
+    "descricao": "Uma luva leve de durabilidade média, capaz de utilizar poções nos golpes físicos. Possui a modificação Prático, concedendo um dado de vantagem em testes de criação ou reparo de itens quando este item é o principal utilizado na ação.",
+    "modificacao": "Prático: 1 dado de vantagem em testes de criação ou reparo de itens quando este item é o principal utilizado.",
+    "efeito": "Pode utilizar poções nos golpes físicos.",
     "durabilidade": 15
   },
   {
@@ -530,7 +607,8 @@
     "nome": "Luvas Avançadas",
     "tipo": "Vestimenta",
     "subtipo": "Mãos / Acessório das Mãos",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Luvas resistentes para a armadura avançada. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 3
   },
   {
@@ -538,7 +616,8 @@
     "nome": "Manoplas Rimu",
     "tipo": "Vestimenta",
     "subtipo": "Mãos / Acessório das Mãos",
-    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "descricao": "Luvas pesadas para proteção das mãos. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 5
   },
   {
@@ -546,7 +625,8 @@
     "nome": "Calça Avançada",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Calças resistentes e flexíveis para a armadura avançada. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 3
   },
   {
@@ -554,7 +634,8 @@
     "nome": "Calça de Couro",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Calças de couro simples, leves e confortáveis. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 3
   },
   {
@@ -562,7 +643,8 @@
     "nome": "Calça de Lobo",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Calças feitas de couro de lobo, rústicas e duráveis. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 3
   },
   {
@@ -570,7 +652,8 @@
     "nome": "Calça de Passos Fofos",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "descricao": "Calça confortável feita de pele macia e quente. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "modificacao": "Conforto: 1 dado de vantagem em testes de descanso.",
     "durabilidade": 2
   },
   {
@@ -578,7 +661,8 @@
     "nome": "Calça de Treino",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "descricao": "Calças flexíveis e leves para sessões de treino. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "modificacao": "Conforto: 1 dado de vantagem em testes de descanso.",
     "durabilidade": 2
   },
   {
@@ -586,7 +670,8 @@
     "nome": "Calça HiunRimu",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Calças feitas de casco de HiunRimu, resistentes e exóticas. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -594,7 +679,8 @@
     "nome": "Calça Rimu",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "descricao": "Calças pesadas que completam o conjunto Rimu, oferecendo proteção densa. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 5
   },
   {
@@ -602,7 +688,8 @@
     "nome": "Calça da Thanatos",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Mochileiro, que dá maior velocidade para longas distancias.",
+    "descricao": "Calças de couro de quimera, parte do conjunto Thanatos. Possui a modificação Mochileiro, que dá maior velocidade para longas distancias.",
+    "modificacao": "Mochileiro: 1 dado de vantagem em testes de movimentação longa.",
     "durabilidade": 4
   },
   {
@@ -610,7 +697,8 @@
     "nome": "Perneira de Aço",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Perneiras feitas de placas de aço, oferecendo proteção robusta para as pernas. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -618,7 +706,8 @@
     "nome": "Perneira de Ferro",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Perneiras feitas de placas de ferro, pesadas e protetoras para as pernas. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -626,7 +715,8 @@
     "nome": "Perneiras de Ossos",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "descricao": "Proteção para as pernas feita de ossos reforçados. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 3
   },
   {
@@ -634,7 +724,8 @@
     "nome": "Perneiras do Rei Undino",
     "tipo": "Vestimenta",
     "subtipo": "Perna",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Perneiras feitas com materiais do Rei Undino, oferecendo defesa e distinção. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 5
   },
   {
@@ -642,7 +733,8 @@
     "nome": "Botas Avançadas",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Botas resistentes e leves para a armadura avançada. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 3
   },
   {
@@ -650,7 +742,8 @@
     "nome": "Botas de Aço",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Botas resistentes feitas de aço forjado. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -658,7 +751,8 @@
     "nome": "Botas de Couro",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Botas de couro simples e confortáveis. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 3
   },
   {
@@ -666,7 +760,8 @@
     "nome": "Botas de Ferro",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Botas resistentes feitas de ferro forjado. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -674,7 +769,8 @@
     "nome": "Botas de Lobo",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Botas feitas de couro de lobo, com solado robusto. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 3
   },
   {
@@ -682,7 +778,8 @@
     "nome": "Botas de Ossos",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "descricao": "Botas feitas de ossos, duráveis e imponentes. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 3
   },
   {
@@ -690,7 +787,8 @@
     "nome": "Botas de Passos Fofos",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "descricao": "Botas fofas e macias, parte do conjunto de pele. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "modificacao": "Conforto: 1 dado de vantagem em testes de descanso.",
     "durabilidade": 2
   },
   {
@@ -698,7 +796,8 @@
     "nome": "Botas de Treino",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "descricao": "Botas leves e flexíveis para mobilidade em treino. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "modificacao": "Conforto: 1 dado de vantagem em testes de descanso.",
     "durabilidade": 2
   },
   {
@@ -706,7 +805,8 @@
     "nome": "Botas HiunRimu",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Botas feitas de casco de HiunRimu, oferecendo proteção exótica. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 4
   },
   {
@@ -714,7 +814,8 @@
     "nome": "Botas Rimu",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "descricao": "Botas resistentes e pesadas que completam o conjunto Rimu. Possuem a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "modificacao": "Fortificado: +1 no dado em testes de Defesa.",
     "durabilidade": 5
   },
   {
@@ -722,8 +823,9 @@
     "nome": "Botas Sombras Abaixo",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
+    "descricao": "Botas leves e escuras, projetadas para discrição e agilidade. Conferem +2 DEX. Possuem a modificação Camuflado, concedendo +1 no dado em testes de Furtividade.",
     "bonus": "+2 DEX",
-    "modificacao": "Camuflado, concedendo +1 no dado em testes de Furtividade.",
+    "modificacao": "Camuflado: +1 no dado em testes de Furtividade.",
     "durabilidade": 15
   },
   {
@@ -731,7 +833,8 @@
     "nome": "Botas do Rei Undino",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Blindado, diminuindo em 1 o dano recebido.",
+    "descricao": "Botas feitas com materiais do Rei Undino, com detalhes únicos. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "modificacao": "Blindado: Diminui em 1 o dano recebido.",
     "durabilidade": 5
   },
   {
@@ -739,7 +842,8 @@
     "nome": "Sapato da Thanatos",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Mochileiro, que dá maior velocidade para longas distancias.",
+    "descricao": "Um sapato leve feito de couro de quimeras, focado em mobilidade para longas distâncias. Possui a modificação Mochileiro, que dá maior velocidade para longas distancias.",
+    "modificacao": "Mochileiro: 1 dado de vantagem em testes de movimentação longa.",
     "durabilidade": 10
   },
   {
@@ -747,26 +851,30 @@
     "nome": "Tênis",
     "tipo": "Vestimenta",
     "subtipo": "Pé",
-    "modificacao": "Mochileiro, que dá maior velocidade para longas distancias.",
+    "descricao": "Um par de tênis simples, focado em leveza e conforto. Possui a modificação Mochileiro, que dá maior velocidade para longas distancias.",
+    "modificacao": "Mochileiro: 1 dado de vantagem em testes de movimentação longa.",
     "durabilidade": 10
   },
   {
     "id": 88,
     "nome": "Bolas de Metal",
     "tipo": "Projétil",
+    "descricao": "Projéteis de metal que podem ser lançados. Causam 1d4 + 1 de dano.",
     "dano": "1d4 + 1"
   },
   {
     "id": 89,
     "nome": "Dardo",
     "tipo": "Projétil",
+    "descricao": "Um projétil pequeno e de baixa durabilidade. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-o mais suscetível a quebrar sob pressão.",
     "dano": "1d4 - 2",
-    "modificacao": "Frágil: Mais suscetível a quebrar."
+    "modificacao": "Frágil: Em testes de dano direcionado ao item, o atacante recebe +1 no dado."
   },
   {
     "id": 90,
     "nome": "Energia",
     "tipo": "Projétil",
+    "descricao": "Um projétil de pura energia. Causa 1d4 + 5 de dano, seu uso diminui -1 ENR temporariamente do usuário.",
     "dano": "1d4 + 5",
     "custo": "-1 ENR temporário por uso."
   },
@@ -774,31 +882,36 @@
     "id": 91,
     "nome": "Flechas Leves",
     "tipo": "Projétil",
+    "descricao": "Flechas projetadas para serem rápidas. Causam 1d4 de dano.",
     "dano": "1d4"
   },
   {
     "id": 92,
     "nome": "Flechas Médias",
     "tipo": "Projétil",
+    "descricao": "Flechas com um bom equilíbrio entre peso e dano. Causam 1d4 + 2 de dano. Possuem a modificação Perfurador, aumentando sua capacidade de perfuração em +1 de dano.",
     "dano": "1d4 + 2",
-    "modificacao": "Perfurador: +1 de dano."
+    "modificacao": "Perfurador: +1 de dano em ataques perfurantes."
   },
   {
     "id": 93,
     "nome": "Flechas Pesadas",
     "tipo": "Projétil",
+    "descricao": "Flechas que causam maior impacto. Causam 1d4 + 4 de dano.",
     "dano": "1d4 + 4"
   },
   {
     "id": 94,
     "nome": "Pedra",
     "tipo": "Projétil",
+    "descricao": "Uma simples pedra que pode ser lançada. Causa 1d4 - 2 de dano.",
     "dano": "1d4 - 2"
   },
   {
     "id": 95,
     "nome": "Rosas Forger",
     "tipo": "Projétil",
+    "descricao": "Rosas que possuem um veneno floral. Causam 1d4 de dano. Infundida com uma aura sombria e corruptora que pode perturbar a mente do alvo, ativando efeitos psicológicos já existentes. Além disso, causam o efeito 'Envenenado' ao alvo.",
     "dano": "1d4",
     "efeito": "Causa 'Envenenado' e pode ativar efeitos psicológicos existentes."
   },
@@ -806,21 +919,24 @@
     "id": 96,
     "nome": "Shuriken",
     "tipo": "Projétil",
+    "descricao": "Um projétil pequeno e afiado, ideal para lançamentos rápidos. Causa 1d4 - 1 de dano. Possui a modificação Afiado, aumentando sua capacidade de corte em +1 de dano.",
     "dano": "1d4 - 1",
-    "modificacao": "Afiado: +1 de dano."
+    "modificacao": "Afiado: +1 de dano em ataques cortantes."
   },
   {
     "id": 97,
     "nome": "Cajado de Carvalho",
     "tipo": "Item Mágico",
+    "descricao": "Um cajado de madeira robusto, conferindo +2 PRE. Possui a modificação Vigoroso, pulsando com uma energia que revigora o espírito do usuário, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente.",
     "bonus": "+2 PRE",
-    "modificacao": "Vigoroso: Uma vez por dia, pode tentar remover um efeito psicológico (1d20 > 18).",
+    "modificacao": "Vigoroso: Uma vez por dia, teste (1d20 > 18) para remover permanentemente um efeito psicológico de nível 1 ou 2.",
     "durabilidade": 20
   },
   {
     "id": 98,
     "nome": "Cajado de Grama",
     "tipo": "Item Mágico",
+    "descricao": "Um cajado leve, com bons bônus +1 PRE e +1 DEX. Possui a modificação Leve, conferindo uma agilidade surpreendente ao portador e concedendo +1 no dado em testes de ataque com PRE.",
     "bonus": "+1 PRE, +1 DEX",
     "modificacao": "Leve: +1 no dado em testes de ataque com PRE.",
     "durabilidade": 15
@@ -829,129 +945,149 @@
     "id": 99,
     "nome": "Cajado de Sangue",
     "tipo": "Item Mágico",
+    "descricao": "Um cajado que concede +1 PRE e +1 ENR. Possui a modificação Vigoroso, pulsando com uma energia que revigora o espírito do usuário, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente.",
     "bonus": "+1 PRE, +1 ENR",
-    "modificacao": "Vigoroso: Uma vez por dia, pode tentar remover um efeito psicológico (1d20 > 18).",
+    "modificacao": "Vigoroso: Uma vez por dia, teste (1d20 > 18) para remover permanentemente um efeito psicológico de nível 1 ou 2.",
     "durabilidade": 20
   },
   {
     "id": 100,
     "nome": "Vareta",
     "tipo": "Item Mágico",
-    "modificacao": "Prático: Vantagem em testes de criação ou reparo.",
+    "descricao": "Uma vareta simples de baixa durabilidade. Possui a modificação Prático, cujo design otimiza a eficiência do usuário, concedendo 1 dado de vantagem em testes de criação ou reparo de itens quando este item é o principal utilizado na ação.",
+    "modificacao": "Prático: 1 dado de vantagem em testes de criação ou reparo de itens quando este item é o principal utilizado.",
     "durabilidade": 5
   },
   {
     "id": 101,
     "nome": "Vareta Especial",
     "tipo": "Item Mágico",
+    "descricao": "Um item especial que fornece +1 PRE. Possui a modificação Imbuídor, que possui uma ligação intrínseca com a energia essencial, permitindo-lhe receber e canalizá-la.",
     "bonus": "+1 PRE",
-    "modificacao": "Imbuídor: Pode canalizar energia.",
+    "modificacao": "Imbuídor: Pode gastar temporariamente 1 ENR por turno para aumentar o dano do ataque em 1.",
     "durabilidade": 10
   },
   {
     "id": 102,
     "nome": "Martelo de Ferreiro",
     "tipo": "Ferramenta",
+    "descricao": "Um martelo robusto e pesado, essencial para a forja, que também aprimora +2 PRE. Causa 1d4 - 1 de dano. Possui a modificação Prático, otimizando a eficiência do usuário em testes de criação ou reparo de itens.",
     "bonus": "+2 PRE",
     "dano": "1d4 - 1",
-    "modificacao": "Prático: Otimiza a eficiência em testes de criação ou reparo.",
+    "modificacao": "Prático: 1 dado de vantagem em testes de criação ou reparo de itens quando este item é o principal utilizado.",
     "durabilidade": 15
   },
   {
     "id": 103,
     "nome": "Pincel",
     "tipo": "Ferramenta",
-    "bonus": "+1 PRE ao criar Arte.",
+    "descricao": "Um pincel de baixa durabilidade que concede +1 PRE ao criar \"Arte\".",
+    "efeito": "+1 PRE ao criar Arte.",
     "durabilidade": 10
   },
   {
     "id": 104,
     "nome": "Alma Densa do Potencial",
     "tipo": "Consumível",
+    "descricao": "Uma alma densa que aumenta 0.5 do multiplicador em um atributo escolhido.",
     "efeito": "Aumenta 0.5 do multiplicador em um atributo escolhido."
   },
   {
     "id": 105,
     "nome": "Chá de Bati",
     "tipo": "Consumível",
+    "descricao": "Um chá simples que, se o usuário obtiver sucesso em um teste de 1d20 > 10, restaura 1d4 - 1 de VIT.",
     "efeito": "Restaura 1d4 - 1 de VIT (1d20 > 10)."
   },
   {
     "id": 106,
     "nome": "Cogumelo Verde",
     "tipo": "Consumível",
+    "descricao": "Um cogumelo que adormece qualquer criatura de nível 1.",
     "efeito": "Adormece qualquer criatura de nível 1."
   },
   {
     "id": 107,
     "nome": "Coração de Tinta",
     "tipo": "Consumível",
+    "descricao": "Um item Mito que, ao ser consumido, concede ao usuário a habilidade \"Domínio de Tinta\", o status especial de espécie permanente \"Rei Tinta\", e ganha permanentemente +2 ENR.",
     "habilidade": "Concede a habilidade 'Domínio de Tinta', status 'Rei Tinta' e +2 ENR permanente."
   },
   {
     "id": 108,
     "nome": "Elixir da Vida",
     "tipo": "Consumível",
+    "descricao": "Um elixir raro que aumenta 1 ponto de VIT permanentemente.",
     "efeito": "Aumenta 1 ponto de VIT permanentemente."
   },
   {
     "id": 109,
     "nome": "Ervas Psicodélicas",
     "tipo": "Consumível",
+    "descricao": "Ervas que geram alucinações, causam náuseas e sonolência, e que, se o usuário obtiver sucesso em um teste (1d20 > 10), restaura 1d4 - 1 de VIT.",
     "efeito": "Gera alucinações. Restaura 1d4 - 1 de VIT (1d20 > 10)."
   },
   {
     "id": 110,
     "nome": "Estrela de Belém",
     "tipo": "Consumível",
+    "descricao": "Um item Mito que, ao ser consumido, permite ao usuário receber o dobro de XP em qualquer ato e garante a capacidade de transcender.",
     "efeito": "Recebe o dobro de XP e garante a capacidade de transcender."
   },
   {
     "id": 111,
     "nome": "Fruta da Aura",
     "tipo": "Consumível",
+    "descricao": "Uma fruta que pode mudar a aura do personagem.",
     "efeito": "Muda a aura do personagem."
   },
   {
     "id": 112,
     "nome": "Xarope",
     "tipo": "Consumível",
+    "descricao": "Um xarope que cura gripes se o usuário obtiver sucesso em um teste (1d20 > 10).",
     "efeito": "Cura gripes (1d20 > 10)."
   },
   {
     "id": 113,
     "nome": "Ricino",
     "tipo": "Veneno",
+    "descricao": "Um veneno forte que causa 1d4 - 1 de dano de VIT a cada turno.",
     "efeito": "Causa 1d4 - 1 de dano de VIT a cada turno."
   },
   {
     "id": 114,
     "nome": "Veneno Pedroso",
     "tipo": "Veneno",
+    "descricao": "Um veneno que, quando aplicado, causa o efeito 'Travado' ao alvo.",
     "efeito": "Causa o efeito 'Travado' ao alvo."
   },
   {
     "id": 115,
     "nome": "Bateria Energética",
     "tipo": "Item Diverso",
+    "descricao": "Uma bateria capaz de armazenar até 5 ENR, essa energia pode ser utilizada por seres e outros itens.",
     "efeito": "Armazena até 5 ENR."
   },
   {
     "id": 116,
     "nome": "Binóculo",
     "tipo": "Item Diverso",
+    "descricao": "Um binóculo usado para ver maiores distâncias, aumentando 1 no teste de vista (+1 PRE em testes de percepção visual).",
     "efeito": "+1 PRE em testes de percepção visual."
   },
   {
     "id": 117,
     "nome": "Câmera Fotográfica Energética",
     "tipo": "Item Diverso",
+    "descricao": "Uma câmera que necessita de papel e 1 de energia para funcionar.",
     "custo": "Requer papel e 1 de energia."
   },
   {
     "id": 118,
     "nome": "Gema Energética",
     "tipo": "Item Diverso",
+    "descricao": "Uma gema pequena que confere +1 ENR e pode ser utilizada para melhorar outros itens.",
     "bonus": "+1 ENR",
     "efeito": "Pode ser usada para melhorar outros itens."
   },
@@ -959,24 +1095,28 @@
     "id": 119,
     "nome": "Grimório",
     "tipo": "Item Diverso",
+    "descricao": "Um livro que guarda informações sobre uma habilidade energética. Se um teste de 1d20 + INT for bem-sucedido contra uma dificuldade, o personagem pode aprender a habilidade.",
     "efeito": "Pode ensinar uma habilidade energética (teste de INT)."
   },
   {
     "id": 120,
     "nome": "Livro Religioso",
     "tipo": "Item Diverso",
+    "descricao": "Um livro de que aumenta a capacidade de convencimento do personagem e pode diminuir temporariamente 1 RES de um alvo se um teste de 1d20 >= 12 for bem-sucedido.",
     "efeito": "Aumenta convencimento. Pode diminuir 1 RES do alvo (1d20 >= 12)."
   },
   {
     "id": 121,
     "nome": "Livro Satoré",
     "tipo": "Item Diverso",
+    "descricao": "Um item Sentimental, o livro religioso da Igreja Unsato.",
     "efeito": "O livro religioso da Igreja Unsato."
   },
   {
     "id": 122,
     "nome": "Tela",
     "tipo": "Item Diverso",
+    "descricao": "Um material que, quando sobreposto por pigmento, pode receber formas.",
     "efeito": "Material para receber pigmento e criar formas."
   }
 ]

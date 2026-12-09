@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vitepress", "preview", "site", "--port", "4173"],
+      "port": 4173
+    }
+  ]
+}

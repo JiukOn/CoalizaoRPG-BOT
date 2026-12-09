@@ -2,7 +2,10 @@ import { InteractionContextType, SlashCommandBuilder, type Attachment } from 'di
 import type { Ficha } from '../../core/ficha.ts';
 import type { Imagem } from '../../oraculo/provedores/tipos.ts';
 import { adiar, exigirJogador, responder, type Comando, personagemEmUso } from '../comando.ts';
+import type { Acesso } from '../../oraculo/conhecimento.ts';
 import { ErroUsuario } from '../erros.ts';
+import type { Papel } from '../permissoes.ts';
+import { ehServidorPrincipal } from '../servicos.ts';
 import { COR, cortar, embed, LIMITE } from '../visual.ts';
 
 const TIPOS_IMAGEM = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
@@ -26,6 +29,15 @@ export async function baixarImagem(
   const bytes = Buffer.from(await res.arrayBuffer());
   if (bytes.length > MAX_IMAGEM) throw new ErroUsuario('A imagem passa de 4 MB.');
   return { tipo, base64: bytes.toString('base64') };
+}
+
+/**
+ * O conteúdo secreto do mestre é da campanha do grupo: só o mestre do servidor principal o
+ * recebe, e não enquanto age como um personagem. Em qualquer outro servidor, quem gerencia o
+ * servidor é "mestre" para as fichas de lá, mas o Oráculo responde só com o conteúdo público.
+ */
+export function acessoOraculo(papel: Papel, assumido: boolean, servidorPrincipal: boolean): Acesso {
+  return papel === 'mestre' && !assumido && servidorPrincipal ? 'mestre' : 'publico';
 }
 
 export const oraculoCmd: Comando = {
@@ -71,7 +83,7 @@ export const oraculoCmd: Comando = {
     }
     if (!s.oraculo.disponivel || !s.oraculo.provedorDo(i.guildId)) {
       throw new ErroUsuario(
-        'O Oráculo ainda não foi despertado neste servidor. Um administrador precisa usar `/configurar ia`.',
+        'O Oráculo ainda não foi despertado neste servidor. Um administrador precisa usar `/configurar ia chave`.',
       );
     }
 
@@ -91,7 +103,7 @@ export const oraculoCmd: Comando = {
       guildId: i.guildId,
       usuarioId: i.user.id,
       texto: pergunta,
-      acesso: papel === 'mestre' && !emUso?.assumido ? 'mestre' : 'publico',
+      acesso: acessoOraculo(papel, emUso?.assumido ?? false, ehServidorPrincipal(i.guildId, s.env)),
       ...(ficha ? { ficha } : {}),
       ...(imagem ? { imagem } : {}),
     });
@@ -100,7 +112,7 @@ export const oraculoCmd: Comando = {
       .setDescription(cortar(r.texto, LIMITE.descricao))
       .addFields({ name: 'Pergunta', value: cortar(pergunta, LIMITE.campo) })
       .setFooter({
-        text: `${ficha ? `Ficha: ${ficha.nome ?? ficha.aba} · ` : ''}${r.cortada ? 'resposta cortada · ' : ''}A palavra final é do mestre`,
+        text: `${ficha ? `Ficha: ${ficha.nome ?? ficha.aba} · ` : ''}${r.cortada ? 'resposta cortada · ' : ''}${r.modelo} · A palavra final é do mestre`,
       });
     await responder(i, { embeds: [e] });
   },

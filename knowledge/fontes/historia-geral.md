@@ -36,7 +36,7 @@ A cada passo, os heróis desvendam os segredos do universo. Eles descobriram que
 
 Os jogadores também aprenderam sobre figuras de poder nas sombras: Mendeln e Napoleão, que controlam a "Cidade Caída", o antigo Reino de Magni; Nero, com poderes de fogo, responsável por problemas no Mercado Negro; e Metal Alpha, um monstro inteligente que fundou o "Reino Evoluído".
 
-A saga mais recente os levou de volta ao deserto para encontrar Apolo. Durante um confronto com um Gran Belis, Ravi evoluiu para o nível 5, se tornando a subclasse rara de "Atirador de Fluxo". O evento consolidou sua jornada, mostrando que, mesmo em um mundo de caos, a evolução pessoal e a busca por um propósito podem ser a maior das armas.
+Depois, a saga os levou de volta ao deserto para encontrar Apolo. Durante um confronto com um Gran Belis, Ravi evoluiu para o nível 5, se tornando a subclasse rara de "Atirador de Fluxo". O evento consolidou sua jornada, mostrando que, mesmo em um mundo de caos, a evolução pessoal e a busca por um propósito podem ser a maior das armas.
 
 O Contexto do Mundo e a Luta Pela Verdade
 O continente tem uma história de guerra de 400 anos contra os Elfos que resultou no banimento dos Yomunkai. Um jornal sugere que uma nova "caça aos elfos" pode estar a caminho. O mapa do continente mostra a localização das facções, com os Rebeldes em círculos verdes e a guilda de Aventureiros em vermelho. Por fim, um poema reflete a frustração de se viver sob a influência de um "sistema", sugerindo que as vidas no mundo de Coalizão importam e não são apenas parte de um jogo.

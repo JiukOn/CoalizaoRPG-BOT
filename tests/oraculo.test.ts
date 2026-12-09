@@ -143,7 +143,62 @@ describe('cofre', () => {
 describe('conhecimento', () => {
   it('lê o cabeçalho dos arquivos', () => {
     const r = lerArquivo('---\ntitulo: Regras\npalavras: dado, teste\n---\nCorpo');
-    expect(r).toEqual({ titulo: 'Regras', palavras: 'dado, teste', corpo: 'Corpo' });
+    expect(r).toEqual({
+      titulo: 'Regras',
+      palavras: 'dado, teste',
+      corpo: 'Corpo',
+      meta: { titulo: 'Regras', palavras: 'dado, teste' },
+    });
+  });
+
+  it('tira do corpo os comentários de quem edita', () => {
+    const r = lerArquivo('---\ntitulo: T\n---\nTexto.\n\n<!--\nDivergência: x\n-->\n');
+    expect(r.corpo).toBe('Texto.');
+  });
+
+  it('eventos de história levam o ID no título e formam a linha do tempo em ordem', () => {
+    const evento = (id: string, titulo: string, extra = '') =>
+      `---\nid: ${id}\ntitulo: ${titulo}\nresumo: Resumo de ${titulo}.\n${extra}---\nTexto de ${titulo}.`;
+    const b = new BaseConhecimento('persona', [
+      {
+        nome: 'public/historia/H020.md',
+        acesso: 'publico',
+        conteudo: evento('H020', 'Depois', 'tags: evento, guerra\n'),
+      },
+      {
+        nome: 'public/historia/H010.md',
+        acesso: 'publico',
+        conteudo: evento('H010', 'Antes', 'personagens: Zebedeu\n'),
+      },
+      { nome: 'public/historia/L010.md', acesso: 'publico', conteudo: evento('L010', 'Doc') },
+      { nome: 'mestre/H015.md', acesso: 'mestre', conteudo: evento('H015', 'Segredo') },
+    ]);
+    expect(b.linhaDoTempo.publico).toBe(
+      'H010 · Antes: Resumo de Antes.\nH020 · Depois: Resumo de Depois.',
+    );
+    expect(b.linhaDoTempo.mestre?.split('\n').map((l) => l.slice(0, 4))).toEqual([
+      'H010',
+      'H015',
+      'H020',
+    ]);
+    // Os personagens do cabeçalho também ajudam a achar o evento.
+    const [t] = b.selecionar('quem é Zebedeu?', 'publico');
+    expect(t?.titulo).toBe('H010 · Antes');
+    expect(t?.id).toBe('H010');
+    // As tags também.
+    const [g] = b.selecionar('teve alguma guerra?', 'publico');
+    expect(g?.id).toBe('H020');
+    expect(g?.tags).toEqual(['evento', 'guerra']);
+  });
+
+  it('a base real lê a história da subpasta e não lê as fontes originais', () => {
+    const real = carregarConhecimento();
+    const arquivos = new Set(real.trechos.map((t) => t.arquivo));
+    expect(arquivos.has('public/historia/H010-chegada-ao-deserto.md')).toBe(true);
+    expect([...arquivos].some((a) => a.includes('fontes'))).toBe(false);
+    expect(real.linhaDoTempo.publico?.split('\n')[0]).toMatch(/^H010 · /);
+    const [primeiro] = real.selecionar('Quem matou o Allel?', 'publico');
+    expect(primeiro?.id).toBe('H160');
   });
 
   it('divide sem passar do limite', () => {
@@ -246,6 +301,22 @@ describe('prompt', () => {
     expect(r.mensagens).toHaveLength(3);
     const ultima = r.mensagens.at(-1)?.texto ?? '';
     expect(ultima).toMatch(/^<ficha>[\s\S]*<\/ficha>\n\nPergunta: Que habilidade/);
+  });
+
+  it('manda a linha do tempo só quando a pergunta é sobre a história', () => {
+    const historia = montarPrompt(base, catalogo, {
+      pergunta: 'Onde o grupo está agora?',
+      acesso: 'publico',
+      historico: [],
+    });
+    expect(historia.sistema).toMatch(/<linha_do_tempo>[\s\S]*H010 · [\s\S]*<\/linha_do_tempo>/);
+    expect(historia.sistema).toMatch(/<referencia titulo="H\d{3} · [^"]+" tags="evento, arco-/);
+    const regra = montarPrompt(base, catalogo, {
+      pergunta: 'Como funciona um teste de furtividade?',
+      acesso: 'publico',
+      historico: [],
+    });
+    expect(regra.sistema).not.toContain('<linha_do_tempo>');
   });
 });
 

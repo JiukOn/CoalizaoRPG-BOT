@@ -132,7 +132,7 @@ Permissões por cargo configurado em `/configurar` e pelas permissões nativas d
 
 **Conhecimento**
 - Quebrar o prompt atual em arquivos Markdown por tema em `knowledge/`.
-- Separar `public/` (regras, listas) de `mestre/` (bestiário, história da campanha, investigados). Jogador só recebe `public/`. Como o repositório é público, `mestre/` fica fora do Git (`.gitignore`) e vai para a VM junto com os outros segredos.
+- Separar `public/` (regras, listas) de `mestre/` (segredos que os jogadores ainda não viram; bestiário, documentos e registros já entregues ficam em `public/`). Jogador só recebe `public/`. Como o repositório é público, `mestre/` fica fora do Git (`.gitignore`) e vai para a VM junto com os outros segredos.
 - Remover do prompt o que já existe em `data/` (itens, habilidades); o modelo recebe só o que a pergunta precisa.
 - Seleção de seções por palavras-chave e tema; meta de 2–4 mil tokens por pergunta em vez de 39 mil.
 

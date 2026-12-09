@@ -8,6 +8,7 @@ import {
   TextInputBuilder,
   TextInputStyle,
 } from 'discord.js';
+import { SENHA_MAX, SENHA_MIN } from '../../storage/acessos.ts';
 import { ErroFichaCheia, MAX_CONTAS_POR_FICHA } from '../../storage/vinculos.ts';
 import {
   adiar,
@@ -33,6 +34,88 @@ import type { Servicos } from '../servicos.ts';
 const PREFIXO = 'personagem';
 const CAMPO_PERSONAGEM = 'personagem';
 const CAMPO_CODIGO = 'codigo';
+const CAMPO_NOVA = 'nova';
+const CAMPO_CONFIRMAR = 'confirmar';
+
+/** Personagem cuja senha o jogador está trocando (o formulário não carrega a aba). */
+const TROCANDO_SENHA = new Map<string, { aba: string; ate: number }>();
+const TEMPO_FORMULARIO_MS = 15 * 60_000;
+
+const REGRAS_SENHA = `${SENHA_MIN} a ${SENHA_MAX} caracteres, com letra, número e caractere especial`;
+
+function camposSenha(): ActionRowBuilder<TextInputBuilder>[] {
+  const campo = (id: string, rotulo: string) =>
+    new ActionRowBuilder<TextInputBuilder>().addComponents(
+      new TextInputBuilder()
+        .setCustomId(id)
+        .setLabel(rotulo)
+        .setPlaceholder(REGRAS_SENHA.slice(0, 100))
+        .setStyle(TextInputStyle.Short)
+        .setMinLength(SENHA_MIN)
+        .setMaxLength(SENHA_MAX)
+        .setRequired(true),
+    );
+  return [campo(CAMPO_NOVA, 'Nova senha'), campo(CAMPO_CONFIRMAR, 'Repita a nova senha')];
+}
+
+function formularioSenhaJogador(aba: string): ModalBuilder {
+  return new ModalBuilder()
+    .setCustomId(`${PREFIXO}${SEP}senha`)
+    .setTitle(`Nova senha de ${aba}`.slice(0, 45))
+    .addComponents(...camposSenha());
+}
+
+function formularioSenhaMestre(): ModalBuilder {
+  return new ModalBuilder()
+    .setCustomId(`vinculo${SEP}senha`)
+    .setTitle('Definir senha de um personagem')
+    .addComponents(
+      new ActionRowBuilder<TextInputBuilder>().addComponents(
+        new TextInputBuilder()
+          .setCustomId(CAMPO_PERSONAGEM)
+          .setLabel('Personagem (nome da ficha)')
+          .setStyle(TextInputStyle.Short)
+          .setMaxLength(100)
+          .setRequired(true),
+      ),
+      ...camposSenha(),
+    );
+}
+
+/** Confere as duas senhas, grava e avisa as contas ligadas à ficha. */
+async function gravarSenha(i: Formulario, s: Servicos, aba: string, por: 'jogador' | 'mestre') {
+  const nova = i.fields.getTextInputValue(CAMPO_NOVA);
+  if (nova !== i.fields.getTextInputValue(CAMPO_CONFIRMAR)) {
+    throw new ErroUsuario('As duas senhas não são iguais. Tente de novo.');
+  }
+  s.dados.acessos.definirSenha(i.guildId, aba, nova, i.user.id);
+  s.dados.auditoria.registrar({
+    guildId: i.guildId,
+    usuarioId: i.user.id,
+    acao: 'vinculo.senha',
+    alvo: aba,
+    detalhes: { por },
+  });
+  const outros = s.dados.vinculos
+    .donosDe(i.guildId, aba)
+    .map((v) => v.usuarioId)
+    .filter((u) => u !== i.user.id);
+  for (const u of outros) {
+    await i.client.users
+      .send(
+        u,
+        `A senha do personagem **${seguro(aba)}** no servidor **${seguro(i.guild.name)}** foi trocada por <@${i.user.id}>. Você continua ligado(a) à ficha. Se a troca não foi combinada, avise o mestre.`,
+      )
+      .catch(() => undefined);
+  }
+  await responder(i, {
+    embeds: [
+      embed('🔑 Senha trocada', COR.sucesso).setDescription(
+        `A nova senha de **${seguro(aba)}** já vale para \`/personagem entrar\`. A senha ou código anterior deixou de funcionar; quem já estava ligado continua ligado.${outros.length ? `\nAvisei ${outros.map((u) => `<@${u}>`).join(' e ')}.` : ''}`,
+      ),
+    ],
+  });
+}
 
 /** Login já conferido esperando o jogador escolher qual conta substituir (ficha cheia). */
 const ESPERANDO_TROCA = new Map<string, { aba: string; ate: number }>();
@@ -54,11 +137,11 @@ function formularioEntrar(): ModalBuilder {
       new ActionRowBuilder<TextInputBuilder>().addComponents(
         new TextInputBuilder()
           .setCustomId(CAMPO_CODIGO)
-          .setLabel('Código de acesso (o mestre te passa)')
-          .setPlaceholder('XXXX-XXXX-XXXX')
+          .setLabel('Código de acesso ou senha')
+          .setPlaceholder('Código do mestre (XXXX-XXXX-XXXX) ou sua senha')
           .setStyle(TextInputStyle.Short)
-          .setMinLength(12)
-          .setMaxLength(20)
+          .setMinLength(SENHA_MIN)
+          .setMaxLength(SENHA_MAX)
           .setRequired(true),
       ),
     );
@@ -129,6 +212,20 @@ async function concluirEntrada(
 
 async function aoEnviarFormulario(i: Formulario, s: Servicos): Promise<void> {
   exigirJogador(i, s);
+  if (i.customId.split(SEP)[1] === 'senha') {
+    const chave = `${i.guildId}|${i.user.id}`;
+    const pedido = TROCANDO_SENHA.get(chave);
+    TROCANDO_SENHA.delete(chave);
+    if (!pedido || pedido.ate < Date.now()) {
+      throw new ErroUsuario('O formulário expirou. Use `/personagem senha` de novo.');
+    }
+    if (!s.dados.vinculos.ehDono(i.guildId, i.user.id, pedido.aba)) {
+      throw new ErroUsuario(`Você não está mais ligado a "${pedido.aba}".`);
+    }
+    await i.deferReply(EFEMERO);
+    await gravarSenha(i, s, pedido.aba, 'jogador');
+    return;
+  }
   await i.deferReply(EFEMERO);
   const acessos = s.dados.acessos;
   const espera = acessos.bloqueio(i.guildId, i.user.id);
@@ -140,10 +237,27 @@ async function aoEnviarFormulario(i: Formulario, s: Servicos): Promise<void> {
   const nome = i.fields.getTextInputValue(CAMPO_PERSONAGEM).trim();
   const codigo = i.fields.getTextInputValue(CAMPO_CODIGO);
   const aba = nome ? await s.fichas(i.guildId).encontrarAba(nome) : null;
+  if (aba && acessos.bloqueioDaFicha(i.guildId, aba) > 0) {
+    throw new ErroUsuario(
+      `O login de **${seguro(aba)}** está travado por excesso de tentativas erradas. Tente mais tarde ou fale com o mestre.`,
+    );
+  }
   // Confere sempre (mesmo sem ficha) para a resposta não revelar quais fichas existem.
   const certo = acessos.conferir(i.guildId, aba ?? nome, codigo);
   if (!aba || !certo) {
-    const restam = acessos.falhou(i.guildId, i.user.id);
+    const restam = acessos.falhou(i.guildId, i.user.id, aba);
+    if (aba && acessos.bloqueioDaFicha(i.guildId, aba) > 0) {
+      s.dados.auditoria.registrar({
+        guildId: i.guildId,
+        usuarioId: i.user.id,
+        acao: 'vinculo.travado',
+        alvo: aba,
+      });
+      s.log.warn('login de personagem travado por excesso de tentativas', {
+        guild: i.guildId,
+        aba,
+      });
+    }
     throw new ErroUsuario(
       restam > 0
         ? `Personagem ou código incorretos. Restam ${restam} tentativa(s) nos próximos 15 minutos.`
@@ -158,6 +272,7 @@ async function aoClicar(i: Botao, s: Servicos): Promise<void> {
   const [, acao, alvo] = i.customId.split(SEP);
   const chave = `${i.guildId}|${i.user.id}`;
   const espera = ESPERANDO_TROCA.get(chave);
+  exigirJogador(i, s);
   await i.deferUpdate();
   if (acao === 'cancelar') {
     ESPERANDO_TROCA.delete(chave);
@@ -174,6 +289,7 @@ async function aoClicar(i: Botao, s: Servicos): Promise<void> {
 function limparEsperas(): void {
   const agora = Date.now();
   for (const [k, v] of ESPERANDO_TROCA) if (v.ate < agora) ESPERANDO_TROCA.delete(k);
+  for (const [k, v] of TROCANDO_SENHA) if (v.ate < agora) TROCANDO_SENHA.delete(k);
 }
 
 export const personagemCmd: Comando = {
@@ -211,6 +327,17 @@ export const personagemCmd: Comando = {
     )
     .addSubcommand((sc) =>
       sc
+        .setName('senha')
+        .setDescription('Troca a senha de um personagem seu')
+        .addStringOption((o) =>
+          o
+            .setName('personagem')
+            .setDescription('Personagem (padrão: o ativo)')
+            .setAutocomplete(true),
+        ),
+    )
+    .addSubcommand((sc) =>
+      sc
         .setName('sair')
         .setDescription('Desliga sua conta de um personagem')
         .addStringOption((o) =>
@@ -234,6 +361,26 @@ export const personagemCmd: Comando = {
     if (sub === 'entrar') {
       // O formulário precisa ser a primeira resposta: nada de adiar antes.
       await i.showModal(formularioEntrar());
+      return;
+    }
+
+    if (sub === 'senha') {
+      const informado = i.options.getString('personagem');
+      const aba = informado
+        ? v
+            .personagens(i.guildId, i.user.id)
+            .find((p) => p.aba.toLowerCase() === informado.toLowerCase())?.aba
+        : v.ativo(i.guildId, i.user.id)?.aba;
+      if (!aba) {
+        throw new ErroUsuario(
+          'Você só pode trocar a senha de um personagem com que já entrou (`/personagem meus`).',
+        );
+      }
+      TROCANDO_SENHA.set(`${i.guildId}|${i.user.id}`, {
+        aba,
+        ate: Date.now() + TEMPO_FORMULARIO_MS,
+      });
+      await i.showModal(formularioSenhaJogador(aba));
       return;
     }
 
@@ -306,7 +453,7 @@ export const personagemCmd: Comando = {
   },
 
   async autocompletar(i, s) {
-    if (['trocar', 'sair'].includes(i.options.getSubcommand())) {
+    if (['trocar', 'sair', 'senha'].includes(i.options.getSubcommand())) {
       const termo = i.options.getFocused().toLowerCase();
       const meus = s.dados.vinculos.personagens(i.guildId, i.user.id).map((p) => p.aba);
       await responderOpcoes(
@@ -372,9 +519,24 @@ export const vinculoCmd: Comando = {
           o.setName('revogar').setDescription('Apaga o código em vez de gerar um novo'),
         ),
     )
+    .addSubcommand((sc) =>
+      sc.setName('senha').setDescription('Define uma senha escolhida para um personagem'),
+    )
     .addSubcommand((sc) => sc.setName('pendentes').setDescription('Pedidos aguardando aprovação'))
     .addSubcommand((sc) => sc.setName('lista').setDescription('Quem joga com qual personagem'))
     .toJSON(),
+
+  formularios: {
+    prefixo: 'vinculo',
+    async executar(i, s) {
+      exigirMestre(i, s);
+      await i.deferReply(EFEMERO);
+      const nome = i.fields.getTextInputValue(CAMPO_PERSONAGEM).trim();
+      const aba = await s.fichas(i.guildId).encontrarAba(nome);
+      if (!aba) throw new ErroUsuario(`Não há ficha chamada "${nome}".`);
+      await gravarSenha(i, s, aba, 'mestre');
+    },
+  },
 
   async executar(i, s) {
     exigirMestre(i, s);
@@ -396,6 +558,11 @@ export const vinculoCmd: Comando = {
           ...resto.slice(0, 4).map((b) => embed('…').setDescription(b)),
         ],
       });
+      return;
+    }
+
+    if (sub === 'senha') {
+      await i.showModal(formularioSenhaMestre());
       return;
     }
 
@@ -433,7 +600,7 @@ export const vinculoCmd: Comando = {
         embeds: [
           embed('🔑 Código de acesso', COR.principal)
             .setDescription(
-              `Passe para o jogador **em particular**. Ele usa \`/personagem entrar\` e preenche o nome do personagem e o código.\n\n• Até ${MAX_CONTAS_POR_FICHA} contas podem usar a mesma ficha.\n• Gerar outro código invalida este; quem já entrou continua ligado.\n• O código não será mostrado de novo.`,
+              `Passe para o jogador **em particular**. Ele usa \`/personagem entrar\` e preenche o nome do personagem e o código.\n\n• Até ${MAX_CONTAS_POR_FICHA} contas podem usar a mesma ficha.\n• Depois de entrar, o jogador pode trocar por uma senha dele com \`/personagem senha\`.\n• Gerar outro código invalida este (e qualquer senha); quem já entrou continua ligado.\n• O código não será mostrado de novo.`,
             )
             .addFields(
               { name: 'Personagem', value: seguro(aba), inline: true },

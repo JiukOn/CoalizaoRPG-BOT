@@ -16,8 +16,8 @@ O bot Coalizão é um projeto de fãs, sem fins lucrativos, mantido no [GitHub](
 | -------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------- |
 | Configuração do servidor (planilha, cargos, canal do Oráculo)              | Funcionar no seu servidor                    | Enquanto o servidor usar o bot      |
 | Vínculo entre seu ID e o nome do personagem                                | Saber qual ficha é sua                       | Até você sair ou o mestre remover   |
-| Código de acesso da ficha (só um resumo irreversível, nunca o código)      | Conferir o login com `/personagem entrar`    | Até o mestre gerar outro ou revogar |
-| Tentativas erradas de código (seu ID e o horário)                          | Bloquear quem tenta adivinhar códigos        | 15 minutos                          |
+| Código ou senha da ficha (só um resumo irreversível, nunca o texto)        | Conferir o login com `/personagem entrar`    | Até o mestre gerar outro ou revogar |
+| Tentativas erradas de login (seu ID, o personagem e o horário)             | Bloquear quem tenta adivinhar senhas         | 1 hora                              |
 | Personagem que o mestre assumiu                                            | `/mestre assumir`                            | Até o prazo escolhido (máximo 12 h) |
 | Ordem de iniciativa do canal                                               | Controlar o combate                          | Até 2 dias depois do último uso     |
 | Conversa com o Oráculo (texto das perguntas e respostas)                   | Dar contexto às próximas perguntas           | 6 horas, ou até `/oraculo esquecer` |
@@ -39,7 +39,7 @@ Nada é vendido nem usado para publicidade.
 
 - `/oraculo esquecer` apaga a sua conversa com o Oráculo na hora.
 - O mestre pode desfazer o seu vínculo com `/vinculo remover`.
-- Um administrador pode remover a chave de IA com `/configurar ia`.
+- Um administrador pode remover as chaves de IA com `/configurar ia remover`.
 - Para apagar todos os dados de um servidor ou os seus, [abra uma issue no GitHub](https://github.com/JiukOn/CoalizaoRPG-BOT/issues) informando o ID do servidor (sem colocar dados pessoais na issue). O pedido é atendido em até 30 dias.
 
 ## Mudanças

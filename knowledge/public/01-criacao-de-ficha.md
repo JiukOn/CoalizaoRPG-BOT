@@ -1,6 +1,7 @@
 ---
 titulo: Criação de ficha
 palavras: criacao ficha passo nome idade especie classe aura personalidade pontos atributos nivel xp
+tags: regra, ficha, atributos, especies, auras, progressao
 ---
 
 O basico: "Criação da ficha_____

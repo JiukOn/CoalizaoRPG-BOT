@@ -113,6 +113,16 @@ export const MIGRACOES: readonly string[] = [
     PRIMARY KEY (guild_id, mestre_id)
   ) STRICT;
   `,
+  // 3: senha escolhida (além do código) e trava de login por personagem.
+  `
+  ALTER TABLE codigos_acesso ADD COLUMN tipo TEXT NOT NULL DEFAULT 'codigo'
+    CHECK (tipo IN ('codigo', 'senha'));
+  ALTER TABLE tentativas_acesso ADD COLUMN chave_aba TEXT;
+  -- Login certo "perdoa" as falhas da conta, mas elas seguem contando para a trava da ficha.
+  ALTER TABLE tentativas_acesso ADD COLUMN perdoada INTEGER NOT NULL DEFAULT 0
+    CHECK (perdoada IN (0, 1));
+  CREATE INDEX tentativas_acesso_aba ON tentativas_acesso (guild_id, chave_aba, criado_em);
+  `,
 ];
 
 export type Banco = DatabaseSync;

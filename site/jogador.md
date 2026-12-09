@@ -8,8 +8,11 @@ Você pode entrar com um personagem que já existe na planilha ou criar um novo.
 
 - **Já tenho ficha:** peça ao mestre o **código de acesso** do seu personagem. Use `/personagem entrar`: abre um formulário onde você digita o nome do personagem e o código. Pronto, sua conta do Discord fica ligada à ficha.
   - Até **2 contas** podem usar a mesma ficha (por exemplo, se você tiver uma conta nova). Se as duas vagas estiverem ocupadas, o bot pergunta qual conta sai, e ela é avisada.
-  - Mudou de conta? Entre com o mesmo código pela conta nova. `/personagem sair` desliga uma conta da ficha.
-  - Errou o código 5 vezes? Espere 15 minutos.
+  - Mudou de conta? Entre com o mesmo código (ou a sua senha) pela conta nova. `/personagem sair` desliga uma conta da ficha.
+  - **Senha própria:** depois de entrar, use `/personagem senha` para trocar o código por uma senha sua: de 6 a 64 caracteres, com pelo menos uma letra, um número e um caractere especial (como `! @ # $ %`). Não pode conter o nome do personagem nem ser óbvia como `Senha1!`. A senha diferencia maiúsculas de minúsculas. Quem mais estiver ligado à ficha é avisado da troca.
+  - Os formulários do Discord mostram o que você digita; não preencha com alguém olhando a tela.
+  - Errou 5 vezes? Espere 15 minutos. Se um personagem recebe muitas tentativas erradas (20 em 1 hora), o login dele trava por um tempo.
+  - Esqueceu a senha? Peça ao mestre um código novo.
   - Sem código, ainda dá para usar `/personagem pedir` e esperar o mestre aprovar.
 - **Quero criar:** use `/ficha criar`. Você escolhe nome, idade, espécie, classe, aura, personalidade e distribui **25 pontos** de atributo (no máximo 5 em cada um). O bot copia a aba modelo da planilha e preenche para você. As opções estão em [Opções de criação](/referencia/criacao).
 

@@ -77,7 +77,7 @@ const catalogo = carregarCatalogo();
     if (!lista.length) continue;
     corpo.push(`## ${t(tipo)}`, '');
     for (const i of [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))) {
-      corpo.push(`### ${t(i.nome)}`, '');
+      corpo.push(`### ${t(i.nome)}`, '', t(i.descricao), '');
       for (const [campo, rotulo] of campos) {
         const v = i[campo];
         if (v !== undefined && v !== '') corpo.push(`- **${rotulo}:** ${t(String(v))}`);
@@ -179,6 +179,11 @@ const catalogo = carregarCatalogo();
     for (const sub of (d.options ?? []).filter(ehSub)) {
       corpo.push(`### /${d.name} ${sub.name}`, '', t(sub.description), '');
       corpo.push(...opcoes(sub.options));
+      // Grupo de subcomandos (ex.: /configurar ia chave): um nível a mais.
+      for (const neto of (sub.options ?? []).filter(ehSub)) {
+        corpo.push(`#### /${d.name} ${sub.name} ${neto.name}`, '', t(neto.description), '');
+        corpo.push(...opcoes(neto.options));
+      }
     }
   }
   escrever('comandos.md', 'Comandos', corpo);

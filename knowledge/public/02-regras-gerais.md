@@ -1,6 +1,7 @@
 ---
 titulo: Regras gerais
 palavras: teste atributo d20 combate movimentacao habilidades recuperacao descanso equipamento inventario peso condicoes progressao nivel
+tags: regra, testes, atributos, combate, itens, efeitos, progressao
 ---
 
 Regras Gerais______

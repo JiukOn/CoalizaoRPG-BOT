@@ -1,6 +1,7 @@
 ---
 titulo: Investigação
 palavras: investigacao investigar pista dificuldade int pre crm res
+tags: regra, testes, investigacao
 ---
 
 Investigação:

@@ -1,0 +1,21 @@
+---
+id: H040
+titulo: Ethan e Ravi na Cidade dos Porcos
+resumo: Separados pelo ponto de checagem, Ethan e Ravi vão trabalhar no restaurante da Dona Amélia na Cidade dos Porcos (Ethan faxineiro, Ravi entregador); Ravi lê o jornal Panorama Unsato.
+palavras: cidade dos porcos ponto de checagem feira kalina artesanatos dona amelia restaurante entregador faxineiro emprego moradia walmiro triz hotel jornal panorama unsato marianne berga ouris guarda trabalhava trabalho trabalhar emprego
+tags: evento, arco-cidade-dos-porcos, cidade-dos-porcos, unsato, jornal, aventureiros
+local: Cidade dos Porcos
+personagens: Ethan, Ravi, Kalina, Dona Amélia, Walmiro, Triz
+data: 3 de julho de 4231 (data do jornal lido por Ravi)
+fontes: livro da campanha (cap. 2); história geral; resumo dos registros
+---
+
+Ethan apareceu num campo com riacho e foi até uma cidade movimentada, com uma feira. Lá viu a barraca "Kalina Artesanatos", de uma moça de pele muito branca, olhos laranja e cabelo escuro com mechas laranja; a tabela dela tinha pano bordado por 4 Ouris, 2 panos por 5, cesta de palha por 1, tapete por 4 e bonequinho de pano por 5. Tentando impressioná-la, Ethan tocou a flauta, que ainda estava suja do Rei Undino, e saiu um som úmido e nojento; Kalina o mandou embora. Ele se lavou num poço na periferia, mais pobre, montou uma tenda improvisada que o vento levou e passou a noite em claro, com frio. No dia seguinte tocou 2 horas na feira sem ganhar nada, até uma senhora curvada, com uma grande colher de madeira, elogiar suas músicas e oferecer trabalho no restaurante dela: era a Dona Amélia. Ethan aceitou o emprego para conseguir moradia e passou a trabalhar como faxineiro do restaurante, recebendo um valor em Ouris por hora.
+
+Ravi apareceu numa estrada de terra perto de um vilarejo e de um castelo. Um guarda disse que era a "Cidade dos Porcos", desconfiou do sotaque dele e disse que ele devia ser um dos chamados "heróis", que o Lorde precisaria decidir o que fazer com ele. Ravi derrubou o guarda com uma pedra de estilingue na testa e seguiu, mais cauteloso.
+
+Ravi entrou no mesmo Restaurante da Dona Amélia e foi contratado como entregador, principalmente para o castelo, por 8 Ouris a hora e uma refeição por dia; a primeira foi geleia de Bati com carne de Tuctuc e grãos. Na primeira entrega, ao hoteleiro Walmiro, conseguiu quarto pela metade do preço (8 Ouris a noite) e fechou cinco noites; Dona Amélia adiantou 30 Ouris.
+
+Ravi achou no chão o jornal Panorama Unsato, de 3 de julho de 4231 (no mundo dele era 2023). O jornal falava de Marianne Berga, uma garota de aparência doce condenada por heresia três anos antes; dizia que os Lordes e Vice-Lordes eram Unsatos; mencionava a morte de um rei élfico, um território rebelde movendo seu exército para a "Tumba dos Transcendentes" e uma cidade que hospedava aventureiros, incluindo um jogador chamado Ouruen. Ravi ficou pensando na diferença entre aventureiro e jogador.
+
+Triz, separada do grupo no fim do tutorial, também foi parar na Cidade dos Porcos, mas não se reuniu com os outros.

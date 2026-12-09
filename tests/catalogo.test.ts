@@ -22,10 +22,23 @@ describe('catálogo', () => {
     expect(catalogo.auras.exato('AURA DA HARMONIA')?.nome).toBe('Aura da Harmonia');
   });
 
-  it('devolve todas as habilidades homônimas em tipos diferentes', () => {
-    const pacto = catalogo.habilidades.exatos('Pacto de Sangue');
-    expect(pacto.map((h) => h.tipo).sort()).toEqual(['ATIVA', 'LEGADO']);
-    expect(catalogo.habilidades.exato('Pacto de Sangue')).toBeUndefined();
+  it('devolve todos os efeitos homônimos em tipos diferentes', () => {
+    const fraqueza = catalogo.efeitos.exatos('Fraqueza');
+    expect(fraqueza.map((f) => f.tipo).sort()).toEqual(['Maldição', 'Passivo']);
+    expect(catalogo.efeitos.exato('Fraqueza')).toBeUndefined();
+  });
+
+  it('tem Pacto de Sangue só como legado do Domador', () => {
+    expect(catalogo.habilidades.exato('Pacto de Sangue')?.tipo).toBe('LEGADO');
+  });
+
+  it('tem a classe Guardião com o legado Escudo de Vitalidade', () => {
+    expect(catalogo.classesIniciais.exato('Guardião')?.habilidade_nome).toBe(
+      'Escudo de Vitalidade',
+    );
+    expect(catalogo.habilidades.exato('Escudo de Vitalidade')?.peculiaridades).toBe(
+      'Classe: Guardião',
+    );
   });
 
   it('sugere primeiro o que começa com o termo', () => {
