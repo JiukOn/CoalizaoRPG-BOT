@@ -5,7 +5,7 @@ resumo: O grupo decide salvar Apolo, procurado pelos Unsato, e saqueia a loja de
 palavras: apolo apollo homem pato procurado recompensa 10000 ouris loja de pocoes abidib saque caixa lacrada correntes pocao transmutar carte allel alel kalina enfeiticada
 tags: evento, arco-cidade-dos-porcos, cidade-dos-porcos, unsato, thanatos, rebeldes, fuga
 local: Cidade dos Porcos
-personagens: Polaris, Apolo, Edgar, Ravi, Fifo, Mório, Ethan, Akali, Freya, Eddard, Carte, Alel, Kalina
+personagens: Polaris (vai atrás do dono da loja e encontra Carte); Apolo (foragido procurado por 10.000 Ouris, salvo pelo grupo); Edgar (aprende uma poção e transmuta a corrente da caixa em papel); Ravi (persegue o dono da loja); Fifo (persegue o dono da loja); Mório (carrega Apolo); Ethan (dorme durante a visita à loja); Akali (parte do grupo na loja); Freya (parte do grupo na loja); Eddard (parte do grupo na loja); Abidib (dono da loja de poções, que corre para denunciar Apolo); Carte (vice lorde encontrado na correria); Alel (homem bonito de olhos verdes, junto de Carte); Kalina (junto de Carte, parecendo enfeitiçada)
 fontes: registro da Polaris (entrada 2); história geral; resumo dos registros
 ---
 

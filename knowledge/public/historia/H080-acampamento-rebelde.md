@@ -5,7 +5,7 @@ resumo: Apolo leva o grupo ao acampamento dos rebeldes, revela ser Domador e lí
 palavras: acampamento rebeldes base rebelde apolo domador lider descendente lucrezia borgia lancax duas classes bolha de agua segundo tutorial minhoca ilusoes metro abigail registradora mana treinamento
 tags: evento, arco-rebeldes, base-rebelde, rebeldes, sistema, jogadores
 local: Acampamento (base) dos rebeldes
-personagens: Polaris, Apolo, Abigail, Fifo, Mório, Edgar, Akali, Ethan, Freya, Eddard
+personagens: Polaris (passa por um segundo tutorial e conhece Abigail); Apolo (leva o grupo numa bolha de água e revela ser Domador, jogador e líder dos rebeldes); Abigail (registradora que usa mana e passa a ajudar Polaris); Fifo (treina Mório); Mório (treinado por Fifo); Edgar (anda pelo acampamento); Akali (anda pelo acampamento); Ethan (também vai treinar); Freya (viaja com o grupo ao acampamento); Eddard (viaja com o grupo ao acampamento); Ravi (fica para trás, só citado); Lucrezia Borgia (transcendente dos venenos, citada no contrato de Apolo)
 fontes: registro da Polaris (entrada 3); história geral; resumo dos registros; indivíduos alfa
 ---
 

@@ -5,7 +5,7 @@ resumo: A Thanatos ataca a base rebelde com a lacraia; a Carapaça transforma Po
 palavras: ataque base rebelde thanatos lacraia carapaca gran azul meio humana ling monge gregorio osain filho pergaminhos teletransporte blue cachorro ferreiro martelo arma de energia rudini barreira grama beca nero bola de fogo
 tags: evento, arco-thanatos, base-rebelde, rebeldes, thanatos, guerra, combate, transformacao, especies, morte, jogadores
 local: Base rebelde
-personagens: Polaris, Ravi, Fifo, Mório, Ethan, Nero, Rudini, Layla, Ling, Gregório, Osain, Blue, Beca
+personagens: Polaris (a Carapaça ativa e ela vira meio humana, meio Gran); Ravi (volta com Ling e explica o sumiço); Ethan (avisa do ataque e resgata Polaris com Fifo); Fifo (resgata Polaris em cima de Mório); Mório (carrega Fifo e Ethan); Layla (explica a situação do ataque); Nero (luta contra a lacraia com uma bola de fogo gigante); Rudini (ergue uma barreira de grama contra a lacraia, furioso com o sumiço de Beca); Ling (menino com cara de monge, guardião de Osain); Gregório (deu a Ravi dois pergaminhos de teletransporte para salvar o filho); Osain (filho de Gregório, salvo por Ravi e Ling); Blue (cachorrinho que deu a vida para salvar Ravi); Beca (sumida, Polaris se vê um pouco nela); ferreiro (vai forjar uma arma de energia para Ravi e Ling)
 fontes: registro da Polaris (entrada 5); resumo dos registros
 ---
 

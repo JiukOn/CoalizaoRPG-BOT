@@ -5,7 +5,7 @@ resumo: Edgar cura Cayro Byron da Florada transferindo a doença para o vice-lor
 palavras: taverna byron cayro cairo florada doenca planta vegetal cura troca alquimia carte caverna manipulacao roan cavalo de agua capivara de fogo enterrar
 tags: evento, arco-rebeldes, taverna-byron, unsato, doenca, transformacao
 local: Taverna Byron
-personagens: Polaris, Ravi, Fifo, Mório, Abigail, Ouruen, Carte, Kalina, Edgar, Akali, Cayro Byron
+personagens: Polaris (convence os donos da taverna a guardar segredo e ganha um cavalo de água); Ravi (ganha uma capivara de fogo); Edgar (passa a Florada de Cayro para Carte); Carte (recebe a Florada e é enterrado pelo grupo); Cayro Byron (irmão do dono da taverna, curado da Florada e ligado a plantas inteligentes); donos da Taverna Byron (descobrem tudo e prometem silêncio); Abigail (trouxe Carte sequestrado); Kalina (com o grupo, sequestrada por Abigail); Fifo (parte do grupo); Mório (parte do grupo); Ouruen (parte do grupo); Akali (parte do grupo); Roan Unsato (lorde cuja manipulação sobre os donos da taverna é quebrada, só citado)
 fontes: registro da Polaris (entrada 3); história geral; resumo dos registros; indivíduos investigados
 ---
 

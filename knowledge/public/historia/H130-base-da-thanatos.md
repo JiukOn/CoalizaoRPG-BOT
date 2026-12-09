@@ -5,7 +5,7 @@ resumo: Na torre da Thanatos, Ravi e Fifo vencem guardas e magos e libertam Apol
 palavras: base thanatos infiltracao furtiva lacraia 48 metros tremor nero flecha de socorro cidade nova documentos mapa projeto outros jantar mensagem codigo apolo acorrentado atrofiado selo correntes libertar resgate torre guardas magos ficha conectar layla libertado liberto libertaram solto soltaram
 tags: evento, arco-thanatos, base-thanatos, thanatos, furtividade, combate, resgate, prisao, sistema, misterio
 local: Base da Thanatos, no deserto
-personagens: Polaris, Ravi, Fifo, Mório, Ethan, Nero, Apolo, Rudini, Layla
+personagens: Polaris (recolhe documentos e desperta a habilidade de usar a ficha de Ravi); Ravi (planeja a invasão, enfrenta a Thanatos e desmaia ao libertar Apolo); Fifo (invade com Ravi e enfrenta guardas e magos); Mório (fica fora e leva todos de volta voando); Ethan (desce para ajudar na luta); Nero (luta contra a lacraia gigante e é recolhido desmaiado); Apolo (preso por selo e correntes, libertado pelo grupo); Rudini (recolhido desmaiado); Layla (membra mais influente da união rebelde, aconselha treinar na floresta); lacraia gigante (criatura de uns 48 metros); guardas e magos da Thanatos (enfrentados na torre)
 fontes: registro da Polaris (entrada 5); resumo dos registros
 ---
 

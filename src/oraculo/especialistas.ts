@@ -1,0 +1,296 @@
+import { ATRIBUTOS } from '../core/atributos.ts';
+import { nomesAura, type Catalogo } from '../core/catalogo.ts';
+import type { Ficha } from '../core/ficha.ts';
+import { chaveBusca } from '../core/text.ts';
+import type { BaseConhecimento, Evento } from './conhecimento.ts';
+import type { Plano } from './orquestrador.ts';
+
+/**
+ * Especialistas do Oráculo: cada um procura um tipo de informação para a pergunta e devolve um
+ * bloco pronto para o prompt (ou null, quando não tem nada a dizer). O orquestrador decide quais
+ * chamar e roda todos ao mesmo tempo. Eles são assíncronos para que um especialista possa,
+ * no futuro, consultar a planilha, a web ou outro modelo sem mudar o resto.
+ */
+export interface Especialista {
+  nome: string;
+  executar(plano: Plano, ctx: ContextoEspecialista): Promise<Bloco | null>;
+}
+
+export interface ContextoEspecialista {
+  base: BaseConhecimento;
+  catalogo: Catalogo;
+}
+
+export interface Bloco {
+  especialista: string;
+  /** Texto já delimitado por uma marcação própria (<regras>, <eventos>…). */
+  conteudo: string;
+  /** Títulos usados, para registro e depuração. */
+  fontes: string[];
+}
+
+const LIMITE_CATALOGO = 4_000;
+
+/** Remove marcadores que poderiam fechar os blocos de dados do prompt. */
+export function limpar(texto: string): string {
+  return texto
+    .replace(
+      /<\/?(?:ficha|regras?|eventos?|documento|personage(?:ns|m)|catalogo|linha_do_tempo|orientacao|informacoes)[^>]*>/gi,
+      '',
+    )
+    .trim();
+}
+
+/** Ficha em texto compacto, só com o que ajuda o Oráculo. */
+export function fichaEmTexto(f: Ficha): string {
+  const linhas: string[] = [];
+  const campo = (rotulo: string, valor: string | number | null | undefined) => {
+    if (valor !== null && valor !== undefined && valor !== '') linhas.push(`${rotulo}: ${valor}`);
+  };
+  campo('Nome', f.nome ?? f.aba);
+  campo('Espécie', f.especie);
+  campo('Classe', f.classe);
+  campo('Nível', f.nivel);
+  campo('XP', f.xp ? `${f.xp.atual}${f.xp.proximo ? `/${f.xp.proximo}` : ''}` : null);
+  campo('Aura', f.aura);
+  campo('Personalidade', f.personalidade);
+  campo('Guilda', f.guilda);
+  campo('Efeito', f.efeito);
+  linhas.push(
+    'Atributos (final/bônus): ' +
+      ATRIBUTOS.map((a) => `${a} ${f.atributos[a].final}/${f.atributos[a].bonus}`).join(', '),
+  );
+  campo('Legado', f.legado);
+  if (f.habilidades.length) linhas.push(`Habilidades: ${f.habilidades.join('; ')}`);
+  const equip = Object.entries(f.equipamento)
+    .filter(([, e]) => e?.nome)
+    .map(([slot, e]) => `${slot}: ${e?.nome ?? ''}`);
+  if (equip.length) linhas.push(`Equipamento: ${equip.join('; ')}`);
+  if (f.inventario.length)
+    linhas.push(`Inventário: ${f.inventario.map((i) => i.texto).join('; ')}`);
+  campo('História', f.historia?.slice(0, 800));
+  return limpar(linhas.join('\n'));
+}
+
+/** Entradas do catálogo citadas na pergunta ou presentes na ficha (habilidades, itens, aura…). */
+export function entradasDoCatalogo(catalogo: Catalogo, consulta: string, ficha?: Ficha): string[] {
+  const alvo = chaveBusca(
+    [
+      consulta,
+      ficha?.aura,
+      ficha?.personalidade,
+      ficha?.legado,
+      ...(ficha?.habilidades ?? []),
+      ...Object.values(ficha?.equipamento ?? {}).map((e) => e?.nome),
+    ]
+      .filter(Boolean)
+      .join(' | '),
+  );
+  const cita = (nome: string) => {
+    const k = chaveBusca(nome);
+    return k.length >= 4 && alvo.includes(k);
+  };
+  const saida: string[] = [];
+  for (const h of catalogo.habilidades.todos) {
+    if (!cita(h.nome)) continue;
+    let t = `Habilidade ${h.tipo} "${h.nome}": ${h.descricao}`;
+    if (h.requisitos) t += ` Requisitos: ${h.requisitos}.`;
+    if (h.peculiaridades) t += ` Peculiaridades: ${h.peculiaridades}.`;
+    saida.push(t);
+  }
+  for (const i of catalogo.itens.todos) {
+    if (!cita(i.nome)) continue;
+    const extras = (
+      [
+        ['modificação', i.modificacao],
+        ['bônus', i.bonus],
+        ['dano', i.dano],
+        ['defesa', i.defesa],
+        ['efeito', i.efeito],
+        ['habilidade', i.habilidade],
+        ['requisitos', i.requisitos],
+        ['custo', i.custo],
+      ] as const
+    )
+      .filter(([, v]) => v)
+      .map(([k, v]) => `${k}: ${v ?? ''}`)
+      .join('; ');
+    saida.push(`Item (${i.tipo}) "${i.nome}": ${i.descricao}${extras ? ` (${extras})` : ''}`);
+  }
+  for (const a of catalogo.auras.todos)
+    if (nomesAura(a.nome).some(cita)) saida.push(`Aura "${a.nome}": ${a.descricao}`);
+  for (const p of catalogo.personalidades.todos) {
+    if (cita(p.nome)) saida.push(`Personalidade "${p.nome}": ${p.descricao}`);
+  }
+  for (const e of catalogo.efeitos.todos) {
+    if (cita(e.nome) && e.descricao) saida.push(`Efeito (${e.tipo}) "${e.nome}": ${e.descricao}`);
+  }
+  return saida;
+}
+
+// ---------------------------------------------------------------------------
+// Os especialistas
+// ---------------------------------------------------------------------------
+
+function atributosXml(campos: Record<string, string>): string {
+  return Object.entries(campos)
+    .filter(([, v]) => v)
+    .map(([k, v]) => ` ${k}="${v.replace(/"/g, "'")}"`)
+    .join('');
+}
+
+/** Regras do jogo: os trechos de regra mais parecidos com a pergunta. */
+export const especialistaRegras: Especialista = {
+  nome: 'regras',
+  executar(plano, { base }) {
+    const limite = plano.foco === 'historia' ? 3_000 : 9_000;
+    const trechos = base.selecionar(plano.consulta, plano.acesso, limite, (t) => !t.id);
+    if (!trechos.length) return Promise.resolve(null);
+    const conteudo =
+      '<regras>\n' +
+      trechos.map((t) => `<regra titulo="${t.titulo}">\n${limpar(t.texto)}\n</regra>`).join('\n') +
+      '\n</regras>';
+    return Promise.resolve({
+      especialista: 'regras',
+      conteudo,
+      fontes: [...new Set(trechos.map((t) => t.titulo))],
+    });
+  },
+};
+
+/** Teto dos eventos inteiros que o cronista manda (≈ 4 mil tokens). */
+const LIMITE_EVENTOS = 15_000;
+
+function eventoEmTexto(e: Evento, total: number): string {
+  const momento =
+    e.tipo === 'evento'
+      ? e.ordem === total
+        ? `${e.ordem}º de ${total}, o momento atual da campanha`
+        : `${e.ordem}º de ${total}`
+      : '';
+  const marca = e.tipo === 'evento' ? 'evento' : 'documento';
+  const quem = e.participantes.length
+    ? `Quem aparece: ${e.participantes.map((p) => (p.papel ? `${p.nome} (${p.papel})` : p.nome)).join('; ')}.\n`
+    : '';
+  return (
+    `<${marca}${atributosXml({ titulo: e.titulo, momento, data: e.data, local: e.local })}>\n` +
+    `${quem}${limpar(e.texto)}\n</${marca}>`
+  );
+}
+
+/**
+ * Cronista: escolhe os eventos da pergunta e os manda inteiros, em ordem cronológica, com quem
+ * aparece em cada um. Se a pergunta fala de "depois", "antes" ou "agora", inclui os vizinhos.
+ */
+export const especialistaCronista: Especialista = {
+  nome: 'cronista',
+  executar(plano, { base }) {
+    if (plano.foco === 'regras') return Promise.resolve(null);
+    const visiveis = base.eventosDo(plano.acesso);
+    const soEventos = visiveis.filter((e) => e.tipo === 'evento');
+    const total = soEventos.length;
+    if (!visiveis.length) return Promise.resolve(null);
+
+    // Eventos pela relevância dos trechos (o primeiro trecho de cada arquivo conta).
+    const ranking: string[] = [];
+    for (const t of base.selecionar(plano.consulta, plano.acesso, 60_000, (x) => !!x.id)) {
+      if (t.id && !ranking.includes(t.id)) ranking.push(t.id);
+    }
+    // O evento mais parecido com a pergunta é a âncora. Com "depois" ou "antes", o cronista
+    // manda a âncora e os vizinhos naquela direção, e só isso: outros eventos parecidos, mas de
+    // outro momento, confundiriam a ordem.
+    const ancora = soEventos.find((e) => e.id === ranking.find((id) => id.startsWith('H')));
+    const idx = ancora ? soEventos.indexOf(ancora) : -1;
+    const vizinhos = plano.tamanho === 'longa' ? 4 : 3;
+    let escolhidos: Set<string>;
+    if (plano.direcao === 'depois' && ancora) {
+      escolhidos = new Set(soEventos.slice(idx, idx + 1 + vizinhos).map((e) => e.id));
+    } else if (plano.direcao === 'antes' && ancora) {
+      escolhidos = new Set(soEventos.slice(Math.max(0, idx - vizinhos), idx + 1).map((e) => e.id));
+    } else if (plano.direcao === 'agora') {
+      escolhidos = new Set(soEventos.slice(-2).map((e) => e.id));
+      for (const id of ranking.slice(0, 1)) escolhidos.add(id);
+    } else {
+      escolhidos = new Set(ranking.slice(0, plano.foco === 'historia' ? 3 : 2));
+    }
+    if (!escolhidos.size) return Promise.resolve(null);
+
+    // Em ordem cronológica, com prioridade para os que vieram pela relevância e pela direção.
+    const prioridade = [...escolhidos];
+    let usado = 0;
+    const cabem = new Set<string>();
+    for (const id of prioridade) {
+      const e = visiveis.find((x) => x.id === id);
+      if (!e) continue;
+      const tamanho = e.texto.length + 600;
+      if (usado + tamanho > LIMITE_EVENTOS) continue;
+      cabem.add(id);
+      usado += tamanho;
+    }
+    const lista = visiveis.filter((e) => cabem.has(e.id));
+    if (!lista.length) return Promise.resolve(null);
+    return Promise.resolve({
+      especialista: 'cronista',
+      conteudo: `<eventos>\n${lista.map((e) => eventoEmTexto(e, total)).join('\n')}\n</eventos>`,
+      fontes: lista.map((e) => e.titulo),
+    });
+  },
+};
+
+/**
+ * Personagens: para cada personagem citado, o que ele fez em cada evento, em ordem. Ajuda a
+ * responder "e o Ravi?" sem misturar quem fez o quê.
+ */
+export const especialistaPersonagens: Especialista = {
+  nome: 'personagens',
+  executar(plano, { base }) {
+    if (!plano.personagens.length) return Promise.resolve(null);
+    const visiveis = base.eventosDo(plano.acesso);
+    const total = visiveis.filter((e) => e.tipo === 'evento').length;
+    const fichas: string[] = [];
+    for (const nome of plano.personagens.slice(0, 3)) {
+      const chave = chaveBusca(nome);
+      const linhas = visiveis.flatMap((e) => {
+        const p = e.participantes.find((x) => chaveBusca(x.nome) === chave);
+        if (!p) return [];
+        const quando = e.tipo === 'evento' ? `${e.ordem}º de ${total}` : 'documento';
+        return [`- ${e.titulo} (${quando}): ${p.papel || 'aparece'}`];
+      });
+      if (linhas.length)
+        fichas.push(`<personagem nome="${nome}">\n${linhas.join('\n')}\n</personagem>`);
+    }
+    if (!fichas.length) return Promise.resolve(null);
+    return Promise.resolve({
+      especialista: 'personagens',
+      conteudo:
+        '<personagens>\nO que cada personagem citado fez em cada momento da história, em ordem.\n' +
+        `${fichas.join('\n')}\n</personagens>`,
+      fontes: plano.personagens.slice(0, 3),
+    });
+  },
+};
+
+/** Catálogo: itens, habilidades, auras e efeitos citados na pergunta ou presentes na ficha. */
+export const especialistaCatalogo: Especialista = {
+  nome: 'catalogo',
+  executar(plano, { catalogo }) {
+    let texto = '';
+    for (const linha of entradasDoCatalogo(catalogo, plano.pergunta, plano.ficha)) {
+      if (texto.length + linha.length > LIMITE_CATALOGO) break;
+      texto += `- ${linha}\n`;
+    }
+    if (!texto) return Promise.resolve(null);
+    return Promise.resolve({
+      especialista: 'catalogo',
+      conteudo: `<catalogo>\n${limpar(texto)}\n</catalogo>`,
+      fontes: ['catálogo'],
+    });
+  },
+};
+
+export const ESPECIALISTAS: readonly Especialista[] = [
+  especialistaRegras,
+  especialistaCronista,
+  especialistaPersonagens,
+  especialistaCatalogo,
+];

@@ -1,4 +1,9 @@
-import { InteractionContextType, SlashCommandBuilder, type Attachment } from 'discord.js';
+import {
+  InteractionContextType,
+  MessageFlags,
+  SlashCommandBuilder,
+  type Attachment,
+} from 'discord.js';
 import type { Ficha } from '../../core/ficha.ts';
 import { nomeModelo, type Imagem } from '../../oraculo/provedores/tipos.ts';
 import { adiar, exigirJogador, responder, type Comando, personagemEmUso } from '../comando.ts';
@@ -29,6 +34,65 @@ export async function baixarImagem(
   const bytes = Buffer.from(await res.arrayBuffer());
   if (bytes.length > MAX_IMAGEM) throw new ErroUsuario('A imagem passa de 4 MB. Envie uma menor.');
   return { tipo, base64: bytes.toString('base64') };
+}
+
+/** Parte de uma resposta: cabe numa descrição de embed, cortada entre parágrafos ou frases. */
+const PEDACO = 3_900;
+/** Uma mensagem do Discord aceita até 6000 caracteres somando todos os embeds. */
+const POR_MENSAGEM = 5_600;
+
+/** Divide uma resposta longa em pedaços sem quebrar parágrafos (nem frases, se der). */
+export function partirResposta(texto: string, max = PEDACO): string[] {
+  const pedacos: string[] = [];
+  let atual = '';
+  const fechar = () => {
+    if (atual.trim()) pedacos.push(atual.trim());
+    atual = '';
+  };
+  // Corta antes de linha em branco ou de um título em negrito.
+  for (const paragrafo of texto.split(/\n(?=\s*\n)|\n(?=\*\*|#)/)) {
+    if (atual.length + paragrafo.length + 1 <= max) {
+      atual += `${paragrafo}\n`;
+      continue;
+    }
+    fechar();
+    if (paragrafo.length <= max) {
+      atual = `${paragrafo}\n`;
+      continue;
+    }
+    for (const frase of paragrafo.split(/(?<=[.!?])\s+/)) {
+      if (atual.length + frase.length + 1 > max) fechar();
+      atual += `${cortar(frase, max)} `;
+    }
+  }
+  fechar();
+  return pedacos.length ? pedacos : [''];
+}
+
+/** Junta os pedaços em mensagens que respeitam o limite de 6000 caracteres do Discord. */
+export function agruparEmMensagens(pedacos: string[], extra = 0): string[][] {
+  const grupos: string[][] = [];
+  let atual: string[] = [];
+  let soma = extra;
+  for (const p of pedacos) {
+    if (atual.length && (soma + p.length > POR_MENSAGEM || atual.length === 10)) {
+      grupos.push(atual);
+      atual = [];
+      soma = 0;
+    }
+    atual.push(p);
+    soma += p.length;
+  }
+  if (atual.length) grupos.push(atual);
+  return grupos;
+}
+
+function quando(ms: number): string {
+  const min = Math.round(ms / 60_000);
+  if (min < 1) return 'agora há pouco';
+  if (min < 60) return `há ${min} ${min === 1 ? 'minuto' : 'minutos'}`;
+  const h = Math.round(min / 60);
+  return `há ${h} ${h === 1 ? 'hora' : 'horas'}`;
 }
 
 /**
@@ -71,6 +135,9 @@ export const oraculoCmd: Comando = {
         ),
     )
     .addSubcommand((sc) =>
+      sc.setName('memoria').setDescription('Mostra o que o Oráculo lembra da sua conversa com ele'),
+    )
+    .addSubcommand((sc) =>
       sc.setName('esquecer').setDescription('Apaga a memória da sua conversa com o Oráculo'),
     )
     .toJSON(),
@@ -83,6 +150,36 @@ export const oraculoCmd: Comando = {
         privado: true,
         content: '🔮 O Oráculo esqueceu sua conversa. A próxima pergunta começa do zero.',
       });
+      return;
+    }
+
+    if (i.options.getSubcommand() === 'memoria') {
+      const m = s.dados.memoria;
+      const perguntas = m.historico(i.guildId, i.user.id).filter((x) => x.papel === 'usuario');
+      const agora = Date.now();
+      const e = embed('🔮 Memória do Oráculo', COR.principal);
+      if (!perguntas.length) {
+        e.setDescription(
+          'O Oráculo não lembra de nenhuma conversa sua agora. A próxima pergunta começa do zero.',
+        );
+      } else {
+        e.setDescription(
+          cortar(
+            perguntas
+              .map(
+                (p, k) => `**${k + 1}.** ${cortar(p.texto, 150)} *(${quando(agora - p.criadoEm)})*`,
+              )
+              .join('\n'),
+            LIMITE.descricao,
+          ),
+        );
+        const primeira = perguntas[0]?.criadoEm ?? agora;
+        const horas = Math.max(1, Math.round((primeira + m.validadeMs - agora) / 3_600_000));
+        e.setFooter({
+          text: `Ele guarda as últimas ${m.limite / 2} perguntas com as respostas, por até ${Math.round(m.validadeMs / 3_600_000)} horas. A mais antiga sai em cerca de ${horas} ${horas === 1 ? 'hora' : 'horas'}. Use /oraculo esquecer para apagar tudo.`,
+        });
+      }
+      await responder(i, { privado: true, embeds: [e] });
       return;
     }
 
@@ -117,12 +214,31 @@ export const oraculoCmd: Comando = {
       ...(imagem ? { imagem } : {}),
     });
 
-    const e = embed('🔮 Oráculo do Planejamento', COR.principal)
-      .setDescription(cortar(r.texto, LIMITE.descricao))
-      .addFields({ name: 'Pergunta', value: cortar(pergunta, LIMITE.campo) })
-      .setFooter({
-        text: `${ficha ? `Ficha de ${ficha.nome ?? ficha.aba} · ` : ''}${r.cortada ? 'Resposta cortada por tamanho · ' : ''}${nomeModelo(r.modelo)} · A palavra final é sempre do mestre`,
-      });
-    await responder(i, { embeds: [e] });
+    // Respostas longas viram vários blocos (e, se preciso, mais de uma mensagem).
+    const pedacos = partirResposta(r.texto);
+    const rodape = `${ficha ? `Ficha de ${ficha.nome ?? ficha.aba} · ` : ''}${r.cortada ? 'Resposta cortada por tamanho · ' : ''}${nomeModelo(r.modelo)} · A palavra final é sempre do mestre`;
+    const extra = pergunta.length + rodape.length + 60;
+    const grupos = agruparEmMensagens(pedacos, extra);
+    const total = pedacos.length;
+    let n = 0;
+    const embeds = grupos.map((g) =>
+      g.map((texto) => {
+        n++;
+        const e = embed(
+          total > 1
+            ? `🔮 Oráculo do Planejamento (${n} de ${total})`
+            : '🔮 Oráculo do Planejamento',
+          COR.principal,
+        ).setDescription(texto || '*O Oráculo ficou em silêncio.*');
+        if (n === 1) e.addFields({ name: 'Pergunta', value: cortar(pergunta, LIMITE.campo) });
+        if (n === total) e.setFooter({ text: rodape });
+        return e;
+      }),
+    );
+    const privado = i.options.getBoolean('privado') ?? false;
+    await responder(i, { embeds: embeds[0] ?? [] });
+    for (const g of embeds.slice(1)) {
+      await i.followUp({ embeds: g, ...(privado ? { flags: MessageFlags.Ephemeral } : {}) });
+    }
   },
 };

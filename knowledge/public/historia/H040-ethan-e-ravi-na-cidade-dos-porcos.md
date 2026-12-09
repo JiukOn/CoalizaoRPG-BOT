@@ -5,7 +5,7 @@ resumo: Separados pelo ponto de checagem, Ethan e Ravi vão trabalhar no restaur
 palavras: cidade dos porcos ponto de checagem feira kalina artesanatos dona amelia restaurante entregador faxineiro emprego moradia walmiro triz hotel jornal panorama unsato marianne berga ouris guarda trabalhava trabalho trabalhar emprego
 tags: evento, arco-cidade-dos-porcos, cidade-dos-porcos, unsato, jornal, aventureiros
 local: Cidade dos Porcos
-personagens: Ethan, Ravi, Kalina, Dona Amélia, Walmiro, Triz
+personagens: Ethan (chega à cidade, toca flauta na feira e vira faxineiro do restaurante); Ravi (derruba um guarda, vira entregador e lê o jornal Panorama Unsato); Kalina (artesã da feira que manda Ethan embora); Dona Amélia (dona do restaurante, emprega Ethan e Ravi); Walmiro (hoteleiro que aluga um quarto a Ravi); Triz (também está na cidade, sem se reunir ao grupo); guarda da cidade (derrubado por Ravi com o estilingue); Marianne Berga (citada no jornal, condenada por heresia); Ouruen (citado no jornal como jogador hospedado numa cidade de aventureiros)
 data: 3 de julho de 4231 (data do jornal lido por Ravi)
 fontes: livro da campanha (cap. 2); história geral; resumo dos registros
 ---

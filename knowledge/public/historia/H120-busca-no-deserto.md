@@ -5,7 +5,7 @@ resumo: Procurando Apolo no deserto, o grupo enfrenta caranguejos e um besouro g
 palavras: deserto busca apolo ministerio base improvisada leste caranguejos besouro gigante gran belis fifo englobado eclodindo evolucao nivel 5 atirador de fluxo flecha de energia nero rudini ethan
 tags: evento, arco-thanatos, deserto, rebeldes, combate, criaturas, evolucao
 local: Deserto
-personagens: Polaris, Ravi, Mório, Fifo, Abigail, Ethan, Nero, Rudini
+personagens: Polaris (ataca com sua escrita); Ravi (evolui para Atirador de Fluxo no nível 5); Fifo (engolido pelo Gran Belis e sai muito ferido); Mório (parte do grupo); Abigail (deduz que Apolo está a leste); Ethan (reaparece no fim); Nero (o homem de fogo antigo, chega com Rudini); Rudini (chega com Nero); Apolo (sumido, alvo da busca); Gran Belis (besouro gigante do deserto)
 fontes: registro da Polaris (entrada 4); história geral; resumo dos registros
 ---
 

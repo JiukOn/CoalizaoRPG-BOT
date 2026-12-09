@@ -5,7 +5,7 @@ resumo: Na Guerra dos Porcos, Ukel não consegue transcender e vira Ascendente; 
 palavras: guerra dos porcos ukel transcendencia transcendente ascendente thanatos lagartos barreira missao ajude apolo anel de fogo adaga de fogo allel alel vice-lider segunda divisao pk player killer ouruen estrela de belem recluso abigail sequestro carte kalina transcendeu transcender ascendeu
 tags: evento, arco-rebeldes, rebeldes, thanatos, guerra, combate, morte, evolucao, jogadores
 local: Campo de batalha
-personagens: Polaris, Apolo, Ukel, Alel, Ravi, Abigail, Ouruen, Ethan, Fifo, Mório, Carte, Kalina
+personagens: Polaris (ganha um anel de fogo, rouba a adaga de fogo de Alel e vira PK); Apolo (convoca o grupo, ergue a barreira e some na confusão); Ukel (líder da Thanatos, não transcende e vira Ascendente); Alel (vice líder da Thanatos e comandante da 2ª divisão, derrotado pelo grupo); Ravi (luta do lado dos lagartos, é perdoado por Polaris e volta com o grupo); Abigail (leva o grupo de volta, sequestra Carte e Kalina e depois fica sem magia); Ouruen (jogador com a Estrela de Belém e a classe O Recluso, conhecido pelo grupo); Ethan (fica para trás); Fifo (parte do grupo na guerra); Mório (parte do grupo na guerra); Carte (sequestrado por Abigail); Kalina (sequestrada por Abigail)
 data: agosto de 4231, segundo os jornais
 fontes: registro da Polaris (entrada 3); história geral; resumo dos registros; indivíduos investigados
 ---

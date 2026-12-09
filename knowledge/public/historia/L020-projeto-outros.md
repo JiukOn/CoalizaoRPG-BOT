@@ -4,7 +4,7 @@ titulo: Documento: Projeto Outros
 resumo: Diário de pesquisa sobre o elemento formador do sistema e a cobaia Uranos, que enlouqueceu e "matou o universo".
 palavras: projeto outros pesquisa elemento formador sistema instavel extincao dimensao cobaia uranos despertar devorando universo recomecar runas registros
 tags: documento, arco-thanatos, sistema, misterio
-personagens: Uranos
+personagens: pesquisador anônimo (autor dos registros); Uranos (cobaia que se une ao sistema e depois se chama ᚪᚳᛄᛥ); Polaris (recolheu o documento na base da Thanatos)
 fontes: documento recolhido por Polaris na base da Thanatos (H130)
 ---
 

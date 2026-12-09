@@ -3,6 +3,7 @@ import type { Ficha } from '../core/ficha.ts';
 import type { Armazenamento } from '../storage/index.ts';
 import type { Cofre, ResumoSegredo } from './cofre.ts';
 import type { Acesso, BaseConhecimento } from './conhecimento.ts';
+import { TOKENS_POR_TAMANHO } from './orquestrador.ts';
 import { montarPrompt } from './prompt.ts';
 import {
   criarProvedor,
@@ -45,10 +46,11 @@ export interface LimitesOraculo {
   esperaMs: number;
   /** Perguntas por servidor por dia (UTC). */
   porDia: number;
+  /** Teto de tokens de saída; o tamanho de cada resposta vem do plano do orquestrador. */
   maxTokens: number;
 }
 
-export const LIMITES_PADRAO: LimitesOraculo = { esperaMs: 20_000, porDia: 150, maxTokens: 1200 };
+export const LIMITES_PADRAO: LimitesOraculo = { esperaMs: 20_000, porDia: 150, maxTokens: 7_000 };
 
 export type FabricaProvedor = (
   nome: NomeProvedor,
@@ -318,7 +320,7 @@ export class Oraculo {
       papel: m.papel === 'usuario' ? ('usuario' as const) : ('assistente' as const),
       texto: m.texto,
     }));
-    const { sistema, mensagens } = montarPrompt(this.base, this.catalogo, {
+    const { sistema, mensagens, plano } = await montarPrompt(this.base, this.catalogo, {
       pergunta: p.texto,
       acesso: p.acesso,
       historico,
@@ -327,12 +329,14 @@ export class Oraculo {
     const resposta = await provedor.gerar({
       sistema,
       mensagens,
-      maxTokens: this.limites.maxTokens,
+      maxTokens: Math.min(TOKENS_POR_TAMANHO[plano.tamanho], this.limites.maxTokens),
       ...(p.imagem ? { imagem: p.imagem } : {}),
     });
+    // Rede de segurança: nenhum ID interno (H090, L020) chega ao jogador.
+    const final = { ...resposta, texto: this.base.semCodigos(resposta.texto) };
     this.dados.memoria.adicionar(p.guildId, p.usuarioId, 'usuario', p.texto);
-    this.dados.memoria.adicionar(p.guildId, p.usuarioId, 'oraculo', resposta.texto);
-    return resposta;
+    this.dados.memoria.adicionar(p.guildId, p.usuarioId, 'oraculo', final.texto);
+    return final;
   }
 
   /** Limpa contadores antigos (chamado na limpeza periódica). */

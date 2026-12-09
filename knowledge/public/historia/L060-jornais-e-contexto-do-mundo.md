@@ -4,7 +4,7 @@ titulo: Documento: Jornais, panfletos e contexto do mundo
 resumo: O que os jornais e panfletos contaram (julho a outubro de 4231), o mapa das facções e a história da guerra contra os elfos.
 palavras: jornal jornais panfleto panorama unsato marianne berga heresia horror pagao chamas roxas novo ascendente humano cidade caida reino de magni mendeln napoleao mapa faccoes rebeldes aventureiros poema sistema guerra elfos 400 anos yomunkai caca aos elfos tumba dos transcendentes general
 tags: documento, jornal, unsato, rebeldes, thanatos, cidade-caida, cidade-dos-porcos, elfos, yomunkai, aventureiros, guerra
-personagens: Apolo, Ukel, Marianne Berga, Mendeln, Napoleão, Ouruen
+personagens: Marianne Berga (condenada por heresia); Apolo (líder rebelde e antigo General); Ukel (líder da Thanatos, Novo Ascendente Humano); Mório (verdadeira causa da queda do castelo); Fifo (dono de Mório); Mendeln (necromante que controla a Cidade Caída); Napoleão (estrategista que controla a Cidade Caída); Ouruen (jogador citado no jornal); Ravi (leu o jornal)
 data: julho a outubro de 4231
 fontes: história geral; livro da campanha (cap. 2)
 ---

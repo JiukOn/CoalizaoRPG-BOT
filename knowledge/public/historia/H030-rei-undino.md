@@ -5,7 +5,7 @@ resumo: O grupo derrota o Rei Undino com ajuda de Triz, que Ravi achou escondida
 palavras: rei undino tutorial completo recompensa inventario ficha coca-cola flauta olho ponto de checagem check point asas osso couro
 tags: evento, arco-tutorial, combate, criaturas, sistema, teletransporte
 local: Do outro lado da montanha
-personagens: Polaris, Ravi, Ethan, Akali, Violet, Triz
+personagens: Polaris (vê a ficha do Rei Undino e decide enfrentá-lo); Ravi (traz Triz do esconderijo e empurra Ethan para o golpe final); Ethan (mata o Rei Undino enfiando a flauta no olho dele); Akali (joga um livro no rei); Violet (chuta o rei e fica embaixo dele); Triz (acerta o rei com uma garrafa de Coca-Cola e vai parar sozinha na Cidade dos Porcos); Rei Undino (macaco alado gigante, chefe do tutorial)
 fontes: livro da campanha (cap. 1); registro da Polaris (entrada 1); história geral; resumo dos registros
 ---
 

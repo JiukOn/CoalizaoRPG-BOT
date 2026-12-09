@@ -5,7 +5,7 @@ resumo: Polaris é presa no castelo, conhece Carte e Lina, vê a ficha do lorde 
 palavras: castelo unsato prisao cela calabouco carte vice-lorde lina roan lorde ficha manipulacao runas livro elfa negra colchao fuga pocao
 tags: evento, arco-cidade-dos-porcos, castelo-unsato, unsato, prisao, fuga, elfos, sistema
 local: Castelo dos Unsato, Cidade dos Porcos
-personagens: Polaris, Ravi, Carte, Lina, Roan Unsato
+personagens: Polaris (aparece perto do castelo, é presa, foge pela janela e volta a ser presa); Ravi (entregador que ajuda Polaris a fugir com um colchão); Carte (vice lorde Unsato que prende Polaris); Lina (irmã mais nova da família Unsato); Roan Unsato (lorde da região, que manipula todos com suas habilidades); guarda do castelo (o mesmo derrubado por Ravi antes); elfa negra fazendeira (personagem do livro que Polaris lê na cela)
 fontes: livro da campanha (cap. 2); registro da Polaris (entrada 1); história geral; resumo dos registros
 ---
 

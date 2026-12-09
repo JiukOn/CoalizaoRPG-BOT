@@ -5,7 +5,7 @@ resumo: Ravi e Fifo lideram o resgate de Polaris do calabouço, com ajuda de qua
 palavras: resgate calabouco castelo desaba luz roxa chamas temporais galinha gigante morio moriu especie fifo edgar alquimista kalina freya eddard apolo homem pato luz azul
 tags: evento, arco-cidade-dos-porcos, castelo-unsato, unsato, resgate, prisao, transformacao, jogadores
 local: Castelo dos Unsato, Cidade dos Porcos
-personagens: Polaris, Edgar, Akali, Kalina, Ravi, Ethan, Fifo, Mório, Apolo, Freya, Eddard
+personagens: Polaris (resgatada do calabouço); Ravi (um dos principais no resgate); Fifo (um dos principais no resgate, dono de Mório); Mório (moriu, galinha gigante com poderes temporais, causa a queda do castelo); Edgar (alquimista de cabelos brancos que carrega Polaris); Akali (ajuda no resgate e parece conhecer Edgar); Kalina (guia a saída do castelo); Ethan (sai correndo do castelo com Ravi e Fifo); Apolo (o homem pato, luz azul que enfrenta o ser roxo e cai perto do grupo); Freya (jogadora mais nova, chega com o grupo); Eddard (jogador mais novo, chega com o grupo); ser roxo (entidade da luz roxa, contida por Apolo)
 fontes: registro da Polaris (entrada 2); história geral; resumo dos registros; indivíduos investigados
 ---
 

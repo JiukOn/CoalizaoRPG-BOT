@@ -5,7 +5,7 @@ resumo: Polaris, Ravi, Ethan, Akali, Violet e Triz são arrancados da Terra e ap
 palavras: chegada deserto teletransporte tela herois origem terra joaquim ana luisa leo rachel marcos cafe belmont nova iorque
 tags: evento, arco-tutorial, deserto, sistema, jogadores, teletransporte
 local: Deserto
-personagens: Polaris, Ravi, Ethan, Akali, Violet, Triz
+personagens: Polaris (jornalista de São Paulo, levada na estação Jabaquara); Ravi (ex militar com estilingue, levado num parque); Ethan (flautista vaidoso de Boston); Akali (militar levada durante uma operação numa ilha); Violet (navegadora de 19 anos, levada na costa do Brasil); Triz (fotógrafa de Nova Iorque, se esconde e observa o grupo de longe); Joaquim (colega de Polaris no blog, só citado); Ana Luísa (colega de Polaris no blog, só citada); Leo (amigo de Ravi, só citado); Rachel (colega de Akali na operação, só citada); tenente Marcos (superior de Akali, só citado)
 data: 2023 no mundo de origem dos jogadores
 fontes: livro da campanha (cap. 1); registro da Polaris (entrada 1); resumo dos registros; história geral
 ---

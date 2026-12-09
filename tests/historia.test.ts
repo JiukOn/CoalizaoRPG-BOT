@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ID_HISTORIA, lerArquivo } from '../src/oraculo/conhecimento.ts';
+import { ID_HISTORIA, lerArquivo, participantesDe } from '../src/oraculo/conhecimento.ts';
 
 /** Confere os arquivos de `knowledge/public/historia/`: um evento (H…) ou documento (L…) cada. */
 const PASTA = new URL('../knowledge/public/historia/', import.meta.url);
@@ -26,7 +26,12 @@ describe('história da campanha', () => {
     );
     for (const campo of ['titulo', 'resumo', 'palavras', 'fontes'])
       expect(a.meta[campo], `campo ${campo}`).toBeTruthy();
-    if (a.meta.id?.startsWith('H')) expect(a.meta.personagens, 'campo personagens').toBeTruthy();
+    if (a.meta.id?.startsWith('H')) {
+      // Todos que aparecem no evento, cada um com o que fez: "Polaris (vira PK); Ravi (…)".
+      const quem = participantesDe(a.meta.personagens);
+      expect(quem.length, 'campo personagens').toBeGreaterThan(0);
+      for (const p of quem) expect(p.papel, `papel de ${p.nome}`).not.toBe('');
+    }
     expect(a.corpo.length, 'corpo').toBeGreaterThan(100);
     // O resumo vai em toda pergunta sobre história: precisa ser curto.
     expect(a.meta.resumo?.length ?? 0, 'resumo curto').toBeLessThanOrEqual(220);

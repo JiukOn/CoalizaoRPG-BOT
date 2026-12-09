@@ -40,13 +40,13 @@ async function testar(
         `ordem de tentativa (${fila.length}): ${fila.slice(0, 8).join(' → ')}${fila.length > 8 ? ' …' : ''}`,
       );
     }
-    const { sistema, mensagens } = montarPrompt(carregarConhecimento(), carregarCatalogo(), {
+    const { sistema, mensagens } = await montarPrompt(carregarConhecimento(), carregarCatalogo(), {
       pergunta: PERGUNTA,
       acesso: 'publico',
       historico: [],
     });
     const inicio = Date.now();
-    const r = await provedor.gerar({ sistema, mensagens, maxTokens: 1200 });
+    const r = await provedor.gerar({ sistema, mensagens, maxTokens: 4500 });
     console.log(
       `resposta de ${r.modelo} em ${Date.now() - inicio} ms, ${r.tentativas ?? 1} tentativa(s)${r.cortada ? ' (cortada)' : ''}:\n`,
     );

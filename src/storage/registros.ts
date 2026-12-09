@@ -97,8 +97,9 @@ export class MemoriaOraculo {
   constructor(db: Banco, opcoes: OpcoesMemoria = {}, agora: () => number = Date.now) {
     this.db = db;
     this.agora = agora;
-    this.limite = opcoes.limite ?? 10;
-    this.validadeMs = opcoes.validadeMs ?? 6 * 60 * 60_000;
+    // 10 trocas de pergunta e resposta, por até 24 horas. As antigas vão resumidas para a IA.
+    this.limite = opcoes.limite ?? 20;
+    this.validadeMs = opcoes.validadeMs ?? 24 * 60 * 60_000;
   }
 
   adicionar(guildId: string, usuarioId: string, papel: PapelMensagem, texto: string): void {

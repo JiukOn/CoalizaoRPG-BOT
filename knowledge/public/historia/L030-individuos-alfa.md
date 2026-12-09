@@ -4,7 +4,7 @@ titulo: Documento: Indivíduos nível Alfa
 resumo: Relatório dos seres mais poderosos do mundo: Mendeln, Napoleão, Apolo, Abigail, Layla, Milianu, Nero, Genghis Khan, Metal Alpha e Darkest Clamp.
 palavras: relatorio individual alfa poderosos lideres mendeln necromante napoleao estrategista apolo abigail nao-classificada layla milianu yomunkai nero mercado negro genghis khan ascendente continente sombrio metal alpha reino evoluido darkest clamp
 tags: documento, rebeldes, mercado-negro, reino-evoluido, cidade-caida, yomunkai, jogadores, evolucao
-personagens: Mendeln, Napoleão, Apolo, Abigail, Layla, Milianu, Nero, Genghis Khan, Metal Alpha, Darkest Clamp
+personagens: Mendeln (necromante); Napoleão (estrategista); Apolo (líder rebelde); Abigail (não classificada que explorou falhas do sistema); Layla (membra mais influente da união rebelde); Milianu (líder dos Yomunkai remanescentes); Nero (dono de poderes de chamas); Genghis Khan (Ascendente e líder do Mercado Negro); Metal Alpha (monstro fundador do Reino Evoluído); Darkest Clamp (defesa particular do Metal Alpha); Lucrezia Borgia (transcendente com contrato com Apolo, só citada)
 fontes: documento entregue aos jogadores (relatório individual)
 ---
 

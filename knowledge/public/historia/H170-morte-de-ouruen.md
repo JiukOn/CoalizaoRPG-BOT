@@ -5,7 +5,7 @@ resumo: Ukel mata Ouruen, que some sem deixar corpo; Ling arranca um braço de U
 palavras: ouruen oruen morte matou morreu ukel braco arrancado ling pergaminho teletransporte selo poderes apolo abalado companheiros mortos ocoa tropas silencio corpos
 tags: evento, arco-thanatos, base-rebelde, thanatos, rebeldes, guerra, morte, teletransporte
 local: Base rebelde
-personagens: Polaris, Ouruen, Ukel, Ling, Ravi, Apolo, Ocoa
+personagens: Ukel (mata Ouruen, perde um braço e foge com um pergaminho de teletransporte); Ouruen (morto por Ukel, some sem deixar corpo); Ling (arranca um braço de Ukel); Polaris (testemunha a morte de Ouruen); Ravi (sai correndo com algumas coisas na mão); Apolo (perde todos os companheiros e boa parte dos poderes); Ocoa (um dos poucos sobreviventes)
 data: registro de 12/07/2026
 fontes: registro da Polaris (entrada 7); resumo dos registros
 ---

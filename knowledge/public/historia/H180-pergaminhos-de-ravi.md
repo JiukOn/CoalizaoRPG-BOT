@@ -5,7 +5,7 @@ resumo: Ravi some após dar um pergaminho de teletransporte a cada um; Polaris, 
 palavras: pergaminhos teletransporte ravi sumiu floresta magica colorida floresta de sangue infernal rios floresta outono perene homem passaro terno onde estamos agora atual
 tags: evento, arco-florestas, floresta, teletransporte, misterio
 local: Floresta Mágica; Floresta de Sangue; Floresta Outono Perene
-personagens: Polaris, Ling, Fifo, Mório, Ravi
+personagens: Polaris (usa os pergaminhos com o grupo); Ling (usa os pergaminhos com o grupo); Fifo (usa os pergaminhos com o grupo); Mório (usa os pergaminhos com o grupo); Ravi (sumido, deixou um pergaminho de teletransporte para cada um); homem pássaro de terno (visto de longe na Floresta Outono Perene)
 data: registro de 12/07/2026 (o momento mais recente da campanha)
 fontes: registro da Polaris (entrada 7); resumo dos registros
 ---

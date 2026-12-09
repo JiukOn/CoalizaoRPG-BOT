@@ -42,7 +42,7 @@ Atributos, XP, nível, dinheiro e os demais campos são do mestre: peça a ele q
 
 `/oraculo perguntar` responde dúvidas sobre regras, o mundo e o seu personagem. Por padrão ele recebe a sua ficha ativa junto, para sugerir habilidades, itens ou onde pôr pontos. Você pode anexar uma imagem.
 
-- Ele lembra das últimas mensagens da conversa por algumas horas. `/oraculo esquecer` apaga essa memória.
+- Ele lembra das suas últimas 10 perguntas e respostas por até 24 horas, então dá para continuar o assunto ("e o Ravi?", "e depois?"). `/oraculo memoria` mostra o que ele lembra e `/oraculo esquecer` apaga tudo.
 - Ele só usa o que está nas regras e nos dados do jogo. Se não souber, diz que não sabe.
 - **O mestre tem a palavra final.** O Oráculo sugere; quem decide é a mesa.
 

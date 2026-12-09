@@ -4,7 +4,7 @@ titulo: Documento: Livro Antes e Depois
 resumo: Como o sistema surgiu, a 1ª Guerra Elfo-Humana, a ascensão dos Unsato e suas três famílias.
 palavras: livro antes depois sistema origem primeira guerra elfo-humana elfa negra agricultura unsato ansato ensato yomunkai cinco herois vit for crm atributos primordiais
 tags: documento, sistema, elfos, yomunkai, unsato, guerra
-personagens: família Unsato, elfa negra fazendeira, rei elfo
+personagens: elfa negra fazendeira (primeira usuária do sistema, apoiou os humanos); rei elfo (contra a aliança com os humanos); família Unsato (primeiros jogadores humanos, depois dividida em Unsato, Ansato e Ensato); cinco heróis humanos (venceram a primeira guerra, nomes apagados); Yomunkai (aliados dos elfos, quase extintos depois da guerra)
 fontes: documento entregue aos jogadores
 ---
 

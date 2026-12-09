@@ -232,7 +232,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Memória',
         valor:
-          'O Oráculo lembra das suas últimas perguntas, então dá para continuar o assunto. Para começar do zero, use `/oraculo esquecer`.',
+          'O Oráculo lembra das suas últimas 10 perguntas e respostas por até 24 horas, então dá para continuar o assunto, como "e o Ravi?" ou "e depois disso?". `/oraculo memoria` mostra o que ele lembra e `/oraculo esquecer` apaga tudo.',
       },
       {
         nome: 'Limites',

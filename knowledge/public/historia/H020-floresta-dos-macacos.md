@@ -5,7 +5,7 @@ resumo: Ethan provoca um macaco alado (Undino), o grupo é perseguido pela flore
 palavras: floresta cogumelos macaco alado undino arvore maozinhas fruta montanha lago congelado caminho de classe perseguicao
 tags: evento, arco-tutorial, floresta, combate, criaturas, fuga, sistema
 local: Floresta dos Cogumelos; montanha
-personagens: Polaris, Ravi, Ethan, Akali, Violet, Triz
+personagens: Polaris (impede o grupo de atacar o macaco e desbloqueia um caminho de classe); Ravi (sugere ir à floresta, acerta macacos com o estilingue e some por um tempo); Ethan (provoca os macacos, arremessa um e finaliza o último com a flauta); Akali (perseguida pelos macacos, elimina dois com Violet); Violet (perseguida pelos macacos, elimina dois com Akali); Triz (segue o grupo escondida); Undinos (macacos verdes e alados da floresta)
 fontes: livro da campanha (cap. 1); registro da Polaris (entrada 1); história geral
 ---
 

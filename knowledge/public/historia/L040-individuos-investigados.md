@@ -4,7 +4,7 @@ titulo: Documento: Indivíduos investigados
 resumo: Relatório das facções sobre Mório Roxo, Ouruen e Cayro Byron.
 palavras: investigados segredos moriu morio roxo mutacao chamas temporais ouruen recluso estrela de belem esquecimento cayro byron florada plantas inteligentes
 tags: documento, misterio, transformacao, doenca, jogadores
-personagens: Mório, Ouruen, Cayro Byron
+personagens: Mório (moriu de Fifo, com poderes temporais); Ouruen (dono da classe O Recluso e da Estrela de Belém); Cayro Byron (curado da Florada, ligado a plantas inteligentes); Fifo (dono de Mório, só citado)
 fontes: documento entregue aos jogadores (relatório individual)
 ---
 
