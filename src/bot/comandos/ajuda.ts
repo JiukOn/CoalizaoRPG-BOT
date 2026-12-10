@@ -51,6 +51,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
           '**2.** Use `/personagem entrar` e preencha o nome da ficha e o código.',
           '**3.** Confira sua ficha com `/ficha ver`.',
           '**4.** Quando o mestre pedir um teste, use `/teste` com o atributo e a dificuldade.',
+          '**5.** Para usar o Oráculo, cadastre a sua própria chave de IA com `/ia chave`.',
           '',
           'Ainda não tem personagem? Crie um com `/ficha criar` ou peça uma ficha que já existe com `/personagem pedir`.',
         ].join('\n'),
@@ -60,7 +61,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
         valor: [
           '**1.** Um administrador conecta a planilha com `/configurar planilha`.',
           '**2.** Gere o código de cada ficha com `/vinculo codigo` e entregue em particular.',
-          '**3.** Para o Oráculo responder, cadastre uma chave de IA com `/configurar ia chave`.',
+          '**3.** O Oráculo usa a chave de IA de quem pergunta: cada um, mestre incluído, cadastra a sua com `/ia chave`.',
         ].join('\n'),
       },
       {
@@ -230,6 +231,15 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
         ].join('\n'),
       },
       {
+        nome: 'Sua chave de IA',
+        valor: [
+          'Cada pessoa usa a própria chave, e ela vale em todo servidor do bot. Ninguém mais vê, usa ou apaga a sua chave, nem o mestre.',
+          '`/ia chave`: cadastra a chave do Gemini, Claude ou Azure. Ela é testada na hora e guardada cifrada. A do Gemini é grátis em aistudio.google.com.',
+          '`/ia modelo` e `/ia preferido`: escolhem o modelo e qual provedor vem primeiro. Se nada for escolhido, o bot decide.',
+          '`/ia ver` e `/ia remover`: conferem e apagam as suas chaves.',
+        ].join('\n'),
+      },
+      {
         nome: 'Memória',
         valor:
           'O Oráculo lembra das suas últimas 10 perguntas e respostas por até 24 horas, então dá para continuar o assunto, como "e o Ravi?" ou "e depois disso?". `/oraculo memoria` mostra o que ele lembra e `/oraculo esquecer` apaga tudo.',
@@ -237,7 +247,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Limites',
         valor:
-          'Cada pessoa espera alguns segundos entre uma pergunta e outra, e cada servidor tem um limite de perguntas por dia. Se o Oráculo não responder, a mensagem de erro explica o motivo.',
+          'Cada pessoa espera alguns segundos entre uma pergunta e outra e tem um limite de perguntas por dia. Se o Oráculo não responder, a mensagem de erro explica o motivo.',
       },
     ],
   },
@@ -291,12 +301,8 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       },
       {
         nome: 'Chaves de IA',
-        valor: [
-          'O Oráculo usa uma chave de IA do próprio servidor: Gemini, Claude ou Azure.',
-          '`/configurar ia chave`: cadastra a chave. Ela é testada na hora e guardada cifrada.',
-          '`/configurar ia modelo` e `/configurar ia preferido`: escolhem o modelo e qual provedor vem primeiro. Se nada for escolhido, o bot decide e troca sozinho quando um modelo falha.',
-          '`/configurar ia ver` e `/configurar ia remover`: conferem e apagam as chaves.',
-        ].join('\n'),
+        valor:
+          'O servidor não tem chave de IA: cada pessoa usa a própria, cadastrada com `/ia chave` (veja o assunto Oráculo).',
       },
     ],
   },

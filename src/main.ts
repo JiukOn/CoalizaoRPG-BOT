@@ -32,6 +32,13 @@ if (!base.trechos.some((t) => t.acesso === 'mestre')) {
   );
 }
 if (!oraculo.disponivel) log.warn('ORACULO_CHAVE_MESTRA não definida: o Oráculo fica desligado');
+{
+  // Chaves do modelo antigo (uma por servidor, usada por todos) viram chaves de quem as cadastrou.
+  const conversao = oraculo.converterChavesDeServidores();
+  if (conversao.convertidas + conversao.descartadas > 0) {
+    log.info('chaves de IA dos servidores viraram chaves pessoais', conversao);
+  }
+}
 if (env.DISCORD_GUILD_ID === undefined) {
   log.warn(
     'DISCORD_GUILD_ID não definido: nenhum servidor usa a planilha do .env nem o conteúdo do mestre',

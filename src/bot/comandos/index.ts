@@ -3,6 +3,7 @@ import { ajudaCmd } from './ajuda.ts';
 import { comandosCatalogo } from './catalogo.ts';
 import { comandosDados } from './dados.ts';
 import { fichaCmd } from './ficha.ts';
+import { iaCmd } from './ia.ts';
 import { configurarCmd, iniciativaCmd } from './mesa.ts';
 import { oraculoCmd } from './oraculo.ts';
 import { guildaCmd, mestreCmd, personagemCmd, vinculoCmd } from './vinculos.ts';
@@ -20,5 +21,6 @@ export const COMANDOS: readonly Comando[] = [
   ...comandosCatalogo,
   iniciativaCmd,
   oraculoCmd,
+  iaCmd,
   configurarCmd,
 ];

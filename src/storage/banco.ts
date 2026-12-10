@@ -123,6 +123,25 @@ export const MIGRACOES: readonly string[] = [
     CHECK (perdoada IN (0, 1));
   CREATE INDEX tentativas_acesso_aba ON tentativas_acesso (guild_id, chave_aba, criado_em);
   `,
+  // 4: chaves de IA de cada pessoa, não mais do servidor. Valem em todo servidor do bot.
+  // As chaves antigas de `segredos` são convertidas pelo código (precisam da chave mestra).
+  `
+  CREATE TABLE segredos_usuario (
+    usuario_id     TEXT NOT NULL,
+    nome           TEXT NOT NULL,
+    cifrado        BLOB NOT NULL,
+    final          TEXT NOT NULL,
+    atualizado_em  INTEGER NOT NULL,
+    PRIMARY KEY (usuario_id, nome)
+  ) STRICT;
+
+  -- Provedor que cada pessoa quer tentar primeiro; sem linha = ordem automática.
+  CREATE TABLE preferencias_ia (
+    usuario_id     TEXT PRIMARY KEY,
+    provedor       TEXT NOT NULL,
+    atualizado_em  INTEGER NOT NULL
+  ) STRICT;
+  `,
 ];
 
 export type Banco = DatabaseSync;

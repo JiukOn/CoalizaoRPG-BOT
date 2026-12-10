@@ -25,7 +25,7 @@ features:
     details: Rolagens, testes de atributo, investigação, furtividade e iniciativa usando os números da sua ficha.
   - icon: 🔮
     title: Oráculo
-    details: Tire dúvidas de regras, mundo e evolução do personagem. Usa a chave de IA do próprio servidor (Google, Claude ou Azure).
+    details: Tire dúvidas de regras, mundo e evolução do personagem. Cada pessoa usa a própria chave de IA (Google, Claude ou Azure).
   - icon: 📚
     title: Catálogo
     details: Itens, habilidades e efeitos do jogo, com busca no Discord e referência completa neste site.

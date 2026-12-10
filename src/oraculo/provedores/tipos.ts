@@ -159,22 +159,22 @@ export const NOME_FALHA: Record<TipoErroProvedor, string> = {
 /** Respostas padrão para os problemas conhecidos. São mostradas no Discord. */
 export const MENSAGEM_ERRO: Record<TipoErroProvedor, string> = {
   'chave-invalida':
-    'O provedor recusou a chave de IA deste servidor. Um administrador precisa cadastrar a chave de novo com `/configurar ia chave` ou apagar com `/configurar ia remover`.',
-  cota: 'A cota da chave de IA acabou ou o limite de uso foi atingido. Tente mais tarde, ou peça a um administrador para conferir o plano no provedor.',
+    'O provedor recusou a sua chave de IA. Cadastre a chave de novo com `/ia chave` ou apague com `/ia remover`.',
+  cota: 'A cota da sua chave de IA acabou ou o limite de uso foi atingido. Tente mais tarde, ou confira o seu plano no painel do provedor.',
   sobrecarregado:
     'Os modelos de IA do provedor estão sobrecarregados agora. Tente de novo em alguns minutos.',
   'tempo-esgotado':
     'O provedor de IA demorou demais para responder. Tente de novo daqui a pouco ou faça uma pergunta mais curta.',
   indisponivel: 'O serviço de IA não respondeu. Tente de novo em instantes.',
   'modelo-inexistente':
-    'O modelo escolhido não existe ou não está liberado para esta chave. Um administrador pode usar `/configurar ia modelo` com o campo modelo vazio para o bot voltar a escolher sozinho.',
+    'O modelo escolhido não existe ou não está liberado para a sua chave. Use `/ia modelo` com o campo modelo vazio para o bot voltar a escolher sozinho.',
   'grande-demais':
     'A pergunta, somada à ficha e à conversa, ficou grande demais para o modelo. Use `/oraculo esquecer` ou mande uma pergunta mais curta, ou uma imagem menor.',
   recusado: 'O modelo se recusou a responder essa pergunta. Tente perguntar de outro jeito.',
   invalido:
-    'O provedor de IA recusou o pedido. Confira o modelo, o endpoint ou o deployment em `/configurar ia ver`.',
+    'O provedor de IA recusou o pedido. Confira o modelo, o endpoint ou o deployment em `/ia ver`.',
   'sem-modelo':
-    'Nenhum modelo de IA conseguiu responder agora. Tente de novo em alguns minutos. Se continuar, um administrador pode conferir as chaves com `/configurar ia ver`.',
+    'Nenhum modelo de IA conseguiu responder agora. Tente de novo em alguns minutos. Se continuar, confira as suas chaves com `/ia ver`.',
 };
 
 const GRANDE_DEMAIS =

@@ -10,6 +10,7 @@ import { adiar, exigirJogador, responder, type Comando, personagemEmUso } from '
 import type { Acesso } from '../../oraculo/conhecimento.ts';
 import { ErroUsuario } from '../erros.ts';
 import type { Papel } from '../permissoes.ts';
+import { SEM_CHAVE } from '../../oraculo/index.ts';
 import { ehServidorPrincipal } from '../servicos.ts';
 import { COR, cortar, embed, LIMITE } from '../visual.ts';
 
@@ -187,11 +188,11 @@ export const oraculoCmd: Comando = {
     if (canal && canal !== i.channelId) {
       throw new ErroUsuario(`O Oráculo só responde em <#${canal}>.`);
     }
-    if (!s.oraculo.disponivel || !s.oraculo.provedorDo(i.guildId)) {
-      throw new ErroUsuario(
-        'O Oráculo ainda não foi despertado neste servidor. Um administrador precisa cadastrar uma chave de IA com `/configurar ia chave`.',
-      );
+    if (!s.oraculo.disponivel) {
+      throw new ErroUsuario('O Oráculo está desligado neste bot: falta a chave mestra.');
     }
+    // Cada pessoa pergunta com a própria chave de IA.
+    if (!s.oraculo.provedorDo(i.user.id)) throw new ErroUsuario(SEM_CHAVE);
 
     const pergunta = i.options.getString('pergunta', true);
     const anexo = i.options.getAttachment('imagem');

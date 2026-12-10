@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { carregarCatalogo } from '../src/core/catalogo.ts';
-import { Cofre } from '../src/oraculo/cofre.ts';
+import { Cofre, cifrar } from '../src/oraculo/cofre.ts';
 import { carregarConhecimento } from '../src/oraculo/conhecimento.ts';
 import { Oraculo, SEGREDO_IA, segredoDe } from '../src/oraculo/index.ts';
 import { ordenarProvedores, ProvedorCombinado } from '../src/oraculo/provedores/combinado.ts';
@@ -105,24 +105,26 @@ describe('várias chaves', () => {
   });
 });
 
-describe('Oráculo com chaves por provedor', () => {
-  const G = 'guild';
+describe('Oráculo com chaves de cada pessoa', () => {
+  const U = 'jogadora';
   let a: Armazenamento;
   let oraculo: Oraculo;
   let cofre: Cofre;
-  let criados: { nome: NomeProvedor; modelo: string | null }[];
+  let mestra: Buffer;
+  let criados: { nome: NomeProvedor; modelo: string | null; chave: string }[];
 
   beforeEach(() => {
     a = abrirArmazenamento(':memory:');
-    cofre = new Cofre(a.db, randomBytes(32));
+    mestra = randomBytes(32);
+    cofre = new Cofre(a.db, mestra);
     criados = [];
     oraculo = new Oraculo({
       base: carregarConhecimento(),
       catalogo: carregarCatalogo(),
       dados: a,
       cofre,
-      fabrica: (nome, _cred, modelo) => {
-        criados.push({ nome, modelo });
+      fabrica: (nome, cred, modelo) => {
+        criados.push({ nome, modelo, chave: cred.chave });
         return falso(nome, []);
       },
     });
@@ -131,24 +133,35 @@ describe('Oráculo com chaves por provedor', () => {
     a.fechar();
   });
 
+  /** Grava uma chave no formato antigo (uma por servidor), como o bot fazia antes. */
+  function chaveAntiga(guildId: string, nome: string, chave: string, por: string) {
+    a.db
+      .prepare(
+        `INSERT INTO segredos (guild_id, nome, cifrado, final, atualizado_por, atualizado_em)
+         VALUES (?, ?, ?, ?, ?, 1)`,
+      )
+      .run(
+        guildId,
+        nome,
+        cifrar(mestra, `${guildId}|${nome}`, JSON.stringify({ chave })),
+        chave.slice(-4),
+        por,
+      );
+  }
+
   it('funciona com uma, duas ou três chaves, cada uma com o próprio modelo', () => {
-    expect(oraculo.provedorDo(G)).toBeNull();
-    oraculo.guardarChave(
-      G,
-      'azure',
-      { chave: 'az-1111', endpoint: 'https://x', modelo: 'dep' },
-      'u',
-    );
-    expect(oraculo.provedorDo(G)?.ordem).toEqual(['azure']);
-    oraculo.guardarChave(G, 'google', { chave: 'gm-2222' }, 'u');
-    oraculo.guardarChave(G, 'anthropic', { chave: 'an-3333', modelo: 'claude-x' }, 'u');
-    expect(oraculo.provedorDo(G)?.ordem).toEqual(['google', 'anthropic', 'azure']);
-    expect(criados.slice(-3)).toEqual([
+    expect(oraculo.provedorDo(U)).toBeNull();
+    oraculo.guardarChave(U, 'azure', { chave: 'az-1111', endpoint: 'https://x', modelo: 'dep' });
+    expect(oraculo.provedorDo(U)?.ordem).toEqual(['azure']);
+    oraculo.guardarChave(U, 'google', { chave: 'gm-2222' });
+    oraculo.guardarChave(U, 'anthropic', { chave: 'an-3333', modelo: 'claude-x' });
+    expect(oraculo.provedorDo(U)?.ordem).toEqual(['google', 'anthropic', 'azure']);
+    expect(criados.slice(-3).map(({ nome, modelo }) => ({ nome, modelo }))).toEqual([
       { nome: 'google', modelo: null },
       { nome: 'anthropic', modelo: 'claude-x' },
       { nome: 'azure', modelo: 'dep' },
     ]);
-    expect(oraculo.chaves(G).map((c) => [c.provedor, c.resumo.final])).toEqual([
+    expect(oraculo.chaves(U).map((c) => [c.provedor, c.resumo.final])).toEqual([
       ['google', '2222'],
       ['anthropic', '3333'],
       ['azure', '1111'],
@@ -156,45 +169,77 @@ describe('Oráculo com chaves por provedor', () => {
   });
 
   it('respeita o preferido e volta ao automático quando a chave dele sai', () => {
-    oraculo.guardarChave(G, 'google', { chave: 'g' }, 'u');
-    oraculo.guardarChave(G, 'anthropic', { chave: 'a' }, 'u');
-    oraculo.definirPreferido(G, 'anthropic');
-    expect(oraculo.ordem(G)).toEqual(['anthropic', 'google']);
-    expect(oraculo.removerChave(G, 'anthropic')).toBe(true);
-    expect(oraculo.preferido(G)).toBeNull();
-    expect(oraculo.ordem(G)).toEqual(['google']);
+    oraculo.guardarChave(U, 'google', { chave: 'g' });
+    oraculo.guardarChave(U, 'anthropic', { chave: 'a' });
+    oraculo.definirPreferido(U, 'anthropic');
+    expect(oraculo.ordem(U)).toEqual(['anthropic', 'google']);
+    expect(oraculo.removerChave(U, 'anthropic')).toBe(true);
+    expect(oraculo.preferido(U)).toBeNull();
+    expect(a.preferenciasIa.obter(U)).toBeNull();
+    expect(oraculo.ordem(U)).toEqual(['google']);
     expect(() => {
-      oraculo.definirPreferido(G, 'azure');
+      oraculo.definirPreferido(U, 'azure');
     }).toThrow(/Cadastre a chave/);
   });
 
   it('remove todas as chaves de uma vez', () => {
-    oraculo.guardarChave(G, 'google', { chave: 'g' }, 'u');
-    oraculo.guardarChave(G, 'azure', { chave: 'z', endpoint: 'https://x' }, 'u');
-    expect(oraculo.removerChave(G, 'todas')).toBe(true);
-    expect(oraculo.provedorDo(G)).toBeNull();
-    expect(oraculo.removerChave(G, 'todas')).toBe(false);
+    oraculo.guardarChave(U, 'google', { chave: 'g' });
+    oraculo.guardarChave(U, 'azure', { chave: 'z', endpoint: 'https://x' });
+    expect(oraculo.removerChave(U, 'todas')).toBe(true);
+    expect(oraculo.provedorDo(U)).toBeNull();
+    expect(oraculo.removerChave(U, 'todas')).toBe(false);
   });
 
-  it('converte a chave única do formato antigo, mantendo provedor e modelo', () => {
-    cofre.guardar(G, SEGREDO_IA, { chave: 'antiga-9999' }, 'admin');
+  it('cada pessoa só vê, usa e apaga as próprias chaves', () => {
+    oraculo.guardarChave('mestre', 'google', { chave: 'do-mestre' });
+    oraculo.guardarChave(U, 'anthropic', { chave: 'da-jogadora' });
+    oraculo.definirPreferido(U, 'anthropic');
+    expect(oraculo.chaves('mestre').map((c) => c.provedor)).toEqual(['google']);
+    expect(oraculo.chaves(U).map((c) => c.provedor)).toEqual(['anthropic']);
+    expect(oraculo.preferido('mestre')).toBeNull();
+    expect(oraculo.provedorDo('outra-pessoa')).toBeNull();
+    expect(oraculo.removerChave('outra-pessoa', 'todas')).toBe(false);
+    expect(oraculo.chaves('mestre')).toHaveLength(1);
+
+    criados = [];
+    oraculo.provedorDo(U);
+    expect(criados.map((c) => c.chave)).toEqual(['da-jogadora']);
+  });
+
+  it('converte as chaves antigas dos servidores em chaves de quem as cadastrou', () => {
+    const G = 'guild';
+    chaveAntiga(G, segredoDe('google'), 'servidor-1111', 'mestre');
+    chaveAntiga(G, SEGREDO_IA, 'antiga-9999', 'admin');
     a.servidores.alterar(G, { provedorIa: 'anthropic', modeloIa: 'claude-y' });
-    expect(oraculo.chaves(G)).toMatchObject([
-      {
-        provedor: 'anthropic',
-        modelo: 'claude-y',
-        resumo: { final: '9999', atualizadoPor: 'admin' },
-      },
+
+    expect(oraculo.converterChavesDeServidores()).toEqual({ convertidas: 2, descartadas: 0 });
+    expect(oraculo.chaves('mestre').map((c) => [c.provedor, c.resumo.final])).toEqual([
+      ['google', '1111'],
     ]);
-    expect(cofre.resumo(G, SEGREDO_IA)).toBeNull();
-    expect(cofre.ler(G, segredoDe('anthropic'))?.chave).toBe('antiga-9999');
-    expect(oraculo.preferido(G)).toBe('anthropic');
-    expect(a.servidores.obter(G)?.modeloIa).toBeNull();
+    expect(oraculo.chaves('admin')).toMatchObject([
+      { provedor: 'anthropic', modelo: 'claude-y', resumo: { final: '9999' } },
+    ]);
+    expect(oraculo.preferido('admin')).toBe('anthropic');
+    expect(oraculo.preferido('mestre')).toBeNull();
+    // Nada fica no servidor: ninguém mais pergunta com a chave de outro.
+    expect(cofre.legados()).toEqual([]);
+    expect(a.servidores.obter(G)).toMatchObject({ provedorIa: null, modeloIa: null });
+    expect(oraculo.provedorDo('qualquer-jogador')).toBeNull();
+    expect(oraculo.converterChavesDeServidores()).toEqual({ convertidas: 0, descartadas: 0 });
   });
 
-  it('as chaves de um servidor não aparecem em outro', () => {
-    oraculo.guardarChave(G, 'google', { chave: 'g' }, 'u');
+  it('na conversão, a chave própria vence a do servidor e a ilegível é descartada', () => {
+    oraculo.guardarChave('mestre', 'google', { chave: 'minha-0000' });
+    chaveAntiga('g1', segredoDe('google'), 'servidor-1111', 'mestre');
+    a.db
+      .prepare(
+        `INSERT INTO segredos (guild_id, nome, cifrado, final, atualizado_por, atualizado_em)
+         VALUES ('g2', 'ia.azure', ?, 'xxxx', 'outro', 1)`,
+      )
+      .run(Buffer.from([1, 2, 3]));
+    expect(oraculo.converterChavesDeServidores()).toEqual({ convertidas: 0, descartadas: 2 });
+    expect(oraculo.credencialDe('mestre', 'google')?.chave).toBe('minha-0000');
     expect(oraculo.chaves('outro')).toEqual([]);
-    expect(oraculo.provedorDo('outro')).toBeNull();
+    expect(cofre.legados()).toEqual([]);
   });
 });

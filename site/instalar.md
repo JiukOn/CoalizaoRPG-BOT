@@ -26,7 +26,7 @@ As fichas ficam numa planilha do Google Sheets da sua mesa.
 
 ## 4. Ligue o Oráculo (opcional)
 
-O Oráculo usa chaves de IA do próprio servidor: uma de cada provedor que quiser (Gemini, Claude e/ou Azure). Veja [Oráculo e chaves de IA](/ia) para gerar a chave e depois rode `/configurar ia chave`. Com `/configurar oraculo` você restringe as perguntas a um canal.
+O servidor não precisa de chave de IA: cada pessoa que quiser usar o Oráculo cadastra a própria com `/ia chave` (Gemini, Claude e/ou Azure). Veja [Oráculo e chaves de IA](/ia) para gerar a chave. Com `/configurar oraculo` você restringe as perguntas a um canal.
 
 ## 5. Avise os jogadores
 
@@ -34,4 +34,4 @@ Mande o [Guia do jogador](/jogador): cada um vincula ou cria o próprio personag
 
 ## Remover o bot
 
-Expulse o bot do servidor pelo Discord. Os dados do servidor (vínculos, configuração e chave de IA cifrada) ficam guardados caso ele tenha sido removido por engano; para apagá-los de vez, veja [Privacidade](/privacidade#apagar-dados).
+Expulse o bot do servidor pelo Discord. Os dados do servidor (vínculos e configuração) ficam guardados caso ele tenha sido removido por engano; para apagá-los de vez, veja [Privacidade](/privacidade#apagar-dados).

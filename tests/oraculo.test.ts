@@ -14,7 +14,7 @@ import {
   dividir,
   lerArquivo,
 } from '../src/oraculo/conhecimento.ts';
-import { ErroOraculo, Oraculo, SEGREDO_IA } from '../src/oraculo/index.ts';
+import { ErroOraculo, Oraculo, segredoDe } from '../src/oraculo/index.ts';
 import { entradasDoCatalogo, fichaEmTexto, montarPrompt } from '../src/oraculo/prompt.ts';
 import { ProvedorAnthropic } from '../src/oraculo/provedores/anthropic.ts';
 import { normalizarEndpointAzure, ProvedorAzure } from '../src/oraculo/provedores/azure.ts';
@@ -110,30 +110,32 @@ describe('cofre', () => {
     expect(() => decifrar(randomBytes(32), 'g|ia', p)).toThrow();
   });
 
-  it('guarda, resume só com o final, troca e apaga', () => {
+  it('guarda por pessoa, resume só com o final, troca e apaga', () => {
     const c = new Cofre(a.db, mestra, () => 5);
-    c.guardar('g', SEGREDO_IA, { chave: 'sk-123456789abcd' }, 'u1');
-    expect(c.ler('g', SEGREDO_IA)).toEqual({ chave: 'sk-123456789abcd' });
-    expect(c.resumo('g', SEGREDO_IA)).toEqual({
-      final: 'abcd',
-      atualizadoPor: 'u1',
-      atualizadoEm: 5,
-    });
-    c.guardar(
-      'g',
-      SEGREDO_IA,
-      { chave: 'nova-wxyz', endpoint: 'https://x.openai.azure.com' },
-      'u2',
-    );
-    expect(c.ler('g', SEGREDO_IA)?.chave).toBe('nova-wxyz');
-    expect(c.ler('outro', SEGREDO_IA)).toBeNull();
-    expect(c.apagar('g', SEGREDO_IA)).toBe(true);
-    expect(c.ler('g', SEGREDO_IA)).toBeNull();
+    const nome = segredoDe('google');
+    c.guardar('u1', nome, { chave: 'sk-123456789abcd' });
+    expect(c.ler('u1', nome)).toEqual({ chave: 'sk-123456789abcd' });
+    expect(c.resumo('u1', nome)).toEqual({ final: 'abcd', atualizadoEm: 5 });
+    c.guardar('u1', nome, { chave: 'nova-wxyz', endpoint: 'https://x.openai.azure.com' });
+    expect(c.ler('u1', nome)?.chave).toBe('nova-wxyz');
+    expect(c.ler('u2', nome)).toBeNull();
+    expect(c.apagar('u2', nome)).toBe(false);
+    expect(c.apagar('u1', nome)).toBe(true);
+    expect(c.ler('u1', nome)).toBeNull();
+  });
+
+  it('a chave cifrada de uma pessoa não decifra como se fosse de outra', () => {
+    const c = new Cofre(a.db, mestra);
+    c.guardar('u1', segredoDe('google'), { chave: 'da-u1' });
+    a.db.exec("UPDATE segredos_usuario SET usuario_id = 'u2'");
+    expect(() => c.ler('u2', segredoDe('google'))).toThrow();
   });
 
   it('o banco nunca guarda a chave em claro', () => {
-    new Cofre(a.db, mestra).guardar('g', SEGREDO_IA, { chave: 'chave-super-secreta' }, 'u');
-    const linha = a.db.prepare('SELECT cifrado FROM segredos').get() as { cifrado: Uint8Array };
+    new Cofre(a.db, mestra).guardar('u', segredoDe('google'), { chave: 'chave-super-secreta' });
+    const linha = a.db.prepare('SELECT cifrado FROM segredos_usuario').get() as {
+      cifrado: Uint8Array;
+    };
     expect(Buffer.from(linha.cifrado).toString('latin1')).not.toContain('chave-super-secreta');
   });
 });
@@ -595,15 +597,18 @@ describe('Oraculo', () => {
       acesso: 'publico',
     });
 
-  function configurar() {
-    oraculo.cofreAtivo?.guardar(G, SEGREDO_IA, { chave: 'k' }, 'admin');
-    a.servidores.alterar(G, { provedorIa: 'google' });
+  function configurar(...usuarios: string[]) {
+    for (const u of usuarios.length ? usuarios : ['u1']) {
+      oraculo.guardarChave(u, 'google', { chave: `k-${u}` });
+    }
   }
 
-  it('exige configuração', async () => {
+  it('exige que quem pergunta tenha chave própria', async () => {
     await expect(perguntar()).rejects.toBeInstanceOf(ErroOraculo);
-    a.servidores.alterar(G, { provedorIa: 'google' });
-    await expect(perguntar()).rejects.toThrow(/configurar ia/);
+    configurar('u2');
+    // A chave de outra pessoa não serve: cada um pergunta com a sua.
+    await expect(perguntar('u1')).rejects.toThrow(/\/ia chave/);
+    await expect(perguntar('u2')).resolves.toBeDefined();
   });
 
   it('responde, guarda memória e a envia na próxima pergunta', async () => {
@@ -616,20 +621,23 @@ describe('Oraculo', () => {
     expect(pedidos[1]?.maxTokens).toBe(100);
   });
 
-  it('aplica espera por usuário e cota diária por servidor', async () => {
-    configurar();
+  it('aplica espera e cota diária por pessoa', async () => {
+    configurar('u1', 'u2');
     await perguntar('u1');
     await expect(perguntar('u1')).rejects.toThrow(/Tente de novo em 10 segundos/);
-    await perguntar('u2');
-    agora += 20_000;
-    await expect(perguntar('u3')).rejects.toThrow(/demais hoje/);
+    agora += 11_000;
+    await perguntar('u1');
+    agora += 11_000;
+    await expect(perguntar('u1')).rejects.toThrow(/demais ao Oráculo hoje/);
+    // A cota de uma pessoa não atrapalha a outra.
+    await expect(perguntar('u2')).resolves.toBeDefined();
     agora += 24 * 60 * 60_000;
-    await expect(perguntar('u3')).resolves.toBeDefined();
+    await expect(perguntar('u1')).resolves.toBeDefined();
   });
 
   it('sem chave mestra fica indisponível', () => {
     const o = new Oraculo({ base: carregarConhecimento(), catalogo, dados: a, cofre: null });
     expect(o.disponivel).toBe(false);
-    expect(o.provedorDo(G)).toBeNull();
+    expect(o.provedorDo('u1')).toBeNull();
   });
 });

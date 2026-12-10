@@ -24,8 +24,7 @@ import {
   planilhaDoServidor,
   type Servicos,
 } from '../servicos.ts';
-import { COR, cortar, embed, LIMITE, seguro, sinal } from '../visual.ts';
-import { autocompletarIa, descreverIa, executarIa, grupoIa } from './configurarIa.ts';
+import { COR, embed, seguro, sinal } from '../visual.ts';
 
 // ---------------------------------------------------------------------------
 // /iniciativa
@@ -294,7 +293,6 @@ export const configurarCmd: Comando = {
             .addChannelTypes(ChannelType.GuildText),
         ),
     )
-    .addSubcommandGroup(grupoIa)
     .toJSON(),
 
   async executar(i, s) {
@@ -307,11 +305,6 @@ export const configurarCmd: Comando = {
     const registrar = (acao: string, detalhes: Record<string, unknown>) => {
       s.dados.auditoria.registrar({ guildId: i.guildId, usuarioId: i.user.id, acao, detalhes });
     };
-
-    if (i.options.getSubcommandGroup() === 'ia') {
-      await executarIa(i, s, registrar);
-      return;
-    }
 
     if (sub === 'planilha') {
       const id = extrairPlanilhaId(i.options.getString('link', true));
@@ -405,7 +398,12 @@ export const configurarCmd: Comando = {
             value: c?.canalOraculo ? `<#${c.canalOraculo}>` : 'Qualquer canal',
             inline: true,
           },
-          { name: 'IA do Oráculo', value: cortar(descreverIa(i.guildId, s), LIMITE.campo) },
+          {
+            name: 'IA do Oráculo',
+            value: s.oraculo.disponivel
+              ? 'Cada pessoa cadastra a própria chave com `/ia chave`. Nenhuma chave é do servidor nem é compartilhada.'
+              : 'Desligada: o bot está sem a chave mestra do Oráculo.',
+          },
           {
             name: 'Conta de serviço do Google',
             value: `\`${s.emailContaServico}\`\nCompartilhe a planilha com este endereço, como Editor.`,
@@ -413,9 +411,5 @@ export const configurarCmd: Comando = {
         ),
       ],
     });
-  },
-
-  async autocompletar(i, s) {
-    if (i.options.getSubcommandGroup() === 'ia') await autocompletarIa(i, s);
   },
 };

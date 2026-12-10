@@ -53,12 +53,12 @@ Quando o mestre pergunta ao Oráculo, ele também consulta as anotações secret
 
 Só quem pode gerenciar o servidor usa `/configurar`:
 
-| Subcomando             | Para quê                                                      |
-| ---------------------- | ------------------------------------------------------------- |
-| `/configurar ver`      | Mostra a configuração atual                                   |
-| `/configurar planilha` | Define a planilha de fichas                                   |
-| `/configurar cargos`   | Define os cargos de mestre e de jogador                       |
-| `/configurar oraculo`  | Restringe o Oráculo a um canal                                |
-| `/configurar ia`       | Chaves de IA (uma por provedor), modelo e provedor preferidos |
+| Subcomando             | Para quê                                                                  |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `/configurar ver`      | Mostra a configuração atual                                               |
+| `/configurar planilha` | Define a planilha de fichas                                               |
+| `/configurar cargos`   | Define os cargos de mestre e de jogador                                   |
+| `/configurar oraculo`  | Restringe o Oráculo a um canal                                            |
+| `/ia`                  | Suas chaves de IA, modelo e provedor preferidos (cada pessoa tem as suas) |
 
 Veja também [Instalar em um servidor](/instalar).

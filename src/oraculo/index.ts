@@ -1,5 +1,6 @@
 import type { Catalogo } from '../core/catalogo.ts';
 import type { Ficha } from '../core/ficha.ts';
+import { transacao } from '../storage/banco.ts';
 import type { Armazenamento } from '../storage/index.ts';
 import type { Cofre, ResumoSegredo } from './cofre.ts';
 import type { Acesso, BaseConhecimento } from './conhecimento.ts';
@@ -20,8 +21,8 @@ import {
 } from './provedores/index.ts';
 
 /**
- * Nome antigo do segredo, de quando cada servidor tinha uma chave só. Ainda é lido: na primeira
- * vez, vira a chave do provedor que estava configurado (veja `Oraculo.migrarChaveAntiga`).
+ * Nome antigo do segredo, de quando cada servidor tinha uma chave só. Só aparece nas chaves do
+ * modelo por servidor, convertidas por `Oraculo.converterChavesDeServidores`.
  */
 export const SEGREDO_IA = 'ia';
 
@@ -30,10 +31,16 @@ export function segredoDe(provedor: NomeProvedor): string {
   return `ia.${provedor}`;
 }
 
+/** Provedor de um nome de segredo (`ia.google` → google), ou null. */
+function provedorDoSegredo(nome: string): NomeProvedor | null {
+  const p = nome.startsWith('ia.') ? nome.slice(3) : '';
+  return ehProvedor(p) ? p : null;
+}
+
 /** Com mais de uma chave, cada provedor tem menos tempo, para sobrar para os outros. */
 const OPCOES_COM_RESERVA: Partial<OpcoesSeletor> = { tempoTotalMs: 60_000, tentativas: 3 };
 
-/** Chave de um provedor configurada no servidor (sem a chave em si). */
+/** Chave de um provedor cadastrada por uma pessoa (sem a chave em si). */
 export interface ChaveConfigurada {
   provedor: NomeProvedor;
   /** Modelo preferido deste provedor, ou null para escolha automática. */
@@ -44,7 +51,7 @@ export interface ChaveConfigurada {
 export interface LimitesOraculo {
   /** Intervalo mínimo entre perguntas do mesmo usuário. */
   esperaMs: number;
-  /** Perguntas por servidor por dia (UTC). */
+  /** Perguntas por pessoa por dia (UTC). */
   porDia: number;
   /** Teto de tokens de saída; o tamanho de cada resposta vem do plano do orquestrador. */
   maxTokens: number;
@@ -75,6 +82,10 @@ export interface Pergunta {
   imagem?: Imagem;
 }
 
+/** Resposta para quem ainda não cadastrou chave de IA. */
+export const SEM_CHAVE =
+  'Você ainda não tem chave de IA. Cada pessoa usa a própria: cadastre a sua com `/ia chave`. A do Gemini é grátis; o passo a passo está em `/ajuda`, no assunto Oráculo.';
+
 export function ehProvedor(nome: string | null | undefined): nome is NomeProvedor {
   return (PROVEDORES as readonly string[]).includes(nome ?? '');
 }
@@ -82,7 +93,7 @@ export function ehProvedor(nome: string | null | undefined): nome is NomeProvedo
 export class Oraculo {
   private readonly ultimaPergunta = new Map<string, number>();
   private readonly usoDiario = new Map<string, number>();
-  /** Por servidor: provedor → até quando fica no fim da fila depois de falhar. */
+  /** Por pessoa: provedor → até quando fica no fim da fila depois de falhar. */
   private readonly castigos = new Map<string, Map<NomeProvedor, number>>();
 
   private readonly base: BaseConhecimento;
@@ -113,7 +124,7 @@ export class Oraculo {
     this.agora = o.agora ?? Date.now;
   }
 
-  /** Guarda as credenciais do servidor (cifradas). */
+  /** Guarda as credenciais de cada pessoa (cifradas). */
   get cofreAtivo(): Cofre | null {
     return this.cofre;
   }
@@ -128,110 +139,132 @@ export class Oraculo {
     return this.cofre !== null;
   }
 
-  private castigosDe(guildId: string): Map<NomeProvedor, number> {
-    let m = this.castigos.get(guildId);
+  private castigosDe(usuarioId: string): Map<NomeProvedor, number> {
+    let m = this.castigos.get(usuarioId);
     if (!m) {
       m = new Map();
-      this.castigos.set(guildId, m);
+      this.castigos.set(usuarioId, m);
     }
     return m;
   }
 
   /**
-   * Converte a chave única do formato antigo (segredo `ia` + `provedor_ia`/`modelo_ia`) na
-   * chave daquele provedor. O provedor antigo continua como preferido. Roda uma vez por servidor.
+   * Converte as chaves do modelo antigo, em que cada servidor tinha as suas e todos usavam,
+   * em chaves pessoais de quem as cadastrou. O provedor preferido do servidor vira o preferido
+   * dessa pessoa. Se ela já tem chave própria daquele provedor, a do servidor é descartada.
+   * Roda na partida do bot; sem chaves antigas, não faz nada.
    */
-  private migrarChaveAntiga(guildId: string): void {
+  converterChavesDeServidores(): { convertidas: number; descartadas: number } {
     const cofre = this.cofre;
-    if (!cofre) return;
-    const resumo = cofre.resumo(guildId, SEGREDO_IA);
-    if (!resumo) return;
-    const cfg = this.dados.servidores.obter(guildId);
-    const cred = cofre.ler(guildId, SEGREDO_IA);
-    if (cred && ehProvedor(cfg?.provedorIa) && !cofre.resumo(guildId, segredoDe(cfg.provedorIa))) {
-      const nova: Credenciais = { chave: cred.chave };
-      if (cred.endpoint) nova.endpoint = cred.endpoint;
-      if (cfg.modeloIa) nova.modelo = cfg.modeloIa;
-      cofre.guardar(guildId, segredoDe(cfg.provedorIa), nova, resumo.atualizadoPor);
-    }
-    cofre.apagar(guildId, SEGREDO_IA);
-    if (cfg?.modeloIa) this.dados.servidores.alterar(guildId, { modeloIa: null });
+    const total = { convertidas: 0, descartadas: 0 };
+    if (!cofre) return total;
+    const legados = cofre.legados();
+    if (legados.length === 0) return total;
+    transacao(this.dados.db, () => {
+      const servidores = new Set<string>();
+      for (const l of legados) {
+        servidores.add(l.guildId);
+        const cfg = this.dados.servidores.obter(l.guildId);
+        const antiga = l.nome === SEGREDO_IA;
+        const provedor = antiga
+          ? ehProvedor(cfg?.provedorIa)
+            ? cfg.provedorIa
+            : null
+          : provedorDoSegredo(l.nome);
+        const dono = l.atualizadoPor;
+        if (l.cred && provedor && !cofre.resumo(dono, segredoDe(provedor))) {
+          const cred: Credenciais = { ...l.cred };
+          if (antiga && cfg?.modeloIa) cred.modelo = cfg.modeloIa;
+          cofre.guardar(dono, segredoDe(provedor), cred);
+          if (cfg?.provedorIa === provedor && !this.dados.preferenciasIa.obter(dono)) {
+            this.dados.preferenciasIa.definir(dono, provedor);
+          }
+          total.convertidas++;
+        } else {
+          total.descartadas++;
+        }
+        cofre.apagarLegado(l.guildId, l.nome);
+      }
+      for (const g of servidores) {
+        if (this.dados.servidores.obter(g)) {
+          this.dados.servidores.alterar(g, { provedorIa: null, modeloIa: null });
+        }
+      }
+    });
+    return total;
   }
 
-  /** Credenciais de cada provedor configurado no servidor, na ordem padrão. */
-  private credenciais(guildId: string): { provedor: NomeProvedor; cred: Credenciais }[] {
+  /** Credenciais de cada provedor da pessoa, na ordem padrão. */
+  private credenciais(usuarioId: string): { provedor: NomeProvedor; cred: Credenciais }[] {
     const cofre = this.cofre;
     if (!cofre) return [];
-    this.migrarChaveAntiga(guildId);
     return PROVEDORES.flatMap((provedor) => {
-      const cred = cofre.ler(guildId, segredoDe(provedor));
+      const cred = cofre.ler(usuarioId, segredoDe(provedor));
       return cred ? [{ provedor, cred }] : [];
     });
   }
 
-  /** Chaves configuradas no servidor (sem a chave em si), na ordem padrão. */
-  chaves(guildId: string): ChaveConfigurada[] {
+  /** Chaves da pessoa (sem a chave em si), na ordem padrão. */
+  chaves(usuarioId: string): ChaveConfigurada[] {
     const cofre = this.cofre;
     if (!cofre) return [];
-    return this.credenciais(guildId).flatMap(({ provedor, cred }) => {
-      const resumo = cofre.resumo(guildId, segredoDe(provedor));
+    return this.credenciais(usuarioId).flatMap(({ provedor, cred }) => {
+      const resumo = cofre.resumo(usuarioId, segredoDe(provedor));
       return resumo ? [{ provedor, modelo: cred.modelo ?? null, resumo }] : [];
     });
   }
 
-  /** Credencial guardada de um provedor, se houver. */
-  credencialDe(guildId: string, provedor: NomeProvedor): Credenciais | null {
-    return this.credenciais(guildId).find((c) => c.provedor === provedor)?.cred ?? null;
+  /** Credencial guardada da pessoa para um provedor, se houver. */
+  credencialDe(usuarioId: string, provedor: NomeProvedor): Credenciais | null {
+    return this.credenciais(usuarioId).find((c) => c.provedor === provedor)?.cred ?? null;
   }
 
-  /** Provedor preferido do servidor, se ele ainda tiver chave; null = escolha automática. */
-  preferido(guildId: string): NomeProvedor | null {
-    const p = this.dados.servidores.obter(guildId)?.provedorIa;
-    return ehProvedor(p) && this.credenciais(guildId).some((c) => c.provedor === p) ? p : null;
+  /** Provedor preferido da pessoa, se ela ainda tiver chave dele; null = escolha automática. */
+  preferido(usuarioId: string): NomeProvedor | null {
+    const p = this.dados.preferenciasIa.obter(usuarioId);
+    return ehProvedor(p) && this.credenciais(usuarioId).some((c) => c.provedor === p) ? p : null;
   }
 
-  /** Guarda (ou troca) a chave de um provedor. Já deve ter sido testada. */
-  guardarChave(guildId: string, provedor: NomeProvedor, cred: Credenciais, usuarioId: string) {
+  /** Guarda (ou troca) a chave de um provedor da pessoa. Já deve ter sido testada. */
+  guardarChave(usuarioId: string, provedor: NomeProvedor, cred: Credenciais): void {
     if (!this.cofre) throw new ErroOraculo('O Oráculo está desligado neste bot.');
-    this.migrarChaveAntiga(guildId);
-    this.cofre.guardar(guildId, segredoDe(provedor), cred, usuarioId);
+    this.cofre.guardar(usuarioId, segredoDe(provedor), cred);
     // Uma chave nova não herda as falhas da anterior.
-    this.castigosDe(guildId).delete(provedor);
+    this.castigosDe(usuarioId).delete(provedor);
   }
 
   /** Apaga a chave de um provedor (ou todas). Se era o preferido, volta para o automático. */
-  removerChave(guildId: string, provedor: NomeProvedor | 'todas'): boolean {
+  removerChave(usuarioId: string, provedor: NomeProvedor | 'todas'): boolean {
     if (!this.cofre) return false;
-    this.migrarChaveAntiga(guildId);
     const alvos = provedor === 'todas' ? [...PROVEDORES] : [provedor];
     let removeu = false;
     for (const p of alvos) {
-      removeu = this.cofre.apagar(guildId, segredoDe(p)) || removeu;
-      this.castigosDe(guildId).delete(p);
+      removeu = this.cofre.apagar(usuarioId, segredoDe(p)) || removeu;
+      this.castigosDe(usuarioId).delete(p);
     }
-    const atual = this.dados.servidores.obter(guildId)?.provedorIa;
+    const atual = this.dados.preferenciasIa.obter(usuarioId);
     if (atual && (provedor === 'todas' || atual === provedor)) {
-      this.dados.servidores.alterar(guildId, { provedorIa: null });
+      this.dados.preferenciasIa.definir(usuarioId, null);
     }
     return removeu;
   }
 
   /** Define o provedor tentado primeiro; null = ordem automática. Exige chave do provedor. */
-  definirPreferido(guildId: string, provedor: NomeProvedor | null): void {
-    if (provedor && !this.credenciais(guildId).some((c) => c.provedor === provedor)) {
+  definirPreferido(usuarioId: string, provedor: NomeProvedor | null): void {
+    if (provedor && !this.credenciais(usuarioId).some((c) => c.provedor === provedor)) {
       throw new ErroOraculo(
         'Cadastre a chave desse provedor primeiro. Só um provedor com chave pode ser o preferido.',
       );
     }
-    this.dados.servidores.alterar(guildId, { provedorIa: provedor, modeloIa: null });
+    this.dados.preferenciasIa.definir(usuarioId, provedor);
   }
 
-  /** Ordem em que os provedores serão tentados agora. */
-  ordem(guildId: string): NomeProvedor[] {
+  /** Ordem em que os provedores da pessoa serão tentados agora. */
+  ordem(usuarioId: string): NomeProvedor[] {
     return ordenarProvedores(
-      this.credenciais(guildId).map((c) => c.provedor),
-      this.preferido(guildId),
-      this.castigosDe(guildId),
+      this.credenciais(usuarioId).map((c) => c.provedor),
+      this.preferido(usuarioId),
+      this.castigosDe(usuarioId),
       this.agora(),
     );
   }
@@ -241,11 +274,11 @@ export class Oraculo {
    * (para o autocompletar). Devolve lista vazia se demorar mais que `limiteMs`.
    */
   async modelosDisponiveis(
-    guildId: string,
+    usuarioId: string,
     provedor: NomeProvedor,
     limiteMs = 2_500,
   ): Promise<string[]> {
-    const cred = this.credencialDe(guildId, provedor);
+    const cred = this.credencialDe(usuarioId, provedor);
     if (!cred) return [];
     const p = this.fabrica(provedor, cred, null);
     if (!(p instanceof ProvedorAutomatico)) return [];
@@ -264,13 +297,13 @@ export class Oraculo {
     }
   }
 
-  /** Provedores do servidor, já na ordem de tentativa, ou null se não há chave. */
-  provedorDo(guildId: string): ProvedorCombinado | null {
-    const creds = this.credenciais(guildId);
+  /** Provedores da pessoa, já na ordem de tentativa, ou null se ela não tem chave. */
+  provedorDo(usuarioId: string): ProvedorCombinado | null {
+    const creds = this.credenciais(usuarioId);
     if (creds.length === 0) return null;
     const porNome = new Map(creds.map((c) => [c.provedor, c.cred]));
     const opcoes = creds.length > 1 ? OPCOES_COM_RESERVA : undefined;
-    const provedores = this.ordem(guildId).flatMap((nome) => {
+    const provedores = this.ordem(usuarioId).flatMap((nome) => {
       const cred = porNome.get(nome);
       if (!cred) return [];
       // O nome do provedor vem do cadastro, não do adaptador (fábricas de teste usam qualquer um).
@@ -280,7 +313,7 @@ export class Oraculo {
     });
     return new ProvedorCombinado({
       provedores,
-      castigos: this.castigosDe(guildId),
+      castigos: this.castigosDe(usuarioId),
       agora: this.agora,
     });
   }
@@ -296,22 +329,17 @@ export class Oraculo {
         `O Oráculo ainda medita sobre sua última pergunta. Tente de novo em ${s} segundos.`,
       );
     }
-    const chaveDia = `${guildId}|${new Date(agora).toISOString().slice(0, 10)}`;
+    const chaveDia = `${usuarioId}|${new Date(agora).toISOString().slice(0, 10)}`;
     if ((this.usoDiario.get(chaveDia) ?? 0) >= this.limites.porDia) {
-      throw new ErroOraculo(
-        'O Oráculo já respondeu perguntas demais hoje neste servidor. Volte amanhã.',
-      );
+      throw new ErroOraculo('Você já fez perguntas demais ao Oráculo hoje. Volte amanhã.');
     }
     return chaveDia;
   }
 
   async perguntar(p: Pergunta): Promise<Resposta> {
-    const provedor = this.provedorDo(p.guildId);
-    if (!provedor) {
-      throw new ErroOraculo(
-        'O Oráculo ainda não foi despertado neste servidor. Um administrador precisa cadastrar uma chave de IA com `/configurar ia chave`.',
-      );
-    }
+    // Cada pessoa usa a própria chave: ninguém gasta a cota de outra.
+    const provedor = this.provedorDo(p.usuarioId);
+    if (!provedor) throw new ErroOraculo(SEM_CHAVE);
     const chaveDia = this.verificarLimites(p.guildId, p.usuarioId);
     this.ultimaPergunta.set(`${p.guildId}|${p.usuarioId}`, this.agora());
     this.usoDiario.set(chaveDia, (this.usoDiario.get(chaveDia) ?? 0) + 1);
@@ -346,9 +374,9 @@ export class Oraculo {
     const limite = this.agora() - this.limites.esperaMs;
     for (const [k, t] of this.ultimaPergunta) if (t < limite) this.ultimaPergunta.delete(k);
     const agora = this.agora();
-    for (const [guild, m] of this.castigos) {
+    for (const [usuario, m] of this.castigos) {
       for (const [p, ate] of m) if (ate <= agora) m.delete(p);
-      if (m.size === 0) this.castigos.delete(guild);
+      if (m.size === 0) this.castigos.delete(usuario);
     }
   }
 }

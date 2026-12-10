@@ -14,7 +14,7 @@ export function lerChaveMestra(texto: string): Buffer {
   return buf;
 }
 
-/** AES-256-GCM. O servidor e o nome entram como dados autenticados: um segredo não serve em outro lugar. */
+/** AES-256-GCM. O dono e o nome entram como dados autenticados: um segredo não serve em outro lugar. */
 export function cifrar(mestra: Buffer, contexto: string, texto: string): Buffer {
   const iv = randomBytes(12);
   const c = createCipheriv('aes-256-gcm', mestra, iv);
@@ -33,13 +33,30 @@ export function decifrar(mestra: Buffer, contexto: string, pacote: Uint8Array): 
 }
 
 export interface ResumoSegredo {
-  /** Últimos 4 caracteres da chave, para o admin reconhecer qual está configurada. */
+  /** Últimos 4 caracteres da chave, para a pessoa reconhecer qual está configurada. */
   final: string;
-  atualizadoPor: string;
   atualizadoEm: number;
 }
 
-/** Guarda credenciais de IA cifradas na tabela `segredos`. O banco nunca vê a chave em claro. */
+/** Chave do modelo antigo, em que cada servidor tinha as suas (tabela `segredos`). */
+export interface SegredoLegado {
+  guildId: string;
+  nome: string;
+  /** null quando não decifra (chave mestra trocada): a linha só é descartada. */
+  cred: Credenciais | null;
+  /** Quem cadastrou: vira o dono da chave no modelo novo. */
+  atualizadoPor: string;
+}
+
+/** Contexto autenticado de um segredo pessoal: a chave de uma pessoa não serve para outra. */
+function contextoUsuario(usuarioId: string, nome: string): string {
+  return `usuario|${usuarioId}|${nome}`;
+}
+
+/**
+ * Guarda as credenciais de IA de cada pessoa, cifradas, na tabela `segredos_usuario`.
+ * O banco nunca vê a chave em claro, e uma pessoa nunca lê a chave de outra.
+ */
 export class Cofre {
   private readonly db: Banco;
   private readonly mestra: Buffer;
@@ -51,43 +68,63 @@ export class Cofre {
     this.agora = agora;
   }
 
-  guardar(guildId: string, nome: string, cred: Credenciais, usuarioId: string): void {
-    const pacote = cifrar(this.mestra, `${guildId}|${nome}`, JSON.stringify(cred));
+  guardar(usuarioId: string, nome: string, cred: Credenciais): void {
+    const pacote = cifrar(this.mestra, contextoUsuario(usuarioId, nome), JSON.stringify(cred));
     this.db
       .prepare(
-        `INSERT INTO segredos (guild_id, nome, cifrado, final, atualizado_por, atualizado_em)
-         VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT (guild_id, nome) DO UPDATE SET cifrado = excluded.cifrado,
-           final = excluded.final, atualizado_por = excluded.atualizado_por,
-           atualizado_em = excluded.atualizado_em`,
+        `INSERT INTO segredos_usuario (usuario_id, nome, cifrado, final, atualizado_em)
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT (usuario_id, nome) DO UPDATE SET cifrado = excluded.cifrado,
+           final = excluded.final, atualizado_em = excluded.atualizado_em`,
       )
-      .run(guildId, nome, pacote, cred.chave.slice(-4), usuarioId, this.agora());
+      .run(usuarioId, nome, pacote, cred.chave.slice(-4), this.agora());
   }
 
-  ler(guildId: string, nome: string): Credenciais | null {
+  ler(usuarioId: string, nome: string): Credenciais | null {
     const linha = this.db
-      .prepare('SELECT cifrado FROM segredos WHERE guild_id = ? AND nome = ?')
-      .get(guildId, nome) as { cifrado: Uint8Array } | undefined;
+      .prepare('SELECT cifrado FROM segredos_usuario WHERE usuario_id = ? AND nome = ?')
+      .get(usuarioId, nome) as { cifrado: Uint8Array } | undefined;
     if (!linha) return null;
-    return JSON.parse(decifrar(this.mestra, `${guildId}|${nome}`, linha.cifrado)) as Credenciais;
+    return JSON.parse(
+      decifrar(this.mestra, contextoUsuario(usuarioId, nome), linha.cifrado),
+    ) as Credenciais;
   }
 
-  resumo(guildId: string, nome: string): ResumoSegredo | null {
+  resumo(usuarioId: string, nome: string): ResumoSegredo | null {
     const l = this.db
       .prepare(
-        'SELECT final, atualizado_por, atualizado_em FROM segredos WHERE guild_id = ? AND nome = ?',
+        'SELECT final, atualizado_em FROM segredos_usuario WHERE usuario_id = ? AND nome = ?',
       )
-      .get(guildId, nome) as
-      { final: string; atualizado_por: string; atualizado_em: number } | undefined;
-    return l
-      ? { final: l.final, atualizadoPor: l.atualizado_por, atualizadoEm: l.atualizado_em }
-      : null;
+      .get(usuarioId, nome) as { final: string; atualizado_em: number } | undefined;
+    return l ? { final: l.final, atualizadoEm: l.atualizado_em } : null;
   }
 
-  apagar(guildId: string, nome: string): boolean {
+  apagar(usuarioId: string, nome: string): boolean {
     const r = this.db
-      .prepare('DELETE FROM segredos WHERE guild_id = ? AND nome = ?')
-      .run(guildId, nome);
+      .prepare('DELETE FROM segredos_usuario WHERE usuario_id = ? AND nome = ?')
+      .run(usuarioId, nome);
     return Number(r.changes) > 0;
+  }
+
+  /** Chaves que ainda estão no modelo antigo (por servidor), para a conversão. */
+  legados(): SegredoLegado[] {
+    const linhas = this.db
+      .prepare('SELECT guild_id, nome, cifrado, atualizado_por FROM segredos')
+      .all() as { guild_id: string; nome: string; cifrado: Uint8Array; atualizado_por: string }[];
+    return linhas.map((l) => {
+      let cred: Credenciais | null;
+      try {
+        cred = JSON.parse(
+          decifrar(this.mestra, `${l.guild_id}|${l.nome}`, l.cifrado),
+        ) as Credenciais;
+      } catch {
+        cred = null;
+      }
+      return { guildId: l.guild_id, nome: l.nome, cred, atualizadoPor: l.atualizado_por };
+    });
+  }
+
+  apagarLegado(guildId: string, nome: string): void {
+    this.db.prepare('DELETE FROM segredos WHERE guild_id = ? AND nome = ?').run(guildId, nome);
   }
 }

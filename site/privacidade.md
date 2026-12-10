@@ -22,15 +22,15 @@ O bot Coalizão é um projeto de fãs, sem fins lucrativos, mantido no [GitHub](
 | Ordem de iniciativa do canal                                               | Controlar o combate                          | Até 2 dias depois do último uso      |
 | Conversa com o Oráculo (texto das perguntas e respostas)                   | Dar contexto às próximas perguntas           | 24 horas, ou até `/oraculo esquecer` |
 | Registro de alterações (quem mudou qual campo da ficha ou da configuração) | Histórico para o mestre (`/ficha historico`) | 1 ano                                |
-| Chave de IA do servidor, cifrada                                           | Usar o Oráculo                               | Até um administrador remover         |
+| Chaves de IA de cada pessoa, cifradas                                      | Usar o Oráculo com a chave de quem pergunta  | Até a própria pessoa remover         |
 | Logs técnicos do servidor do bot                                           | Corrigir erros                               | Algumas semanas                      |
 
-As fichas em si ficam na planilha do Google da sua mesa, não no bot. Tudo fica separado por servidor: um servidor nunca vê dados de outro.
+As fichas em si ficam na planilha do Google da sua mesa, não no bot. Tudo fica separado por servidor: um servidor nunca vê dados de outro. A exceção são as chaves de IA, que são da pessoa e não do servidor: valem para ela em qualquer servidor do bot, e só ela as usa.
 
 ## Com quem os dados são compartilhados
 
 - **Google:** o bot lê e escreve na planilha que o servidor configurou.
-- **Provedor de IA escolhido pelo servidor** (Google, Anthropic ou Microsoft Azure), só quando alguém usa o Oráculo. Veja o que é enviado em [Oráculo e chaves de IA](/ia#o-que-vai-para-o-provedor).
+- **Provedor de IA escolhido por quem pergunta** (Google, Anthropic ou Microsoft Azure), só quando essa pessoa usa o Oráculo. Veja o que é enviado em [Oráculo e chaves de IA](/ia#o-que-vai-para-o-provedor).
 - **Microsoft Azure:** hospeda o servidor e o banco do bot.
 
 Nada é vendido nem usado para publicidade.
@@ -39,7 +39,7 @@ Nada é vendido nem usado para publicidade.
 
 - `/oraculo esquecer` apaga a sua conversa com o Oráculo na hora.
 - O mestre pode desfazer o seu vínculo com `/vinculo remover`.
-- Um administrador pode remover as chaves de IA com `/configurar ia remover`.
+- Cada pessoa remove as próprias chaves de IA com `/ia remover`. Ninguém mais tem acesso a elas.
 - Para apagar todos os dados de um servidor ou os seus, [abra uma issue no GitHub](https://github.com/JiukOn/CoalizaoRPG-BOT/issues) informando o ID do servidor (sem colocar dados pessoais na issue). O pedido é atendido em até 30 dias.
 
 ## Mudanças
