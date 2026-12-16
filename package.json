@@ -27,7 +27,7 @@
     "site:preview": "vitepress preview site"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.18.0",
+    "@anthropic-ai/sdk": "^1.20.0",
     "discord.js": "^14.21.0",
     "dotenv": "^17.2.1",
     "google-auth-library": "^10.2.1",
