@@ -3,6 +3,7 @@ import {
   ButtonBuilder,
   ButtonStyle,
   InteractionContextType,
+  LabelBuilder,
   ModalBuilder,
   SlashCommandBuilder,
   TextInputBuilder,
@@ -44,18 +45,19 @@ const TEMPO_FORMULARIO_MS = 15 * 60_000;
 
 const REGRAS_SENHA = `De ${SENHA_MIN} a ${SENHA_MAX} caracteres, com letra, número e símbolo`;
 
-function camposSenha(): ActionRowBuilder<TextInputBuilder>[] {
+function camposSenha(): LabelBuilder[] {
   const campo = (id: string, rotulo: string) =>
-    new ActionRowBuilder<TextInputBuilder>().addComponents(
-      new TextInputBuilder()
-        .setCustomId(id)
-        .setLabel(rotulo)
-        .setPlaceholder(REGRAS_SENHA.slice(0, 100))
-        .setStyle(TextInputStyle.Short)
-        .setMinLength(SENHA_MIN)
-        .setMaxLength(SENHA_MAX)
-        .setRequired(true),
-    );
+    new LabelBuilder()
+      .setLabel(rotulo)
+      .setTextInputComponent(
+        new TextInputBuilder()
+          .setCustomId(id)
+          .setPlaceholder(REGRAS_SENHA.slice(0, 100))
+          .setStyle(TextInputStyle.Short)
+          .setMinLength(SENHA_MIN)
+          .setMaxLength(SENHA_MAX)
+          .setRequired(true),
+      );
   return [campo(CAMPO_NOVA, 'Nova senha'), campo(CAMPO_CONFIRMAR, 'Repita a nova senha')];
 }
 
@@ -63,22 +65,23 @@ function formularioSenhaJogador(aba: string): ModalBuilder {
   return new ModalBuilder()
     .setCustomId(`${PREFIXO}${SEP}senha`)
     .setTitle(`Nova senha de ${aba}`.slice(0, 45))
-    .addComponents(...camposSenha());
+    .addLabelComponents(...camposSenha());
 }
 
 function formularioSenhaMestre(): ModalBuilder {
   return new ModalBuilder()
     .setCustomId(`vinculo${SEP}senha`)
     .setTitle('Senha para um personagem')
-    .addComponents(
-      new ActionRowBuilder<TextInputBuilder>().addComponents(
-        new TextInputBuilder()
-          .setCustomId(CAMPO_PERSONAGEM)
-          .setLabel('Personagem (nome da ficha)')
-          .setStyle(TextInputStyle.Short)
-          .setMaxLength(100)
-          .setRequired(true),
-      ),
+    .addLabelComponents(
+      new LabelBuilder()
+        .setLabel('Personagem (nome da ficha)')
+        .setTextInputComponent(
+          new TextInputBuilder()
+            .setCustomId(CAMPO_PERSONAGEM)
+            .setStyle(TextInputStyle.Short)
+            .setMaxLength(100)
+            .setRequired(true),
+        ),
       ...camposSenha(),
     );
 }
@@ -128,25 +131,27 @@ function formularioEntrar(): ModalBuilder {
   return new ModalBuilder()
     .setCustomId(`${PREFIXO}${SEP}entrar`)
     .setTitle('Entrar com um personagem')
-    .addComponents(
-      new ActionRowBuilder<TextInputBuilder>().addComponents(
-        new TextInputBuilder()
-          .setCustomId(CAMPO_PERSONAGEM)
-          .setLabel('Personagem (nome da ficha)')
-          .setStyle(TextInputStyle.Short)
-          .setMaxLength(100)
-          .setRequired(true),
-      ),
-      new ActionRowBuilder<TextInputBuilder>().addComponents(
-        new TextInputBuilder()
-          .setCustomId(CAMPO_CODIGO)
-          .setLabel('Código de acesso ou senha')
-          .setPlaceholder('O código que o mestre passou ou a sua senha')
-          .setStyle(TextInputStyle.Short)
-          .setMinLength(SENHA_MIN)
-          .setMaxLength(SENHA_MAX)
-          .setRequired(true),
-      ),
+    .addLabelComponents(
+      new LabelBuilder()
+        .setLabel('Personagem (nome da ficha)')
+        .setTextInputComponent(
+          new TextInputBuilder()
+            .setCustomId(CAMPO_PERSONAGEM)
+            .setStyle(TextInputStyle.Short)
+            .setMaxLength(100)
+            .setRequired(true),
+        ),
+      new LabelBuilder()
+        .setLabel('Código de acesso ou senha')
+        .setTextInputComponent(
+          new TextInputBuilder()
+            .setCustomId(CAMPO_CODIGO)
+            .setPlaceholder('O código que o mestre passou ou a sua senha')
+            .setStyle(TextInputStyle.Short)
+            .setMinLength(SENHA_MIN)
+            .setMaxLength(SENHA_MAX)
+            .setRequired(true),
+        ),
     );
 }
 
