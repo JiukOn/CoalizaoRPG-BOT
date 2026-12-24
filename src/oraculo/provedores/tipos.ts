@@ -180,8 +180,13 @@ export const MENSAGEM_ERRO: Record<TipoErroProvedor, string> = {
 const GRANDE_DEMAIS =
   /context|too (?:long|large)|maximum.*tokens|exceeds|token limit|request entity/i;
 
+const CHAVE_RECUSADA = /api key (?:not valid|invalid|expired|not found)/i;
+
 /** Classifica um status HTTP de qualquer provedor. */
 export function erroPorStatus(status: number, detalhe?: string): ErroProvedor {
+  if (status === 400 && CHAVE_RECUSADA.test(detalhe ?? '')) {
+    return new ErroProvedor('chave-invalida', status);
+  }
   if (status === 401 || status === 403) return new ErroProvedor('chave-invalida', status);
   if (status === 429) return new ErroProvedor('cota', status);
   if (status === 404) return new ErroProvedor('modelo-inexistente', status, detalhe);

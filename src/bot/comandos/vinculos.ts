@@ -8,6 +8,7 @@ import {
   TextInputBuilder,
   TextInputStyle,
 } from 'discord.js';
+import { chaveBusca } from '../../core/text.ts';
 import { SENHA_MAX, SENHA_MIN } from '../../storage/acessos.ts';
 import { ErroFichaCheia, MAX_CONTAS_POR_FICHA } from '../../storage/vinculos.ts';
 import {
@@ -15,6 +16,7 @@ import {
   EFEMERO,
   exigirJogador,
   exigirMestre,
+  filtrarNomes,
   responder,
   responderOpcoes,
   SEP,
@@ -382,7 +384,7 @@ export const personagemCmd: Comando = {
       const aba = informado
         ? v
             .personagens(i.guildId, i.user.id)
-            .find((p) => p.aba.toLowerCase() === informado.toLowerCase())?.aba
+            .find((p) => chaveBusca(p.aba) === chaveBusca(informado))?.aba
         : v.ativo(i.guildId, i.user.id)?.aba;
       if (!aba) {
         throw new ErroUsuario(
@@ -399,7 +401,13 @@ export const personagemCmd: Comando = {
 
     if (sub === 'sair') {
       const informado = i.options.getString('personagem');
-      const aba = informado ?? v.ativo(i.guildId, i.user.id)?.aba;
+      const meus = [
+        ...v.personagens(i.guildId, i.user.id),
+        ...v.pendentes(i.guildId).filter((p) => p.usuarioId === i.user.id),
+      ];
+      const aba = informado
+        ? meus.find((p) => chaveBusca(p.aba) === chaveBusca(informado))?.aba
+        : v.ativo(i.guildId, i.user.id)?.aba;
       if (!aba || !v.remover(i.guildId, i.user.id, aba)) {
         throw new ErroUsuario('Sua conta não está ligada a esse personagem.');
       }
@@ -467,22 +475,16 @@ export const personagemCmd: Comando = {
 
   async autocompletar(i, s) {
     if (['trocar', 'sair', 'senha'].includes(i.options.getSubcommand())) {
-      const termo = i.options.getFocused().toLowerCase();
+      const termo = i.options.getFocused();
       const meus = s.dados.vinculos.personagens(i.guildId, i.user.id).map((p) => p.aba);
-      await responderOpcoes(
-        i,
-        meus.filter((a) => a.toLowerCase().includes(termo)),
-      );
+      await responderOpcoes(i, filtrarNomes(meus, termo));
       return;
     }
     // Para pedir, sugere só abas com vaga.
-    const termo = i.options.getFocused().toLowerCase();
+    const termo = i.options.getFocused();
     const abas = await s.fichas(i.guildId).listarPersonagens();
     const livres = abas.filter((a) => s.dados.vinculos.temVaga(i.guildId, a));
-    await responderOpcoes(
-      i,
-      livres.filter((a) => a.toLowerCase().includes(termo)),
-    );
+    await responderOpcoes(i, filtrarNomes(livres, termo));
   },
 };
 
@@ -813,11 +815,8 @@ export const guildaCmd: Comando = {
   },
 
   async autocompletar(i, s) {
-    const termo = i.options.getFocused().toLowerCase();
+    const termo = i.options.getFocused();
     const guildas = await s.fichas(i.guildId).listarGuildas();
-    await responderOpcoes(
-      i,
-      guildas.filter((g) => g.toLowerCase().includes(termo)),
-    );
+    await responderOpcoes(i, filtrarNomes(guildas, termo));
   },
 };

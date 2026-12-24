@@ -177,8 +177,15 @@ export class RepositorioFichas {
     const aba =
       nomeAba === undefined
         ? guildas[0]
-        : guildas.find((g) => chaveBusca(g) === chaveBusca(nomeAba));
-    if (!aba) throw new ErroPlanilha('nao-encontrada', 'A planilha não tem nenhuma aba de guilda.');
+        : guildas.find((g) => chaveGuilda(g) === chaveGuilda(nomeAba));
+    if (!aba) {
+      throw new ErroPlanilha(
+        'nao-encontrada',
+        nomeAba === undefined || guildas.length === 0
+          ? 'A planilha não tem nenhuma aba de guilda.'
+          : `Não encontrei a guilda "${nomeAba}" na planilha.`,
+      );
+    }
     const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_GUILDA)]);
     return lerGuilda(aba, grade ?? []);
   }
@@ -253,6 +260,11 @@ export class RepositorioFichas {
       throw new ErroPlanilha('nao-encontrada', `Não encontrei a ficha "${nomeAba}" na planilha.`);
     return aba;
   }
+}
+
+function chaveGuilda(nome: string): string {
+  const chave = chaveBusca(nome);
+  return chave.replace(/^guilda\s*/, '') || chave;
 }
 
 export function ehAbaGuilda(aba: string): boolean {

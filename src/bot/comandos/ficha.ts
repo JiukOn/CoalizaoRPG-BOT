@@ -11,6 +11,7 @@ import {
   adiar,
   exigirJogador,
   exigirMestre,
+  filtrarNomes,
   papel,
   resolverPersonagem,
   responder,
@@ -66,18 +67,11 @@ export async function sugerirPersonagens(
   const termo = i.options.getFocused();
   const meus = s.dados.vinculos.personagens(i.guildId, i.user.id).map((v) => v.aba);
   if (soMeus && papel(i, s) !== 'mestre') {
-    await responderOpcoes(
-      i,
-      meus.filter((a) => a.toLowerCase().includes(termo.toLowerCase())),
-    );
+    await responderOpcoes(i, filtrarNomes(meus, termo));
     return;
   }
   const todas = await s.fichas(i.guildId).listarPersonagens();
-  const t = termo.toLowerCase();
-  await responderOpcoes(
-    i,
-    [...meus, ...todas].filter((a) => a.toLowerCase().includes(t)),
-  );
+  await responderOpcoes(i, filtrarNomes([...meus, ...todas], termo));
 }
 
 function sugerirCatalogo(i: Autocompletar, s: Servicos): Promise<void> {

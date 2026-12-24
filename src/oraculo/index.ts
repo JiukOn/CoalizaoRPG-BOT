@@ -86,6 +86,10 @@ export interface Pergunta {
 export const SEM_CHAVE =
   'Você ainda não tem chave de IA. Cada pessoa usa a própria: cadastre a sua com `/ia chave`. A do Gemini é grátis; o passo a passo está em `/ajuda`, no assunto Oráculo.';
 
+export function donoDaMemoria(usuarioId: string, acesso: Acesso): string {
+  return acesso === 'mestre' ? `${usuarioId}|mestre` : usuarioId;
+}
+
 export function ehProvedor(nome: string | null | undefined): nome is NomeProvedor {
   return (PROVEDORES as readonly string[]).includes(nome ?? '');
 }
@@ -344,7 +348,8 @@ export class Oraculo {
     this.ultimaPergunta.set(`${p.guildId}|${p.usuarioId}`, this.agora());
     this.usoDiario.set(chaveDia, (this.usoDiario.get(chaveDia) ?? 0) + 1);
 
-    const historico = this.dados.memoria.historico(p.guildId, p.usuarioId).map((m) => ({
+    const dono = donoDaMemoria(p.usuarioId, p.acesso);
+    const historico = this.dados.memoria.historico(p.guildId, dono).map((m) => ({
       papel: m.papel === 'usuario' ? ('usuario' as const) : ('assistente' as const),
       texto: m.texto,
     }));
@@ -362,8 +367,8 @@ export class Oraculo {
     });
     // Rede de segurança: nenhum ID interno (H090, L020) chega ao jogador.
     const final = { ...resposta, texto: this.base.semCodigos(resposta.texto) };
-    this.dados.memoria.adicionar(p.guildId, p.usuarioId, 'usuario', p.texto);
-    this.dados.memoria.adicionar(p.guildId, p.usuarioId, 'oraculo', final.texto);
+    this.dados.memoria.adicionar(p.guildId, dono, 'usuario', p.texto);
+    this.dados.memoria.adicionar(p.guildId, dono, 'oraculo', final.texto);
     return final;
   }
 
