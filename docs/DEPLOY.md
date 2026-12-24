@@ -171,4 +171,4 @@ No portal: **Gerenciamento de Custos → Orçamentos → Adicionar**, escopo da 
 | Atualizar os arquivos de `deploy/` na VM | copie a pasta de novo e rode `sudo bash deploy/instalar.sh` |
 | Backup do banco | `sudo sqlite3 /var/lib/coalizao/coalizao.db ".backup /tmp/coalizao.db"` (ou copie com o bot parado) |
 
-O agendamento do GitHub atrasa horas (em dezembro de 2026, de 2 a 15 horas) e é pausado se o repositório ficar 60 dias sem atividade. Por isso ele é só a reserva: cada execução olha o relógio e deixa a VM ligada das 14:00 às 03:00 e desligada fora disso, sem derrubar uma sessão por chegar atrasada. Uma sessão extra fora do horário pode ser encerrada por uma dessas execuções; se acontecer, ligue de novo.
+O agendamento do GitHub atrasa horas (em dezembro de 2026, de 3 a 20 horas) e é pausado se o repositório ficar 60 dias sem atividade. Por isso ele é só a reserva: cada execução olha o relógio e deixa a VM ligada das 14:00 às 03:00 e desligada fora disso, sem derrubar uma sessão por chegar atrasada. Uma sessão extra fora do horário pode ser encerrada por uma dessas execuções; se acontecer, ligue de novo.
