@@ -50,6 +50,7 @@ function chamar(
   };
   const i = {
     guildId: G,
+    guild: { id: G, name: 'Mesa', client: { users: { send: () => Promise.resolve() } } },
     user: { id: 'u1' },
     member: {
       displayName: 'Dana',

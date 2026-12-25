@@ -62,6 +62,7 @@ describe('permissões', () => {
     cargoJogador: null,
     cargoMestre: null,
     canalOraculo: null,
+    canalAvisos: null,
     provedorIa: null,
     modeloIa: null,
     atualizadoEm: 0,

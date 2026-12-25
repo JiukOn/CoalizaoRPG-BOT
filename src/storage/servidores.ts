@@ -6,6 +6,7 @@ export interface ConfigServidor {
   cargoJogador: string | null;
   cargoMestre: string | null;
   canalOraculo: string | null;
+  canalAvisos: string | null;
   provedorIa: string | null;
   modeloIa: string | null;
   atualizadoEm: number;
@@ -18,6 +19,7 @@ const COLUNAS = {
   cargoJogador: 'cargo_jogador',
   cargoMestre: 'cargo_mestre',
   canalOraculo: 'canal_oraculo',
+  canalAvisos: 'canal_avisos',
   provedorIa: 'provedor_ia',
   modeloIa: 'modelo_ia',
 } as const satisfies Record<keyof AlteracaoServidor, string>;
@@ -28,6 +30,7 @@ interface Linha {
   cargo_jogador: string | null;
   cargo_mestre: string | null;
   canal_oraculo: string | null;
+  canal_avisos: string | null;
   provedor_ia: string | null;
   modelo_ia: string | null;
   atualizado_em: number;
@@ -53,6 +56,7 @@ export class Servidores {
       cargoJogador: l.cargo_jogador,
       cargoMestre: l.cargo_mestre,
       canalOraculo: l.canal_oraculo,
+      canalAvisos: l.canal_avisos,
       provedorIa: l.provedor_ia,
       modeloIa: l.modelo_ia,
       atualizadoEm: l.atualizado_em,
@@ -101,6 +105,7 @@ export class Servidores {
       'codigos_acesso',
       'tentativas_acesso',
       'personagens_assumidos',
+      'testes_pedidos',
       'auditoria',
     ]) {
       this.db.prepare(`DELETE FROM ${tabela} WHERE guild_id = ?`).run(guildId);

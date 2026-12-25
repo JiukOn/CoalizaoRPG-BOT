@@ -14,11 +14,12 @@ O bot Coalizão é um projeto de fãs, sem fins lucrativos, mantido no [GitHub](
 
 | Dado                                                                       | Para quê                                     | Por quanto tempo                     |
 | -------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------ |
-| Configuração do servidor (planilha, cargos, canal do Oráculo)              | Funcionar no seu servidor                    | Enquanto o servidor usar o bot       |
+| Configuração do servidor (planilha, cargos, canais do Oráculo e de avisos) | Funcionar no seu servidor                    | Enquanto o servidor usar o bot       |
 | Vínculo entre seu ID e o nome do personagem                                | Saber qual ficha é sua                       | Até você sair ou o mestre remover    |
 | Código ou senha da ficha (só um resumo irreversível, nunca o texto)        | Conferir o login com `/personagem entrar`    | Até o mestre gerar outro ou revogar  |
 | Tentativas erradas de login (seu ID, o personagem e o horário)             | Bloquear quem tenta adivinhar senhas         | 1 hora                               |
 | Personagem que o mestre assumiu                                            | `/mestre assumir`                            | Até o prazo escolhido (máximo 12 h)  |
+| Testes pedidos pelo mestre e quem já rolou                                 | Cada um rolar uma vez                        | 2 dias                               |
 | Ordem de iniciativa do canal                                               | Controlar o combate                          | Até 2 dias depois do último uso      |
 | Conversa com o Oráculo (texto das perguntas e respostas)                   | Dar contexto às próximas perguntas           | 24 horas, ou até `/oraculo esquecer` |
 | Registro de alterações (quem mudou qual campo da ficha ou da configuração) | Histórico para o mestre (`/ficha historico`) | 1 ano                                |

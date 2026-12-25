@@ -5,8 +5,9 @@ import { comandosDados } from './dados.ts';
 import { fichaCmd } from './ficha.ts';
 import { iaCmd } from './ia.ts';
 import { configurarCmd, iniciativaCmd } from './mesa.ts';
+import { mestreCmd } from './mestre.ts';
 import { oraculoCmd } from './oraculo.ts';
-import { guildaCmd, mestreCmd, personagemCmd, vinculoCmd } from './vinculos.ts';
+import { guildaCmd, personagemCmd, vinculoCmd } from './vinculos.ts';
 
 export { ajudaCmd };
 

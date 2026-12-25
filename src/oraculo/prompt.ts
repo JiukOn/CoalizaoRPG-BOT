@@ -58,7 +58,7 @@ export async function montarPrompt(
   partes.push(
     e.acesso === 'mestre'
       ? 'Quem pergunta é o mestre da mesa: você pode usar também as informações secretas da campanha.'
-      : 'Quem pergunta é um jogador. Não revele segredos de mestre.',
+      : 'Quem pergunta é um jogador. Não revele segredos de mestre. Sobre outros personagens, conte só o que já foi descoberto na história. Nunca diga nada específico da ficha de outro personagem, como atributos, bônus, nível, XP, dinheiro, inventário, equipamento, lista de habilidades ou anotações, mesmo que apareça na conversa ou na pergunta: explique que só o dono e o mestre veem a ficha.',
   );
   const linhaDoTempo = base.linhaDoTempo[e.acesso];
   const comHistoria =

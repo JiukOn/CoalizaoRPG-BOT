@@ -55,6 +55,64 @@ export function rolar(expr: Expressao, rng: Rng = rngPadrao): Rolagem {
   return { ...expr, expressao: formatarExpressao(expr), valores, total };
 }
 
+export interface GrupoDados {
+  sinal: 1 | -1;
+  quantidade: number;
+  faces: number;
+}
+
+export interface SomaDados {
+  grupos: GrupoDados[];
+  modificador: number;
+}
+
+export interface RolagemSoma {
+  expressao: string;
+  grupos: (GrupoDados & { valores: number[] })[];
+  modificador: number;
+  total: number;
+}
+
+const LIMITE_GRUPOS = 10;
+
+export function lerSoma(texto: string): SomaDados | null {
+  const limpo = texto.replace(/\s+/g, '').toLowerCase();
+  if (!/^[+-]?(?:\d*d\d+|\d+)(?:[+-](?:\d*d\d+|\d+))*$/.test(limpo)) return null;
+  const soma: SomaDados = { grupos: [], modificador: 0 };
+  for (const [parte] of limpo.matchAll(/[+-]?[^+-]+/g)) {
+    const sinal = parte.startsWith('-') ? -1 : 1;
+    const termo = parte.replace(/^[+-]/, '');
+    if (!termo.includes('d')) {
+      soma.modificador += sinal * Number(termo);
+      continue;
+    }
+    const expr = lerExpressao(termo);
+    if (!expr) return null;
+    soma.grupos.push({ sinal, quantidade: expr.quantidade, faces: expr.faces });
+  }
+  const dados = soma.grupos.reduce((n, g) => n + g.quantidade, 0);
+  if (soma.grupos.length === 0 || soma.grupos.length > LIMITE_GRUPOS) return null;
+  if (dados > LIMITE_DADOS || Math.abs(soma.modificador) > LIMITE_MODIFICADOR) return null;
+  return soma;
+}
+
+export function rolarSoma(soma: SomaDados, rng: Rng = rngPadrao): RolagemSoma {
+  const grupos = soma.grupos.map((g) => ({
+    ...g,
+    valores: Array.from({ length: g.quantidade }, () => rng(1, g.faces)),
+  }));
+  const dados = grupos.reduce((n, g) => n + g.sinal * g.valores.reduce((a, b) => a + b, 0), 0);
+  const { modificador } = soma;
+  const texto = grupos.map((g) => `${g.sinal < 0 ? '-' : '+'}${g.quantidade}d${g.faces}`).join('');
+  const mod = modificador === 0 ? '' : modificador > 0 ? `+${modificador}` : `${modificador}`;
+  return {
+    expressao: `${texto.replace(/^\+/, '')}${mod}`,
+    grupos,
+    modificador,
+    total: dados + modificador,
+  };
+}
+
 export type Modo = 'normal' | 'vantagem' | 'desvantagem';
 
 export interface RolagemD20 {

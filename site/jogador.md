@@ -22,7 +22,7 @@ Pode ter mais de um personagem. `/personagem meus` lista os seus e `/personagem 
 
 | Comando         | Para quê                                                                            |
 | --------------- | ----------------------------------------------------------------------------------- |
-| `/ficha ver`    | Mostra a ficha em páginas: resumo, atributos, habilidades, equipamento e inventário |
+| `/ficha ver`    | Mostra a sua ficha em páginas. Só você vê, a menos que desligue `privado`           |
 | `/ficha editar` | Muda os campos do jogador: apelido, altura, aniversário, frase de efeito e história |
 | `/guilda`       | Mostra a guilda e os membros                                                        |
 
@@ -32,18 +32,23 @@ Atributos, XP, nível, dinheiro e os demais campos são do mestre: peça a ele q
 
 | Comando              | Para quê                                                                   |
 | -------------------- | -------------------------------------------------------------------------- |
-| `/rolar`             | Rolagem livre, como `2d6+3`                                                |
+| `/rolar`             | Rolagem livre, como `2d6+3` ou `1d8+1d4+2`                                 |
 | `/teste`             | Teste de atributo com o seu bônus, contra a dificuldade que o mestre pedir |
 | `/investigar`        | Teste de investigação, com o nível de informação obtido                    |
 | `/furtividade`       | Teste de furtividade contra quem observa ou contra uma dificuldade         |
 | `/atacar`            | Ataque contra um alvo: os dois rolam 1d20 e o maior total vence            |
 | `/iniciativa entrar` | Entra na ordem de combate (d20 + DEX)                                      |
 
+Quando o mestre pede um teste com `/mestre teste`, aparece um botão **Rolar** no canal: clique, e o bot usa a sua ficha.
+
+Cada jogador vê só as próprias fichas. O mestre vê todas.
+
 ## 4. Pergunte ao Oráculo
 
 `/oraculo perguntar` responde dúvidas sobre regras, o mundo e o seu personagem. Por padrão ele recebe a sua ficha ativa junto, para sugerir habilidades, itens ou onde pôr pontos. Você pode anexar uma imagem.
 
 - Ele lembra das suas últimas 10 perguntas e respostas por até 24 horas, então dá para continuar o assunto ("e o Ravi?", "e depois?"). `/oraculo memoria` mostra o que ele lembra e `/oraculo esquecer` apaga tudo.
+- Sobre outros personagens, ele conta o que já foi descoberto na história, mas nada da ficha deles.
 - Ele só usa o que está nas regras e nos dados do jogo. Se não souber, diz que não sabe.
 - **O mestre tem a palavra final.** O Oráculo sugere; quem decide é a mesa.
 

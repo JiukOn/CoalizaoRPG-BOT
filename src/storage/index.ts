@@ -3,6 +3,7 @@ import { abrirBanco, type Banco } from './banco.ts';
 import { PreferenciasIa } from './preferenciasIa.ts';
 import { Auditoria, Iniciativas, MemoriaOraculo, type OpcoesMemoria } from './registros.ts';
 import { Servidores } from './servidores.ts';
+import { TestesPedidos } from './testes.ts';
 import { Vinculos } from './vinculos.ts';
 
 export interface Armazenamento {
@@ -18,6 +19,7 @@ export interface Armazenamento {
   /** Provedor de IA preferido de cada pessoa. */
   preferenciasIa: PreferenciasIa;
   auditoria: Auditoria;
+  testes: TestesPedidos;
   /** Apaga dados vencidos; chamado periodicamente pelo bot. */
   limpar(): void;
   fechar(): void;
@@ -36,6 +38,7 @@ export function abrirArmazenamento(
   const auditoria = new Auditoria(db, agora);
   const acessos = new Acessos(db, agora);
   const assumidos = new Assumidos(db, agora);
+  const testes = new TestesPedidos(db, agora);
   return {
     db,
     servidores: new Servidores(db, agora),
@@ -46,7 +49,9 @@ export function abrirArmazenamento(
     memoria,
     preferenciasIa: new PreferenciasIa(db, agora),
     auditoria,
+    testes,
     limpar() {
+      testes.limpar(2 * DIA);
       memoria.limpar();
       iniciativas.limpar(2 * DIA);
       auditoria.limpar(365 * DIA);
