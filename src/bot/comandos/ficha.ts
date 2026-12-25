@@ -96,6 +96,7 @@ function sugerirCatalogo(i: Autocompletar, s: Servicos): Promise<void> {
 }
 
 async function ver(i: Interacao, s: Servicos): Promise<void> {
+  exigirJogador(i, s);
   await adiar(i, i.options.getBoolean('privado') ?? false);
   const aba = await resolverPersonagem(i, s, i.options.getString('personagem'), false);
   const ficha = await s.fichas(i.guildId).buscarFicha(aba);
@@ -153,7 +154,7 @@ function valorAtual(
     case 'historia2':
       return f.historia;
     case 'xp':
-      return f.xp ? `${f.xp.atual}/${f.xp.proximo ?? ''}` : null;
+      return f.xp ? `${f.xp.atual}${f.xp.proximo === null ? '' : `/${f.xp.proximo}`}` : null;
     default:
       return f[campo];
   }
@@ -352,6 +353,7 @@ export function descreverRegistro(r: {
 
 async function historico(i: Interacao, s: Servicos): Promise<void> {
   exigirMestre(i, s);
+  await adiar(i, true);
   const informado = i.options.getString('personagem');
   const aba = informado ? await resolverPersonagem(i, s, informado, false) : undefined;
   const registros = s.dados.auditoria.recentes(i.guildId, 15, aba);
@@ -359,7 +361,6 @@ async function historico(i: Interacao, s: Servicos): Promise<void> {
     (r) => `<t:${Math.floor(r.criadoEm / 1000)}:R> <@${r.usuarioId}> ${descreverRegistro(r)}`,
   );
   await responder(i, {
-    privado: true,
     embeds: [
       embed(`📜 Histórico${aba ? ` de ${seguro(aba)}` : ''}`)
         .setDescription(
@@ -566,6 +567,7 @@ export const fichaCmd: Comando = {
     async executar(i, s) {
       const alvo = lerIdBotaoFicha(i.customId);
       if (!alvo) return;
+      exigirJogador(i, s);
       const dono = i.message.interactionMetadata?.user.id;
       if (dono && dono !== i.user.id) {
         throw new ErroUsuario(

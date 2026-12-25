@@ -116,17 +116,18 @@ function herdarPersonagens(
   base: BaseConhecimento,
   historico: Mensagem[],
   comPronome: boolean,
+  acesso: Acesso,
 ): string[] {
   const perguntas = historico.filter((m) => m.papel === 'usuario').slice(-2);
-  const daUltima = base.personagensCitados(perguntas.at(-1)?.texto ?? '');
+  const daUltima = base.personagensCitados(perguntas.at(-1)?.texto ?? '', acesso);
   const dasPerguntas = daUltima.length
     ? daUltima
-    : base.personagensCitados(perguntas[0]?.texto ?? '');
+    : base.personagensCitados(perguntas[0]?.texto ?? '', acesso);
   if (!comPronome || dasPerguntas.length > 1) return dasPerguntas;
   const resposta = historico.at(-1);
   if (resposta?.papel !== 'assistente') return dasPerguntas;
   const daResposta = base
-    .personagensCitados(resposta.texto)
+    .personagensCitados(resposta.texto, acesso)
     .filter((p) => !dasPerguntas.includes(p));
   return [...dasPerguntas, ...daResposta.slice(0, 1)];
 }
@@ -169,10 +170,10 @@ export function planejar(base: BaseConhecimento, e: EntradaPlano): Plano {
   const continuacao =
     anteriores.length > 0 && (CONTINUA.test(texto) || texto.split(' ').length <= 6);
 
-  const nomeados = base.personagensCitados(corrigida);
+  const nomeados = base.personagensCitados(corrigida, e.acesso);
   let personagens = nomeados;
   if (!personagens.length && continuacao) {
-    personagens = herdarPersonagens(base, e.historico, PRONOME.test(texto));
+    personagens = herdarPersonagens(base, e.historico, PRONOME.test(texto), e.acesso);
   }
   const jogador = jogadorNaHistoria(base, e.ficha);
   const euNaHistoria = !!jogador && (EU_FIZ.test(texto) || MEU_PASSADO.test(texto));

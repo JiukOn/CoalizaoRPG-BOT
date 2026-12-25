@@ -18,6 +18,7 @@ import {
   exigirJogador,
   exigirMestre,
   filtrarNomes,
+  papel,
   responder,
   responderOpcoes,
   SEP,
@@ -26,7 +27,7 @@ import {
   type Formulario,
 } from '../comando.ts';
 import { ErroUsuario } from '../erros.ts';
-import { COR, embed, paginarLinhas, seguro } from '../visual.ts';
+import { caberNaMensagem, COR, embed, paginarLinhas, seguro } from '../visual.ts';
 import { sugerirPersonagens } from './ficha.ts';
 import type { Servicos } from '../servicos.ts';
 
@@ -481,7 +482,12 @@ export const personagemCmd: Comando = {
   async autocompletar(i, s) {
     if (['trocar', 'sair', 'senha'].includes(i.options.getSubcommand())) {
       const termo = i.options.getFocused();
-      const meus = s.dados.vinculos.personagens(i.guildId, i.user.id).map((p) => p.aba);
+      const v = s.dados.vinculos;
+      const meus = v.personagens(i.guildId, i.user.id).map((p) => p.aba);
+      if (i.options.getSubcommand() === 'sair') {
+        const pedidos = v.pendentes(i.guildId).filter((p) => p.usuarioId === i.user.id);
+        meus.push(...pedidos.map((p) => p.aba));
+      }
       await responderOpcoes(i, filtrarNomes(meus, termo));
       return;
     }
@@ -580,7 +586,7 @@ export const vinculoCmd: Comando = {
       const linhas = itens.map(
         (x) => `<@${x.usuarioId}> → **${seguro(x.aba)}**${x.ativo && !pendentes ? ' ⭐' : ''}`,
       );
-      const [primeiro, ...resto] = paginarLinhas(linhas, 4000);
+      const [primeiro, ...resto] = paginarLinhas(linhas, 2700);
       const capa = embed(
         pendentes ? '⏳ Pedidos esperando aprovação' : '🔗 Quem joga com quem',
       ).setDescription(
@@ -596,7 +602,12 @@ export const vinculoCmd: Comando = {
       }
       await responder(i, {
         privado: true,
-        embeds: [capa, ...resto.slice(0, 4).map((b) => embed('Continuação').setDescription(b))],
+        embeds: [
+          capa,
+          ...caberNaMensagem(resto, 5_500 - (primeiro?.length ?? 0)).map((b) =>
+            embed('Continuação').setDescription(b),
+          ),
+        ],
       });
       return;
     }
@@ -654,7 +665,14 @@ export const vinculoCmd: Comando = {
     const jogador = i.options.getUser('jogador', true);
     if (jogador.bot) throw new ErroUsuario('Bots não podem jogar com fichas.');
     await adiar(i, true);
-    const aba = await s.fichas(i.guildId).encontrarAba(i.options.getString('personagem', true));
+    const informado = i.options.getString('personagem', true);
+    const aba =
+      (await s.fichas(i.guildId).encontrarAba(informado)) ??
+      (sub === 'remover'
+        ? [...v.todos(i.guildId), ...v.pendentes(i.guildId)].find(
+            (x) => x.usuarioId === jogador.id && chaveBusca(x.aba) === chaveBusca(informado),
+          )?.aba
+        : undefined);
     if (!aba) throw new ErroUsuario(NAO_ACHEI);
 
     if (sub === 'aprovar') {
@@ -697,6 +715,12 @@ export const vinculoCmd: Comando = {
   },
 
   async autocompletar(i, s) {
+    if (i.options.getSubcommand() === 'remover' && papel(i, s) === 'mestre') {
+      const v = s.dados.vinculos;
+      const ligadas = [...v.pendentes(i.guildId), ...v.todos(i.guildId)].map((x) => x.aba);
+      await responderOpcoes(i, filtrarNomes(ligadas, i.options.getFocused()));
+      return;
+    }
     await sugerirPersonagens(i, s, false);
   },
 };
@@ -800,14 +824,19 @@ export const guildaCmd: Comando = {
       (x) => `• ${seguro(x.nome)}${x.quantidade > 1 ? ` ×${x.quantidade}` : ''}`,
     );
     const e = embed(`🏰 Guilda ${seguro(g.nome)}`);
-    for (const [n, b] of paginarLinhas(membros).slice(0, 3).entries()) {
+    const blocosMembros = caberNaMensagem(paginarLinhas(membros).slice(0, 3), 3_000);
+    const blocosItens = caberNaMensagem(
+      paginarLinhas(itens),
+      5_500 - blocosMembros.join('').length,
+    );
+    for (const [n, b] of blocosMembros.entries()) {
       e.addFields({
         name: n === 0 ? `Membros (${g.membros.length})` : '​',
         value: b,
         inline: true,
       });
     }
-    for (const [n, b] of paginarLinhas(itens).slice(0, 5).entries()) {
+    for (const [n, b] of blocosItens.entries()) {
       e.addFields({
         name: n === 0 ? `Inventário (${g.inventario.length})` : '​',
         value: b,

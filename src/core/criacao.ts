@@ -1,5 +1,6 @@
 import { ATRIBUTOS, NOME_ATRIBUTO, PONTOS_POR_NIVEL, type Atributo } from './atributos.ts';
 import { resolverEspecie, type Catalogo } from './catalogo.ts';
+import { chaveBusca } from './text.ts';
 
 /** Máximo de pontos que um atributo pode receber na criação. */
 export const MAXIMO_POR_ATRIBUTO = 5;
@@ -60,6 +61,12 @@ export function validarCriacao(
 
   const aba = nomeDeAba(pedido.aba ?? nome.split(' ')[0] ?? '');
   if (aba.length < 2) erros.push('O nome da aba precisa de pelo menos 2 letras ou números.');
+
+  if (chaveBusca(aba).startsWith('guilda')) {
+    erros.push(
+      'O nome da aba não pode começar com "Guilda", que é reservado para as guildas. Escolha outro no campo aba.',
+    );
+  }
 
   if (!Number.isInteger(pedido.idade) || pedido.idade < 1 || pedido.idade > 100_000) {
     erros.push('A idade precisa ser um número inteiro entre 1 e 100000.');

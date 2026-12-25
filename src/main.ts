@@ -62,7 +62,9 @@ const permitidos = new Set(env.ALLOWED_GUILD_IDS);
 async function conferirServidor(guild: Guild): Promise<void> {
   if (permitidos.size === 0 || permitidos.has(guild.id)) return;
   log.warn('saindo de servidor não autorizado', { guild: guild.id });
-  await guild.leave();
+  await guild.leave().catch((erro: unknown) => {
+    log.error('não consegui sair do servidor', { guild: guild.id, erro });
+  });
 }
 
 client.once(Events.ClientReady, (c) => {

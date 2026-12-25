@@ -21,7 +21,7 @@ As fichas ficam numa planilha do Google Sheets da sua mesa.
 
 `/configurar cargos` escolhe:
 
-- **Cargo de mestre:** quem gera os códigos de acesso das fichas, aprova vínculos, assume personagens e edita qualquer ficha. Sem ele, o mestre é quem pode gerenciar o servidor.
+- **Cargo de mestre:** quem gera os códigos de acesso das fichas, aprova vínculos, assume personagens e edita qualquer ficha. Quem pode gerenciar o servidor é sempre mestre, com ou sem o cargo.
 - **Cargo de jogador:** quem pode usar os comandos de jogo. Sem ele, todos podem.
 
 ## 4. Ligue o Oráculo (opcional)

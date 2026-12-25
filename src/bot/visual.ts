@@ -63,3 +63,14 @@ export function paginarLinhas(linhas: readonly string[], max: number = LIMITE.ca
   if (atual) blocos.push(atual);
   return blocos;
 }
+
+export function caberNaMensagem(blocos: readonly string[], max: number): string[] {
+  const cabem: string[] = [];
+  let usado = 0;
+  for (const b of blocos) {
+    if (usado + b.length > max) break;
+    cabem.push(b);
+    usado += b.length;
+  }
+  return cabem;
+}
