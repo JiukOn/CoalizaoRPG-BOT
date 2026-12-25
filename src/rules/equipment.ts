@@ -159,3 +159,16 @@ export function swapEquipment(wearer: Wearer, slot: EquipmentSlot, item: BagItem
     enr: Math.min(Number(wearer.enr ?? maxEnr), maxEnr),
   }
 }
+
+export function changeOutfit<T extends Wearer>(wearer: T, outfit: Equipment, itemsById: ItemsById): T {
+  const wanted = normalizeEquipment(outfit)
+  const dressed = EQUIPMENT_SLOTS.reduce((current, { key }) => {
+    const next = wanted[key]
+    if ((normalizeEquipment(current.equipment)[key] ?? null) === (next ?? null)) return current
+    const known = typeof next === 'string' ? itemsById.get(next) : undefined
+    const item = known ? toInventoryItem(known) : resolveItem(next)
+    return { ...current, ...swapEquipment(current, key, item as BagItem | null, itemsById) }
+  }, wearer)
+  if (dressed === wearer) return wearer
+  return { ...dressed, hp: wearer.hp == null ? wearer.hp : dressed.hp, enr: wearer.enr == null ? wearer.enr : dressed.enr }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { changeEquipment, swapEquipment, findEquippedWeapon, findItemSlot, normalizeEquipment } from '@rules/equipment.ts'
+import { changeEquipment, changeOutfit, swapEquipment, findEquippedWeapon, findItemSlot, normalizeEquipment } from '@rules/equipment.ts'
 import { getWeaponDamage } from '@rules/combat.ts'
 import { filterPlayerChanges } from '../../shared/utils/sessionRules.js'
 
@@ -42,6 +42,24 @@ describe('equipamento', () => {
     const undressed = swapEquipment({ ...hero, ...changes }, 'Hand Accessories', null, catalog)
     expect(undressed.tempModifiers).toMatchObject({ vit: 0, enr: 0 })
     expect(undressed.inventory).toMatchObject([{ id: 'glove', quantity: 2 }, { id: 'ring' }])
+  })
+
+  it('aplica só as trocas feitas no formulário do Mestre', () => {
+    const catalog = new Map([
+      ['ring', { id: 'ring', name: 'Anel', type: 'Vestimenta - Mãos / Acessório das Mãos', stats: { enr: 3 } }],
+      ['boots', { id: 'boots', name: 'Botas', type: 'Vestimenta - Pé', stats: { dex: 2 } }],
+      ['cap', { id: 'cap', name: 'Gorro', type: 'Vestimenta - Cabeça', stats: { int: 1 } }],
+    ])
+    const hero = {
+      classId: 'monk', attributes: { vit: 5, enr: 5 }, tempModifiers: { enr: 3, int: 1 },
+      equipment: { 'Hand Accessories': 'ring', Head: 'cap' }, inventory: [],
+    }
+    const changed = changeOutfit(hero, { Head: 'cap', Feet: 'boots' }, catalog)
+    expect(changed.tempModifiers).toMatchObject({ enr: 0, int: 1, dex: 2 })
+    expect(changed.equipment).toMatchObject({ Head: 'cap', Feet: { id: 'boots' } })
+    expect(changed.inventory).toMatchObject([{ id: 'ring' }])
+    expect(changed.hp).toBeUndefined()
+    expect(changeOutfit(hero, hero.equipment, catalog)).toBe(hero)
   })
 
   it('encontra o espaço pelo tipo do item', () => {
