@@ -2,19 +2,24 @@
   "id": "bone_helmet",
   "name": {
     "pt-br": "Elmo de Ossos",
-    "en-us": "Bone Helmet"
+    "en-us": "Bone Helm"
   },
   "category": "vestments",
   "type": "Vestimenta - Cabeça",
   "description": {
-    "pt-br": "Elmo esculpido em ossos, com aparência intimidadora e robusta. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa. .",
-    "en-us": "Helm esculpido em ossos, with intimidating appearance e robust. Has the modification Fortificado, reforçando sua estrutura e grantsndo +1 no dado em testes de Defesa. ."
+    "pt-br": "Elmo esculpido em ossos, com aparência intimidadora e robusta. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "en-us": "A helm carved from bones, with an intimidating and sturdy look. Has the Fortified modification: Grants +1 to Defense test dice. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "fortified"
+  ],
   "price": 3,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

@@ -10,11 +10,14 @@
     "pt-br": "Uma espada embotada para treino. Causa 1d4 - 1 de dano.",
     "en-us": "A blunted training sword. Deals 1d4 - 1 damage."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 6,
+  "modifications": [],
   "price": 10,
   "weight": 2,
-  "rarity": "comum",
-  "dp": 6,
   "isCustom": false
 }

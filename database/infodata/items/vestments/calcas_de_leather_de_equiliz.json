@@ -1,22 +1,25 @@
 {
   "id": "calcas_de_leather_de_equiliz",
   "name": {
-    "pt-br": "Calcas de Couro de Equiliz",
+    "pt-br": "Calças de Couro de Equiliz",
     "en-us": "Equiliz Leather Pants"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pernas",
+  "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Calcas de couro de Equiliz. Concedem +1 DEX.",
-    "en-us": "Calcas of leather de Equiliz. Grant +1 DEX."
+    "pt-br": "Calças de couro de Equiliz. Concede +1 DEX.",
+    "en-us": "Equiliz leather pants. Grants +1 DEX."
   },
+  "rarity": "especial",
   "stats": {
     "dex": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 18,
   "weight": 2,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

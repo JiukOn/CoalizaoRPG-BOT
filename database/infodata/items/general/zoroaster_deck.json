@@ -1,0 +1,23 @@
+{
+  "id": "zoroaster_deck",
+  "name": {
+    "pt-br": "Baralho de Zoroastro",
+    "en-us": "Zoroaster's Deck"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um item Mito. Habilidade Mito: Previsão.",
+    "en-us": "A Myth item. Myth Ability: Foresight."
+  },
+  "rarity": "mito",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

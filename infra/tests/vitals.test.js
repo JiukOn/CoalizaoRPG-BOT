@@ -3,7 +3,7 @@ import { withVitals } from '../../shared/utils/vitals.js'
 
 describe('withVitals', () => {
   it('começa com vida e energia cheias quando a ficha não informa os valores', () => {
-    expect(withVitals({ attributes: { vit: 7, enr: 5 } })).toMatchObject({ hp: 14, maxHp: 14, enr: 10, maxEnr: 10 })
+    expect(withVitals({ entityType: 'hero', attributes: { vit: 7, enr: 5 }, multipliers: { vit: 2, enr: 1 } })).toMatchObject({ hp: 14, maxHp: 14, enr: 5, maxEnr: 5 })
   })
 
   it('respeita os valores que já existem, inclusive zero', () => {

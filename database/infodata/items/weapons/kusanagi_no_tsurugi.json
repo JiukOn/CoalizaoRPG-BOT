@@ -1,23 +1,26 @@
 {
   "id": "kusanagi_no_tsurugi",
   "name": {
-    "pt-br": "Kusanagi no Tsurugi",
-    "en-us": "Kusanagi no Tsurugi"
+    "pt-br": "Kusanagi-no-Tsurugi",
+    "en-us": "Kusanagi-no-Tsurugi"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Uma espada lendaria. Concede +2 FRC e +2 DEX. Causa 1d4 + 3 de dano.",
-    "en-us": "A legendary sword. Grants +2 FRC and +2 DEX. Deals 1d4 + 3 damage."
+    "pt-br": "Uma espada lendária. Habilidade Mito: Oito Cortes. Concede +2 DEX e +2 FRC. Causa 1d4 + 3 de dano.",
+    "en-us": "A legendary sword. Myth Ability: Eight Cuts. Grants +2 DEX and +2 FRC. Deals 1d4 + 3 damage."
   },
+  "rarity": "mito",
   "stats": {
     "frc": 2,
     "dex": 2
   },
   "damage": "1d4 + 3",
+  "defense": null,
+  "range": null,
+  "dpMax": 40,
+  "modifications": [],
   "price": 100,
   "weight": 2,
-  "rarity": "mito",
-  "dp": 40,
   "isCustom": false
 }

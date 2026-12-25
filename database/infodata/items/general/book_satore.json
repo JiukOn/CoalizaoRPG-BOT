@@ -2,19 +2,22 @@
   "id": "book_satore",
   "name": {
     "pt-br": "Livro Satoré",
-    "en-us": "Book Satore"
+    "en-us": "Satoré Book"
   },
   "category": "general",
   "type": "Item Diverso",
   "description": {
     "pt-br": "Um item Sentimental, o livro religioso da Igreja Unsato.",
-    "en-us": ""
+    "en-us": "A Sentimental item, the religious book of the Unsato Church."
   },
+  "rarity": "sentimental",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 10
+  "isCustom": false
 }

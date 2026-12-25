@@ -1,20 +1,23 @@
 {
   "id": "maira_almonds",
   "name": {
-    "pt-br": "Amendoas Maira",
+    "pt-br": "Amêndoas de Maíra",
     "en-us": "Maira Almonds"
   },
   "category": "general",
-  "type": "Consumivel",
+  "type": "Consumível",
   "description": {
-    "pt-br": "Amendoas colhidas das arvores Maira. Nutritivas e de sabor agradavel.",
+    "pt-br": "Amêndoas colhidas das árvores Maíra. Nutritivas e de sabor agradável.",
     "en-us": "Almonds harvested from Maira trees. Nutritious and pleasant-tasting."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 5,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

@@ -2,19 +2,24 @@
   "id": "flechas_medias",
   "name": {
     "pt-br": "Flechas Médias",
-    "en-us": "Flechas Medias"
+    "en-us": "Medium Arrows"
   },
   "category": "projectiles",
   "type": "Projetil",
   "description": {
     "pt-br": "Flechas com um bom equilíbrio entre peso e dano. Causam 1d4 + 2 de dano. Possuem a modificação Perfurador, aumentando sua capacidade de perfuração em +1 de dano.",
-    "en-us": ""
+    "en-us": "Arrows with a good balance between weight and damage. Deals 1d4 + 2 damage. Has the Piercer modification: Increases the item's piercing capacity. Raises piercing attack damage by +1. Exclusive to Piercing Weapons."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4 + 2",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [
+    "piercer"
+  ],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

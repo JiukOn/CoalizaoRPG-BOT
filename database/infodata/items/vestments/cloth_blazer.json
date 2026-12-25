@@ -5,18 +5,21 @@
     "en-us": "Cloth Blazer"
   },
   "category": "vestments",
-  "type": "Vestimenta - Torso",
+  "type": "Vestimenta - Corpo",
   "description": {
     "pt-br": "Um blazer de pano leve. Concede +1 CRM.",
-    "en-us": "Um blazer de pano leve. Grants +1 CRM."
+    "en-us": "A light cloth blazer. Grants +1 CRM."
   },
+  "rarity": "comum",
   "stats": {
     "crm": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [],
   "price": 12,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

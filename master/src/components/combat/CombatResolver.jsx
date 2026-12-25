@@ -1,40 +1,17 @@
-/* CombatResolver.jsx — Assisted combat resolution panel
-   Coalizão rules:
-     Corpo a Corpo: 1d20+FRC vs 1d20+FRC
-     Distância:     1d20+PRE vs 1d20+DEX
-     Mágico:        formação 1d20+PRE ≥ 12, depois 1d20+ENR vs 1d20+RES
-     Dano:          1d4
-*/
 import { useState } from 'react'
 import { Swords, Crosshair, Zap, ChevronRight, Check, X, AlertTriangle, RefreshCw } from '@shared/icons/index.jsx'
-import { resolveMeleeAttack, resolveRangedAttack, resolveMagicAttack } from '../../utils/combatUtils.js'
-import { rollDice, calculateBonus, classifyD20 } from '../../utils/diceRoller.js'
+import { getWeaponDamage, parseDamageFormula, resolveAttack, resolveDodge } from '../../utils/combatUtils.js'
+import { getFinalAttribute } from '@shared/utils/attributeRules.js'
+import { isUnconscious } from '@shared/utils/nearDeath.js'
+import { classifyD20 } from '../../utils/diceRoller.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { useServer } from '../../context/ServerContext.jsx'
 import { logCombat } from '../../services/telemetry.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function getAttr(entity, attr) {
-  if (!entity) return 0
-  const key = attr.toLowerCase()
-  if (entity.attributes) {
-    const v = entity.attributes[key]
-    if (v !== undefined) return parseInt(v) || 0
-  }
-  const v = entity[key]
-  return parseInt(v) || 0
-}
-
-function bStr(val) {
-  const b = calculateBonus(val)
-  return b >= 0 ? `+${b}` : `${b}`
-}
-
 // ── Sub-components ────────────────────────────────────────────────────────────
 
-function RollRow({ label, roll, attrVal, attrLabel, total, classification }) {
+function RollRow({ label, roll, bonus, attrLabel, total, classification }) {
   const typeColors = {
     critical: 'var(--color-success)',
     good:     '#9bbf74',
@@ -43,7 +20,6 @@ function RollRow({ label, roll, attrVal, attrLabel, total, classification }) {
     disaster: 'var(--color-danger)',
   }
   const color = typeColors[classification?.type] || 'var(--text-secondary)'
-  const bonus = calculateBonus(attrVal)
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', padding: '2px 0' }}>
       <span style={{ color: 'var(--text-muted)', minWidth: 72, flexShrink: 0 }}>{label}</span>
@@ -73,33 +49,24 @@ const ATTACK_TYPES = [
     label: 'Corpo',
     fullLabel: 'Corpo a Corpo',
     icon: Swords,
-    desc: 'FRC vs FRC',
+    desc: 'FRC vs Defesa (FRC)',
     color: '#e4573d',
-    attackAttr: 'frc',
-    defendAttr: 'frc',
-    attrLabel: 'FRC',
   },
   {
     id: 'ranged',
     label: 'Distância',
     fullLabel: 'Distância',
     icon: Crosshair,
-    desc: 'PRE vs DEX',
+    desc: 'PRE vs Defesa (FRC)',
     color: '#7cc2ab',
-    attackAttr: 'pre',
-    defendAttr: 'dex',
-    attrLabel: 'PRE/DEX',
   },
   {
     id: 'magic',
-    label: 'Mágico',
-    fullLabel: 'Mágico',
+    label: 'Energia',
+    fullLabel: 'Energético',
     icon: Zap,
-    desc: 'PRE≥12 → ENR vs RES',
+    desc: 'ENR vs Defesa (RES)',
     color: '#b98ba6',
-    attackAttr: 'enr',
-    defendAttr: 'res',
-    attrLabel: 'ENR/RES',
   },
 ]
 
@@ -113,10 +80,13 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
   const [result,        setResult]        = useState(null)
   const [rolling,       setRolling]       = useState(false)
   const [damageApplied, setDamageApplied] = useState(false)
+  const [damageFormula, setDamageFormula] = useState('')
+  const [defenseBonus,  setDefenseBonus]  = useState(0)
 
   const attacker = entities.find(e => String(e.tableId) === String(attackerId))
   const defender = entities.find(e => String(e.tableId) === String(defenderId))
-  const canResolve = attackerId && defenderId && attackerId !== defenderId && !rolling
+  const canResolve = attackerId && defenderId && attackerId !== defenderId && !rolling && !isUnconscious(attacker)
+    && (!damageFormula.trim() || parseDamageFormula(damageFormula) !== null)
 
   const reset = () => {
     setResult(null)
@@ -133,81 +103,21 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
 
     // Brief delay for "rolling" feel
     setTimeout(() => {
-      const aFRC = getAttr(attacker, 'frc')
-      const aPRE = getAttr(attacker, 'pre')
-      const aENR = getAttr(attacker, 'enr')
-      const dFRC = getAttr(defender, 'frc')
-      const dDEX = getAttr(defender, 'dex')
-      const dRES = getAttr(defender, 'res')
-
-      let res = {}
-
-      if (attackType === 'melee') {
-        const raw = resolveMeleeAttack(aFRC, dFRC)
-        res = {
-          ...raw,
-          type: 'melee',
-          typeLabel: 'Corpo a Corpo',
-          attackAttrVal: aFRC,
-          attackAttrLabel: 'FRC',
-          defendAttrVal: dFRC,
-          defendAttrLabel: 'FRC',
-          attackClassification: classifyD20(raw.attackRoll),
-          defendClassification: classifyD20(raw.defendRoll),
-        }
-      } else if (attackType === 'ranged') {
-        const raw = resolveRangedAttack(aPRE, dDEX)
-        res = {
-          ...raw,
-          type: 'ranged',
-          typeLabel: 'Distância',
-          attackAttrVal: aPRE,
-          attackAttrLabel: 'PRE',
-          defendAttrVal: dDEX,
-          defendAttrLabel: 'DEX',
-          attackClassification: classifyD20(raw.attackRoll),
-          defendClassification: classifyD20(raw.defendRoll),
-        }
-      } else {
-        const raw = resolveMagicAttack(aPRE, aENR, dRES)
-        res = {
-          ...raw,
-          type: 'magic',
-          typeLabel: 'Mágico',
-          formationAttrVal: aPRE,
-          attackAttrVal:    aENR,
-          attackAttrLabel:  'ENR',
-          defendAttrVal:    dRES,
-          defendAttrLabel:  'RES',
-          formationClassification: raw.formed ? classifyD20(raw.formationRoll) : classifyD20(raw.formationRoll),
-          attackClassification: raw.formed ? classifyD20(raw.attackRoll) : null,
-          defendClassification: raw.formed ? classifyD20(raw.defendRoll) : null,
-        }
-      }
-
-      // Roll 1d4 damage if hit
-      if (res.hit) {
-        const [dmg] = rollDice(1, 4)
-        res.damageRoll  = dmg
-        res.damageDealt = dmg
-      }
+      const res = resolveAttack({ attacker, defender, attackType, damageFormula, defenseBonus })
+      res.attackClassification = classifyD20(res.attackRoll)
 
       // Build log entry
       const an = attacker?.name ?? 'Atacante'
       const dn = defender?.name ?? 'Defensor'
-      if (res.type === 'magic' && !res.formed) {
-        onLogEntry?.(`${an} falhou na Formação Mágica (${res.formationTotal} < 12)`)
-        sfx.init()
-        sfx.play('combat_miss')
-      } else if (res.hit) {
+      if (res.hit) {
         onLogEntry?.(
-          `${an} → ${dn} [${res.typeLabel}]: ${res.attackTotal} vs ${res.defendTotal} ` +
-          `— ${res.damageDealt} dano (1d4)`
+          `${an} → ${dn} [${res.typeLabel}]: ${res.attackTotal} vs Defesa ${res.defense}, ` +
+          `${res.damage} de dano`
         )
         sfx.init()
         sfx.play('combat_hit')
       } else {
-        onLogEntry?.(`${an} errou ${dn} [${res.typeLabel}]: ${res.attackTotal} vs ${res.defendTotal}`)
+        onLogEntry?.(`${an} errou ${dn} [${res.typeLabel}]: ${res.attackTotal} vs Defesa ${res.defense}`)
         sfx.init()
         sfx.play('combat_miss')
       }
@@ -218,8 +128,8 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
         attackType,
         attackRoll: res.attackRoll,
         hit: res.hit,
-        damage: res.damageDealt,
-        details: `${res.typeLabel}: ${res.attackTotal ?? res.formationTotal} vs ${res.defendTotal ?? 12}`,
+        damage: res.damage,
+        details: `${res.typeLabel}: ${res.attackTotal} vs Defesa ${res.defense}`,
       })
 
       setResult(res)
@@ -231,36 +141,29 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
 
   const handleApplyDamage = () => {
     if (!result?.hit || !defenderId || damageApplied) return
-    onApplyDamage?.(defenderId, result.damageDealt)
+    onApplyDamage?.(defenderId, result.damage)
     setDamageApplied(true)
     const dn = defender?.name ?? 'Defensor'
-    onLogEntry?.(`${dn}: −${result.damageDealt} HP`)
+    onLogEntry?.(`${dn}: −${result.damage} HP`)
   }
 
   // ── Dodge test ────────────────────────────────────────────────────────────
 
   const handleDodgeTest = () => {
     if (!result?.hit || !defender) return
-    const dDEX = getAttr(defender, 'dex')
-    const [dodgeRoll] = rollDice(1, 20)
-    const bonus       = calculateBonus(dDEX)
-    const dodgeTotal  = dodgeRoll + bonus
-    const dodged      = dodgeTotal > result.attackTotal
-    const dn          = defender?.name ?? 'Defensor'
-    onLogEntry?.(
-      dodged
-        ? `${dn} esquivou! DEX: ${dodgeRoll}${bStr(dDEX)} = ${dodgeTotal} > ${result.attackTotal}`
-        : `${dn} não esquivou. DEX: ${dodgeRoll}${bStr(dDEX)} = ${dodgeTotal} ≤ ${result.attackTotal}`
-    )
+    const { dodgeRoll, dodgeTotal, dodged } = resolveDodge(getFinalAttribute(defender, 'dex'), result.attackTotal)
+    const dn = defender?.name ?? 'Defensor'
+    onLogEntry?.(dodged
+      ? `${dn} esquivou! DEX: ${dodgeRoll} = ${dodgeTotal} > ${result.attackTotal}`
+      : `${dn} não esquivou. DEX: ${dodgeRoll} = ${dodgeTotal} ≤ ${result.attackTotal}`)
+    setResult({ ...result, dodgeTested: true, hit: !dodged })
   }
 
   // ── UI ────────────────────────────────────────────────────────────────────
 
   const hitColor = result?.hit
     ? 'var(--color-success)'
-    : result?.type === 'magic' && result?.formed === false
-      ? 'var(--color-warning)'
-      : 'var(--color-danger)'
+    : 'var(--color-danger)'
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, height: '100%', overflow: 'hidden' }}>
@@ -318,6 +221,29 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
         })}
       </div>
 
+      <div style={{ display: 'flex', gap: 6 }}>
+        <label style={{ flex: 1, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          Dado de dano
+          <input
+            className="input"
+            value={damageFormula}
+            onChange={e => { setDamageFormula(e.target.value); reset() }}
+            placeholder={getWeaponDamage(attacker) || '1d4'}
+            style={{ width: '100%', fontSize: '0.82rem', padding: '3px 5px' }}
+          />
+        </label>
+        <label style={{ flex: 1, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          Bônus extra de Defesa
+          <input
+            className="input"
+            type="number"
+            value={defenseBonus}
+            onChange={e => { setDefenseBonus(Number(e.target.value) || 0); reset() }}
+            style={{ width: '100%', fontSize: '0.82rem', padding: '3px 5px' }}
+          />
+        </label>
+      </div>
+
       {/* Resolve button */}
       <button
         className="btn btn-primary"
@@ -346,74 +272,38 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
             {result.typeLabel}
           </div>
 
-          {/* Magic formation step */}
-          {result.type === 'magic' && (
-            <RollRow
-              label="Formação:"
-              roll={result.formationRoll}
-              attrVal={result.formationAttrVal}
-              attrLabel="PRE"
-              total={result.formationTotal}
-              classification={result.formationClassification}
-            />
-          )}
-
-          {/* Magic formation failed banner */}
-          {result.type === 'magic' && !result.formed && (
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '4px 8px', borderRadius: 2,
-              background: 'rgba(220, 183, 101, 0.1)', border: '1px solid var(--color-warning)',
-              fontSize: '0.82rem', fontWeight: 600, color: 'var(--color-warning)',
-            }}>
-              <AlertTriangle size={12} /> Formação falhou — abaixo de 12
-            </div>
-          )}
-
-          {/* Attack / Defense rolls (show if not magic-failed) */}
-          {(result.type !== 'magic' || result.formed) && (
-            <>
-              <RollRow
-                label={`${attacker?.name ?? 'Ataque'}:`}
-                roll={result.attackRoll}
-                attrVal={result.attackAttrVal}
-                attrLabel={result.attackAttrLabel}
-                total={result.attackTotal}
-                classification={result.attackClassification}
-              />
-              <RollRow
-                label={`${defender?.name ?? 'Defesa'}:`}
-                roll={result.defendRoll}
-                attrVal={result.defendAttrVal}
-                attrLabel={result.defendAttrLabel}
-                total={result.defendTotal}
-                classification={result.defendClassification}
-              />
-            </>
-          )}
+          <RollRow
+            label={`${attacker?.name ?? 'Ataque'}:`}
+            roll={result.attackRoll}
+            bonus={result.attackBonus}
+            attrLabel={result.attackAttr.toUpperCase()}
+            total={result.attackTotal}
+            classification={result.attackClassification}
+          />
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            Defesa de {defender?.name ?? 'Defensor'}: <strong>{result.defense}</strong>
+          </div>
 
           {/* Hit / Miss verdict */}
-          {(result.type !== 'magic' || result.formed !== false) && (
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 8,
-              padding: '5px 8px', borderRadius: 2,
-              background: result.hit ? 'rgba(155, 191, 116, 0.1)' : 'rgba(228, 87, 61, 0.1)',
-              border: `1px solid ${hitColor}`,
-            }}>
-              {result.hit
-                ? <Check size={13} color="var(--color-success)" />
-                : <X     size={13} color="var(--color-danger)" />
-              }
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: hitColor, flex: 1 }}>
-                {result.hit ? 'Acertou!' : 'Errou!'}
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 8,
+            padding: '5px 8px', borderRadius: 2,
+            background: result.hit ? 'rgba(155, 191, 116,0.1)' : 'rgba(228, 87, 61,0.1)',
+            border: `1px solid ${hitColor}`,
+          }}>
+            {result.hit
+              ? <Check size={13} color="var(--color-success)" />
+              : <X     size={13} color="var(--color-danger)" />
+            }
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: hitColor, flex: 1 }}>
+              {result.hit ? 'Acertou!' : result.dodgeTested ? 'Esquivou!' : 'Errou!'}
+            </span>
+            {result.hit && (
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: '#e4573d', fontWeight: 700 }}>
+                {result.damage} ({result.damageFormula}: {result.damageRoll} + {result.damageBonus} − {result.defense})
               </span>
-              {result.hit && (
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: '#e4573d', fontWeight: 700 }}>
-                  {result.damageRoll} (1d4)
-                </span>
-              )}
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Action buttons (only when hit) */}
           {result.hit && (
@@ -424,7 +314,7 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
                   onClick={handleApplyDamage}
                   style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}
                 >
-                  Aplicar {result.damageDealt} dano em {defender?.name ?? 'Defensor'}
+                  Aplicar {result.damage} dano em {defender?.name ?? 'Defensor'}
                 </button>
               ) : (
                 <div style={{ fontSize: '0.82rem', color: 'var(--color-success)', textAlign: 'center', padding: '2px 0' }}>
@@ -435,6 +325,7 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
               <button
                 className="btn btn-sm btn-ghost"
                 onClick={handleDodgeTest}
+                disabled={damageApplied}
                 title="Rolar esquiva para o defensor (1d20+DEX vs total do ataque)"
                 style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 4 }}
               >

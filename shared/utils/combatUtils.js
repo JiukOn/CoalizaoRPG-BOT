@@ -5,6 +5,8 @@
 
 import { rollDice, classifyD20 } from './diceRoller.js'
 import { getBonus } from './characterUtils.js'
+import { getAttributeBonus } from './attributeRules.js'
+import { getModificationBonuses } from './craftingWorkshop.js'
 
 /**
  * Rolls initiative for a list of entities
@@ -27,65 +29,76 @@ export function rollInitiative(entities) {
     .sort((a, b) => b.initiativeTotal - a.initiativeTotal)
 }
 
-/**
- * Resolves a melee attack (corpo a corpo)
- * Attacker: 1d20 + FRC vs Defender: 1d20 + FRC
- */
-export function resolveMeleeAttack(attackerFRC, defenderFRC) {
-  const attackRoll = rollDice(1, 20)[0]
-  const defendRoll = rollDice(1, 20)[0]
-  const attackTotal = attackRoll + getBonus(attackerFRC)
-  const defendTotal = defendRoll + getBonus(defenderFRC)
+export const ATTACK_TYPES = {
+  melee: { label: 'Corpo a Corpo', attackAttr: 'frc', defenseAttr: 'frc' },
+  ranged: { label: 'Distância', attackAttr: 'pre', defenseAttr: 'frc' },
+  magic: { label: 'Energético', attackAttr: 'enr', defenseAttr: 'res' },
+}
 
+export function parseDamageFormula(formula) {
+  const match = String(formula || '').match(/^\s*(\d+)d(4|20)\s*(?:([+-])\s*(\d+))?\s*$/i)
+  if (!match) return null
+  const modifier = match[4] ? Number(match[3] + match[4]) : 0
+  return { count: Math.min(20, Number(match[1])), faces: Number(match[2]), modifier }
+}
+
+export function getWeaponDamage(entity) {
+  const formula = entity?.equipment?.mainHand?.damage || entity?.weaponDamage || ''
+  return parseDamageFormula(formula) ? formula : ''
+}
+
+export function getWeaponModifications(entity) {
+  return entity?.equipment?.mainHand?.modifications || entity?.weaponModifications || []
+}
+
+export function getDefense(entity, attackType = 'melee', extraBonus = 0) {
+  const { defenseAttr } = ATTACK_TYPES[attackType] || ATTACK_TYPES.melee
+  return getAttributeBonus(entity, defenseAttr)
+    + (Number(entity?.defenseBonus) || 0)
+    + (Number(extraBonus) || 0)
+}
+
+export function rollDamage(attacker, attackType, defense, formula = getWeaponDamage(attacker)) {
+  const weapon = parseDamageFormula(formula)
+  const { count, faces, modifier } = weapon || { count: 1, faces: 4, modifier: 0 }
+  const { attackAttr } = ATTACK_TYPES[attackType] || ATTACK_TYPES.melee
+  const attributeBonus = getAttributeBonus(attacker, attackAttr)
+  const ownWeapon = weapon && formula === getWeaponDamage(attacker)
+  const modificationBonus = ownWeapon ? getModificationBonuses(getWeaponModifications(attacker), attackAttr).damage : 0
+  const unarmed = !weapon && attackType === 'melee'
+  const damageBonus = (unarmed ? Math.max(0, Math.floor(attributeBonus / 2)) : attributeBonus) + modificationBonus
+  const damageRoll = rollDice(count, faces).reduce((sum, value) => sum + value, 0) + modifier
   return {
-    attackRoll, defendRoll,
-    attackTotal, defendTotal,
-    hit: attackTotal > defendTotal,
-    negateBonus: defendTotal > attackTotal, // defender negates FRC bonus from damage
+    damageFormula: weapon ? formula.trim() : '1d4',
+    damageRoll,
+    damageBonus,
+    damage: Math.max(0, damageRoll + damageBonus - defense),
   }
 }
 
-/**
- * Resolves a ranged attack (distância)
- * Attacker: 1d20 + PRE vs Defender: 1d20 + DEX
- */
-export function resolveRangedAttack(attackerPRE, defenderDEX) {
+export function resolveAttack({ attacker, defender, attackType = 'melee', damageFormula, defenseBonus = 0 }) {
+  const type = ATTACK_TYPES[attackType] ? attackType : 'melee'
+  const { label, attackAttr, defenseAttr } = ATTACK_TYPES[type]
   const attackRoll = rollDice(1, 20)[0]
-  const defendRoll = rollDice(1, 20)[0]
-  const attackTotal = attackRoll + getBonus(attackerPRE)
-  const defendTotal = defendRoll + getBonus(defenderDEX)
+  const attackBonus = getAttributeBonus(attacker, attackAttr)
+    + getModificationBonuses(getWeaponModifications(attacker), attackAttr).attack
+  const attackTotal = attackRoll + attackBonus
+  const defense = getDefense(defender, type, defenseBonus)
+  const hit = attackRoll !== 1 && (attackRoll === 20 || attackTotal >= defense)
 
   return {
-    attackRoll, defendRoll,
-    attackTotal, defendTotal,
-    hit: attackTotal > defendTotal,
-  }
-}
-
-/**
- * Resolves a magic attack (mágico)
- * Step 1: 1d20 + PRE >= 12 (formation)
- * Step 2: 1d20 + ENR vs 1d20 + RES (hit)
- */
-export function resolveMagicAttack(attackerPRE, attackerENR, defenderRES) {
-  const formationRoll = rollDice(1, 20)[0]
-  const formationTotal = formationRoll + getBonus(attackerPRE)
-  const formed = formationTotal >= 12
-
-  if (!formed) {
-    return { formed: false, formationRoll, formationTotal, hit: false }
-  }
-
-  const attackRoll = rollDice(1, 20)[0]
-  const defendRoll = rollDice(1, 20)[0]
-  const attackTotal = attackRoll + getBonus(attackerENR)
-  const defendTotal = defendRoll + getBonus(defenderRES)
-
-  return {
-    formed: true, formationRoll, formationTotal,
-    attackRoll, defendRoll,
-    attackTotal, defendTotal,
-    hit: attackTotal > defendTotal,
+    attackType: type,
+    typeLabel: label,
+    attackAttr,
+    defenseAttr,
+    attackRoll,
+    attackBonus,
+    attackTotal,
+    defense,
+    hit,
+    ...(hit
+      ? rollDamage(attacker, type, defense, damageFormula || undefined)
+      : { damage: 0 }),
   }
 }
 

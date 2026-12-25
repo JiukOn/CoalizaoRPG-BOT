@@ -1,3 +1,4 @@
+import { getCurrentHp } from '@shared/utils/attributeRules.js'
 import { useEffect, useRef, useState } from 'react'
 import { Glyph } from '@shared/icons/index.jsx'
 import { DockButton, Panel, usePanels } from '@shared/components/Panels.jsx'
@@ -55,7 +56,7 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
       String(e.tableId) === String(defenderId) || String(e.id) === String(defenderId)
     )
     if (!entity || !onUpdateTableEntity) return
-    const currentHp = entity.hp ?? entity.vitMax ?? entity.attributes?.vit ?? entity.vit ?? 0
+    const currentHp = getCurrentHp(entity)
     const newHp = Math.max(0, currentHp - damage)
     onUpdateTableEntity(entity.tableId || entity.id, { hp: newHp })
     addLogEntry(`${getI18nText(entity.name)}: HP ${currentHp} → ${newHp} (−${damage})`)

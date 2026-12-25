@@ -1,6 +1,10 @@
 /* ItemCard.jsx — Item display card with stats, DP bar, modifications */
 import { Swords, Shield, Package } from '@shared/icons/index.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
+import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
+import { getItemGroup } from '@shared/utils/itemTypes.js'
+
+const MODIFICATION_NAMES = new Map(BASE_MODIFICATIONS.map(mod => [mod.id, mod.name]))
 
 const RARITY_COLORS = {
   comum:       'var(--text-muted)',
@@ -22,8 +26,7 @@ export default function ItemCard({ item, onSelect, onContextMenu }) {
   const name = t(item.name)
   const rarity = (typeof item.rarity === 'string' ? item.rarity : t(item.rarity) || 'comum').toLowerCase()
   const rarityColor = RARITY_COLORS[rarity] || 'var(--text-muted)'
-  const type = (typeof item.type === 'string' ? item.type : t(item.type) || t(item.category) || '').toLowerCase()
-  const Icon = TYPE_ICONS[type] || Package
+  const Icon = TYPE_ICONS[getItemGroup(item)] || Package
   const dpPercent = item.dpMax > 0 ? Math.round(((item.dp ?? item.dpMax) / item.dpMax) * 100) : 0
 
   return (
@@ -88,7 +91,7 @@ export default function ItemCard({ item, onSelect, onContextMenu }) {
         <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
           {item.modifications.map((mod, i) => (
             <span key={i} className="badge" style={{ fontSize: '0.82rem', background: 'var(--accent-subtle)', color: 'var(--accent-primary)' }}>
-              {t(mod)}
+              {t(MODIFICATION_NAMES.get(mod) || mod)}
             </span>
           ))}
         </div>
@@ -102,8 +105,8 @@ export default function ItemCard({ item, onSelect, onContextMenu }) {
         return (
           <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
             {entries.map(([attr, val]) => (
-              <span key={attr} className="badge badge-success" style={{ fontSize: '0.82rem' }}>
-                +{val} {attr.toUpperCase()}
+              <span key={attr} className={`badge ${val > 0 ? 'badge-success' : 'badge-danger'}`} style={{ fontSize: '0.82rem' }}>
+                {val > 0 ? `+${val}` : val} {attr.toUpperCase()}
               </span>
             ))}
           </div>

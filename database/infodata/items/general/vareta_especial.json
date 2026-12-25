@@ -2,21 +2,26 @@
   "id": "vareta_especial",
   "name": {
     "pt-br": "Vareta Especial",
-    "en-us": "Vareta Especial"
+    "en-us": "Special Wand"
   },
   "category": "general",
   "type": "Item Mágico",
   "description": {
-    "pt-br": "Um item especial que fornece +1 PRE. Possui a modificação Imbuídor, que possui uma ligação intrínseca com a energia essencial, permitindo-lhe receber e canalizá-la. .",
-    "en-us": ""
+    "pt-br": "Um item especial que fornece +1 PRE. Possui a modificação Imbuídor, que possui uma ligação intrínseca com a energia essencial, permitindo-lhe receber e canalizá-la.",
+    "en-us": "A special item. Grants +1 PRE. Has the Imbued modification: The user can spend 1 temporary ENR per turn to increase attack damage by 1. Applicable to Manipulable Items."
   },
+  "rarity": "comum",
   "stats": {
     "pre": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [
+    "imbued"
+  ],
   "price": 10,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

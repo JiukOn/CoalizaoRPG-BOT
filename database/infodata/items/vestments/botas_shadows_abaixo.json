@@ -2,21 +2,26 @@
   "id": "botas_shadows_abaixo",
   "name": {
     "pt-br": "Botas Sombras Abaixo",
-    "en-us": "Botas Sombras Abaixo"
+    "en-us": "Shadows Below Boots"
   },
   "category": "vestments",
   "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Botas leves e escuras, projetadas para discrição e agilidade. Conferem +2 DEX. Possuem a modificação Camuflado, concedendo +1 no dado em testes de Furtividade. .",
-    "en-us": "Boots light and dark, designed for discretion and agility. Grant +2 DEX. Have a modificação Camuflado, grantsndo +1 no dado em testes de Furtividade. ."
+    "pt-br": "Botas leves e escuras, projetadas para discrição e agilidade. Conferem +2 DEX. Possuem a modificação Camuflado, concedendo +1 no dado em testes de Furtividade.",
+    "en-us": "Light, dark boots designed for discretion and agility. Grants +2 DEX. Has the Camouflaged modification: Grants +1 to Stealth test dice. Ideal for Items seeking discretion and Vestments."
   },
+  "rarity": "comum",
   "stats": {
     "dex": 2
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [
+    "camouflaged"
+  ],
   "price": 15,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 15
+  "isCustom": false
 }

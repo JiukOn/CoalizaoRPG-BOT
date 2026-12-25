@@ -5,7 +5,7 @@ import { generateUUID } from '@shared/utils/uuid.js'
 
 export default function InventoryList({
   items = [],
-  forceAttribute = 10,
+  forceAttribute = 0,
   onEquipItem,
   onUpdateQuantity,
   onRemoveItem,

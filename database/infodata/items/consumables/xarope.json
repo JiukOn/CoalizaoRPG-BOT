@@ -2,19 +2,22 @@
   "id": "xarope",
   "name": {
     "pt-br": "Xarope",
-    "en-us": "Xarope"
+    "en-us": "Syrup"
   },
   "category": "consumables",
   "type": "Consumível",
   "description": {
     "pt-br": "Um xarope que cura gripes se o usuário obtiver sucesso em um teste (1d20 > 10).",
-    "en-us": ""
+    "en-us": "A syrup that cures the flu if the user succeeds on a 1d20 > 10 test."
   },
+  "rarity": "comum",
   "stats": {},
-  "damage": "1d20",
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 1
+  "isCustom": false
 }

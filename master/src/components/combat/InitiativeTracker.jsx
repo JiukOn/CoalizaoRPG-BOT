@@ -3,6 +3,9 @@ import { useState, useEffect, useRef } from 'react'
 import { ChevronRight, RotateCcw, CheckSquare, Square, Dices, Award, Coins, X, Clock } from '@shared/icons/index.jsx'
 import { rollInitiative } from '../../utils/combatUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+import { getFinalAttribute } from '@shared/utils/attributeRules.js'
+import { getNearDeath, passNearDeathTurn } from '@shared/utils/nearDeath.js'
+import NearDeathControls from './NearDeathControls.jsx'
 import { useServer } from '../../context/ServerContext.jsx'
 import { calculateEncounterThreat } from '@shared/utils/encounterUtils.js'
 import LootGeneratorModal from './LootGeneratorModal.jsx'
@@ -14,7 +17,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
   const [actions, setActions] = useState({})
   const [rewardModalOpen, setRewardModalOpen] = useState(false)
   const [lootModalOpen, setLootModalOpen]     = useState(false)
-  const [customXp, setCustomXp] = useState(150)
+  const [customXp, setCustomXp] = useState(10)
   const [rewardReason, setRewardReason] = useState('Vitória em Combate')
   const { serverOnline, broadcast } = useServer()
 
@@ -57,7 +60,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
     const toRoll = entities.map(e => ({
       id: e.tableId || e.id,
       name: e.name,
-      dex: e.attributes?.dex ?? e.dex ?? 0,
+      dex: getFinalAttribute(e, 'dex'),
     }))
     const rolled = rollInitiative(toRoll)
     setOrder(rolled)
@@ -94,6 +97,17 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
     const currentEntity = order[currentIndex]
     if (currentEntity && onUpdateEntity) {
       const fullEntity = entities.find(e => (e.tableId || e.id) === currentEntity.id)
+      const nearDeath = passNearDeathTurn(fullEntity)
+      if (nearDeath) {
+        const { turns, limit, atLimit, resisted } = getNearDeath({ ...fullEntity, nearDeath })
+        onUpdateEntity(currentEntity.id, { nearDeath })
+        onLogEntry?.(`${currentEntity.name}: Quase Morte, turno ${turns} de ${limit}.`)
+        if (atLimit) {
+          onLogEntry?.(resisted
+            ? `${currentEntity.name} chegou ao limite absoluto. Só uma habilidade ou algo assim salva.`
+            : `${currentEntity.name} chegou ao limite e pode morrer. A decisão é do Mestre.`)
+        }
+      }
       if (fullEntity?.effects?.length > 0) {
         const updatedEffects = []
         const expiredNames = []
@@ -309,7 +323,9 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
                 )}
               </div>
 
-              {isActive && (
+              <NearDeathControls entity={fullEntity} onLogEntry={onLogEntry} onUpdateEntity={onUpdateEntity} />
+
+              {isActive && !getNearDeath(fullEntity) && (
                 <div style={{ marginTop: 5, paddingLeft: 28, display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {[
                     { key: 'main', label: 'Ação Principal' },

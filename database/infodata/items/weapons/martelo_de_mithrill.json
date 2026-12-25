@@ -8,16 +8,19 @@
   "type": "Arma",
   "description": {
     "pt-br": "Um martelo forjado em mithril. Concede +2 FRC e +1 RES. Causa 1d4 + 2 de dano.",
-    "en-us": "A mithril-forged hammer. Grants +2 FRC and +1 RES. Deals 1d4 + 2 damage."
+    "en-us": "A hammer forged in mithril. Grants +2 FRC and +1 RES. Deals 1d4 + 2 damage."
   },
+  "rarity": "especial",
   "stats": {
     "frc": 2,
     "res": 1
   },
   "damage": "1d4 + 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 30,
+  "modifications": [],
   "price": 60,
   "weight": 4,
-  "rarity": "especial",
-  "dp": 30,
   "isCustom": false
 }

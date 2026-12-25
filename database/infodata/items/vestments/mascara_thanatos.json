@@ -1,23 +1,26 @@
 {
   "id": "mascara_thanatos",
   "name": {
-    "pt-br": "Mascara Thanatos",
+    "pt-br": "Máscara Thanatos",
     "en-us": "Thanatos Mask"
   },
   "category": "vestments",
   "type": "Vestimenta - Rosto",
   "description": {
-    "pt-br": "Mascara ceremonial da guilda Thanatos. Concede +1 PRE mas -1 CRM.",
-    "en-us": "Mascara ceremonial da guilda Thanatos. Grants +1 PRE mas -1 CRM."
+    "pt-br": "Máscara cerimonial da guilda Thanatos. Concede -1 CRM e +1 PRE.",
+    "en-us": "Ceremonial mask of the Thanatos guild. Grants -1 CRM and +1 PRE."
   },
+  "rarity": "especial",
   "stats": {
     "crm": -1,
     "pre": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [],
   "price": 20,
   "weight": 1,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 4
+  "isCustom": false
 }

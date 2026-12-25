@@ -1,8 +1,13 @@
 /* MerchantModal.jsx — Interactive NPC merchant shop modal for buying and selling equipment */
 import { useState } from 'react'
 import { Store, Coins, ShoppingCart, Tag, X, Plus, Sparkles, Check, ArrowRightLeft, Glyph } from '@shared/icons/index.jsx'
-import { MERCHANT_CATALOGS, buyItemFromMerchant, sellItemToMerchant } from '@shared/utils/merchantShop.js'
+import { BASE_ITEMS } from '@data/items/index.js'
+import { buildMerchantCatalogs, buyItemFromMerchant, sellItemToMerchant } from '@shared/utils/merchantShop.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+
+const getItemGlyph = (item) => (item.type === 'weapon' ? 'corpo' : item.type === 'shield' ? 'ficha' : 'mochila')
+
+const MERCHANT_CATALOGS = buildMerchantCatalogs(BASE_ITEMS)
 
 export default function MerchantModal({
   isOpen,
@@ -133,7 +138,7 @@ export default function MerchantModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Coins size={16} style={{ color: '#dcb765' }} />
             <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#dcb765' }}>
-              Seu Saldo: {currentCredits} Cr$
+              Seu Saldo: {currentCredits} ₾
             </span>
           </div>
 
@@ -185,15 +190,14 @@ export default function MerchantModal({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <Glyph name={item.icon} size={22} />
+                  <Glyph name={getItemGlyph(item)} size={22} />
                   <div>
                     <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                       {item.name}
                     </div>
                     <div style={{ display: 'flex', gap: 8, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                       {item.damage && <span style={{ color: '#e4573d' }}>Dano: {item.damage}</span>}
-                      {item.healHp && <span style={{ color: '#9bbf74' }}>Cura: +{item.healHp} HP</span>}
-                      {item.healEnr && <span style={{ color: '#7cc2ab' }}>Energia: +{item.healEnr}</span>}
+                      {item.defense && <span style={{ color: '#7cc2ab' }}>Defesa: {item.defense}</span>}
                       <span>{item.weight} kg</span>
                     </div>
                   </div>
@@ -205,7 +209,7 @@ export default function MerchantModal({
                   disabled={currentCredits < item.cost}
                   style={{ display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}
                 >
-                  <ShoppingCart size={11} /> {item.cost} Cr$
+                  <ShoppingCart size={11} /> {item.cost} ₾
                 </button>
               </div>
             ))
@@ -231,7 +235,7 @@ export default function MerchantModal({
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <Glyph name={item.icon} size={22} />
+                      <Glyph name={getItemGlyph(item)} size={22} />
                       <div>
                         <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                           {item.name}
@@ -247,7 +251,7 @@ export default function MerchantModal({
                       onClick={() => handleSell(idx)}
                       style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#9bbf74' }}
                     >
-                      <Coins size={11} /> +{sellValue} Cr$
+                      <Coins size={11} /> +{sellValue} ₾
                     </button>
                   </div>
                 )

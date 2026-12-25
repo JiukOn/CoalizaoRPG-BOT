@@ -3,6 +3,7 @@
  * Seção 5.12: Investigação e Furtividade
  * Seção 5.13: Descanso e Recuperação
  */
+import { getCurrentHp, getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState } from 'react'
 import { Search, Eye, Moon, ChevronDown, ChevronRight, Dices } from '@shared/icons/index.jsx'
 
@@ -41,8 +42,8 @@ const DIFFICULTIES = [
 
 // ── Rest results (5.13) ───────────────────────────────────────────────────────
 function getRestResult(roll, entity) {
-  const maxHp = entity?.maxHp ?? entity?.vitMax ?? entity?.attributes?.vit ?? 10
-  const curHp = entity?.hp ?? maxHp
+  const maxHp = getMaxHp(entity)
+  const curHp = getCurrentHp(entity)
 
   if (roll === 1) {
     return {
@@ -303,8 +304,8 @@ function RestPanel({ tableEntities = [], onUpdateTableEntity }) {
 
     // Apply HP delta
     if (res.hpDelta !== 0 && onUpdateTableEntity) {
-      const curHp  = entity.hp ?? entity.vitMax ?? 0
-      const maxHp  = entity.maxHp ?? entity.vitMax ?? curHp
+      const curHp  = getCurrentHp(entity)
+      const maxHp  = getMaxHp(entity)
       const newHp  = Math.min(maxHp, Math.max(0, curHp + res.hpDelta))
       const updates = { hp: newHp }
 
@@ -354,7 +355,7 @@ function RestPanel({ tableEntities = [], onUpdateTableEntity }) {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: '0.85rem' }} className="line-clamp-1">{entity.name}</div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                  HP: {entity.hp ?? '?'} / {entity.maxHp ?? entity.vitMax ?? '?'}
+                  HP: {getCurrentHp(entity)} / {getMaxHp(entity)}
                 </div>
               </div>
               <button

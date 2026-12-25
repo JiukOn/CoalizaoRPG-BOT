@@ -1,23 +1,24 @@
 /* LootGeneratorModal.jsx — Master modal to generate and distribute post-combat loot */
 import { useState } from 'react'
 import { Coins, Sparkles, X, RefreshCw, Send, Package } from '@shared/icons/index.jsx'
+import { BASE_ITEMS } from '@data/items/index.js'
 import { generateLoot } from '@shared/utils/encounterUtils.js'
 
 export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMessage }) {
   const [enemyCount, setEnemyCount] = useState(3)
   const [threatTier, setThreatTier] = useState('moderate')
-  const [currentLoot, setCurrentLoot] = useState(() => generateLoot(3, 'moderate'))
+  const [currentLoot, setCurrentLoot] = useState(() => generateLoot(3, 'moderate', BASE_ITEMS))
 
   if (!isOpen) return null
 
   const handleReroll = () => {
-    setCurrentLoot(generateLoot(enemyCount, threatTier))
+    setCurrentLoot(generateLoot(enemyCount, threatTier, BASE_ITEMS))
   }
 
   const handleDistribute = () => {
     if (!currentLoot) return
     const itemsText = currentLoot.items.map(it => `• ${it.name} (${it.rarity})`).join('\n')
-    const chatMsg = `**Pilhagem de Batalha Conquistada!**\n**${currentLoot.gold} $** (Moedas)\n**+${currentLoot.enrCells} Células de Energia**\n**Itens Coletados:**\n${itemsText}`
+    const chatMsg = `**Pilhagem de Batalha Conquistada!**\n**${currentLoot.gold} ₾** (Ouris)\n**+${currentLoot.enrCells} Células de Energia**\n**Itens Coletados:**\n${itemsText}`
 
     onBroadcastChatMessage?.(chatMsg)
     onClose()
@@ -98,9 +99,9 @@ export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMes
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--bg-primary)', padding: 14, borderRadius: 2, border: '1px solid var(--border-subtle)' }}>
             <div style={{ display: 'flex', gap: 12 }}>
               <div style={{ flex: 1, background: '#dcb76515', border: '1px solid #dcb76544', borderRadius: 2, padding: '8px 10px', textAlign: 'center' }}>
-                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'block' }}>Moedas ($)</span>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'block' }}>Ouris (₾)</span>
                 <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#dcb765', fontFamily: 'var(--font-mono)' }}>
-                  +{currentLoot.gold} $
+                  +{currentLoot.gold} ₾
                 </span>
               </div>
 

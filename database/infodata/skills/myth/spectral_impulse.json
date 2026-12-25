@@ -7,7 +7,7 @@
   },
   "category": "active",
   "legacy": { "islegacy": false, "class_id": "" },
-  "myth": { "ismyth": true, "item_id": "scarab" },
+  "myth": { "ismyth": true, "item_id": "escairavelho" },
   "succession": { "issuccession": false, "npc_id": "" },
   "evolved": { "isevolved": false, "skill_id": "" },
   "single_use": false,

@@ -2,19 +2,24 @@
   "id": "botas_rimu",
   "name": {
     "pt-br": "Botas Rimu",
-    "en-us": "Botas Rimu"
+    "en-us": "Rimu Boots"
   },
   "category": "vestments",
   "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Botas resistentes e pesadas que completam o conjunto Rimu. Possuem a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa. .",
-    "en-us": "Boots resistant and heavy completing the Rimu set. Have a modificação Fortificado, reforçando sua estrutura e grantsndo +1 no dado em testes de Defesa. ."
+    "pt-br": "Botas resistentes e pesadas que completam o conjunto Rimu. Possuem a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "en-us": "Tough, heavy boots that complete the Rimu set. Has the Fortified modification: Grants +1 to Defense test dice. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [
+    "fortified"
+  ],
   "price": 5,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

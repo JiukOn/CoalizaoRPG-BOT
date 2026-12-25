@@ -1,20 +1,25 @@
 {
   "id": "crocohog_shoes",
   "name": {
-    "pt-br": "Sapatos Crocohog",
+    "pt-br": "Sapatos de Crocohog",
     "en-us": "Crocohog Shoes"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pe",
+  "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Sapatos robustos feitos do couro do Crocohog.",
-    "en-us": "Sapatos robustos feitos do couro do Crocohog."
+    "pt-br": "Sapatos robustos feitos do couro do Crocohog. Concede +1 FRC.",
+    "en-us": "Sturdy shoes made of Crocohog leather. Grants +1 FRC."
   },
-  "stats": {},
+  "rarity": "especial",
+  "stats": {
+    "frc": 1
+  },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 6,
+  "modifications": [],
   "price": 15,
   "weight": 1,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 6
+  "isCustom": false
 }

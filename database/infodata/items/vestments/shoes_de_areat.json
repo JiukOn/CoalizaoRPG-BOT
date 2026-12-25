@@ -5,18 +5,21 @@
     "en-us": "Areat Shoes"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pe",
+  "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Sapatos de artesanato Areat. Concedem +1 DEX.",
-    "en-us": "Sapatos de artesanato Areat. Grant +1 DEX."
+    "pt-br": "Sapatos de artesanato Areat. Concede +1 DEX.",
+    "en-us": "Shoes of Areat craftsmanship. Grants +1 DEX."
   },
+  "rarity": "especial",
   "stats": {
     "dex": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 20,
   "weight": 1,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

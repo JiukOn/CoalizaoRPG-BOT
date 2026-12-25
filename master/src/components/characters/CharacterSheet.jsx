@@ -9,14 +9,17 @@ import { BASE_AURAS, AURA_RULES } from '@data/auras/index'
 import { ABILITY_GROUPS, listAbilities } from '@shared/utils/abilityCatalog.js'
 import { getClassName, getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { getFinalAttribute } from '@shared/utils/attributeRules.js'
+import { calculateLevelProgress } from '@shared/utils/levelProgression.js'
 
 const EQUIP_SLOTS = [
   { key: 'cabeca',      label: 'Cabeça',   icon: Crown },
+  { key: 'rosto',       label: 'Rosto',    icon: Eye },
   { key: 'pescoco',     label: 'Pescoço',  icon: CircleDot },
   { key: 'corpo',       label: 'Corpo',    icon: Shirt },
   { key: 'maoDireita',  label: 'Mão Dta',  icon: Swords },
   { key: 'maoEsquerda', label: 'Mão Esq',  icon: Shield },
-  { key: 'cintura',     label: 'Cintura',  icon: Hand },
+  { key: 'acessoriosMaos', label: 'Acess. Mãos', icon: Hand },
   { key: 'pernas',      label: 'Pernas',   icon: Footprints },
   { key: 'pes',         label: 'Pés',      icon: Footprints },
 ]
@@ -24,9 +27,7 @@ const EQUIP_SLOTS = [
 export default function CharacterSheet({ character, onUpdate }) {
   if (!character) return null
 
-  const xpPercent = character.xpMax > 0
-    ? Math.min((character.xp / character.xpMax) * 100, 100)
-    : 0
+  const progress = calculateLevelProgress(character.xp, character.level)
 
   const auraData = BASE_AURAS.find(a => a.id === character.aura || a.name === character.aura)
 
@@ -54,8 +55,8 @@ export default function CharacterSheet({ character, onUpdate }) {
             <span className="badge badge-warning">Nível {character.level}</span>
           </div>
           <div className="cs-xp-bar">
-            <div className="cs-xp-fill" style={{ width: `${xpPercent}%` }} />
-            <span className="cs-xp-text">{character.xp}/{character.xpMax} XP</span>
+            <div className="cs-xp-fill" style={{ width: `${progress.progressPercent}%` }} />
+            <span className="cs-xp-text">{progress.xp}{progress.nextLevelXp ? `/${progress.nextLevelXp}` : ''} XP</span>
           </div>
         </div>
       </div>
@@ -107,7 +108,7 @@ export default function CharacterSheet({ character, onUpdate }) {
             const base = character.attributes?.[attr.key] || 0
             const mult = character.multipliers?.[attr.key] ?? 1
             const temp = character.tempModifiers?.[attr.key] || 0
-            const final_ = Math.floor(base * mult) + temp
+            const final_ = getFinalAttribute(character, attr.key)
             const bonus = getBonus(final_)
             return (
               <div key={attr.key} className="cs-attr-card">

@@ -2,19 +2,24 @@
   "id": "luvas_avancadas",
   "name": {
     "pt-br": "Luvas Avançadas",
-    "en-us": "Luvas Avancadas"
+    "en-us": "Advanced Gloves"
   },
   "category": "vestments",
   "type": "Vestimenta - Mãos / Acessório das Mãos",
   "description": {
-    "pt-br": "Luvas resistentes para a armadura avançada. Possui a modificação Blindado, diminuindo em 1 o dano recebido. .",
-    "en-us": "Gloves resistentes for the advanced armor. Has the modification Armored, reducing received damage by 1. ."
+    "pt-br": "Luvas resistentes para a armadura avançada. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "Tough gloves for the advanced armor. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "armored"
+  ],
   "price": 3,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

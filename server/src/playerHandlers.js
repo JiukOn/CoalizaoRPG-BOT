@@ -201,7 +201,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         ws.send(JSON.stringify({ type: 'error', code: 'not_owner', message: 'Você só pode alterar o seu personagem.' }))
         return true
       }
-      const changes = filterPlayerChanges(msg.data.changes ?? { mapX: msg.data.x, mapY: msg.data.y })
+      const changes = filterPlayerChanges(msg.data.changes ?? { mapX: msg.data.x, mapY: msg.data.y }, entity)
       if (Object.keys(changes).length === 0) return true
 
       const updated = applyEntityChanges(ctx.cachedGameState, key, changes)
@@ -225,7 +225,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         ...msg.data,
       })
       if (!result) {
-        ws.send(JSON.stringify({ type: 'error', code: 'invalid_attack', message: 'Ataque inválido: confira seu personagem e o alvo.' }))
+        ws.send(JSON.stringify({ type: 'error', code: 'invalid_attack', message: 'Ataque inválido: confira o alvo e se o seu personagem está consciente.' }))
         return true
       }
       const event = { type: 'combat_event', data: result, from: client.playerName, playerId: client.playerId }
@@ -238,6 +238,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
       if (client.role !== 'player') return true
       const result = applyPlayerDamage({
         gameState: ctx.cachedGameState,
+        characterId: client.characterId,
         playerName: client.playerName,
         ...msg.data,
       })

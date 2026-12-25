@@ -2,19 +2,22 @@
   "id": "camera_fotografica_energetica",
   "name": {
     "pt-br": "Câmera Fotográfica Energética",
-    "en-us": "Camera Fotografica Energetica"
+    "en-us": "Energy Camera"
   },
   "category": "general",
   "type": "Item Diverso",
   "description": {
     "pt-br": "Uma câmera que necessita de papel e 1 de energia para funcionar.",
-    "en-us": ""
+    "en-us": "A camera that needs paper and 1 energy to work."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

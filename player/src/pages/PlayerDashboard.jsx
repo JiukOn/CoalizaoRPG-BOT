@@ -2,6 +2,7 @@
    Tabs: Dados | Iniciativa | Ficha | Combate | Mapa | Notas | Log
    Receives game state via WebSocket; sends dice rolls, token moves, notes.
 */
+import { getFinalAttributes } from '@shared/utils/attributeRules.js'
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import {
   User, ChevronRight, Target, Scroll, CheckCircle2, Circle, Award, Coins, Moon, Sparkles, Settings, Glyph
@@ -33,9 +34,8 @@ import RestModal from '../components/character/RestModal.jsx'
 import MerchantModal from '../components/character/MerchantModal.jsx'
 import CraftingModal from '../components/character/CraftingModal.jsx'
 import SkillCastModal from '../components/character/SkillCastModal.jsx'
-import { calculateEquippedBonuses } from '@shared/utils/inventoryUtils.js'
 import { resolveOpposedCheck } from '@shared/utils/opposedRolls.js'
-import { calculateLevelFromXp } from '@shared/utils/levelProgression.js'
+import { calculateLevelProgress } from '@shared/utils/levelProgression.js'
 import { calculateCover } from '@shared/utils/coverUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
@@ -581,11 +581,12 @@ function PlayerTable({ session, onDisconnect }) {
                   id: myEntity.tableId || myEntity.id,
                   changes: {
                     level: updated.level,
+                    xp: updated.xp,
                     attributes: updated.attributes,
                     maxHp: updated.maxHp,
-                    hp: updated.maxHp,
+                    hp: updated.hp,
                     maxEnr: updated.maxEnr,
-                    enr: updated.maxEnr,
+                    enr: updated.enr,
                   },
                 },
               })
@@ -662,8 +663,6 @@ function PlayerTable({ session, onDisconnect }) {
                 data: {
                   id: myEntity.tableId || myEntity.id,
                   changes: {
-                    credits: updated.credits,
-                    money: updated.money,
                     equipment: updated.equipment,
                   },
                 },
@@ -752,7 +751,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
     )
   }
 
-  const attrs = entity.attributes || {}
+  const attrs = getFinalAttributes(entity)
   const effects = entity.effects || []
 
   return (
@@ -794,7 +793,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
 
       {/* Level & XP Progression Bar */}
       {(() => {
-        const lvlInfo = calculateLevelFromXp(entity.xp || 0, entity.level || 1)
+        const lvlInfo = calculateLevelProgress(entity.xp, entity.level || 1)
         return (
           <div style={{
             background: 'var(--bg-secondary)',
@@ -859,7 +858,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
         </h4>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
           {Object.entries(ATTR_LABELS).map(([key, label]) => {
-            const val = attrs[key] ?? entity[key] ?? 0
+            const val = attrs[key]
             const bonus = getBonus(val)
             return (
               <button key={key} onClick={() => handleRoll(key, label, val)} style={{
@@ -933,13 +932,11 @@ function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
           const updatedEquip = { ...(entity.equipment || {}) }
           const unequippedItem = updatedEquip[slotKey]
           delete updatedEquip[slotKey]
-          const dexBonus = getBonus(attrs.dex ?? 0)
-          const bonuses = calculateEquippedBonuses(updatedEquip, dexBonus)
           if (wsSend) {
             wsSend('token_move', {
               data: {
                 id: entity.tableId || entity.id,
-                changes: { equipment: updatedEquip, ac: bonuses.totalAc },
+                changes: { equipment: updatedEquip },
               },
             })
           }
@@ -952,7 +949,7 @@ function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
       {/* Backpack & Inventory */}
       <InventoryList
         items={entity.inventory || []}
-        forceAttribute={attrs.frc ?? 10}
+        forceAttribute={attrs.frc}
         onEquipItem={(item) => {
           const slotMap = {
             weapon: 'mainHand',
@@ -962,13 +959,11 @@ function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
           }
           const targetSlot = slotMap[item.type] || 'mainHand'
           const updatedEquip = { ...(entity.equipment || {}), [targetSlot]: item }
-          const dexBonus = getBonus(attrs.dex ?? 0)
-          const bonuses = calculateEquippedBonuses(updatedEquip, dexBonus)
           if (wsSend) {
             wsSend('token_move', {
               data: {
                 id: entity.tableId || entity.id,
-                changes: { equipment: updatedEquip, ac: bonuses.totalAc },
+                changes: { equipment: updatedEquip },
               },
             })
           }
@@ -1040,7 +1035,7 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
       </div>
 
       <div style={{ display: 'flex', gap: 6 }}>
-        {[{ id: 'melee', label: 'Corpo a corpo' }, { id: 'ranged', label: 'À distância' }, { id: 'magic', label: 'Magia' }].map(t => (
+        {[{ id: 'melee', label: 'Corpo a corpo' }, { id: 'ranged', label: 'À distância' }, { id: 'magic', label: 'Energia' }].map(t => (
           <button
             key={t.id}
             className={`btn btn-sm ${attackType === t.id ? 'btn-primary' : 'btn-ghost'}`}
@@ -1079,10 +1074,10 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
           display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.82rem',
         }}>
           <div style={{ fontWeight: 700, color: result.hit ? 'var(--color-success)' : 'var(--color-danger)' }}>
-            {result.hit ? `ACERTO! Dano: ${result.damage} (1d4)` : 'ERROU!'}
+            {result.hit ? `Acertou! Dano: ${result.damage} (${result.damageFormula} + ${result.damageBonus} - Defesa ${result.defense})` : 'Errou!'}
           </div>
           <div style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>
-            {result.formed === false ? `Formação ${result.formationTotal} < 12` : `${result.attackTotal} vs ${result.defendTotal}`} [{result.typeLabel}]
+            {result.attackTotal} vs Defesa {result.defense} [{result.typeLabel}]
           </div>
         </div>
       )}

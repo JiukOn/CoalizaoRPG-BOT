@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Um osso denso e resistente de um Rei Undino. Material precioso para armas e armaduras de alto nivel.",
+    "pt-br": "Um osso denso e resistente de um Rei Undino. Material precioso para armas e armaduras de alto nível.",
     "en-us": "A dense, tough bone from an Undino King. Precious material for high-level weapons and armor."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

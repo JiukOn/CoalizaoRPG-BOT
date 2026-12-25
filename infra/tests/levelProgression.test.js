@@ -1,52 +1,27 @@
 import { describe, it, expect } from 'vitest'
-import {
-  calculateLevelFromXp,
-  calculateMaxHpOnLevelUp,
-  calculateMaxEnrOnLevelUp,
-  applyLevelUp,
-} from '../../shared/utils/levelProgression.js'
+import { applyLevelUp, calculateLevelProgress, getLevelPoints } from '../../shared/utils/levelProgression.js'
 
 describe('Level Progression System', () => {
-  it('calculates level from XP thresholds', () => {
-    expect(calculateLevelFromXp(0).level).toBe(1)
-    expect(calculateLevelFromXp(299).level).toBe(1)
-    expect(calculateLevelFromXp(300).level).toBe(2)
-    expect(calculateLevelFromXp(950).level).toBe(3)
+  it('needs 20 XP per current level', () => {
+    expect(calculateLevelProgress(19, 1).canLevelUp).toBe(false)
+    expect(calculateLevelProgress(20, 1).canLevelUp).toBe(true)
+    expect(calculateLevelProgress(59, 7).nextLevelXp).toBe(140)
   })
 
-  it('detects when entity is eligible to level up', () => {
-    const status = calculateLevelFromXp(400, 1)
-    expect(status.canLevelUp).toBe(true)
-    expect(status.level).toBe(2)
+  it('stops at level 10', () => {
+    expect(calculateLevelProgress(999, 10)).toMatchObject({ canLevelUp: false, nextLevelXp: null })
   })
 
-  it('calculates HP and ENR increase on level up', () => {
-    const nextHp = calculateMaxHpOnLevelUp(20, 4)
-    expect(nextHp).toBe(26) // 20 + (floor(4/2) + 4) = 26
-
-    const nextEnr = calculateMaxEnrOnLevelUp(15, 3)
-    expect(nextEnr).toBe(19) // 15 + (floor(3/2) + 3) = 19
+  it('gives the points of the Ficha table', () => {
+    expect([2, 3, 4, 5].map(getLevelPoints)).toEqual([3, 2, 3, 2])
   })
 
-  it('applies level up updates to character entity', () => {
+  it('raises life by the final VIT and keeps the damage taken', () => {
     const hero = {
-      name: 'Aurelio',
-      level: 1,
-      maxHp: 22,
-      hp: 15,
-      maxEnr: 18,
-      enr: 10,
-      attributes: { frc: 3, vit: 3, enr: 2 },
+      entityType: 'hero', level: 1, xp: 25, hp: 9,
+      attributes: { vit: 8, enr: 4 }, multipliers: { vit: 1.5 },
     }
-
-    const updated = applyLevelUp(hero, {
-      attributeIncreases: { frc: 1, vit: 1 },
-    })
-
-    expect(updated.level).toBe(2)
-    expect(updated.attributes.frc).toBe(4)
-    expect(updated.attributes.vit).toBe(4)
-    expect(updated.maxHp).toBeGreaterThan(hero.maxHp)
-    expect(updated.hp).toBe(updated.maxHp) // restores full HP
+    const updated = applyLevelUp(hero, { attributeIncreases: { vit: 2 } })
+    expect(updated).toMatchObject({ level: 2, xp: 5, maxHp: 15, hp: 12, maxEnr: 4 })
   })
 })

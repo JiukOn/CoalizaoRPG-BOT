@@ -1,20 +1,23 @@
 {
   "id": "fiber_sandal",
   "name": {
-    "pt-br": "Sandalia de Fibra",
+    "pt-br": "Sandália de Fibra",
     "en-us": "Fiber Sandal"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pe",
+  "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Sandalias simples de fibra.",
-    "en-us": "Sandalias simples de fibra."
+    "pt-br": "Sandálias simples de fibra.",
+    "en-us": "Simple fiber sandals."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 4,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

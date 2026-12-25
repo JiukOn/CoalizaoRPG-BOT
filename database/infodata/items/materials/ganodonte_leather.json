@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
     "pt-br": "Couro espesso e resistente obtido do Ganodonte. Material valioso para armaduras pesadas.",
     "en-us": "Thick, resistant leather from the Ganodonte. Valuable for heavy armor crafting."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

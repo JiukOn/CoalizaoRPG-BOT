@@ -10,11 +10,14 @@
     "pt-br": "Dentes afiados de um Panguar. Usados em artesanato e como amuletos.",
     "en-us": "Sharp teeth from a Panguar. Used in crafting and as amulets."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 10,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

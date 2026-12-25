@@ -2,19 +2,24 @@
   "id": "botas_de_treino",
   "name": {
     "pt-br": "Botas de Treino",
-    "en-us": "Botas De Treino"
+    "en-us": "Training Boots"
   },
   "category": "vestments",
   "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Botas leves e flexíveis para mobilidade em treino. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso. .",
-    "en-us": "Boots light and flexible para mobilidade em treino. Has the modification Conforto, grantsndo 1 dado de vantagem em testes de descanso. ."
+    "pt-br": "Botas leves e flexíveis para mobilidade em treino. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "en-us": "Light, flexible boots for mobility in training. Has the Comfort modification: Exceptional comfort that contributes to the user's well-being and recovery. Grants 1 advantage die in rest tests."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [
+    "comfort"
+  ],
   "price": 2,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 2
+  "isCustom": false
 }

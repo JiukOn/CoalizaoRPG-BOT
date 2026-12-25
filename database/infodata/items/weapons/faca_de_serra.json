@@ -2,19 +2,24 @@
   "id": "faca_de_serra",
   "name": {
     "pt-br": "Faca de Serra",
-    "en-us": "Faca De Serra"
+    "en-us": "Saw Knife"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Uma faca pequena e pouco cortante, com baixa resistência. Causa 1d4 - 2 de dano. Possui a modificação Afiado, aumentando sua capacidade de corte em +1 de dano. .",
-    "en-us": ""
+    "pt-br": "Uma faca pequena e pouco cortante, com baixa resistência. Causa 1d4 - 2 de dano. Possui a modificação Afiado, aumentando sua capacidade de corte em +1 de dano.",
+    "en-us": "A small knife with a poor edge and low resistance. Deals 1d4 - 2 damage. Has the Sharpened modification: Increases the item's cutting capacity. Raises slashing attack damage by +1. Exclusive to Slashing Weapons."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4 - 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [
+    "sharpened"
+  ],
   "price": 8,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 8,
   "isCustom": false
 }

@@ -1,7 +1,6 @@
 /* restUtils.js — Short and Long rest recovery formulas for Coalizão RPG */
 
-const getBonus = (val) => Math.floor((val || 0) / 5)
-
+import { getMaxEnr, getMaxHp, getAttributeBonus } from './attributeRules.js'
 /**
  * Calculates resource recovery and condition cleansing for a Short Rest (1 hour)
  * @param {object} entity
@@ -12,7 +11,7 @@ export function calculateShortRest(entity, diceRolls = null) {
   if (!entity) return { updatedEntity: entity, hpGained: 0, enrGained: 0, cleansedConditions: [] }
 
   const level = entity.level || 1
-  const vitBonus = getBonus(entity.attributes?.vit ?? 2)
+  const vitBonus = getAttributeBonus(entity, 'vit')
 
   // Roll 1d4 per level if not provided
   let hpRollTotal = 0
@@ -25,11 +24,11 @@ export function calculateShortRest(entity, diceRolls = null) {
   }
 
   const hpGained = Math.max(1, hpRollTotal + vitBonus)
-  const maxHp = entity.maxHp ?? entity.vitMax ?? 20
+  const maxHp = getMaxHp(entity)
   const curHp = entity.hp ?? 0
   const nextHp = Math.min(maxHp, curHp + hpGained)
 
-  const maxEnr = entity.maxEnr ?? 20
+  const maxEnr = getMaxEnr(entity)
   const curEnr = entity.enr ?? 0
   const enrGained = Math.floor(maxEnr / 2)
   const nextEnr = Math.min(maxEnr, curEnr + enrGained)
@@ -68,10 +67,10 @@ export function calculateShortRest(entity, diceRolls = null) {
 export function calculateLongRest(entity) {
   if (!entity) return { updatedEntity: entity, hpGained: 0, enrGained: 0, heroicPointsGained: 0 }
 
-  const maxHp = entity.maxHp ?? entity.vitMax ?? 20
+  const maxHp = getMaxHp(entity)
   const curHp = entity.hp ?? 0
 
-  const maxEnr = entity.maxEnr ?? 20
+  const maxEnr = getMaxEnr(entity)
   const curEnr = entity.enr ?? 0
 
   const curHeroic = entity.heroicPoints || 0

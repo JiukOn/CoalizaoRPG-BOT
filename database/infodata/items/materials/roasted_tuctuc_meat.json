@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Carne de Tuctuc bem temperada e assada. Fornece alimento e pequena recuperacao de VIT quando consumida.",
+    "pt-br": "Carne de Tuctuc bem temperada e assada. Fornece alimento e pequena recuperação de VIT quando consumida.",
     "en-us": "Well-seasoned roasted Tuctuc meat. Provides food and minor VIT recovery when consumed."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

@@ -7,16 +7,17 @@
   "category": "general",
   "type": "Arma",
   "description": {
-    "pt-br": "Uma flauta de madeira com som adocicado. Pode ser usada como arma e concede +1 CRM.",
-    "en-us": "A wooden flute with a sweet sound. Can be used as a weapon and grants +1 CRM."
+    "pt-br": "Uma flauta de madeira com som adocicado. Pode ser usada como arma.",
+    "en-us": "A wooden flute with a sweet sound. Can be used as a weapon."
   },
-  "stats": {
-    "crm": 1
-  },
+  "rarity": "especial",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 14,
+  "modifications": [],
   "price": 15,
   "weight": 0,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

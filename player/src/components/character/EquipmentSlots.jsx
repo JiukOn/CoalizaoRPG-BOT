@@ -3,8 +3,8 @@ import { Swords, Shield, Shirt, Sparkles, X } from '@shared/icons/index.jsx'
 
 const SLOTS = [
   { key: 'mainHand',  label: 'Mão Principal (Arma)', icon: Swords, color: '#7cc2ab', defaultDesc: 'Mãos Livres / Desarmado' },
-  { key: 'offHand',   label: 'Mão Secundária (Escudo/Foco)', icon: Shield, color: '#818CF8', defaultDesc: 'Vazio' },
-  { key: 'armor',     label: 'Traje / Armadura', icon: Shirt, color: '#9bbf74', defaultDesc: 'Roupas Comuns (CA 10)' },
+  { key: 'offHand',   label: 'Mão Secundária (Escudo/Foco)', icon: Shield, color: '#b98ba6', defaultDesc: 'Vazio' },
+  { key: 'armor',     label: 'Traje / Armadura', icon: Shirt, color: '#9bbf74', defaultDesc: 'Roupas Comuns' },
   { key: 'accessory', label: 'Acessório / Relíquia', icon: Sparkles, color: '#dcb765', defaultDesc: 'Nenhum' },
 ]
 

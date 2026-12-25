@@ -5,18 +5,21 @@
     "en-us": "Leather Helmet"
   },
   "category": "vestments",
-  "type": "Vestimenta - Cabeca",
+  "type": "Vestimenta - Cabeça",
   "description": {
-    "pt-br": "Um capacete de couro moldado. Concede +1 RES.",
-    "en-us": "A helmet of leather moldado. Grants +1 RES."
+    "pt-br": "Capacete de couro simples, leve e flexível. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "A simple leather helmet, light and flexible. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
   },
-  "stats": {
-    "res": 1
-  },
+  "rarity": "comum",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "armored"
+  ],
   "price": 14,
   "weight": 2,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

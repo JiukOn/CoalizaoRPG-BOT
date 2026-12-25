@@ -1,20 +1,23 @@
 {
   "id": "cloth_pants",
   "name": {
-    "pt-br": "Calca de Pano",
+    "pt-br": "Calça de Pano",
     "en-us": "Cloth Pants"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pernas",
+  "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Calcas simples de pano.",
-    "en-us": "Calcas simples de pano."
+    "pt-br": "Calças simples de pano.",
+    "en-us": "Simple cloth pants."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 8,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

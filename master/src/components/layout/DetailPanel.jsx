@@ -1,4 +1,5 @@
 /* DetailPanel.jsx — Right panel showing selected entity details */
+import { getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState, useEffect } from 'react'
 import { X, Heart, Shield, Zap, Swords, User, Eye, Activity, ScrollText } from '@shared/icons/index.jsx'
 import { Panel } from '@shared/components/Panels.jsx'
@@ -164,7 +165,7 @@ export default function DetailPanel({ floating = false, onClose, entity, onAddTo
                         <div className="detail-info-row">
                           <span className="stat-label">HP</span>
                           <span style={{ fontSize: '0.85rem', color: 'var(--color-success)' }}>
-                            {entity.hp ?? '?'} / {entity.maxHp ?? entity.vitMax ?? '?'}
+                            {entity.hp ?? '?'} / {getMaxHp(entity)}
                           </span>
                         </div>
                       )}

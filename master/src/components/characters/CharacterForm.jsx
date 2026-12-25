@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, Save, User, Sliders, CheckCircle, Plus, X, Shield, Crown, Swords } from '@shared/icons/index.jsx'
 import AttributeDistributor from './AttributeDistributor'
 import { createBlankCharacter, ATTRIBUTES, getBonus, getTotalPointsForLevel } from '../../utils/characterUtils'
+import { calculateFinalValue } from '@shared/utils/attributeRules.js'
 import { BASE_PERSONALITIES } from '@data/personalities/index'
 import { BASE_AURAS } from '@data/auras/index'
 import { getAbilityName } from '@shared/utils/abilityCatalog.js'
@@ -37,11 +38,12 @@ const STEP_LABELS = ['Identidade', 'Classe & Atributos', 'Equipamento', 'Revisã
 
 const EQUIP_SLOTS_DEF = [
   { key: 'cabeca',      label: 'Cabeça',  hint: 'Capacetes, chapéus, elmos' },
+  { key: 'rosto',       label: 'Rosto',   hint: 'Óculos, brincos, máscaras' },
   { key: 'pescoco',     label: 'Pescoço', hint: 'Colares, amuletos' },
   { key: 'corpo',       label: 'Corpo',   hint: 'Armaduras, vestimentas' },
   { key: 'maoDireita',  label: 'Mão Dta', hint: 'Arma principal, escudo' },
   { key: 'maoEsquerda', label: 'Mão Esq', hint: 'Arma secundária, tocha' },
-  { key: 'cintura',     label: 'Cintura', hint: 'Cintos, bolsas' },
+  { key: 'acessoriosMaos', label: 'Acess. Mãos', hint: 'Anéis, luvas, pulseiras' },
   { key: 'pernas',      label: 'Pernas',  hint: 'Calças, grevas' },
   { key: 'pes',         label: 'Pés',     hint: 'Botas, sandálias' },
 ]
@@ -566,7 +568,7 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
             {ATTRIBUTES.map(attr => {
               const mult = classData.multipliers[attr.key] ?? 1
               const baseVal = character.attributes[attr.key] || 0
-              const finalVal = Math.floor(baseVal * mult)
+              const finalVal = calculateFinalValue(baseVal, mult)
               const bonus = getBonus(finalVal)
               const hasBoost = mult > 1
               return (
@@ -731,7 +733,7 @@ function StepReview({ character, classData, totalPoints }) {
           {ATTRIBUTES.map(attr => {
             const base = character.attributes[attr.key] || 0
             const mult = character.multipliers[attr.key] ?? 1
-            const final_ = Math.floor(base * mult)
+            const final_ = calculateFinalValue(base, mult)
             const bonus = getBonus(final_)
             const isLocked = classData?.lockEnr && attr.key === 'enr'
             return (

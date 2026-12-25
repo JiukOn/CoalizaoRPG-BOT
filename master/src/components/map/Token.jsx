@@ -33,6 +33,7 @@ const SIZE_MULTIPLIERS = {
 }
 
 import { Glyph } from '@shared/icons/index.jsx'
+import { getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState, useEffect, useRef } from 'react'
 import { CONDITIONS, CONDITION_ICONS } from '../../utils/conditionUtils.js'
 import Portrait from '@shared/components/Portrait.jsx'
@@ -59,7 +60,7 @@ export default function Token({
   const tokenSize = Math.round(gridSize * mult)
 
   const hp = entity.hp ?? null
-  const maxHp = entity.maxHp ?? entity.vitMax ?? hp
+  const maxHp = getMaxHp(entity) || hp
   const hpPercent = (hp != null && maxHp != null && maxHp > 0) ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : null
   const hpColor = hpPercent === null ? null
     : hpPercent > 60 ? '#9bbf74'

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as diceRoller from '../../shared/utils/diceRoller.js';
-import { rollInitiative, resolveMeleeAttack, resolveRangedAttack, resolveMagicAttack, resolveDodge } from '../../shared/utils/combatUtils.js';
+import { rollInitiative, resolveAttack, resolveDodge, getDefense, parseDamageFormula } from '../../shared/utils/combatUtils.js';
 
 describe('combatUtils', () => {
   let rollDiceSpy;
@@ -38,64 +38,61 @@ describe('combatUtils', () => {
     });
   });
 
-  describe('resolveMeleeAttack', () => {
-    it('hit when attackTotal > defendTotal', () => {
-      rollDiceSpy.mockReturnValueOnce([15]).mockReturnValueOnce([10]);
-      const result = resolveMeleeAttack(10, 10); // attackerFRC: 10, defenderFRC: 10
-      expect(result.hit).toBe(true);
+  describe('getDefense', () => {
+    it('is the FRC bonus plus any other bonus', () => {
+      const defender = { attributes: { frc: 10, res: 20 }, defenseBonus: 1 };
+      expect(getDefense(defender, 'melee')).toBe(3);
+      expect(getDefense(defender, 'ranged', 2)).toBe(5);
     });
-    it('miss when attackTotal <= defendTotal', () => {
-      rollDiceSpy.mockReturnValueOnce([10]).mockReturnValueOnce([15]);
-      const result = resolveMeleeAttack(10, 10);
-      expect(result.hit).toBe(false);
+    it('uses RES against energy attacks', () => {
+      expect(getDefense({ attributes: { frc: 10, res: 20 } }, 'magic')).toBe(4);
     });
-    it('negateBonus when defendTotal > attackTotal', () => {
-      rollDiceSpy.mockReturnValueOnce([10]).mockReturnValueOnce([15]);
-      const result = resolveMeleeAttack(10, 10);
-      expect(result.negateBonus).toBe(true);
-    });
-    it('uses FRC for both attacker and defender', () => {
-      rollDiceSpy.mockReturnValueOnce([10]).mockReturnValueOnce([10]);
-      const result = resolveMeleeAttack(15, 5); // +3, +1
+  });
+
+  describe('resolveAttack', () => {
+    const rolls = (...values) => values.forEach(v => rollDiceSpy.mockReturnValueOnce([v]));
+    const attacker = { attributes: { frc: 10, pre: 10, enr: 10 }, multipliers: { frc: 1.5 } };
+
+    it('uses the final attribute with the class multiplier', () => {
+      rolls(10, 4);
+      const result = resolveAttack({ attacker, defender: { frc: 5 }, attackType: 'melee' });
       expect(result.attackTotal).toBe(13);
-      expect(result.defendTotal).toBe(11);
+      expect(result.defense).toBe(1);
+      expect(result.hit).toBe(true);
+    });
+    it('hits when the total equals the defense', () => {
+      rolls(2, 1);
+      expect(resolveAttack({ attacker, defender: { frc: 20 }, attackType: 'ranged' }).hit).toBe(true);
+    });
+    it('misses below the defense and on a natural 1', () => {
+      rolls(2);
+      expect(resolveAttack({ attacker, defender: { frc: 25 }, attackType: 'ranged' }).hit).toBe(false);
+      rolls(1);
+      expect(resolveAttack({ attacker, defender: { frc: 0 }, attackType: 'ranged' }).hit).toBe(false);
+    });
+    it('halves the FRC bonus on unarmed damage and subtracts the defense', () => {
+      rolls(10, 4);
+      const result = resolveAttack({ attacker, defender: { frc: 10 }, attackType: 'melee' });
+      expect(result.damageBonus).toBe(1);
+      expect(result.damage).toBe(3);
+    });
+    it('uses the weapon dice with the full bonus', () => {
+      rolls(10, 3);
+      const armed = { ...attacker, weaponDamage: '1d4 + 2' };
+      const result = resolveAttack({ attacker: armed, defender: { frc: 5 }, attackType: 'melee' });
+      expect(result.damage).toBe(7);
+    });
+    it('never deals negative damage', () => {
+      rolls(20, 1);
+      expect(resolveAttack({ attacker, defender: { frc: 40 }, attackType: 'melee' }).damage).toBe(0);
     });
   });
 
-  describe('resolveRangedAttack', () => {
-    it('hit when attackTotal > defendTotal', () => {
-      rollDiceSpy.mockReturnValueOnce([15]).mockReturnValueOnce([10]);
-      const result = resolveRangedAttack(10, 10); // attackerPRE, defenderDEX
-      expect(result.hit).toBe(true);
-    });
-    it('miss when defendTotal >= attackTotal', () => {
-      rollDiceSpy.mockReturnValueOnce([10]).mockReturnValueOnce([15]);
-      const result = resolveRangedAttack(10, 10);
-      expect(result.hit).toBe(false);
-    });
-    it('uses PRE for attacker, DEX for defender', () => {
-      rollDiceSpy.mockReturnValueOnce([10]).mockReturnValueOnce([10]);
-      const result = resolveRangedAttack(20, 5); // +4, +1
-      expect(result.attackTotal).toBe(14);
-      expect(result.defendTotal).toBe(11);
-    });
-  });
-
-  describe('resolveMagicAttack', () => {
-    it('spell formation fails when formationTotal < 12', () => {
-      rollDiceSpy.mockReturnValueOnce([5]);
-      const result = resolveMagicAttack(10, 10, 10); // attackerPRE, attackerENR, defenderRES
-      expect(result.formed).toBe(false);
-    });
-    it('spell formation succeeds when formationTotal >= 12', () => {
-      rollDiceSpy.mockReturnValueOnce([15]).mockReturnValueOnce([10]).mockReturnValueOnce([10]);
-      const result = resolveMagicAttack(10, 10, 10);
-      expect(result.formed).toBe(true);
-    });
-    it('hit when ENR attack > RES defend (after formation)', () => {
-      rollDiceSpy.mockReturnValueOnce([15]).mockReturnValueOnce([15]).mockReturnValueOnce([10]);
-      const result = resolveMagicAttack(10, 15, 10); // INT +2 (wait, parameter is PRE? Ah, it says attackerPRE), ENR 15, RES 10
-      expect(result.hit).toBe(true);
+  describe('parseDamageFormula', () => {
+    it('accepts only d4 and d20', () => {
+      expect(parseDamageFormula('2d4 - 1')).toEqual({ count: 2, faces: 4, modifier: -1 });
+      expect(parseDamageFormula('1d8')).toBeNull();
+      expect(parseDamageFormula('')).toBeNull();
     });
   });
 

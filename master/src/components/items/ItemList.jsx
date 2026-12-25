@@ -2,12 +2,13 @@
 import { useState, useMemo } from 'react'
 import { Search, Swords } from '@shared/icons/index.jsx'
 import ItemCard from './ItemCard.jsx'
+import { getItemGroup } from '@shared/utils/itemTypes.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const TYPE_LABELS = {
   arma: 'Armas', escudo: 'Escudos', vestimenta: 'Vestimentas',
   consumivel: 'Consumíveis', projetil: 'Projéteis', diverso: 'Diversos',
-  ferramenta: 'Ferramentas', magico: 'Mágicos', veneno: 'Venenos',
+  ferramenta: 'Ferramentas', magico: 'Mágicos', veneno: 'Venenos', material: 'Materiais',
 }
 
 export default function ItemList({ items = [], onSelect, onContextMenu }) {
@@ -18,7 +19,7 @@ export default function ItemList({ items = [], onSelect, onContextMenu }) {
   const types = useMemo(() => {
     const counts = {}
     items.forEach(item => {
-      const k = (item.type || item.category || 'diverso').toLowerCase().replace(/_+$/, '')
+      const k = getItemGroup(item)
       counts[k] = (counts[k] || 0) + 1
     })
     return [
@@ -35,7 +36,7 @@ export default function ItemList({ items = [], onSelect, onContextMenu }) {
       const nameStr = t(item.name).toLowerCase()
       const descStr = t(item.description).toLowerCase()
       const matchSearch = !q || nameStr.includes(q) || descStr.includes(q)
-      const typeKey = (item.type || item.category || 'diverso').toLowerCase().replace(/_+$/, '')
+      const typeKey = getItemGroup(item)
       const matchType = activeType === 'all' || typeKey === activeType
       return matchSearch && matchType
     })

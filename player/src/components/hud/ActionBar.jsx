@@ -1,4 +1,6 @@
 /* ActionBar.jsx — Floating quick-action bar for player screen */
+import { getNearDeath } from '@shared/utils/nearDeath.js'
+import { getFinalAttributes } from '@shared/utils/attributeRules.js'
 import { useState } from 'react'
 import { Zap, Heart, FlaskConical, Shield, Sparkles, Glyph } from '@shared/icons/index.jsx'
 import { EntityMark } from '@shared/components/TurnStrip.jsx'
@@ -7,6 +9,10 @@ import { ATTRIBUTES, getBonus, calculateShortMovement } from '../../utils/charac
 import { toggleStealthMode, calculateStealthScore } from '@shared/utils/stealthUtils.js'
 import { getWeaponAmmo, consumeWeaponAmmo, reloadWeaponAmmo } from '@shared/utils/ammoTracker.js'
 import { resolveOvercharge } from '@shared/utils/weaponOvercharge.js'
+import { consumeItem, findCatalogItem, getConsumables } from '@shared/utils/consumables.js'
+import { getModificationBonuses } from '@shared/utils/craftingWorkshop.js'
+import { getWeaponModifications } from '@shared/utils/combatUtils.js'
+import { BASE_ITEMS } from '@data/items/index.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 export default function ActionBar({
@@ -30,12 +36,27 @@ export default function ActionBar({
 
   if (!entity) return null
 
+  const nearDeath = getNearDeath(entity)
+  if (nearDeath) {
+    return (
+      <div className="actions" role="status">
+        <div className="plate near-death">
+          <Glyph name="caveira" size={34} />
+          <span>
+            <strong>Quase Morte, turno {nearDeath.turns} de {nearDeath.limit}</strong>
+            Você está inconsciente e não pode agir.
+          </span>
+        </div>
+      </div>
+    )
+  }
+
   const { hp, maxHp, enr, maxEnr } = entity
   const hpPercent = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0
 
   const enrPercent = maxEnr > 0 ? Math.max(0, Math.min(100, (enr / maxEnr) * 100)) : 0
 
-  const attrs = entity.attributes || {}
+  const attrs = getFinalAttributes(entity)
 
   // ── Quick Roll Attribute ───────────────────────────────────────────────────
   const rollAttribute = (attrKey, attrName) => {
@@ -149,7 +170,7 @@ export default function ActionBar({
     const attrKey = isMelee ? 'frc' : 'pre'
     const attrName = isMelee ? 'Força' : 'Precisão'
     const attrBonus = getBonus(attrs[attrKey] ?? 0)
-    const weaponBonus = equippedWeapon?.attackBonus || 0
+    const weaponBonus = getModificationBonuses(getWeaponModifications(entity), attrKey).attack
     const totalBonus = attrBonus + weaponBonus
 
     const isSuper = rollMode === 'super_advantage'
@@ -298,13 +319,6 @@ export default function ActionBar({
     }
   }
 
-const QUICK_ITEMS = [
-  { key: 'potion_hp', name: 'Poção de Cura', desc: '+10 HP', icon: FlaskConical, color: '#9bbf74', type: 'hp', amount: 10 },
-  { key: 'potion_enr', name: 'Elixir de Energia', desc: '+8 ENR', icon: Zap, color: '#7cc2ab', type: 'enr', amount: 8 },
-  { key: 'antidote', name: 'Antídoto', desc: 'Cura Veneno / Sangria', icon: Heart, color: '#dcb765', type: 'cure' },
-  { key: 'shield', name: 'Bálsamo Protetor', desc: '+Protegido', icon: Shield, color: '#b98ba6', type: 'condition', condition: 'shielded' },
-]
-
 const QUICK_SPELLS = [
   { key: 'kinetic_beam', name: 'Raio Cinético', cost: 4, attr: 'int', attrName: 'Inteligência', icon: Zap, color: '#7cc2ab', desc: 'Dano INT (12m)', isAttack: true },
   { key: 'shockwave',    name: 'Onda de Choque', cost: 6, attr: 'frc', attrName: 'Força', icon: Sparkles, color: '#dcb765', desc: 'Cone 6m AoE', isAttack: true },
@@ -313,53 +327,18 @@ const QUICK_SPELLS = [
 ]
 
   // ── Quick Item Use ─────────────────────────────────────────────────────────
+  const consumables = getConsumables(entity.inventory)
+
   const handleUseItem = (item) => {
+    const result = consumeItem(entity, item.id, BASE_ITEMS)
+    if (!result) return
     sfx.init()
-    sfx.play('turn_alert')
-    if (item.type === 'hp') {
-      const nextHp = Math.min(maxHp, hp + item.amount)
-      if (wsSend) {
-        wsSend('token_move', {
-          data: { id: entity.tableId || entity.id, changes: { hp: nextHp } },
-        })
-      }
-      const msg = `**${playerName}** usou **${item.name}** (+${item.amount} HP → ${nextHp}/${maxHp})`
-      addLog(msg)
-      if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
-    } else if (item.type === 'enr') {
-      const nextEnr = Math.min(maxEnr, enr + item.amount)
-      if (wsSend) {
-        wsSend('token_move', {
-          data: { id: entity.tableId || entity.id, changes: { enr: nextEnr } },
-        })
-      }
-      const msg = `**${playerName}** usou **${item.name}** (+${item.amount} ENR → ${nextEnr}/${maxEnr})`
-      addLog(msg)
-      if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
-    } else if (item.type === 'cure') {
-      const curConds = entity.conditions || []
-      const nextConds = curConds.filter(c => c !== 'poisoned' && c !== 'bleeding')
-      if (wsSend) {
-        wsSend('token_move', {
-          data: { id: entity.tableId || entity.id, changes: { conditions: nextConds } },
-        })
-      }
-      const msg = `**${playerName}** usou **${item.name}** (Veneno e Sangria curados!)`
-      addLog(msg)
-      if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
-    } else if (item.type === 'condition') {
-      const curConds = entity.conditions || []
-      if (!curConds.includes(item.condition)) {
-        const nextConds = [...curConds, item.condition]
-        if (wsSend) {
-          wsSend('token_move', {
-            data: { id: entity.tableId || entity.id, changes: { conditions: nextConds } },
-          })
-        }
-      }
-      const msg = `**${playerName}** usou **${item.name}** (Condição Protegido ativada!)`
-      addLog(msg)
-      if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
+    sfx.play('dice_roll')
+    const msg = `**${playerName}** ${result.message}`
+    addLog(msg)
+    if (wsSend) {
+      wsSend('token_move', { data: { id: entity.tableId || entity.id, changes: result.changes } })
+      wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
     }
     setActiveSubmenu(null)
   }
@@ -554,15 +533,13 @@ const QUICK_SPELLS = [
                 </div>
                 <h2 style={{ fontSize: '1.3rem' }}>Usar um item</h2>
                 <div className="tray-grid">
-                  {QUICK_ITEMS.map(item => {
-                    const Icon = item.icon
-                    return (
-                      <button key={item.key} className="rail-choice" onClick={() => handleUseItem(item)}>
-                        <Icon size={20} color={item.color} />
-                        <span>{item.name}<small>{item.desc}</small></span>
-                      </button>
-                    )
-                  })}
+                  {consumables.length === 0 && <p>Você não tem consumíveis na mochila.</p>}
+                  {consumables.map(item => (
+                    <button key={item.id} className="rail-choice" onClick={() => handleUseItem(item)} title={findCatalogItem(item, BASE_ITEMS)?.description['pt-br'] || ''}>
+                      <FlaskConical size={20} />
+                      <span>{item.name}<small>{item.quantity ?? 1} na mochila</small></span>
+                    </button>
+                  ))}
                 </div>
               </>
             )}

@@ -2,20 +2,24 @@
   "id": "funda",
   "name": {
     "pt-br": "Funda",
-    "en-us": "Funda"
+    "en-us": "Sling"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Capaz de lançar projéteis pequenos e pesados. Distância Máxima de lançamento: 4 metros. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão. .",
-    "en-us": ""
+    "pt-br": "Capaz de lançar projéteis pequenos e pesados. Distância Máxima de lançamento: 4 metros. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
+    "en-us": "Able to launch small, heavy projectiles. Maximum launch distance: 4 meters. Has the Fragile modification: The item is more susceptible to breaking. In damage tests directed at the item, the attacker receives +1 to the die. Found in Weapons, Vestments, and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": "4m",
+  "dpMax": 10,
+  "modifications": [
+    "fragile"
+  ],
   "price": 10,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 10,
-  "range": "4m",
   "isCustom": false
 }

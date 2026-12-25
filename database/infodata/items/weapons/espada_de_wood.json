@@ -2,21 +2,26 @@
   "id": "espada_de_wood",
   "name": {
     "pt-br": "Espada de Madeira",
-    "en-us": "Espada De Madeira"
+    "en-us": "Wooden Sword"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Feita de madeira, esta espada é mais leve do que as de metal e confere +1 FRC ao seu portador. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão. .",
-    "en-us": ""
+    "pt-br": "Feita de madeira, esta espada é mais leve do que as de metal e confere +1 FRC ao seu portador. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
+    "en-us": "Made of wood, this sword is lighter than metal ones. Grants +1 FRC. Deals 1d4 - 2 damage. Has the Fragile modification: The item is more susceptible to breaking. In damage tests directed at the item, the attacker receives +1 to the die. Found in Weapons, Vestments, and Shields."
   },
+  "rarity": "comum",
   "stats": {
     "frc": 1
   },
   "damage": "1d4 - 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [
+    "fragile"
+  ],
   "price": 10,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 10,
   "isCustom": false
 }

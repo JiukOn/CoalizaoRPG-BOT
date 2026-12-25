@@ -1,22 +1,23 @@
 {
   "id": "glasses",
   "name": {
-    "pt-br": "Oculos",
+    "pt-br": "Óculos",
     "en-us": "Glasses"
   },
   "category": "vestments",
   "type": "Vestimenta - Rosto",
   "description": {
-    "pt-br": "Oculos de leitura. Concedem +1 INT.",
-    "en-us": "Oculos de leitura. Grant +1 INT."
+    "pt-br": "Óculos de leitura.",
+    "en-us": "Reading glasses."
   },
-  "stats": {
-    "int": 1
-  },
+  "rarity": "sentimental",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [],
   "price": 15,
   "weight": 0,
-  "rarity": "sentimental",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

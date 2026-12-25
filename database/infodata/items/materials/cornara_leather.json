@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
     "pt-br": "Couro espesso e resistente ao calor obtido da Cornara. Usado em vestimentas resistentes ao fogo.",
     "en-us": "Thick, heat-resistant leather from the Cornara. Used in fire-resistant clothing."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

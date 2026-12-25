@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Carne de Undino assada, com sabor forte e nutritivo. Fornece alimento e recuperacao moderada de VIT.",
+    "pt-br": "Carne de Undino assada, com sabor forte e nutritivo. Fornece alimento e recuperação moderada de VIT.",
     "en-us": "Roasted Undino meat with strong, nutritious flavor. Provides food and moderate VIT recovery."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

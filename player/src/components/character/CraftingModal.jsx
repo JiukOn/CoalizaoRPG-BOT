@@ -1,7 +1,17 @@
-/* CraftingModal.jsx — Interactive weapon workshop and attachments customization modal */
-import { Wrench, Plus, Trash2, X, Glyph } from '@shared/icons/index.jsx'
-import { WEAPON_ATTACHMENTS, installWeaponAttachment, removeWeaponAttachment } from '@shared/utils/craftingWorkshop.js'
+import { Wrench, Plus, Trash2, X } from '@shared/icons/index.jsx'
+import { BASE_ITEMS } from '@data/items/index.js'
+import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
+import { applyWeaponModification, getWeaponModificationOptions, removeWeaponModification } from '@shared/utils/craftingWorkshop.js'
+import { toInventoryItem } from '@shared/utils/itemTypes.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+
+const OPTIONS = getWeaponModificationOptions(BASE_MODIFICATIONS)
+
+function getEquippedWeapon(equipment) {
+  if (equipment?.mainHand) return equipment.mainHand
+  const item = BASE_ITEMS.find(entry => entry.id === equipment?.['Right Hand'] && entry.category === 'weapons')
+  return item ? toInventoryItem(item) : null
+}
 
 export default function CraftingModal({
   isOpen,
@@ -13,82 +23,23 @@ export default function CraftingModal({
 }) {
   if (!isOpen || !playerEntity) return null
 
-  const mainHandWeapon = playerEntity.equipment?.mainHand || null
-  const currentCredits = playerEntity.money ?? playerEntity.credits ?? 0
-  const attachments = Array.isArray(mainHandWeapon?.attachments) ? mainHandWeapon.attachments : []
+  const weapon = getEquippedWeapon(playerEntity.equipment)
+  const current = BASE_MODIFICATIONS.find(mod => mod.id === weapon?.modifications?.[0])
 
-  const handleInstall = (attachmentId) => {
-    if (!mainHandWeapon) return
-    const attachment = WEAPON_ATTACHMENTS[attachmentId]
-    if (!attachment) return
-
-    if (currentCredits < attachment.cost) {
-      sfx.init()
+  const commit = (result) => {
+    sfx.init()
+    if (!result.success) {
       sfx.play('combat_miss')
-      addLog?.(`Créditos insuficientes para instalar ${attachment.name} (${attachment.cost} Cr$).`)
+      addLog?.(`${result.message}`)
       return
     }
-
-    sfx.init()
     sfx.play('turn_alert')
-    const res = installWeaponAttachment(mainHandWeapon, attachmentId)
-
-    if (res.success) {
-      const nextCredits = currentCredits - attachment.cost
-      const updatedPlayer = {
-        ...playerEntity,
-        money: nextCredits,
-        credits: nextCredits,
-        equipment: {
-          ...(playerEntity.equipment || {}),
-          mainHand: res.updatedWeapon,
-        },
-      }
-      onUpdatePlayer?.(updatedPlayer)
-      addLog?.(res.message)
-      if (wsSend) {
-        wsSend('token_move', {
-          data: {
-            id: playerEntity.tableId || playerEntity.id,
-            changes: {
-              credits: nextCredits,
-              money: nextCredits,
-              equipment: updatedPlayer.equipment,
-            },
-          },
-        })
-        wsSend('chat_message', { text: res.message, timestamp: new Date().toISOString() })
-      }
-    }
-  }
-
-  const handleRemove = (attachmentId) => {
-    if (!mainHandWeapon) return
-    sfx.init()
-    sfx.play('turn_alert')
-    const res = removeWeaponAttachment(mainHandWeapon, attachmentId)
-
-    if (res.success) {
-      const updatedPlayer = {
-        ...playerEntity,
-        equipment: {
-          ...(playerEntity.equipment || {}),
-          mainHand: res.updatedWeapon,
-        },
-      }
-      onUpdatePlayer?.(updatedPlayer)
-      addLog?.(res.message)
-      if (wsSend) {
-        wsSend('token_move', {
-          data: {
-            id: playerEntity.tableId || playerEntity.id,
-            changes: {
-              equipment: updatedPlayer.equipment,
-            },
-          },
-        })
-      }
-    }
+    onUpdatePlayer?.({
+      ...playerEntity,
+      equipment: { ...(playerEntity.equipment || {}), mainHand: result.updatedWeapon },
+    })
+    addLog?.(result.message)
+    wsSend?.('chat_message', { text: result.message, timestamp: new Date().toISOString() })
   }
 
   return (
@@ -132,10 +83,10 @@ export default function CraftingModal({
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
-                Oficina de Armamentos & Customização
+                Oficina de Armas
               </h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                Instalação de miras, supressores e canos táticos
+                Cada arma pode ter uma modificação. Combine com o Mestre antes.
               </span>
             </div>
           </div>
@@ -146,9 +97,9 @@ export default function CraftingModal({
         </div>
 
         {/* Selected Weapon Info */}
-        {!mainHandWeapon ? (
+        {!weapon ? (
           <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-            Nenhuma arma equipada na mão principal para customizar.
+            Nenhuma arma equipada na mão principal para modificar.
           </div>
         ) : (
           <>
@@ -163,25 +114,22 @@ export default function CraftingModal({
             }}>
               <div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {mainHandWeapon.name}
+                  {weapon.name}
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                  Bônus de Ataque: +{mainHandWeapon.attackBonus || 0} | Munição: {mainHandWeapon.currentAmmo ?? 12}/{mainHandWeapon.ammoCapacity ?? 12}
+                  Dano: {weapon.damage || 'não definido'} | Modificação: {current ? current.name['pt-br'] : 'nenhuma'}
                 </div>
               </div>
 
-              <span style={{ fontSize: '0.82rem', color: '#dcb765', fontWeight: 700 }}>
-                {currentCredits} Cr$
-              </span>
             </div>
 
             {/* Attachments List */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 260, overflowY: 'auto' }}>
-              {Object.entries(WEAPON_ATTACHMENTS).map(([k, att]) => {
-                const isInstalled = attachments.some(a => a.id === k)
+              {OPTIONS.map(mod => {
+                const isInstalled = current?.id === mod.id
                 return (
                   <div
-                    key={k}
+                    key={mod.id}
                     style={{
                       background: 'var(--bg-primary)',
                       border: isInstalled ? '1px solid #7cc2ab' : '1px solid var(--border-subtle)',
@@ -193,13 +141,12 @@ export default function CraftingModal({
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <Glyph name={att.icon} size={22} />
                       <div>
                         <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                          {att.name}
+                          {mod.name['pt-br']}
                         </div>
                         <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                          {att.desc}
+                          {mod.description['pt-br']}
                         </div>
                       </div>
                     </div>
@@ -207,7 +154,7 @@ export default function CraftingModal({
                     {isInstalled ? (
                       <button
                         className="btn btn-xs btn-ghost"
-                        onClick={() => handleRemove(k)}
+                        onClick={() => commit(removeWeaponModification(weapon))}
                         style={{ color: '#e4573d', display: 'flex', alignItems: 'center', gap: 4 }}
                       >
                         <Trash2 size={12} /> Remover
@@ -215,11 +162,10 @@ export default function CraftingModal({
                     ) : (
                       <button
                         className="btn btn-xs btn-primary"
-                        onClick={() => handleInstall(k)}
-                        disabled={currentCredits < att.cost}
+                        onClick={() => commit(applyWeaponModification(weapon, mod))}
                         style={{ display: 'flex', alignItems: 'center', gap: 4 }}
                       >
-                        <Plus size={12} /> Instalar ({att.cost} Cr$)
+                        <Plus size={12} /> {current ? 'Trocar' : 'Aplicar'}
                       </button>
                     )}
                   </div>

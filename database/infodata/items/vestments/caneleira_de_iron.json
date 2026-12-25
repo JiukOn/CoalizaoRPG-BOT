@@ -2,21 +2,24 @@
   "id": "caneleira_de_iron",
   "name": {
     "pt-br": "Caneleira de Ferro",
-    "en-us": "Iron Greave"
+    "en-us": "Iron Shin Guard"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pernas",
+  "type": "Vestimenta - Perna",
   "description": {
     "pt-br": "Caneleira de ferro. Concede +1 RES.",
-    "en-us": "Caneleira de ferro. Grants +1 RES."
+    "en-us": "An iron shin guard. Grants +1 RES."
   },
+  "rarity": "comum",
   "stats": {
     "res": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 18,
   "weight": 2,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

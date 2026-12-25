@@ -5,18 +5,21 @@
     "en-us": "Iron Plate"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pernas",
+  "type": "Vestimenta - Perna",
   "description": {
     "pt-br": "Uma placa de ferro para proteger as pernas. Concede +1 RES.",
-    "en-us": "Uma placa de ferro para proteger as pernas. Grants +1 RES."
+    "en-us": "An iron plate to protect the legs. Grants +1 RES."
   },
+  "rarity": "comum",
   "stats": {
     "res": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 22,
   "weight": 3,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

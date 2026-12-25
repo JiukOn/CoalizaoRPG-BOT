@@ -2,19 +2,22 @@
   "id": "stone",
   "name": {
     "pt-br": "Pedra",
-    "en-us": "Pedra"
+    "en-us": "Stone"
   },
   "category": "projectiles",
   "type": "Projetil",
   "description": {
-    "pt-br": "Uma simples pedra que pode ser lançada. Causa 1d4 - 2 de dano",
-    "en-us": ""
+    "pt-br": "Uma simples pedra que pode ser lançada. Causa 1d4 - 2 de dano.",
+    "en-us": "A simple stone that can be thrown. Deals 1d4 - 2 damage."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4 - 2",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

@@ -5,18 +5,21 @@
     "en-us": "Wolf Leather Vest"
   },
   "category": "vestments",
-  "type": "Vestimenta - Torso",
+  "type": "Vestimenta - Corpo",
   "description": {
     "pt-br": "Colete de couro de lobo. Concede +1 DEX.",
-    "en-us": "Colete of wolf leather. Grants +1 DEX."
+    "en-us": "A wolf leather vest. Grants +1 DEX."
   },
+  "rarity": "especial",
   "stats": {
     "dex": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 6,
+  "modifications": [],
   "price": 22,
   "weight": 2,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 6
+  "isCustom": false
 }
