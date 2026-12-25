@@ -53,6 +53,7 @@ __pycache__/
 *.db-wal
 
 # Dev
+/data/
 reference/
 saves/
 scratch/

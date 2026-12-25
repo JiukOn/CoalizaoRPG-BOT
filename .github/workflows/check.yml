@@ -45,15 +45,3 @@ jobs:
           name: falhas-do-navegador
           path: test-results
           retention-days: 7
-
-  engine:
-    name: Motor Python
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-      - run: pip install -r server/engine/requirements.txt
-      - run: python -m unittest infra/tests/test_python_engine.py

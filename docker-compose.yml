@@ -1,17 +1,5 @@
 services:
-  # ── 1. Motor de Inteligência Python (FastAPI) ───────────────────────────────
-  engine:
-    build: .
-    container_name: vtt-engine
-    command: python3 -m uvicorn server.engine.main:app --host 0.0.0.0 --port 8000 --reload
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./database:/app/database
-      - ./server/engine:/app/server/engine
-    restart: unless-stopped
-
-  # ── 2. Servidor Local / Gateway WebSocket (Node.js + Express) ───────────────
+  # ── 1. Servidor Local / Gateway WebSocket (Node.js + Express) ───────────────
   server:
     build: .
     container_name: vtt-server
@@ -20,18 +8,17 @@ services:
       - "3001:3001"
     environment:
       - PORT=3001
-      - PYTHON_ENGINE_URL=http://engine:8000
       - MASTER_PASSWORD=${MASTER_PASSWORD:?Defina MASTER_PASSWORD para iniciar a mesa}
     volumes:
       - ./server:/app/server
       - ./shared:/app/shared
       - ./database:/app/database
       - ./docs/logs:/app/docs/logs
-    depends_on:
-      - engine
+      - ./data:/app/data
+      - ./src:/app/src
     restart: unless-stopped
 
-  # ── 3. Frontend Mestre & Jogador (Vite Dev Server) ──────────────────────────
+  # ── 2. Frontend Mestre & Jogador (Vite Dev Server) ──────────────────────────
   frontend:
     build: .
     container_name: vtt-frontend
@@ -53,7 +40,7 @@ services:
       - server
     restart: unless-stopped
 
-  # ── 4. Servidor Relay Online (Opcional — testes de modo Relay na porta 4001) ─
+  # ── 3. Servidor Relay Online (Opcional — testes de modo Relay na porta 4001) ─
   relay:
     build: .
     container_name: vtt-relay
@@ -65,4 +52,5 @@ services:
     volumes:
       - ./server/relay:/app/server/relay
       - ./shared:/app/shared
+      - ./src:/app/src
     restart: unless-stopped

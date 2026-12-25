@@ -1,168 +1,50 @@
-# ⚔️ VTT COALIZÃO — Virtual Tabletop Tático
+# VTT COALIZÃO
 
-> **Plataforma Completa de RPG de Mesa Virtual** desenvolvida especificamente para o sistema de RPG **Coalizão** (D20 + D4), com arquitetura híbrida de altíssimo desempenho, inteligência procedural, banco de dados relacional e comunicação em tempo real.
+Mesa virtual para o RPG COALIZÃO (d20 e d4): mapa com névoa, fichas, combate, auras e um painel próprio para cada jogador no celular ou no computador.
 
----
+## Como abrir a mesa
 
-## 🏛️ Arquitetura do Sistema: Híbrida Ativa
+Você precisa do Node.js 22.18 ou mais novo. A versão LTS de [nodejs.org](https://nodejs.org) serve.
 
-O **VTT Coalizão** adota uma **Arquitetura Híbrida Ativa**, combinando o melhor do ecossistema **Node.js** para sinalização de rede ultrarrápida com o poder analítico e procedural do **Python**:
-
-```
-                              ┌────────────────────────┐
-                              │    🌐 NAVEGADORES      │
-                              │  Mestre & Jogadores    │
-                              └───────────┬────────────┘
-                                          │
-                  ┌───────────────────────┴───────────────────────┐
-                  │                                               │
-       ⚡ HTTP / Assets (:5173)                       🔌 WebSocket (<1ms) (:3001)
-                  │                                               │
-                  ▼                                               ▼
-      ┌───────────────────────┐                       ┌───────────────────────┐
-      │     FRONTEND VITE     │                       │  🟢 GATEWAY NODE.JS   │
-      │  React 19 + Canvas 2D │                       │  Broadcast & Salas    │
-      └───────────────────────┘                       └───────────┬───────────┘
-                                                                  │
-                                                        Proxy Transparente
-                                                        /api/engine/*
-                                                                  │
-                                                                  ▼
-                                                      ┌───────────────────────┐
-                                                      │  🐍 PYTHON ENGINE     │
-                                                      │  FastAPI (Porta 8000) │
-                                                      └───────────┬───────────┘
-                                                                  │
-                                             ┌────────────────────┴────────────────────┐
-                                             ▼                                         ▼
-                                   ┌───────────────────┐                     ┌───────────────────┐
-                                   │  💾 ARMAZENAMENTO │                     │  🗄️ BANCO RELAC.  │
-                                   │  Gravação Atômica │                     │  SQLite Modo WAL  │
-                                   │  & Backups ZIP    │                     │  (coalizao.db)    │
-                                   └───────────────────┘                     └───────────────────┘
-```
-
-### 1. 🟢 Gateway Node.js (`server/src/` — Porta 3001)
-- **Comunicação em Tempo Real**: WebSocket de baixa latência (<1ms) para sincronização de tokens, iniciativa, dados e pings.
-- **Proxy Integrado**: Redirecionamento transparente de `/api/engine/*` para o motor Python com fallback inteligente.
-
-### 2. 🐍 Python Intelligence Engine (`server/engine/` — Porta 8000)
-- **🧭 Pathfinding Tático A\* (`pathfinding.py`)**: Cálculo da menor rota desviando de cantos, portas e obstáculos no grid.
-- **🗄️ Motor Relacional SQLite WAL (`db.py`)**: Banco relacional em `database/coalizao.db` com Write-Ahead Logging para histórico de combates e rolagens.
-- **💾 Gravação Atômica Anti-Corrupção (`storage.py`)**: Gravação segura com `tempfile` + `os.replace` + checksum SHA-256 e criação de backups `.vttpack` em ZIP.
-- **📡 Assistente de Conectividade (`tunnel.py`)**: Detecção de IP local (Wi-Fi/LAN) e IP público com geração de QR Code para smartphones.
-
-### 3. ⚡ Frontend Modular (`master/` & `player/` — Porta 5173)
-- **👑 Interface do Mestre (`master/`)**: Controle total de combate, mapas com camadas, névoa de guerra, marcadores secretos, clima dinâmico, criador de masmorras LoS e painel analítico.
-- **🛡️ Interface do Jogador (`player/`)**: HUD tático com névoa de exploração 3-Tier, Laser Ping, medidor de latência em milissegundos, ficha dinâmica e lançamento rápido de habilidades com consumo de Energia (ENR).
-
----
-
-## 📁 Organização Modular do Repositório
-
-O projeto é estruturado em diretórios canônicos e modulares:
-
-```
-Projeto VTT/
-├── master/             # 👑 Frontend e interface exclusiva do Mestre de Jogo
-├── player/             # 🛡️ Frontend e interface exclusiva dos Jogadores
-├── server/             # 🟢 Gateway Node.js (:3001) & 🐍 Python FastAPI Engine (:8000)
-│   ├── src/            # Gateway WebSocket e rotas REST Node.js
-│   └── engine/         # Inteligência procedural, masmorras, SQLite WAL e storage Python
-├── database/           # 🗄️ Dados canônicos (758 JSONs), SQLite WAL (coalizao.db) e backups
-├── shared/             # 📦 Componentes, hooks, schemas Zod, utilitários e assets públicos
-├── infra/              # ⚙️ Scripts de automação (CLI, launcher, validação) e testes
-└── docs/               # 📚 Manuais, relatórios de campanha e documentação técnica
-```
-
----
-
-## ⌨️ Comandos da CLI Oficial (`vtt`)
-
-O projeto inclui a ferramenta de linha de comando **`vtt`**, que unifica todas as operações da mesa com comandos simples:
-
-| Comando | Atalho npm | Descrição |
-| :--- | :--- | :--- |
-| **`.\vtt init`** | `npm run vtt:init` | 🚀 **Prepara o Ambiente**: Cria diretórios, instala dependências (Node + Python) e valida o banco. |
-| **`.\vtt start`** | `npm run vtt:start` | ⚔️ **Inicia a Mesa Completa**: Sobe Node (:3001), Python (:8000), Vite (:5173) e abre o navegador. |
-| **`.\vtt log`** | `npm run vtt:log` | 📊 **Gera Métricas de Sessão**: Cria o relatório analítico em Markdown em `docs/session_reports/`. |
-| **`.\vtt test`** | `npm run vtt:test` | 🧪 **Executa Testes**: Roda Python unittest (12/12) + JavaScript Vitest (288/288) + ESLint. |
-| **`.\vtt backup`** | `npm run vtt:backup` | 💾 **Snapshot com 1 Clique**: Gera um arquivo `.vttpack` com checksum SHA-256 em `database/backups/`. |
-| **`.\vtt check`** | `npm run vtt:check` | 🔍 **Auditor Canônico**: Valida 100% dos 758 arquivos JSON de regras e dados. |
-| **`.\vtt status`** | `npm run vtt:status` | 📡 **Monitor de Saúde**: Verifica o status das portas de rede (3001, 8000, 5173). |
-
----
-
-## 🌟 Principais Funcionalidades
-
-### 🗺️ Mapa Tático & Linha de Visão (Canvas 2D)
-- **Névoa de Guerra em 3 Camadas (3-Tier Fog)**: Área visível em tempo real (100% clara), área já explorada (Shroud 50% cinza) e escuridão total (0%).
-- **🏰 Gerador de Masmorras LoS**: Cria salas, paredes e portas direto no mapa, com nome de sala e criatura sugerida do bestiário.
-- **🧭 Pathfinding Tático A\***: Cálculo visual de rota contornando paredes com medição precisa em metros.
-- **📍 Laser Pointer & Ping**: Mestre e Jogadores podem apontar pontos no mapa com anéis luminosos sincronizados.
-- **🌧️ Clima Dinâmico**: Chuva, tempestade de areia, neve e cinzas vulcânicas renderizadas no Canvas.
-- **📐 Áreas de Efeito (AoE)**: Modelos geométricos de magias (Círculo, Cone e Linha) com detecção de tokens atingidos.
-
-### ⚔️ Combate e Resolução de Regras (Coalizão)
-- **Regras Oficiais Integradas**:
-  - *Corpo a Corpo*: $1\text{d}20 + \text{FRC}$ vs $1\text{d}20 + \text{FRC}$
-  - *Distância*: $1\text{d}20 + \text{PRE}$ vs $1\text{d}20 + \text{DEX}$
-  - *Mágico*: Formação ($1\text{d}20 + \text{PRE} \ge 12$) seguido de $1\text{d}20 + \text{ENR}$ vs $1\text{d}20 + \text{RES}$
-  - *Dano Base*: $1\text{d}4$ + Bônus
-- **Baralho de Iniciativa Dinâmico**: Cartas de iniciativa táticas com controle de rodadas.
-- **Auras e Condições**: Emissão visual de auras e gerenciamento de condições persistentes.
-- **Sintetizador Procedural de Áudio (SFX)**: Efeitos sonoros gerados via Web Audio API para dados, acertos, erros e turnos.
-
-### 📊 Telemetria e Analytics em Tempo Real
-- **Registro no SQLite WAL**: Cada rolagem e ataque é salvo transacionalmente em `database/coalizao.db`.
-- **Painel de Métricas da Sessão**: Acompanhamento de Dano Total, Acertos Críticos, Média de D20 e MVP da Mesa.
-- **Exportação de Relatórios**: Geração de relatórios analíticos de campanha em Markdown com 1 clique.
-
----
-
-## 🚀 Instalação e Execução
-
-### Pré-requisitos
-- **Node.js** v18 ou superior.
-- **Python** 3.10 ou superior.
-
-### Passo 1: Clonar o Repositório
 ```bash
 git clone https://github.com/JiukOn/VTT-Coalizao.git
-cd "VTT-Coalizao"
+cd VTT-Coalizao
+npm install
+npm start
 ```
 
-### Passo 2: Inicializar o Ambiente
-```bash
-# Executa a preparação completa (instala Node, Python e valida o banco)
-.\vtt init
-```
+O navegador abre em `http://localhost:5173`. No Windows, `.\vtt start` faz o mesmo que `npm start`.
 
-### Passo 3: Iniciar a Mesa
-```bash
-# Sobe todos os servidores e abre o navegador automaticamente
-.\vtt start
-```
+A campanha fica guardada no navegador do Mestre, ligada a esse endereço. Use sempre o mesmo navegador e a mesma porta, e guarde uma cópia com Menu > Exportar campanha.
+
+Depois de baixar uma atualização, rode `npm install` antes de abrir a mesa.
 
 ### Senha do Mestre
-Sem senha configurada, só o próprio computador que roda o servidor pode entrar como Mestre. Para abrir o painel em outra máquina, ou para usar o Docker, defina a variável `MASTER_PASSWORD` antes de iniciar e digite a mesma senha na aba Servidor.
 
----
+Sem senha, só o computador que roda o servidor pode entrar como Mestre. Para abrir o painel em outra máquina, ou para usar o Docker, defina a variável `MASTER_PASSWORD` antes de iniciar e digite a mesma senha na aba Servidor.
 
-## 🧪 Qualidade de Código e Testes Automatizados
+## Comandos
 
-O repositório possui garantia rigorosa de integridade e cobertura de testes:
+| Comando | O que faz |
+| :--- | :--- |
+| `npm start` | Liga o servidor e a tela e abre o navegador |
+| `npm run dev` | O mesmo, sem abrir o navegador |
+| `npm test` | Testa as regras e o servidor |
+| `npm run test:e2e` | Abre o VTT em um navegador e testa a mesa de ponta a ponta |
+| `npm run check` | Confere estilo, tipos, testes e build |
 
-| Suíte de Testes | Escopo | Resultado |
-| :--- | :--- | :---: |
-| **Python Unittest** (`infra/tests/test_python_engine.py`) | Storage, SQLite WAL, Tunnel, Rotas | ✅ **9/9 Testes (100%)** |
-| **JavaScript Vitest** (`infra/tests/*.test.js`) | Regras, Combate, Fichas, WebSocket, Pathfinding, Backups | ✅ **288/288 Testes (100%)** |
-| **Auditoria Canônica** (`infra/scripts/validate_db.py`) | Validação dos 758 arquivos JSON de regras e dados | ✅ **758/758 Arquivos (100%)** |
-| **ESLint** (`eslint .`) | Qualidade estática e regras de React | ✅ **0 Erros, 0 Avisos** |
-| **Compilação de Produção** (`vite build`) | Build dos clientes Mestre e Jogador | ✅ **Sucesso (~400ms)** |
+## Onde fica cada coisa
 
----
+| Pasta | Conteúdo |
+| :--- | :--- |
+| `src/rules/` | Regras do COALIZÃO em TypeScript, usadas na tela e no servidor |
+| `src/server/` | Partes do servidor já em TypeScript |
+| `src/client/` | Telas novas do Mestre e do jogador |
+| `server/src/` | Entrada do servidor e mensagens da mesa |
+| `server/relay/` | Servidor opcional para jogar pela internet |
+| `master/`, `player/`, `shared/` | Telas que ainda vão migrar para `src/` |
+| `database/infodata/` | Acervo em JSON: heróis, itens, habilidades, criaturas |
+| `data/` | Histórico de combate e dados em SQLite, criado ao abrir a mesa e fora do Git |
+| `tests/e2e/`, `infra/tests/` | Testes |
 
-## 📜 Licença
-
-Desenvolvido para uso na campanha e sistema de RPG **Coalizão**. Todos os direitos reservados.
+O Ficha.txt vence qualquer divergência de regra.

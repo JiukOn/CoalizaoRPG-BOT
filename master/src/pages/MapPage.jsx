@@ -14,7 +14,7 @@ import { movementRange } from '@rules/movement.ts'
 import DungeonGenerator from '@client/master/DungeonGenerator.tsx'
 import PhysicalTVModal from '../components/map/PhysicalTVModal.jsx'
 import { MARKER_TYPES } from '@shared/utils/mapMarkers.js'
-import { fetchTacticalPath } from '@shared/utils/pathfindingHelper.js'
+import { findRoute } from '@rules/pathfinding.ts'
 import { getCellsInBrushRadius, applyRevealBrush, applyHideBrush } from '@shared/utils/fogUtils.js'
 import { Sliders, Zap, Glyph, drawGlyph } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
@@ -650,7 +650,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
       ctx.restore()
     }
 
-    if (measureRoute?.source === 'engine' && measureRoute.path.length > 1) {
+    if (measureRoute && measureRoute.path.length > 1) {
       ctx.save()
       ctx.strokeStyle = '#9bbf74'
       ctx.lineWidth = 4
@@ -1267,23 +1267,11 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     }
   }
 
-  const showMeasuredRoute = async () => {
+  const showMeasuredRoute = () => {
     const measureId = measureIdRef.current
     const { start, end } = measurePts
     if (!start || !end) return
-    const route = await fetchTacticalPath({
-      startX: start.x,
-      startY: start.y,
-      endX: end.x,
-      endY: end.y,
-      gridSize: gridConfig.size,
-      offsetX: gridConfig.offsetX,
-      offsetY: gridConfig.offsetY,
-      walls: wallSegments,
-      metersPerSquare: METERS_PER_SQUARE,
-    })
-    if (measureIdRef.current !== measureId) return
-    setMeasureRoute(route)
+    setMeasureRoute(findRoute(start, end, gridConfig, wallSegments))
     setTimeout(() => {
       if (measureIdRef.current !== measureId) return
       setMeasurePts({ start: null, end: null })
@@ -1637,7 +1625,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
             border:'1px solid var(--accent-primary)',
           }}>
             {distSquares.toFixed(1)} quadrados · {distMeters.toFixed(1)} m
-            {measureRoute?.source === 'engine' && (measureRoute.found
+            {measureRoute && (measureRoute.found
               ? ` · rota: ${measureRoute.squares} quadrados (${measureRoute.distanceMeters} m)`
               : ' · sem rota livre')}
           </div>
