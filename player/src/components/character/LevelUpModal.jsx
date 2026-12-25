@@ -1,4 +1,5 @@
 /* LevelUpModal.jsx — Step-by-step interactive wizard for hero character progression */
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 import { useState } from 'react'
 import { Sparkles, Heart, Zap, Plus, Minus, ArrowRight, Check, X, Shield, Award } from '@shared/icons/index.jsx'
 import { ATTRIBUTES, getBonus } from '@rules/attributes.ts'
@@ -53,17 +54,7 @@ export default function LevelUpModal({
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(5px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999,
-      padding: 16,
-    }}>
+    <DialogLayer label="Subir de nível" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -234,6 +225,6 @@ export default function LevelUpModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

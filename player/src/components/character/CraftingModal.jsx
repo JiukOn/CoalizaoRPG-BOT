@@ -1,3 +1,4 @@
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 import { Wrench, Plus, Trash2, X } from '@shared/icons/index.jsx'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
@@ -28,17 +29,7 @@ export default function CraftingModal({
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(4px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999,
-      padding: 16,
-    }}>
+    <DialogLayer label="Oficina de armas" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -167,6 +158,6 @@ export default function CraftingModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

@@ -1,4 +1,5 @@
 /* MerchantModal.jsx — Interactive NPC merchant shop modal for buying and selling equipment */
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 import { useState } from 'react'
 import { Store, Coins, ShoppingCart, Tag, X, Plus, Sparkles, Check, ArrowRightLeft, Glyph } from '@shared/icons/index.jsx'
 import { BASE_ITEMS } from '@data/items/index.js'
@@ -31,17 +32,7 @@ export default function MerchantModal({
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(4px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999,
-      padding: 16,
-    }}>
+    <DialogLayer label="Mercador" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -220,6 +211,6 @@ export default function MerchantModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

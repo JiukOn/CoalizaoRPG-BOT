@@ -60,7 +60,8 @@ test('o jogador descansa, troca a arma, vende e gasta um ponto, e o Mestre ativa
   await player.getByRole('button', { name: /^Vender/ }).click()
   await player.getByRole('button', { name: /^\+\d+ ₾$/ }).first().click()
   await expect.poll(purse).toBeGreaterThan(money)
-  await player.getByRole('button', { name: 'Fechar Loja' }).click()
+  await player.keyboard.press('Escape')
+  await expect(player.getByRole('button', { name: 'Fechar Loja' })).toHaveCount(0)
 
   await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Mapa' }).click()
   await player.getByRole('button', { name: 'Vida e energia' }).click()
