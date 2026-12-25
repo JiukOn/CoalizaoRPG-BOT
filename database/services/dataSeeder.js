@@ -21,7 +21,7 @@ import { BASE_AURAS } from '@data/auras/index.js'
 
 const SEED_VERSION_KEY = 'vtp-seed-version'
 const SEED_BASELINE_KEY = 'vtp-seed-baseline'
-const CURRENT_SEED_VERSION = '12.1.0'
+const CURRENT_SEED_VERSION = '12.1.1'
 
 /** Base sessions extracted from campaign reference documents */
 const BASE_SESSIONS = [
