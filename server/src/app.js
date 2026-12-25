@@ -31,6 +31,7 @@ import { initServerLogger, log } from './serverLogger.js'
 import { handleMasterMessage } from './masterHandlers.js'
 import { handlePlayerMessage } from './playerHandlers.js'
 import { isLocalAddress, isLocalRequest, requireLocal } from './localAccess.js'
+import { createCampaignRoutes } from '../../src/server/campaignRoutes.ts'
 import { createEngineRoutes } from '../../src/server/engineRoutes.ts'
 import { createPlayerSync } from '../../src/server/playerSync.ts'
 import { initAutoSave, saveSnapshot } from './autoSave.js'
@@ -43,6 +44,7 @@ const ROOT_DIR   = path.join(__dirname, '../..')
 const DIST_DIR   = path.join(ROOT_DIR, 'dist')
 // Player saves now go to database/saves/ per architectural plan
 const SAVES_DIR  = path.join(ROOT_DIR, 'database', 'saves')
+const DATA_DIR   = process.env.VTT_DATA_DIR || path.join(ROOT_DIR, 'data')
 const LOGS_DIR   = path.join(ROOT_DIR, 'docs', 'logs')
 
 // ── Initialize logger first (captures all console output) ─────────────────────
@@ -70,6 +72,7 @@ const app    = express()
 const server = http.createServer(app)
 const wss    = new WebSocketServer({ server, maxPayload: 100 * 1024 * 1024 })
 
+app.use('/api/campaign', createCampaignRoutes(DATA_DIR, MASTER_PASSWORD))
 app.use(express.json({ limit: '50mb' }))
 app.use(express.urlencoded({ extended: true, limit: '50mb' }))
 
@@ -154,7 +157,7 @@ app.post('/api/save-error-log', (req, res) => {
   }
 })
 
-app.use('/api/engine', createEngineRoutes(ROOT_DIR))
+app.use('/api/engine', createEngineRoutes(ROOT_DIR, DATA_DIR))
 
 // ── WebSocket ─────────────────────────────────────────────────────────────────
 

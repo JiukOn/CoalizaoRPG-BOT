@@ -1,8 +1,7 @@
 import type { Dexie } from 'dexie'
-import { z } from 'zod'
+import { APP_ID, FORMAT, campaignBackupSchema, recordsSchema } from '../../protocol/campaign.ts'
+import type { CampaignBackup } from '../../protocol/campaign.ts'
 
-const APP_ID = 'vtt-coalizao'
-const FORMAT = 2
 const CAMPAIGN_KEY = /^vt[tp][-_]/
 const DEVICE_KEYS = new Set([
   'vtp-is-master',
@@ -11,6 +10,8 @@ const DEVICE_KEYS = new Set([
   'vtp_relayMode',
   'vtt_custom_server_url',
   'vtt_error_log',
+  'vtp-sync-token',
+  'vtp-sync-pending',
 ])
 
 const LEGACY_STORAGE_KEYS = {
@@ -24,18 +25,6 @@ const LEGACY_TABLES = [
   'campaigns', 'characters', 'npcs', 'creatures', 'abilities',
   'items', 'modifications', 'maps', 'encounters', 'sessionNotes',
 ]
-
-const rows = z.array(z.record(z.string(), z.unknown()))
-
-const backupSchema = z.object({
-  app: z.literal(APP_ID),
-  format: z.literal(FORMAT),
-  exportedAt: z.string(),
-  tables: z.record(z.string(), rows),
-  storage: z.record(z.string(), z.string()),
-})
-
-export type CampaignBackup = z.infer<typeof backupSchema>
 
 export interface ParsedBackup {
   backup: CampaignBackup
@@ -90,7 +79,7 @@ function convertLegacy(source: Record<string, unknown>, exportedAt: unknown): Ca
   for (const name of LEGACY_TABLES) {
     const list = source[name]
     if (!Array.isArray(list)) continue
-    tables[name] = rows.parse(list.filter(Boolean))
+    tables[name] = recordsSchema.parse(list.filter(Boolean))
   }
   const storage: Record<string, string> = {}
   for (const [name, key] of Object.entries(LEGACY_STORAGE_KEYS)) {
@@ -119,7 +108,7 @@ export function parseBackup(text: string): ParsedBackup {
     if (typeof content.format === 'number' && content.format > FORMAT) {
       throw new Error('Este backup foi criado por uma versão mais nova do VTT.')
     }
-    const result = backupSchema.safeParse(content)
+    const result = campaignBackupSchema.safeParse(content)
     if (!result.success) throw new Error('O backup está incompleto ou danificado.')
     return { backup: result.data, complete: true }
   }
@@ -169,8 +158,8 @@ function countStored(backup: CampaignBackup, key: string): number {
   }
 }
 
-export function describeBackup({ backup, complete }: ParsedBackup): string {
-  const counts = [
+export function countBackup(backup: CampaignBackup): [string, number][] {
+  return [
     ['Mapas', backup.tables.maps?.length ?? 0],
     ['Heróis', backup.tables.characters?.length ?? 0],
     ['NPCs', backup.tables.npcs?.length ?? 0],
@@ -180,7 +169,10 @@ export function describeBackup({ backup, complete }: ParsedBackup): string {
     ['Missões', countStored(backup, 'vtt_campaign_quests')],
     ['Documentos', countStored(backup, 'vtt_campaign_handouts')],
   ]
-  const lines = counts.map(([label, count]) => `${label}: ${count}`)
+}
+
+export function describeBackup({ backup, complete }: ParsedBackup): string {
+  const lines = countBackup(backup).map(([label, count]) => `${label}: ${count}`)
   const warning = complete
     ? 'A campanha atual será substituída por esta.'
     : 'Este backup é de um formato antigo e não guarda tudo. O que ele tem será somado à campanha atual.'

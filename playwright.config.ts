@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { defineConfig } from '@playwright/test'
 
 const PORT = 3001
@@ -19,7 +22,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm run server',
     url: `http://localhost:${PORT}/api/status`,
-    env: { PORT: String(PORT) },
+    env: { PORT: String(PORT), VTT_DATA_DIR: mkdtempSync(join(tmpdir(), 'vtt-e2e-')) },
     reuseExistingServer: false,
   },
 })

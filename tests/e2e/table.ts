@@ -1,6 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 
 export async function openMasterTable(page: Page) {
+  await page.route('**/api/campaign/**', route => route.fulfill({ status: 404, json: {} }))
+  await openSavedTable(page)
+}
+
+export async function openSavedTable(page: Page) {
   await page.goto('/')
   await expect(page.getByRole('toolbar', { name: 'Painéis da mesa' })).toBeVisible()
 }
