@@ -19,7 +19,7 @@ import ConditionManagerModal from '../combat/ConditionManagerModal.jsx'
 import NpcSpotlightModal from '../dialogue/NpcSpotlightModal.jsx'
 import { useServer } from '../../context/ServerContext.jsx'
 import { db } from '@services/database.js'
-import { createCampaignPackage, downloadCampaignPackage, validateCampaignPackage, restoreCampaignPackage } from '@shared/utils/campaignPackage.js'
+import { exportCampaignFile, restoreCampaignFile } from '@client/master/campaignFile.ts'
 import { dynamicMusic, MUSIC_MOODS } from '@shared/utils/ambientMusicSynth.js'
 import SettingsModal from '@shared/components/SettingsModal.jsx'
 
@@ -89,11 +89,7 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
 
   const handleExportCampaign = async () => {
     try {
-      const maps = await db.maps.toArray()
-      const characters = await db.characters.toArray()
-      const creatures = await db.creatures.toArray()
-      const pkg = createCampaignPackage({ maps, characters, creatures, campaignName: 'Campanha Coalizão' })
-      downloadCampaignPackage(pkg)
+      await exportCampaignFile(db)
       sfx.init()
       sfx.play('turn_alert')
     } catch (err) {
@@ -103,30 +99,13 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
 
   const handleImportFile = async (e) => {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = async () => {
-      try {
-        const pkg = JSON.parse(reader.result)
-        const validation = validateCampaignPackage(pkg)
-        if (!validation.valid) {
-          alert('Erro no arquivo: ' + validation.error)
-          return
-        }
-        const { summary } = validation
-        const confirmMsg = `Deseja restaurar esta campanha?\n\n• Mapas: ${summary.mapsCount}\n• Heróis: ${summary.charactersCount}\n• Criaturas: ${summary.creaturesCount}\n• Missões: ${summary.questsCount}\n• Documentos: ${summary.handoutsCount}\n• Cenários: ${summary.scenesCount}\n\nAviso: Seus dados atuais serão atualizados.`
-        if (window.confirm(confirmMsg)) {
-          await restoreCampaignPackage(pkg, db)
-          sfx.init()
-          sfx.play('turn_alert')
-          alert('Campanha importada com sucesso! A página será recarregada.')
-          window.location.reload()
-        }
-      } catch (err) {
-        alert('Falha ao importar pacote: ' + err.message)
-      }
+    try {
+      await restoreCampaignFile(db, file)
+    } catch (err) {
+      alert('Não foi possível restaurar: ' + err.message)
     }
-    reader.readAsText(file)
   }
 
   const handleMoodChange = (mood) => {

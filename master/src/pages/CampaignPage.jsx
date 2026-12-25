@@ -4,7 +4,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { BookOpen, Download, Upload, Plus, ChevronDown, ChevronRight, Crown, Minus, MapPin, Search, HardDrive } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useCampaign } from '../context/CampaignContext.jsx'
-import { exportCampaign, downloadJSON, importCampaign } from '../services/campaignIO.js'
+import { useLocalStorage } from '@shared/hooks/index.js'
+import { exportCampaignFile, restoreCampaignFile } from '@client/master/campaignFile.ts'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import CampaignBackupsModal from '../components/campaign/CampaignBackupsModal.jsx'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
@@ -290,13 +291,13 @@ export default function CampaignPage() {
   const [sessions, setSessions] = useState([])
   const [characters, setCharacters] = useState([])
   const [loading, setLoading] = useState(true)
-  const [campaignName, setCampaignName] = useState('')
-  const [masterNotes, setMasterNotes] = useState('')
+  const [campaignName, setCampaignName] = useLocalStorage('vtt_campaign_name', 'Nova Campanha')
+  const [masterNotes, setMasterNotes] = useLocalStorage('vtt_master_notes', '')
   const [backupsModalOpen, setBackupsModalOpen] = useState(false)
 
   useEffect(() => {
-    setCampaignName(activeCampaign?.name || 'Nova Campanha')
-  }, [activeCampaign])
+    if (activeCampaign?.name) setCampaignName(activeCampaign.name)
+  }, [activeCampaign, setCampaignName])
 
   useEffect(() => {
     async function load() {
@@ -323,27 +324,23 @@ export default function CampaignPage() {
 
   const handleExport = async () => {
     try {
-      const data = await exportCampaign(activeCampaign?.id || null)
-      downloadJSON(data, `vtp-coalizao-${campaignName.replace(/\s+/g, '-').toLowerCase()}.json`)
+      await exportCampaignFile(db)
     } catch (err) {
-      console.error('Export failed:', err)
+      alert('Erro ao exportar campanha: ' + err.message)
     }
   }
 
-  const handleImport = async () => {
+  const handleImport = () => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = '.json'
-    input.onchange = async (e) => {
-      const file = e.target.files[0]
+    input.accept = '.coalizao,.json'
+    input.onchange = async () => {
+      const file = input.files[0]
       if (!file) return
       try {
-        const text = await file.text()
-        const jsonData = JSON.parse(text)
-        await importCampaign(jsonData)
-        window.location.reload()
+        await restoreCampaignFile(db, file)
       } catch (err) {
-        console.error('Import failed:', err)
+        alert('Não foi possível restaurar: ' + err.message)
       }
     }
     input.click()
@@ -360,16 +357,16 @@ export default function CampaignPage() {
           <button
             className="btn btn-secondary"
             onClick={() => setBackupsModalOpen(true)}
-            title="Gerenciar Snapshots e Backups automáticos em disco"
+            title="Copiar os arquivos do servidor. Não inclui a campanha."
             style={{ display: 'flex', alignItems: 'center', gap: 6 }}
           >
-            <HardDrive size={16} /> Snapshots (.vttpack)
+            <HardDrive size={16} /> Cópia do servidor
           </button>
           <button className="btn btn-secondary" onClick={handleImport}>
             <Upload size={16} /> Importar
           </button>
           <button className="btn btn-primary" onClick={handleExport}>
-            <Download size={16} /> Exportar JSON
+            <Download size={16} /> Exportar campanha
           </button>
         </div>
       </div>

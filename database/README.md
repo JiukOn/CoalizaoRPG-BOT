@@ -25,7 +25,7 @@ database/
 ├── services/
 │   ├── database.js               # Schema Dexie.js do IndexedDB local
 │   ├── dataSeeder.js             # Populador do banco local a partir do acervo JSON
-│   └── campaignIO.js             # Exportador e importador de pacotes .json
+│   └── idAliases.js              # Ids antigos que apontam para o item atual
 ├── index.js                      # Barrel export de serviços de banco
 └── package.json                  # Manifesto do módulo
 ```
@@ -35,4 +35,4 @@ database/
 ## 💾 Persistência Offline-First
 
 - Na primeira execução do aplicativo, o `dataSeeder.js` popula o IndexedDB local do navegador do Mestre de forma transparente e resiliente.
-- Campanhas inteiras podem ser exportadas para um arquivo `.json` de backup seguro a qualquer momento pela aba **Campanha**.
+- A campanha inteira (fichas, mapas, mesa, missões, documentos, diário e notas) é exportada em um arquivo `.coalizao` pelo menu ou pela aba **Campanha**. O código fica em `src/client/master/campaignBackup.ts`.

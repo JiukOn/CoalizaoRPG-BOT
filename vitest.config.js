@@ -8,7 +8,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['infra/tests/**/*.test.js'],
+    include: ['infra/tests/**/*.test.js', 'src/**/*.test.ts'],
   },
   resolve: {
     alias: {
@@ -17,6 +17,7 @@ export default defineConfig({
       '@master': path.resolve(__dirname, 'master/src'),
       '@player': path.resolve(__dirname, 'player/src'),
       '@services': path.resolve(__dirname, 'database/services'),
+      '@client': path.resolve(__dirname, 'src/client'),
       '@database': path.resolve(__dirname, 'database'),
     },
   },

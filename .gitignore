@@ -63,3 +63,6 @@ scratch/
 user/master/memory/temp/
 user/player/memory/temp/
 user/player/memory/saves/
+# Playwright
+test-results/
+playwright-report/

@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [react()],
   publicDir: path.resolve(__dirname, 'shared/public'),
   test: {
-    include: ['infra/tests/**/*.test.js'],
+    include: ['infra/tests/**/*.test.js', 'src/**/*.test.ts'],
   },
   base: './',
   resolve: {
@@ -23,8 +23,9 @@ export default defineConfig({
       '@master': path.resolve(__dirname, 'master/src'),
       // @player → player/src (player-only UI)
       '@player': path.resolve(__dirname, 'player/src'),
-      // @services → database/services (database, dataSeeder, campaignIO)
+      // @services → database/services (database, dataSeeder)
       '@services': path.resolve(__dirname, 'database/services'),
+      '@client': path.resolve(__dirname, 'src/client'),
     },
   },
   server: {

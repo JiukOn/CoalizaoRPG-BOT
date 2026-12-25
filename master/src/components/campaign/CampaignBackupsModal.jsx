@@ -50,7 +50,7 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
       })
       if (!res.ok) throw new Error('Erro ao gerar snapshot no disco.')
       const data = await res.json()
-      setSuccessMsg(`Snapshot criado com sucesso: ${data.filename} (${data.size_kb} KB)`)
+      setSuccessMsg(`Cópia criada: ${data.backup_file} (${data.file_size_kb} KB)`)
       fetchBackups()
     } catch (err) {
       setError(err.message)
@@ -88,10 +88,10 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
             </div>
             <div>
               <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                Snapshots & Backups de Campanha
+                Cópia dos arquivos do servidor
               </h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                Gravação atômica segura anti-corrupção com verificação SHA-256
+                Não inclui a campanha. Para isso, use Exportar campanha.
               </span>
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
           background: 'var(--bg-tertiary)', padding: '10px 14px', borderRadius: 2,
         }}>
           <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-            Gera um arquivo <code>.vttpack</code> completo com mapas, fichas e histórico.
+            Guarda o catálogo e as gravações do servidor em um arquivo <code>.vttpack</code>.
           </span>
           <button
             className="btn btn-primary btn-sm"
@@ -182,7 +182,7 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-                          <Clock size={11} /> {b.created_at ? new Date(b.created_at).toLocaleString() : 'Recente'}
+                          <Clock size={11} /> {b.modified_at}
                         </span>
                         <span>·</span>
                         <span>{b.size_kb} KB</span>

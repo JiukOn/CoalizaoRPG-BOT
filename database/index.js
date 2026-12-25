@@ -3,4 +3,3 @@
 export * from './services/database.js'
 export { default as db } from './services/database.js'
 export * from './services/dataSeeder.js'
-export * from './services/campaignIO.js'

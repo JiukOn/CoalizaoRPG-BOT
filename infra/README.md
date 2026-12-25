@@ -17,4 +17,7 @@ O módulo **INFRA** centraliza a infraestrutura de desenvolvimento, compilação
 
 - `npm test`: Executa todos os testes automatizados da suíte (`infra/tests/**/*.test.js`).
 - `npm run lint`: Executa a verificação estática do ESLint.
+- `npm run typecheck`: Confere os tipos do código em TypeScript.
+- `npm run test:e2e`: Abre o VTT no navegador e testa a mesa, a entrada de um jogador, o ataque e o backup.
+- `npm run check`: Roda lint, tipos, testes e build de uma vez.
 - `npm run build`: Gera os pacotes minificados de produção em `/dist`.
