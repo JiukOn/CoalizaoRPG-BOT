@@ -3,6 +3,8 @@ import { toInventoryList } from './tableEntity.js'
 import { resolveAttack } from '../../src/rules/combat.ts'
 import { getCurrentHp } from '../../src/rules/attributes.ts'
 import { computeSight, isTokenVisible, litCellsOnMap } from '../../src/rules/vision.ts'
+import { canAct, canMove } from '../../src/rules/effects.ts'
+import { isHidden } from '../../src/rules/stealth.ts'
 import { clearNearDeathOnHeal, isUnconscious } from '../../src/rules/nearDeath.ts'
 
 const PUBLIC_FIELDS = [
@@ -95,6 +97,7 @@ const HIDDEN_NAME = 'Oculto'
 
 export function visibleKeysFor(gameState, mapState, characterId) {
   const entries = Object.entries(gameState?.entityMap || {})
+    .filter(([, entity]) => getEntityKind(entity) === 'hero' || !isHidden(entity))
   if (!mapState?.fogEnabled) return new Set(entries.map(([key]) => key))
   const entities = entries.map(([, entity]) => entity)
   const hero = entities.find(entity => ownsEntity(characterId, entity))
@@ -166,7 +169,7 @@ export function applyEntityChanges(gameState, id, changes) {
 }
 
 export function filterPlayerChanges(changes, entity) {
-  const immobile = isUnconscious(entity)
+  const immobile = isUnconscious(entity) || !canMove(entity)
   return Object.fromEntries(
     Object.entries(changes || {}).filter(([key, value]) =>
       (PLAYER_EDITABLE_FIELDS.has(key) || (SPENDABLE_POINTS.has(key) && value === false)) && !(immobile && (key === 'mapX' || key === 'mapY')))
@@ -177,7 +180,7 @@ export function resolvePlayerAttack({ gameState, characterId, playerName, target
   const entities = Object.values(gameState?.entityMap || {})
   const attacker = entities.find(e => ownsEntity(characterId, e))
   const target = gameState?.entityMap?.[findEntityKey(gameState, targetId)]
-  if (!attacker || !target || isUnconscious(attacker)) return null
+  if (!attacker || !target || isUnconscious(attacker) || !canAct(attacker)) return null
 
   const outcome = resolveAttack({ attacker, defender: target, attackType })
   const defender = getEntityName(target)
@@ -186,7 +189,7 @@ export function resolvePlayerAttack({ gameState, characterId, playerName, target
     ? `${playerName} acertou ${defender} [${outcome.typeLabel}]: ${totals}, ${outcome.damage}`
     : `${playerName} errou ${defender} [${outcome.typeLabel}]: ${totals}`
 
-  return { ...outcome, summary, attacker: playerName, defender }
+  return { ...outcome, summary, attacker: playerName, defender, attackerId: attacker.tableId ?? attacker.id, defenderId: target.tableId ?? target.id }
 }
 
 export function applyPlayerDamage({ gameState, characterId, playerName, targetId, amount }) {
@@ -194,7 +197,7 @@ export function applyPlayerDamage({ gameState, characterId, playerName, targetId
   const target = gameState?.entityMap?.[key]
   if (!target) return null
   const attacker = Object.values(gameState.entityMap).find(e => ownsEntity(characterId, e))
-  if (isUnconscious(attacker)) return null
+  if (isUnconscious(attacker) || !canAct(attacker)) return null
   const hp = Math.max(0, getCurrentHp(target) - amount)
   applyEntityChanges(gameState, key, { hp })
   return { key, changes: { hp }, text: `${playerName} causou ${amount} de dano a ${getEntityName(target)}` }

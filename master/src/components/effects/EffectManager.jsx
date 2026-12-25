@@ -1,7 +1,9 @@
-/* EffectManager.jsx — Apply/remove effects and conditions from the Coalizão system */
 import { useState, useMemo, useCallback } from 'react'
 import { Plus, X, Clock } from '@shared/icons/index.jsx'
 import { BASE_EFFECTS } from '@data/effects/index.js'
+import { BASE_ITEMS } from '@data/items/index.js'
+import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { MOMENT_TESTS, NARRATED, WITHOUT_RULE, triggerMomentTest } from '@rules/effects.ts'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const CAT_LABELS = {
@@ -22,10 +24,18 @@ const CAT_COLORS = {
   efeitosUnicos:       '#7cc2ab',
 }
 
-export default function EffectManager({ activeEffects = [], onApplyEffect, onRemoveEffect }) {
+const POISONS = BASE_ITEMS.filter(item => item.type === 'Veneno' && item.damage)
+
+function manualNote(id) {
+  if (WITHOUT_RULE.includes(id)) return 'Sem regra definida nos arquivos: o Mestre aplica à mão.'
+  return NARRATED.includes(id) ? 'O Mestre aplica na narração.' : ''
+}
+
+export default function EffectManager({ entity, activeEffects = [], onApplyEffect, onRemoveEffect, onMomentTest }) {
   const { t } = useLanguage()
   const [activeCategory, setActiveCategory] = useState('condicoes')
-  const [turns, setTurns] = useState(3)
+  const [turns, setTurns] = useState('')
+  const [poisonId, setPoisonId] = useState(POISONS[0]?.id ?? '')
 
   const categorized = useMemo(() => {
     const result = {}
@@ -38,8 +48,20 @@ export default function EffectManager({ activeEffects = [], onApplyEffect, onRem
   const activeEffectIds = useMemo(() => new Set(activeEffects.map(e => e.id)), [activeEffects])
 
   const handleApply = useCallback((effect) => {
-    onApplyEffect?.({ ...effect, turnsRemaining: turns, appliedAt: Date.now() })
-  }, [onApplyEffect, turns])
+    const poison = effect.id === 'poisoned' ? POISONS.find(item => item.id === poisonId) : null
+    onApplyEffect?.({
+      ...effect,
+      turnsRemaining: turns === '' ? null : turns,
+      turnsActive: 0,
+      appliedAt: Date.now(),
+      ...(poison ? { damage: poison.damage } : {}),
+    })
+  }, [onApplyEffect, turns, poisonId])
+
+  const handleMomentTest = (id) => {
+    const result = triggerMomentTest(entity, id)
+    if (result) onMomentTest?.(result.effects, result.message)
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -62,7 +84,11 @@ export default function EffectManager({ activeEffects = [], onApplyEffect, onRem
                 {eff.turnsRemaining != null && (
                   <span style={{ color: 'var(--color-warning)', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>{eff.turnsRemaining}t</span>
                 )}
+                {onMomentTest && MOMENT_TESTS[eff.id] && (
+                  <button className="btn btn-xs btn-secondary" onClick={() => handleMomentTest(eff.id)}>{MOMENT_TESTS[eff.id].label}</button>
+                )}
                 <button
+                  aria-label={`Remover ${t(eff.name)}`}
                   onClick={() => onRemoveEffect?.(idx)}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-danger)', padding: 0, display: 'flex' }}
                 >
@@ -90,12 +116,13 @@ export default function EffectManager({ activeEffects = [], onApplyEffect, onRem
 
       {/* Turn count selector */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem' }}>
-        <span style={{ color: 'var(--text-muted)' }}>Duração (turnos):</span>
+        <label htmlFor="duracao-efeito" style={{ color: 'var(--text-muted)' }}>Duração em turnos (vazio dura até sair):</label>
         <input
+          id="duracao-efeito"
           type="number"
           className="input"
           value={turns}
-          onChange={e => setTurns(Math.max(1, parseInt(e.target.value) || 1))}
+          onChange={e => setTurns(e.target.value === '' ? '' : Math.max(1, parseInt(e.target.value) || 1))}
           min={1}
           max={99}
           style={{ width: 60, padding: '4px 8px', textAlign: 'center' }}
@@ -127,9 +154,16 @@ export default function EffectManager({ activeEffects = [], onApplyEffect, onRem
                     {t(effect.description)}
                   </div>
                 )}
-                {effect.removalTest && (
+                {manualNote(effect.id) && <div style={{ fontSize: '0.82rem', color: 'var(--color-warning)', marginTop: 3 }}>{manualNote(effect.id)}</div>}
+                {effect.id === 'poisoned' && (
+                  <select className="input select" aria-label="Veneno usado" value={poisonId} onChange={e => setPoisonId(e.target.value)}>
+                    {POISONS.map(item => <option key={item.id} value={item.id}>{getEntityName(item.name)} ({item.damage})</option>)}
+                    <option value="">Outro, o Mestre aplica</option>
+                  </select>
+                )}
+                {effect.removalCondition && (
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 3 }}>
-                    Remoção: {effect.removalTest}
+                    Remoção: {t(effect.removalCondition)}
                   </div>
                 )}
               </div>

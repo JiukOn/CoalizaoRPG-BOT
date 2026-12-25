@@ -7,7 +7,9 @@ import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { rollDice, classifyD20, classifyD4 } from '@rules/dice.ts'
 import { ATTRIBUTES, getBonus } from '@rules/attributes.ts'
 import { shortMovement } from '@rules/movement.ts'
-import { toggleStealthMode, calculateStealthScore } from '@shared/utils/stealthUtils.js'
+import { canAct as canEntityAct, canMove, getBlock, rollMovementDie, rollTest } from '@rules/effects.ts'
+import { STEALTH_MODES, VISIBLE, rollStealth } from '@rules/stealth.ts'
+import { wearAttackerWeapon } from '@rules/durability.ts'
 import { getWeaponAmmo, consumeWeaponAmmo, reloadWeaponAmmo } from '@shared/utils/ammoTracker.js'
 import { consumeItem, findCatalogItem, getConsumables } from '@shared/utils/consumables.js'
 import { getModificationBonuses } from '@rules/weaponModifications.ts'
@@ -53,6 +55,21 @@ export default function ActionBar({
     )
   }
 
+  const turnBlock = getBlock(entity)
+  if (!canEntityAct(entity)) {
+    return (
+      <div className="actions" role="status">
+        <div className="plate near-death">
+          <Glyph name="caveira" size={34} />
+          <span>
+            <strong>{turnBlock.reason}</strong>
+            Você não pode agir agora.
+          </span>
+        </div>
+      </div>
+    )
+  }
+
   const { hp, maxHp, enr, maxEnr } = entity
   const hpPercent = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0
 
@@ -63,19 +80,36 @@ export default function ActionBar({
   const weaponAmmo = getWeaponAmmo(equipped?.weapon)
   const ammo = weaponAmmo.isRanged ? weaponAmmo : null
 
+  const updateMe = (changes) => wsSend?.('token_move', { data: { id: entity.tableId || entity.id, changes } })
+
+  const tellTable = (text) => {
+    addLog(text)
+    wsSend?.('chat_message', { text, timestamp: new Date().toISOString() })
+  }
+
+  const applyTestEffects = ({ notes, selfDamage }) => {
+    notes.forEach(note => tellTable(`**${playerName}**: ${note}.`))
+    if (selfDamage > 0) updateMe({ hp: Math.max(0, hp - selfDamage) })
+  }
+
+  const rollWithMode = (attribute, action) => rollTest(entity, {
+    attribute,
+    action,
+    advantage: rollMode === 'advantage',
+    disadvantage: rollMode === 'disadvantage',
+  })
+
+  const MODE_TAGS = { advantage: ' (Vantagem)', disadvantage: ' (Desvantagem)', normal: '' }
+
   // ── Quick Roll Attribute ───────────────────────────────────────────────────
   const rollAttribute = (attrKey, attrName) => {
     sfx.init()
     sfx.play('dice_roll')
     const rawVal = attrs[attrKey] ?? 0
-    const bonus = getBonus(rawVal)
-
-    const isAdv = rollMode === 'advantage'
-    const isDis = rollMode === 'disadvantage'
-    const count = isAdv || isDis ? 2 : 1
-    const results = rollDice(count, 20)
-    const d20 = isAdv ? Math.max(...results) : (isDis ? Math.min(...results) : results[0])
-    const modeTag = isAdv ? ' (Vantagem)' : (isDis ? ' (Desvantagem)' : '')
+    const test = rollWithMode(attrKey, 'test')
+    const { results, roll: d20 } = test
+    const bonus = getBonus(rawVal) + test.modifier
+    const modeTag = MODE_TAGS[test.mode]
 
     const classification = classifyD20(d20)
     const total = d20 + bonus
@@ -107,15 +141,21 @@ export default function ActionBar({
         timestamp: new Date().toISOString(),
       })
     }
+    applyTestEffects(test)
     setActiveSubmenu(null)
   }
 
   // ── Quick Short Movement (D4) ──────────────────────────────────────────────
   const rollMovement = () => {
+    if (!canMove(entity)) {
+      addLog(`**${turnBlock.reason}**: você não consegue se mover neste turno.`)
+      return
+    }
     sfx.init()
     sfx.play('dice_roll')
     const dexBonus = getBonus(attrs.dex ?? 0)
-    const [d4] = rollDice(1, 4)
+    const { roll: d4, results: movementDice, notes } = rollMovementDie(entity)
+    notes.forEach(note => tellTable(`**${playerName}**: ${note}.`))
     const classification = classifyD4(d4)
     const meters = shortMovement(d4, dexBonus)
     const resultText = `**Movimento Curto**: [d4=${d4} *${classification.label}*] com DEX +${dexBonus} → **${meters} metros**`
@@ -125,7 +165,7 @@ export default function ActionBar({
       avatar: entity.avatar,
       diceType: '1d4 (Movimento)',
       result: meters,
-      raw: [d4],
+      raw: movementDice,
       modifier: dexBonus,
       classification,
       note: `1d4 (${d4}) + DEX (${dexBonus}) = ${meters} metros`,
@@ -153,6 +193,8 @@ export default function ActionBar({
     const equippedWeapon = equipped?.weapon || null
     const weaponName = equippedWeapon?.name || (isMelee ? 'Corpo a Corpo' : 'à Distância')
 
+    let currentEquipment = entity.equipment
+
     // Ammo check for ranged weapons
     if (!isMelee && ammo) {
       const ammoStatus = getWeaponAmmo(equippedWeapon)
@@ -165,6 +207,7 @@ export default function ActionBar({
       const ammoRes = consumeWeaponAmmo(equippedWeapon, 1)
       if (wsSend && ammoRes.updatedWeapon) {
         const changes = changeEquipment(entity.equipment, equipped.slot, ammoRes.updatedWeapon, ITEMS_BY_ID)
+        currentEquipment = changes.equipment
         wsSend('token_move', { data: { id: entity.tableId || entity.id, changes } })
       }
     }
@@ -175,14 +218,10 @@ export default function ActionBar({
     const attrName = isMelee ? 'Força' : 'Precisão'
     const attrBonus = getBonus(attrs[attrKey] ?? 0)
     const weaponBonus = getModificationBonuses(getWeaponModifications(entity), attrKey).attack
-    const totalBonus = attrBonus + weaponBonus
-
-    const isAdv = rollMode === 'advantage'
-    const isDis = rollMode === 'disadvantage'
-    const count = isAdv || isDis ? 2 : 1
-    const results = rollDice(count, 20)
-    const d20 = isAdv ? Math.max(...results) : (isDis ? Math.min(...results) : results[0])
-    const modeTag = isAdv ? ' [Vantagem]' : (isDis ? ' [Desvantagem]' : '')
+    const test = rollWithMode(attrKey, 'attack')
+    const { results, roll: d20 } = test
+    const totalBonus = attrBonus + weaponBonus + test.modifier
+    const modeTag = MODE_TAGS[test.mode]
 
     const classification = classifyD20(d20)
 
@@ -202,7 +241,7 @@ export default function ActionBar({
       modifier: totalBonus,
       classification,
       targetName,
-      note: equippedWeapon?.damage ? `Arma: ${weaponName} | Dano: ${equippedWeapon.damage}` : (isMelee ? 'Rolagem de Ataque FRC vs FRC' : 'Rolagem de Ataque PRE vs DEX'),
+      note: equippedWeapon?.damage ? `Arma: ${weaponName} | Dano: ${equippedWeapon.damage}` : `Ataque de ${isMelee ? 'FRC' : 'PRE'} contra a Defesa do alvo`,
     }
     addLog(resultText, null, rollData)
     if (wsSend) {
@@ -228,6 +267,12 @@ export default function ActionBar({
         })
       }
     }
+    applyTestEffects(test)
+    const worn = wearAttackerWeapon({ ...entity, equipment: currentEquipment }, { attackType: type, attackRoll: d20, hit: false }, ITEMS_BY_ID)
+    if (worn) {
+      updateMe(worn.changes)
+      tellTable(`**${playerName}**: ${worn.message}`)
+    }
   }
 
   // ── Tactical Reload ───────────────────────────────────────────────────────
@@ -243,23 +288,24 @@ export default function ActionBar({
     addLog(res.message)
   }
 
-  // ── Toggle Stealth Mode ───────────────────────────────────────────────────
-  const handleToggleStealth = () => {
+  const { stealth } = entity
+  const stealthLabel = stealth?.level === 'partial' ? 'Parcialmente oculto' : 'Oculto'
+  const stealthTitle = stealth?.active
+    ? `${stealthLabel} (${stealth.score})${stealth.needsRetest ? ', role de novo' : ''}`
+    : 'Furtividade'
+
+  const testStealth = (modeId) => {
     sfx.init()
-    sfx.play('turn_alert')
-    const isCurrentlyStealth = !!entity.stealth?.active
-    const d20 = rollDice(1, 20)[0]
-    const dexBonus = getBonus(attrs.dex ?? 0)
-    const score = calculateStealthScore(dexBonus, d20)
-    const updated = toggleStealthMode(entity, !isCurrentlyStealth, score)
-    if (wsSend) {
-      wsSend('token_move', { data: { id: entity.tableId || entity.id, changes: { stealth: updated.stealth } } })
-    }
-    const msg = !isCurrentlyStealth
-      ? `**${playerName}** entrou em **Modo Furtivo** (Teste de Furtividade: 1d20 [${d20}] ${dexBonus >= 0 ? '+' : ''}${dexBonus} = **${score}**).`
-      : `**${playerName}** saiu do Modo Furtivo.`
-    addLog(msg)
-    if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
+    sfx.play('dice_roll')
+    const result = rollStealth(entity, modeId, { advantage: rollMode === 'advantage', disadvantage: rollMode === 'disadvantage' })
+    updateMe({ stealth: result.stealth })
+    tellTable(`**${playerName}**. ${result.message}`)
+    applyTestEffects(result)
+  }
+
+  const leaveStealth = () => {
+    updateMe({ stealth: VISIBLE })
+    tellTable(`**${playerName}** saiu da furtividade.`)
   }
 
   // ── Quick HP Adjust ────────────────────────────────────────────────────────
@@ -394,12 +440,18 @@ export default function ActionBar({
                 <div className="tray-grid">
                   <button className="rail-choice" onClick={rollMovement}><Glyph name="passos" /> Mover (1d4)</button>
                   <button className="rail-choice" onClick={() => rollPlain(4)}><Glyph name="d4" /> Rolar 1d4</button>
-                  <button className={`rail-choice ${entity.stealth?.active ? 'is-on' : ''}`} aria-pressed={!!entity.stealth?.active} onClick={handleToggleStealth}>
-                    <Glyph name="fantasma" /> {entity.stealth?.active ? `Furtivo (${entity.stealth.score})` : 'Ficar furtivo'}
-                  </button>
                   {ammo && <button className="rail-choice" onClick={handleReload}><Glyph name="renovar" /> Recarregar ({ammo.current}/{ammo.capacity})</button>}
                   {onOpenCombat && <button className="rail-choice" onClick={() => { setActiveSubmenu(null); onOpenCombat() }}><Glyph name="alvo" /> <span>Ataque completo<small>O VTT rola a defesa</small></span></button>}
                   {onOpenHotbar && <button className="rail-choice" onClick={() => { setActiveSubmenu(null); onOpenHotbar() }}><Glyph name="comando" /> Atalhos (1 a 9)</button>}
+                </div>
+                <h2 style={{ fontSize: '1.3rem' }}>{stealthTitle}</h2>
+                <div className="tray-grid">
+                  {STEALTH_MODES.map(mode => (
+                    <button key={mode.id} className={`rail-choice ${stealth?.active && stealth.mode === mode.id ? 'is-on' : ''}`} onClick={() => testStealth(mode.id)} title={mode.hint}>
+                      <Glyph name="fantasma" /> <span>{mode.label}<small>1d20 + {mode.attribute.toUpperCase()}</small></span>
+                    </button>
+                  ))}
+                  {stealth?.active && <button className="rail-choice" onClick={leaveStealth}><Glyph name="fechar" /> Sair da furtividade</button>}
                 </div>
                 <h2 style={{ fontSize: '1.3rem' }}>Usar um item</h2>
                 <div className="tray-grid">

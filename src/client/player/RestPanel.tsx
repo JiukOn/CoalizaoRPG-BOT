@@ -2,17 +2,18 @@ import { useState } from 'react'
 import Modal from '@shared/components/Modal.jsx'
 import { getMaxEnr, getMaxHp } from '../../rules/attributes.ts'
 import { randomInt } from '../../rules/random.ts'
+import { calmMind } from '../../rules/effectTurns.ts'
+import type { Entity } from '../../rules/entity.ts'
 import { applyRest } from '../../rules/rest.ts'
-import type { Losses } from '../../rules/rest.ts'
 import styles from './Panels.module.css'
 
 interface Props {
-  entity: { hp?: number; enr?: number; attributeLosses?: Losses }
+  entity: Entity & { enr?: number }
   onClose: () => void
-  onRest: (changes: ReturnType<typeof applyRest>['changes'], message: string) => void
+  onRest: (changes: ReturnType<typeof applyRest>['changes'] & Partial<Entity>, message: string) => void
 }
 
-type Result = ReturnType<typeof applyRest> & { d20: number }
+type Result = ReturnType<typeof applyRest> & { d20: number; mind: string[] }
 
 export default function RestPanel({ entity, onClose, onRest }: Props) {
   const [result, setResult] = useState<Result | null>(null)
@@ -24,8 +25,10 @@ export default function RestPanel({ entity, onClose, onRest }: Props) {
   function rest() {
     const d20 = randomInt(1, 20, Math.random)
     const outcome = applyRest({ hp, maxHp, enr, maxEnr, attributeLosses: entity.attributeLosses ?? {} }, d20)
-    setResult({ ...outcome, d20 })
-    onRest(outcome.changes, `descansou: 1d20 = **${d20}** (${outcome.rule.label}). ${outcome.rule.summary}`)
+    const { id, label, summary } = outcome.rule
+    const mind = id === 'good' || id === 'critical' ? calmMind(entity, id) : { changes: {}, messages: [] }
+    setResult({ ...outcome, d20, mind: mind.messages })
+    onRest({ ...outcome.changes, ...mind.changes }, [`descansou: 1d20 = **${d20}** (${label}). ${summary}`, ...mind.messages].join(' '))
   }
 
   return (
@@ -35,6 +38,7 @@ export default function RestPanel({ entity, onClose, onRest }: Props) {
           <>
             <p className={styles.result}>{result.d20}, {result.rule.label}</p>
             <p>{result.rule.summary}</p>
+            {result.mind.map(message => <p key={message}>{message}</p>)}
             <p className="text-muted">Duração: {result.rule.duration}</p>
             <p>Vida {result.changes.hp}/{maxHp}, energia {result.changes.enr}/{maxEnr}</p>
             <button type="button" className="btn btn-primary" onClick={onClose}>Fechar</button>

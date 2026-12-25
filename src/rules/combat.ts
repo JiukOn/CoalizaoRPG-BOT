@@ -1,6 +1,7 @@
-import { getAttributeBonus, getBonus } from './attributes.ts'
+import { getAttributeBonus, getBonus, getFinalAttribute } from './attributes.ts'
 import type { Attribute } from './attributes.ts'
 import { classifyD20, rollDice } from './dice.ts'
+import { hasEffect, rollTest } from './effects.ts'
 import type { Entity } from './entity.ts'
 import { findEquippedWeapon, parseDamageFormula } from './equipment.ts'
 import { getModificationBonuses } from './weaponModifications.ts'
@@ -74,12 +75,20 @@ export function rollDamage(attacker: MaybeEntity, attackType: string, defense: n
   const isUnarmed = !weapon && type === 'melee'
   const damageBonus = (isUnarmed ? Math.max(0, Math.floor(attributeBonus / 2)) : attributeBonus) + modificationBonus
   const damageRoll = rollDice(count, faces).reduce((sum, value) => sum + value, 0) + modifier
+  const weaknessLoss = hasEffect(attacker, 'weakness') ? rollOne(4) : 0
   return {
     damageFormula: weapon ? formula.trim() : '1d4',
     damageRoll,
     damageBonus,
-    damage: Math.max(0, damageRoll + damageBonus - defense),
+    weaknessLoss,
+    damage: Math.max(0, damageRoll + damageBonus - weaknessLoss - defense),
   }
+}
+
+function getAttackBonus(attacker: MaybeEntity, defender: MaybeEntity, attribute: Attribute): number {
+  const strength = getFinalAttribute(attacker, 'frc')
+  const cursed = attribute === 'frc' && hasEffect(attacker, 'frailty_curse') && strength > getFinalAttribute(defender, 'frc')
+  return cursed ? getBonus(strength - 2) : getAttributeBonus(attacker, attribute)
 }
 
 interface Attack {
@@ -93,8 +102,10 @@ interface Attack {
 export function resolveAttack({ attacker, defender, attackType = 'melee', damageFormula, defenseBonus = 0 }: Attack) {
   const type = toAttackType(attackType)
   const { label, attackAttr, defenseAttr } = ATTACK_TYPES[type]
-  const attackRoll = rollOne(20)
-  const attackBonus = getAttributeBonus(attacker, attackAttr)
+  const test = rollTest(attacker, { attribute: attackAttr, action: type === 'magic' ? 'ability' : 'attack' })
+  const attackRoll = test.roll
+  const attackBonus = getAttackBonus(attacker, defender, attackAttr)
+    + test.modifier
     + getModificationBonuses(getWeaponModifications(attacker), attackAttr).attack
   const attackTotal = attackRoll + attackBonus
   const defense = getDefense(defender, type, defenseBonus)
@@ -109,6 +120,8 @@ export function resolveAttack({ attacker, defender, attackType = 'melee', damage
     attackTotal,
     defense,
     hit,
+    notes: test.notes,
+    selfDamage: test.selfDamage,
     ...(hit ? rollDamage(attacker, type, defense, damageFormula || undefined) : { damage: 0 }),
   }
 }

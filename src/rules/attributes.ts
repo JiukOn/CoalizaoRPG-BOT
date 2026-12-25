@@ -1,3 +1,4 @@
+import { getEffectLoss } from './effects.ts'
 import { getEntityKind } from './entity.ts'
 import type { Entity } from './entity.ts'
 
@@ -41,7 +42,7 @@ export function getFinalAttribute(entity: MaybeEntity, key: Attribute): number {
     entity.multipliers?.[key] ?? 1,
     entity.tempModifiers?.[key],
   )
-  return value - toNumber(entity.attributeLosses?.[key])
+  return value - toNumber(entity.attributeLosses?.[key]) - getEffectLoss(entity, key)
 }
 
 export function getFinalAttributes(entity: MaybeEntity): AttributeValues {

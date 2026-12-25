@@ -1,5 +1,6 @@
 import { getAttributeBonus, getCurrentHp } from './attributes.ts'
 import { rollDice } from './dice.ts'
+import { hasEffect } from './effects.ts'
 import { getEntityKind } from './entity.ts'
 import type { Entity } from './entity.ts'
 
@@ -25,7 +26,7 @@ function toState({ turns, cared, resisted }: NearDeathState): NearDeathState {
 }
 
 export function isUnconscious(entity: MaybeEntity): boolean {
-  return getEntityKind(entity) === 'hero' && getCurrentHp(entity) <= 0
+  return getEntityKind(entity) === 'hero' && getCurrentHp(entity) <= 0 && !hasEffect(entity, 'undead')
 }
 
 export function getNearDeath(entity: MaybeEntity) {

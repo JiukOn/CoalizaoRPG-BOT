@@ -62,6 +62,10 @@ export function parseDamageFormula(formula: unknown) {
   }
 }
 
+export function isBroken(item: Item | string | null | undefined): boolean {
+  return typeof item === 'object' && item?.dp === 0
+}
+
 export function normalizeEquipment(equipment: Equipment | null | undefined): Equipment {
   const worn = Object.entries(equipment ?? {}).filter(([, value]) => value)
   return Object.fromEntries([
@@ -86,7 +90,7 @@ export function findEquippedWeapon(equipment: Equipment | null | undefined, item
   const worn = normalizeEquipment(equipment)
   for (const slot of HANDS) {
     const weapon = resolveItem(worn[slot], itemsById)
-    if (weapon && parseDamageFormula(weapon.damage)) return { slot, weapon }
+    if (weapon && !isBroken(weapon) && parseDamageFormula(weapon.damage)) return { slot, weapon }
   }
   return null
 }
@@ -121,10 +125,14 @@ function takeFromBag(bag: BagItem[], item: BagItem): BagItem[] {
   return left > 0 ? bag.with(index, { ...bag[index]!, quantity: left }) : bag.toSpliced(index, 1)
 }
 
+function isWorn(item: Item): boolean {
+  return item.dp != null && item.dp !== item.dpMax
+}
+
 function putInBag(bag: BagItem[], worn: Item | string, itemsById: ItemsById): BagItem[] {
   const id = typeof worn === 'string' ? worn : worn.id
-  const isPlain = typeof worn === 'string' || !worn.modifications?.length
-  const index = isPlain ? bag.findIndex(entry => entry.id === id && !entry.modifications?.length) : -1
+  const isPlain = typeof worn === 'string' || (!worn.modifications?.length && !isWorn(worn))
+  const index = isPlain ? bag.findIndex(entry => entry.id === id && !entry.modifications?.length && !isWorn(entry)) : -1
   if (index !== -1) return bag.with(index, { ...bag[index]!, quantity: (Number(bag[index]!.quantity) || 1) + 1 })
   if (typeof worn === 'object') return [...bag, { ...worn, quantity: 1 }]
   const item = itemsById.get(worn)
@@ -132,18 +140,15 @@ function putInBag(bag: BagItem[], worn: Item | string, itemsById: ItemsById): Ba
 }
 
 function itemStat(item: Item | string | null | undefined, key: Attribute, itemsById: ItemsById): number {
-  if (!item) return 0
+  if (!item || isBroken(item)) return 0
   const known = itemsById.get(typeof item === 'string' ? item : item.id ?? '') ?? (typeof item === 'object' ? item : null)
   return Number((known?.stats as Partial<Record<Attribute, number>> | undefined)?.[key]) || 0
 }
 
-export function swapEquipment(wearer: Wearer, slot: EquipmentSlot, item: BagItem | null, itemsById: ItemsById) {
+export function replaceWorn(wearer: Wearer, slot: EquipmentSlot, next: Item | null, itemsById: ItemsById) {
   const worn = normalizeEquipment(wearer.equipment)[slot]
-  const bag = item ? takeFromBag(wearer.inventory ?? [], item) : wearer.inventory ?? []
-  const next = item ? { ...item, quantity: 1 } : null
   const changes = {
     ...changeEquipment(wearer.equipment, slot, next, itemsById),
-    inventory: worn ? putInBag(bag, worn, itemsById) : bag,
     tempModifiers: mapAttributes(key => (
       (Number(wearer.tempModifiers?.[key]) || 0) - itemStat(worn, key, itemsById) + itemStat(next, key, itemsById)
     )),
@@ -157,6 +162,15 @@ export function swapEquipment(wearer: Wearer, slot: EquipmentSlot, item: BagItem
     hp: Math.min(getCurrentHp(wearer), maxHp),
     maxEnr,
     enr: Math.min(Number(wearer.enr ?? maxEnr), maxEnr),
+  }
+}
+
+export function swapEquipment(wearer: Wearer, slot: EquipmentSlot, item: BagItem | null, itemsById: ItemsById) {
+  const worn = normalizeEquipment(wearer.equipment)[slot]
+  const bag = item ? takeFromBag(wearer.inventory ?? [], item) : wearer.inventory ?? []
+  return {
+    ...replaceWorn(wearer, slot, item ? { ...item, quantity: 1 } : null, itemsById),
+    inventory: worn ? putInBag(bag, worn, itemsById) : bag,
   }
 }
 

@@ -1,5 +1,6 @@
 /* EquipmentSlots.jsx — Visual active equipment slots for character sheet */
 import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem } from '@rules/equipment.ts'
+import { getWornItems } from '@rules/durability.ts'
 import { Swords, Shield, Shirt, Sparkles, X } from '@shared/icons/index.jsx'
 
 const SLOT_ICONS = { 'Right Hand': Swords, 'Left Hand': Shield, 'Hand Accessories': Sparkles }
@@ -7,6 +8,7 @@ const SLOT_COLOR = '#dcb765'
 
 export default function EquipmentSlots({ equipment, itemsById, onUnequipSlot }) {
   const worn = normalizeEquipment(equipment)
+  const durability = Object.fromEntries(getWornItems({ equipment }, itemsById).map(entry => [entry.slot, entry]))
 
   return (
     <div style={{
@@ -71,6 +73,11 @@ export default function EquipmentSlots({ equipment, itemsById, onUnequipSlot }) 
                   {item?.damage && (
                     <span style={{ fontSize: '0.82rem', color: SLOT_COLOR }}>
                       Dano: {item.damage}
+                    </span>
+                  )}
+                  {durability[slot.key] && (
+                    <span style={{ fontSize: '0.82rem', color: durability[slot.key].dp === 0 ? '#e4573d' : 'var(--text-muted)' }}>
+                      {durability[slot.key].dp === 0 ? 'Quebrado' : `Durabilidade ${durability[slot.key].dp}/${durability[slot.key].dpMax}`}
                     </span>
                   )}
                 </div>

@@ -365,6 +365,7 @@ function App() {
         {onMap && <DetailPanel
           entity={selectedEntity}
           onAddToTable={handleAddToTable}
+          onLog={message => window.dispatchEvent(new CustomEvent('vtp:log', { detail: message }))}
           tableEntities={tableEntities}
           onUpdateTableEntity={handleUpdateTableEntity}
         />}

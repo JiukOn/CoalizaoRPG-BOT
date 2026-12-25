@@ -8,6 +8,8 @@ import ActionHotbar from '@shared/components/ActionHotbar.jsx'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
 import { getEntityKind } from '@rules/entity.ts'
+import { wearAttackerWeapon, wearDefenderGear } from '@rules/durability.ts'
+import { BASE_ITEMS } from '@data/items/index.js'
 import { withVitals } from '@shared/utils/vitals.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import DiceRollerWidget from '../widgets/DiceRollerWidget.jsx'
@@ -17,6 +19,8 @@ import MasterChatWidget from '../chat/MasterChatWidget.jsx'
 import { useServer } from '../../context/ServerContext.jsx'
 import { classifyD20, rollDie } from '@rules/dice.ts'
 import { recordDice } from '@client/master/metrics/tableLog.ts'
+
+const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
 export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntity, focusedTokenId = null, onFocusToken }) {
   const { mapOnly, setMapOnly, open } = usePanels()
@@ -67,6 +71,35 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
     addLogEntry(`${getI18nText(entity.name)}: HP ${currentHp} → ${newHp} (−${damage})`)
   }
 
+  const handlePlayerAttack = (attack) => {
+    const attacker = tableEntities.find(e => String(e.tableId) === String(attack.attackerId))
+    const defender = tableEntities.find(e => String(e.tableId) === String(attack.defenderId))
+    if (!attacker || !defender) return
+    if (attack.selfDamage > 0) handleApplyDamage(attacker.tableId, attack.selfDamage)
+    const worn = [
+      [attacker, wearAttackerWeapon(attacker, attack, ITEMS_BY_ID)],
+      [defender, wearDefenderGear(defender, attack, ITEMS_BY_ID)],
+    ]
+    for (const [entity, wear] of worn) {
+      if (!wear) continue
+      onUpdateTableEntity?.(entity.tableId, wear.changes)
+      addLogEntry(`${getI18nText(entity.name)}: ${wear.message}`)
+    }
+  }
+
+  const playerAttackRef = useRef(handlePlayerAttack)
+  useEffect(() => { playerAttackRef.current = handlePlayerAttack })
+  useEffect(() => {
+    const onCombat = (e) => { if (e.detail?.data?.attackRoll) playerAttackRef.current(e.detail.data) }
+    const onLog = (e) => addLogEntry(e.detail)
+    window.addEventListener('vtp:combat_event', onCombat)
+    window.addEventListener('vtp:log', onLog)
+    return () => {
+      window.removeEventListener('vtp:combat_event', onCombat)
+      window.removeEventListener('vtp:log', onLog)
+    }
+  }, [])
+
   const focused = withVitals(tableEntities.find(e => String(e.tableId ?? e.id) === String(focusedTokenId)))
 
   const handleUseSkill = (skill) => {
@@ -96,7 +129,7 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
         <InitiativeTracker entities={tableEntities} onLogEntry={addLogEntry} onUpdateEntity={onUpdateTableEntity} />
       </Panel>
       <Panel id="combate" title="Combate" icon="corpo" width={430}>
-        <CombatResolver entities={tableEntities} onLogEntry={addLogEntry} onApplyDamage={handleApplyDamage} />
+        <CombatResolver entities={tableEntities} onLogEntry={addLogEntry} onApplyDamage={handleApplyDamage} onUpdateEntity={onUpdateTableEntity} />
       </Panel>
       <Panel id="habilidades" title="Habilidades" icon="magia" width={400}>
         {focused ? (
