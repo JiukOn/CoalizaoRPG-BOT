@@ -4,7 +4,8 @@ import type { Ficha } from '../core/ficha.ts';
 import { chaveBusca } from '../core/text.ts';
 import { CacheTemporario } from './cache.ts';
 import { ErroPlanilha, type ApiPlanilha } from './cliente.ts';
-import { enderecoA1, intervalo } from './grade.ts';
+import { ErroEdicao, type Edicao } from './edicoes.ts';
+import { enderecoA1, intervalo, type Grade } from './grade.ts';
 import { lerGuilda, type Guilda } from './guilda.ts';
 import {
   ABA_MODELO,
@@ -25,13 +26,7 @@ const TOLERANCIA_ABAS_MS = 12 * 60 * 60_000;
 const ABAS_RECENTES_MS = 30_000;
 const INTERVALO_GUILDA = 'A1:Z100';
 
-/** Erro de uma edição recusada pelo bot (permissão ou valor inválido), antes de tocar na planilha. */
-export class ErroEdicao extends Error {
-  constructor(mensagem: string) {
-    super(mensagem);
-    this.name = 'ErroEdicao';
-  }
-}
+export { ErroEdicao };
 
 export type Papel = 'jogador' | 'mestre';
 
@@ -101,6 +96,7 @@ export class RepositorioFichas {
   private readonly cacheFichas: CacheTemporario<Ficha>;
   private readonly cacheGuildas: CacheTemporario<Guilda>;
   private readonly cacheAbas: CacheTemporario<string[]>;
+  private readonly filas = new Map<string, Promise<unknown>>();
 
   constructor(api: ApiPlanilha, opcoes: OpcoesRepositorio = {}) {
     this.api = api;
@@ -153,7 +149,7 @@ export class RepositorioFichas {
     let aba = ficha.aba;
     for (let n = 2; existentes.has(chaveBusca(aba)); n++) aba = `${ficha.aba} ${n}`;
 
-    await this.api.duplicarAba(ABA_MODELO, aba);
+    const criada = await this.api.duplicarAba(ABA_MODELO, aba);
     this.cacheAbas.invalidar();
 
     const c = CAMPOS_PRINCIPAL;
@@ -179,7 +175,13 @@ export class RepositorioFichas {
         valor: ficha.atributos[atributo],
       });
     }
-    await this.api.escreverCelulas(valores);
+    try {
+      await this.api.escreverCelulas(valores);
+    } catch (erro) {
+      await this.api.apagarAba(criada).catch(() => undefined);
+      this.cacheAbas.invalidar();
+      throw erro;
+    }
     return aba;
   }
 
@@ -261,10 +263,11 @@ export class RepositorioFichas {
     }
     const valor = prepararValor(pos, entrada);
     const aba = await this.exigirAbaAtual(nomeAba);
-    await this.api.escreverCelulas([
-      { intervalo: intervalo(aba, enderecoA1(pos.valor.coluna, pos.valor.linha)), valor },
-    ]);
-    this.cacheFichas.invalidar(aba);
+    await this.emFila(aba, () =>
+      this.api.escreverCelulas([
+        { intervalo: intervalo(aba, enderecoA1(pos.valor.coluna, pos.valor.linha)), valor },
+      ]),
+    );
     return valor;
   }
 
@@ -284,8 +287,34 @@ export class RepositorioFichas {
     }
     const aba = await this.exigirAbaAtual(nomeAba);
     const celula = enderecoA1(ATRIBUTOS_TABELA.colunas[coluna], ATRIBUTOS_TABELA.linhas[atributo]);
-    await this.api.escreverCelulas([{ intervalo: intervalo(aba, celula), valor }]);
-    this.cacheFichas.invalidar(aba);
+    await this.emFila(aba, () =>
+      this.api.escreverCelulas([{ intervalo: intervalo(aba, celula), valor }]),
+    );
+  }
+
+  private async emFila<T>(aba: string, tarefa: () => Promise<T>): Promise<T> {
+    const anterior = this.filas.get(aba) ?? Promise.resolve();
+    const atual = anterior.then(tarefa, tarefa);
+    const fim = atual.catch(() => undefined);
+    this.filas.set(aba, fim);
+    try {
+      return await atual;
+    } finally {
+      this.cacheFichas.invalidar(aba);
+      if (this.filas.get(aba) === fim) this.filas.delete(aba);
+    }
+  }
+
+  async alterar<R>(nomeAba: string, planejar: (grade: Grade) => Edicao<R>): Promise<R> {
+    const aba = await this.exigirAbaAtual(nomeAba);
+    return this.emFila(aba, async () => {
+      const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_ABA)]);
+      const { escritas, resultado } = planejar(grade ?? []);
+      await this.api.escreverCelulas(
+        escritas.map((e) => ({ intervalo: intervalo(aba, e.celula), valor: e.valor })),
+      );
+      return resultado;
+    });
   }
 
   private exigirAbaAtual(nomeAba: string): Promise<string> {

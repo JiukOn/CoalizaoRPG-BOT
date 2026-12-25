@@ -31,7 +31,8 @@ export interface ApiPlanilha {
   listarAbas(): Promise<string[]>;
   lerIntervalos(intervalos: readonly string[]): Promise<Grade[]>;
   escreverCelulas(valores: readonly { intervalo: string; valor: string | number }[]): Promise<void>;
-  duplicarAba(modelo: string, titulo: string): Promise<void>;
+  duplicarAba(modelo: string, titulo: string): Promise<number>;
+  apagarAba(id: number): Promise<void>;
 }
 
 export interface OpcoesCliente {
@@ -162,7 +163,7 @@ export class ClientePlanilha implements ApiPlanilha {
   }
 
   /** Copia a aba `modelo` para uma nova aba `titulo`, logo depois da última. */
-  async duplicarAba(modelo: string, titulo: string): Promise<void> {
+  async duplicarAba(modelo: string, titulo: string): Promise<number> {
     const data = await this.pedir<{
       sheets?: { properties?: { title?: string; sheetId?: number } }[];
     }>({ url: `${this.base}?fields=sheets.properties(title,sheetId)` });
@@ -171,7 +172,9 @@ export class ClientePlanilha implements ApiPlanilha {
     if (origem === undefined) {
       throw new ErroPlanilha('nao-encontrada', `A aba modelo "${modelo}" não existe na planilha.`);
     }
-    await this.pedir({
+    const criada = await this.pedir<{
+      replies?: { duplicateSheet?: { properties?: { sheetId?: number } } }[];
+    }>({
       url: `${this.base}:batchUpdate`,
       method: 'POST',
       data: {
@@ -185,6 +188,19 @@ export class ClientePlanilha implements ApiPlanilha {
           },
         ],
       },
+    });
+    const id = criada.replies?.[0]?.duplicateSheet?.properties?.sheetId;
+    if (id === undefined) {
+      throw new ErroPlanilha('invalido', 'A planilha não confirmou a criação da aba.');
+    }
+    return id;
+  }
+
+  async apagarAba(id: number): Promise<void> {
+    await this.pedir({
+      url: `${this.base}:batchUpdate`,
+      method: 'POST',
+      data: { requests: [{ deleteSheet: { sheetId: id } }] },
     });
   }
 }

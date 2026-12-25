@@ -104,7 +104,7 @@ async function ver(i: Interacao, s: Servicos): Promise<void> {
   await responder(i, {
     privado,
     embeds: [paginaFicha(ficha, 'resumo', s.catalogo)],
-    components: botoesFicha(ficha.aba, 'resumo'),
+    components: botoesFicha(ficha.aba, 'resumo', ficha.extras.length > 0),
   });
 }
 
@@ -343,6 +343,23 @@ export function descreverRegistro(r: {
       return `desligou ${jogador} de ${alvo}`;
     case 'mestre.teste':
       return `pediu um teste de ${ehAtributo(comoTexto(d.atributo)) ? NOME_ATRIBUTO[comoTexto(d.atributo) as Atributo] : 'atributo'}`;
+    case 'mestre.habilidade':
+      return `${d.remover === true ? 'tirou' : 'deu'} a habilidade ${texto(d.habilidade)} ${d.remover === true ? 'de' : 'a'} ${alvo}`;
+    case 'mestre.recompensa': {
+      const ganhos = [
+        ...(d.xp ? [`${texto(d.xp)} de XP`] : []),
+        ...(d.dinheiro ? [`${texto(d.dinheiro)} de dinheiro`] : []),
+      ];
+      return `lançou ${ganhos.join(' e ')} em ${alvo}`;
+    }
+    case 'inventario.adicionar':
+      return `deu ${texto(d.item)} ×${texto(d.quantidade)} a ${alvo}`;
+    case 'inventario.usar':
+      return `usou ${texto(d.item)} ×${texto(d.quantidade)} de ${alvo}`;
+    case 'inventario.equipar':
+      return `equipou ${texto(d.item)} em ${alvo}`;
+    case 'inventario.guardar':
+      return `guardou ${texto(d.item)} de ${alvo}`;
     case 'mestre.assumir':
       return `passou a jogar como ${alvo}`;
     case 'mestre.soltar':
@@ -580,7 +597,7 @@ export const fichaCmd: Comando = {
       const ficha = await aguardar(i, s.fichas(i.guildId).buscarFicha(alvo.aba));
       const pagina = {
         embeds: [paginaFicha(ficha, alvo.pagina, s.catalogo)],
-        components: botoesFicha(ficha.aba, alvo.pagina),
+        components: botoesFicha(ficha.aba, alvo.pagina, ficha.extras.length > 0),
       };
       if (i.deferred) await i.editReply(pagina);
       else await i.update(pagina);

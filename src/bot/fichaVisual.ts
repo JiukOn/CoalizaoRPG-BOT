@@ -8,7 +8,7 @@ import { SEP } from './comando.ts';
 import { COR, LIMITE, cortar, embed, paginarLinhas, seguro, sinal } from './visual.ts';
 
 export const PAGINAS = ['resumo', 'atributos', 'equipamento', 'inventario', 'habilidades'] as const;
-export type Pagina = (typeof PAGINAS)[number];
+export type Pagina = (typeof PAGINAS)[number] | 'outros';
 
 const ROTULO_PAGINA: Record<Pagina, string> = {
   resumo: 'Resumo',
@@ -16,12 +16,13 @@ const ROTULO_PAGINA: Record<Pagina, string> = {
   equipamento: 'Equipamento',
   inventario: 'Inventário',
   habilidades: 'Habilidades',
+  outros: 'Outros personagens',
 };
 
 export const PREFIXO_FICHA = 'ficha';
 
 export function ehPagina(p: string): p is Pagina {
-  return (PAGINAS as readonly string[]).includes(p);
+  return p === 'outros' || (PAGINAS as readonly string[]).includes(p);
 }
 
 /** customId de um botão de página: "ficha|atributos|Ravi". */
@@ -37,9 +38,13 @@ export function lerIdBotaoFicha(id: string): { pagina: Pagina; aba: string } | n
   return { pagina, aba };
 }
 
-export function botoesFicha(aba: string, atual: Pagina): ActionRowBuilder<ButtonBuilder>[] {
+export function botoesFicha(
+  aba: string,
+  atual: Pagina,
+  outros = false,
+): ActionRowBuilder<ButtonBuilder>[] {
   const botoes: ButtonBuilder[] = [];
-  for (const p of PAGINAS) {
+  for (const p of outros ? ([...PAGINAS, 'outros'] as const) : PAGINAS) {
     const id = idBotaoFicha(p, aba);
     if (!id) return [];
     botoes.push(
@@ -50,7 +55,11 @@ export function botoesFicha(aba: string, atual: Pagina): ActionRowBuilder<Button
         .setDisabled(p === atual),
     );
   }
-  return [new ActionRowBuilder<ButtonBuilder>().addComponents(botoes)];
+  const linhas = [new ActionRowBuilder<ButtonBuilder>().addComponents(botoes.slice(0, 5))];
+  if (botoes.length > 5) {
+    linhas.push(new ActionRowBuilder<ButtonBuilder>().addComponents(botoes.slice(5)));
+  }
+  return linhas;
 }
 
 const ou = (v: string | number | null | undefined, padrao = 'Não informado') =>
@@ -145,6 +154,24 @@ function habilidades(e: EmbedBuilder, p: Personagem, catalogo: Catalogo): void {
   e.setFooter({ text: 'Para ler o que uma habilidade faz, use /habilidade.' });
 }
 
+function outrosPersonagens(e: EmbedBuilder, f: Ficha): void {
+  if (!f.extras.length) e.setDescription('Não há outros personagens nesta aba.');
+  for (const p of f.extras) {
+    const itens = Object.values(p.equipamento).flatMap((x) => (x ? [x.nome] : []));
+    const partes: [string, string][] = [
+      ['Nível', String(p.nivel ?? '')],
+      ['Espécie', p.especie ?? ''],
+      ['Classe', p.classe ?? ''],
+      ['Atributos', ATRIBUTOS.map((a) => `${a} ${p.atributos[a].final}`).join(', ')],
+      ['Habilidades', [p.legado, ...p.habilidades].filter(Boolean).join(', ')],
+      ['Equipamento', itens.join(', ')],
+      ['Inventário', p.inventario.map((x) => x.texto).join(', ')],
+    ];
+    const linhas = partes.filter(([, v]) => v).map(([n, v]) => `**${n}:** ${seguro(v)}`);
+    campo(e, cortar(p.nome ?? 'Sem nome', 100), linhas.join('\n'), false);
+  }
+}
+
 /** Monta a página pedida da ficha. */
 export function paginaFicha(f: Ficha, pagina: Pagina, catalogo: Catalogo): EmbedBuilder {
   const titulo = f.apelido ? `${f.nome ?? f.aba} "${f.apelido}"` : (f.nome ?? f.aba);
@@ -165,6 +192,9 @@ export function paginaFicha(f: Ficha, pagina: Pagina, catalogo: Catalogo): Embed
       break;
     case 'habilidades':
       habilidades(e, f, catalogo);
+      break;
+    case 'outros':
+      outrosPersonagens(e, f);
       break;
   }
   if (!e.data.footer) e.setFooter({ text: `Aba na planilha: ${f.aba}` });

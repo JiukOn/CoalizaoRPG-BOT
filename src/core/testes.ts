@@ -290,3 +290,27 @@ export function ordenarIniciativa(lista: readonly EntradaIniciativa[]): EntradaI
     (a, b) => b.resultado - a.resultado || b.bonus - a.bonus || a.nome.localeCompare(b.nome, 'pt'),
   );
 }
+
+// ---------------------------------------------------------------------------
+// Descanso
+// ---------------------------------------------------------------------------
+
+export const RESULTADOS_DESCANSO: Record<FaixaD20['classe'], string> = {
+  desastre:
+    'Você perde 1 ponto de RES temporariamente, não recupera nada e sofre um efeito adverso, como pesadelos ou uma noite mal dormida.',
+  ruim: 'Diminua em até 1 ponto os valores negativos de VIT e de ENR. O descanso dura até 4 horas.',
+  normal:
+    'Diminua em até 1 ponto os valores negativos de todos os atributos. O descanso dura até 6 horas.',
+  bom: 'Corte pela metade todos os valores negativos da ficha. Você pode fazer um teste para desativar efeitos psicológicos e um de cura de doenças. O descanso dura até 8 horas.',
+  critico:
+    'Todos os valores negativos voltam a zero. Você desativa um efeito psicológico sem teste e pode fazer o teste de cura de doenças.',
+};
+
+export function descansar(
+  modo: Modo = 'normal',
+  rng: Rng = rngPadrao,
+): { rolagem: RolagemD20; faixa: FaixaD20; efeito: string } {
+  const rolagem = rolarD20(modo, rng);
+  const faixa = classificarD20(rolagem.natural);
+  return { rolagem, faixa, efeito: RESULTADOS_DESCANSO[faixa.classe] };
+}

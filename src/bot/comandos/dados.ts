@@ -16,6 +16,7 @@ import {
   NIVEIS_INVESTIGACAO,
   TIPOS_ATAQUE,
   atacar,
+  descansar,
   furtividade,
   furtividadeContraDificuldade,
   investigar,
@@ -27,7 +28,9 @@ import {
 import {
   EFEMERO,
   aguardar,
+  exigirJogador,
   personagemAtivo,
+  personagemEmUso,
   responder,
   type Comando,
   type Interacao,
@@ -433,4 +436,43 @@ export const atacarCmd: Comando = {
   },
 };
 
-export const comandosDados = [rolarCmd, testeCmd, investigarCmd, furtividadeCmd, atacarCmd];
+export const descansarCmd: Comando = {
+  dados: new SlashCommandBuilder()
+    .setName('descansar')
+    .setDescription('Rola 1d20 para o descanso e diz o que o personagem recupera')
+    .setContexts(InteractionContextType.Guild)
+    .addStringOption((o) =>
+      o
+        .setName('modo')
+        .setDescription('Vantagem ou desvantagem, como a de um item com Conforto')
+        .addChoices(...MODOS),
+    )
+    .toJSON(),
+
+  async executar(i, s) {
+    exigirJogador(i, s);
+    const r = descansar(modo(i));
+    const cor = { desastre: COR.falha, ruim: COR.aviso, normal: COR.neutro };
+    await i.reply({
+      embeds: [
+        embed(
+          `🛌 Descanso de ${seguro(personagemEmUso(i, s)?.aba ?? i.member.displayName)}`,
+          (cor as Partial<Record<string, number>>)[r.faixa.classe] ?? COR.sucesso,
+        )
+          .setDescription(`${dadosD20(r.rolagem)} · **${r.faixa.nome}**\n\n${r.efeito}`)
+          .setFooter({
+            text: 'Os negativos dos seus próprios itens e habilidades não mudam. O mestre ajusta a ficha.',
+          }),
+      ],
+    });
+  },
+};
+
+export const comandosDados = [
+  rolarCmd,
+  testeCmd,
+  investigarCmd,
+  furtividadeCmd,
+  atacarCmd,
+  descansarCmd,
+];

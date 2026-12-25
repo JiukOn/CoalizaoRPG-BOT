@@ -104,7 +104,11 @@ export async function resolverPersonagem(
   return aba;
 }
 
-export function exigirAcessoFicha(i: Interacao | Botao, s: Servicos, aba: string): void {
+export function exigirAcessoFicha(
+  i: Interacao | Botao | Autocompletar,
+  s: Servicos,
+  aba: string,
+): void {
   if (papel(i, s) === 'mestre' || s.dados.vinculos.ehDono(i.guildId, i.user.id, aba)) return;
   throw new ErroUsuario(
     `Você só pode abrir as suas próprias fichas, e "${aba}" não está ligada à sua conta.`,

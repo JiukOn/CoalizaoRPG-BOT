@@ -12,19 +12,27 @@ import {
 import { ATRIBUTOS, NOME_ATRIBUTO, ehAtributo, type Atributo } from '../../core/atributos.ts';
 import type { Modo } from '../../core/dados.ts';
 import { DIFICULDADE_MAX, DIFICULDADE_MIN, testeAtributo } from '../../core/testes.ts';
+import { adicionarHabilidade, recompensar, removerHabilidade } from '../../sheets/edicoes.ts';
+import { limparTexto } from '../../sheets/repositorio.ts';
 import {
   adiar,
   aguardar,
   exigirJogador,
   exigirMestre,
+  filtrarNomes,
+  papel,
   personagemAtivo,
+  resolverPersonagem,
   responder,
+  responderOpcoes,
   SEP,
   type Botao,
   type Comando,
   type Formulario,
+  type Interacao,
+  type Autocompletar,
 } from '../comando.ts';
-import { ErroUsuario } from '../erros.ts';
+import { ErroUsuario, mensagemDeErro } from '../erros.ts';
 import type { Servicos } from '../servicos.ts';
 import { COR, dadosD20, embed, linhaFaixa, seguro, sinal } from '../visual.ts';
 import { MODOS } from './dados.ts';
@@ -140,10 +148,121 @@ async function rolarTeste(i: Botao, s: Servicos): Promise<void> {
   await (i.deferred ? i.followUp(resposta) : i.reply(resposta));
 }
 
+async function habilidade(i: Interacao, s: Servicos): Promise<void> {
+  await adiar(i, true);
+  const aba = await resolverPersonagem(i, s, i.options.getString('personagem', true));
+  const pedida = limparTexto(i.options.getString('habilidade', true));
+  const remover = i.options.getBoolean('remover') ?? false;
+  const legado = i.options.getBoolean('legado') ?? false;
+  const nome = await s
+    .fichas(i.guildId)
+    .alterar(aba, (g) =>
+      remover ? removerHabilidade(g, pedida) : adicionarHabilidade(g, pedida, legado),
+    );
+  s.dados.auditoria.registrar({
+    guildId: i.guildId,
+    usuarioId: i.user.id,
+    acao: 'mestre.habilidade',
+    alvo: aba,
+    detalhes: { habilidade: nome, remover },
+  });
+  await responder(i, {
+    embeds: [
+      embed(remover ? '✨ Habilidade retirada' : '✨ Habilidade nova', COR.sucesso).setDescription(
+        remover
+          ? `**${seguro(aba)}** não tem mais **${seguro(nome)}**.`
+          : `**${seguro(aba)}** agora tem **${seguro(nome)}**.`,
+      ),
+    ],
+  });
+}
+
+const MAX_RECOMPENSADOS = 10;
+
+async function recompensa(i: Interacao, s: Servicos): Promise<void> {
+  const xp = i.options.getInteger('xp') ?? 0;
+  const dinheiro = i.options.getInteger('dinheiro') ?? 0;
+  if (!xp && !dinheiro) throw new ErroUsuario('Preencha o XP, o dinheiro ou os dois.');
+  const nomes = i.options
+    .getString('personagens', true)
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean);
+  if (!nomes.length || nomes.length > MAX_RECOMPENSADOS) {
+    throw new ErroUsuario(
+      `Escreva de 1 a ${MAX_RECOMPENSADOS} personagens, separados por vírgula.`,
+    );
+  }
+  await adiar(i, true);
+  const abas = new Set<string>();
+  for (const n of nomes) abas.add(await resolverPersonagem(i, s, n));
+  const linhas: string[] = [];
+  let falhas = 0;
+  for (const aba of abas) {
+    try {
+      const r = await s.fichas(i.guildId).alterar(aba, (g) => recompensar(g, xp, dinheiro));
+      s.dados.auditoria.registrar({
+        guildId: i.guildId,
+        usuarioId: i.user.id,
+        acao: 'mestre.recompensa',
+        alvo: aba,
+        detalhes: { xp, dinheiro },
+      });
+      const agora = [
+        ...(r.xp ? [`XP ${r.xp.atual}${r.xp.proximo === null ? '' : `/${r.xp.proximo}`}`] : []),
+        ...(r.dinheiro === null ? [] : [`dinheiro ${r.dinheiro}`]),
+      ];
+      linhas.push(
+        `✅ **${seguro(aba)}:** ${agora.join(' · ')}${r.podeSubir ? ' ⬆️ já pode subir de nível' : ''}`,
+      );
+    } catch (erro) {
+      falhas++;
+      const m = mensagemDeErro(erro);
+      if (m.inesperado) s.log.error('falha ao lançar recompensa', { aba, erro });
+      linhas.push(`❌ **${seguro(aba)}:** ${m.texto}`);
+    }
+  }
+  const e = embed('🏆 Recompensa', falhas ? COR.aviso : COR.sucesso).setDescription(
+    linhas.join('\n').slice(0, 4000),
+  );
+  if (falhas) e.setFooter({ text: 'Repita só para quem falhou, para ninguém receber duas vezes.' });
+  await responder(i, { embeds: [e] });
+}
+
+async function sugerir(i: Autocompletar, s: Servicos): Promise<void> {
+  if (papel(i, s) !== 'mestre') return i.respond([]);
+  const { name, value } = i.options.getFocused(true);
+  if (name === 'habilidade') {
+    if (i.options.getBoolean('remover')) {
+      const aba = i.options.getString('personagem');
+      if (!aba) return i.respond([]);
+      const f = await s.fichas(i.guildId).buscarFicha(aba);
+      return responderOpcoes(
+        i,
+        filtrarNomes([...(f.legado ? [f.legado] : []), ...f.habilidades], value),
+      );
+    }
+    return responderOpcoes(
+      i,
+      s.catalogo.habilidades.sugerir(value).map((h) => h.nome),
+    );
+  }
+  if (name !== 'personagens') return sugerirPersonagens(i, s);
+  const corte = value.lastIndexOf(',') + 1;
+  const antes = value.slice(0, corte).trim();
+  const abas = await s.fichas(i.guildId).listarPersonagens();
+  await responderOpcoes(
+    i,
+    filtrarNomes(abas, value.slice(corte))
+      .map((a) => (antes ? `${antes} ${a}` : a))
+      .filter((a) => a.length <= 100),
+  );
+}
+
 export const mestreCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('mestre')
-    .setDescription('Só o mestre: pede testes aos jogadores e joga como um personagem')
+    .setDescription('Só o mestre: testes, recompensas, habilidades e jogar como um personagem')
     .setContexts(InteractionContextType.Guild)
     .addSubcommand((sc) =>
       sc
@@ -192,6 +311,58 @@ export const mestreCmd: Comando = {
             .addChoices(...MODOS),
         ),
     )
+    .addSubcommand((sc) =>
+      sc
+        .setName('recompensa')
+        .setDescription('Soma XP e dinheiro na ficha de um ou mais personagens')
+        .addStringOption((o) =>
+          o
+            .setName('personagens')
+            .setDescription('Quem recebe, com os nomes separados por vírgula')
+            .setRequired(true)
+            .setAutocomplete(true),
+        )
+        .addIntegerOption((o) =>
+          o
+            .setName('xp')
+            .setDescription('XP para cada um (negativo tira)')
+            .setMinValue(-10_000)
+            .setMaxValue(10_000),
+        )
+        .addIntegerOption((o) =>
+          o
+            .setName('dinheiro')
+            .setDescription('Ouris para cada um (negativo tira)')
+            .setMinValue(-100_000_000)
+            .setMaxValue(100_000_000),
+        ),
+    )
+    .addSubcommand((sc) =>
+      sc
+        .setName('habilidade')
+        .setDescription('Dá ou tira uma habilidade de um personagem')
+        .addStringOption((o) =>
+          o
+            .setName('personagem')
+            .setDescription('Ficha a mudar')
+            .setRequired(true)
+            .setAutocomplete(true),
+        )
+        .addStringOption((o) =>
+          o
+            .setName('habilidade')
+            .setDescription('Nome da habilidade')
+            .setRequired(true)
+            .setMaxLength(100)
+            .setAutocomplete(true),
+        )
+        .addBooleanOption((o) =>
+          o.setName('remover').setDescription('Tira a habilidade em vez de dar'),
+        )
+        .addBooleanOption((o) =>
+          o.setName('legado').setDescription('Põe no espaço da habilidade Legado'),
+        ),
+    )
     .toJSON(),
 
   formularios: { prefixo: 'mestre', executar: publicarTeste },
@@ -209,6 +380,8 @@ export const mestreCmd: Comando = {
       );
       return;
     }
+    if (i.options.getSubcommand() === 'habilidade') return habilidade(i, s);
+    if (i.options.getSubcommand() === 'recompensa') return recompensa(i, s);
     if (i.options.getSubcommand() === 'soltar') {
       const antes = s.dados.assumidos.soltar(i.guildId, i.user.id);
       if (antes) {
@@ -251,7 +424,5 @@ export const mestreCmd: Comando = {
     });
   },
 
-  async autocompletar(i, s) {
-    await sugerirPersonagens(i, s);
-  },
+  autocompletar: sugerir,
 };
