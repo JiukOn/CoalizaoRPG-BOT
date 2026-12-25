@@ -212,6 +212,7 @@ export class BaseConhecimento {
   readonly eventos: readonly Evento[];
   /** Nomes próprios de quem aparece na história, pela chave de busca ("morio" → "Mório"). */
   readonly personagens = new Map<string, string>();
+  private readonly personagensPublicos = new Set<string>();
   readonly vocabulario = new Vocabulario();
   private readonly tamanhoMedio: number;
   private readonly titulos = new Map<string, string>();
@@ -233,6 +234,7 @@ export class BaseConhecimento {
       const tags = tagsDe(meta);
       const participantes = participantesDe(meta.personagens);
       for (const p of participantes) {
+        if (a.acesso === 'publico') this.personagensPublicos.add(chaveBusca(p.nome));
         if (/^\p{Lu}/u.test(p.nome) && !this.personagens.has(chaveBusca(p.nome)))
           this.personagens.set(chaveBusca(p.nome), p.nome);
       }
@@ -330,9 +332,10 @@ export class BaseConhecimento {
   }
 
   /** Personagens da história citados no texto, pelo nome, na ordem em que aparecem. */
-  personagensCitados(texto: string): string[] {
+  personagensCitados(texto: string, acesso: Acesso): string[] {
     const alvo = semDobras(` ${chaveBusca(texto).replace(/[^a-z0-9]+/g, ' ')} `);
     return [...this.personagens]
+      .filter(([chave]) => acesso === 'mestre' || this.personagensPublicos.has(chave))
       .map(([chave, nome]) => ({ nome, pos: alvo.indexOf(` ${semDobras(chave)} `) }))
       .filter((x) => x.pos >= 0)
       .sort((a, b) => a.pos - b.pos)

@@ -98,6 +98,9 @@ export class Servidores {
       'iniciativas',
       'memoria_oraculo',
       'segredos',
+      'codigos_acesso',
+      'tentativas_acesso',
+      'personagens_assumidos',
       'auditoria',
     ]) {
       this.db.prepare(`DELETE FROM ${tabela} WHERE guild_id = ?`).run(guildId);

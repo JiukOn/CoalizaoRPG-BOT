@@ -1,6 +1,6 @@
 # Guia do mestre
 
-O mestre é quem tem o cargo de mestre configurado em `/configurar cargos` ou, se nenhum foi configurado, quem pode gerenciar o servidor.
+O mestre é quem pode gerenciar o servidor ou tem o cargo de mestre configurado em `/configurar cargos`.
 
 ## Vínculos entre jogadores e personagens
 
@@ -36,7 +36,7 @@ Enquanto você está com um personagem assumido, o Oráculo responde como respon
 | ------------------ | ------------------------------------------------------------------------------- |
 | `/ficha ver`       | Vê qualquer ficha, não só as próprias                                           |
 | `/ficha editar`    | Edita os campos de qualquer ficha, inclusive XP, nível, dinheiro, aura e classe |
-| `/ficha atributo`  | Muda a base, o mais ou o menos de um atributo                                   |
+| `/ficha atributo`  | Muda o múltiplo, a base, o mais ou o menos de um atributo                       |
 | `/ficha historico` | Mostra quem mudou o quê e quando                                                |
 
 As fórmulas da planilha continuam valendo: o bot só escreve nas células de entrada.

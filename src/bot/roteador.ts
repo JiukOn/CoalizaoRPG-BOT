@@ -15,14 +15,17 @@ export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
   );
   const limite = new LimiteUso(8, 15_000);
 
+  const avisarFalha = (erro: unknown) => {
+    s.log.warn('não consegui responder', { erro });
+  };
+
   async function tratar(interacao: Interaction): Promise<void> {
     // Só servidores (o bot não responde em DM) e com o servidor em cache.
     if (!interacao.inCachedGuild()) {
       if (interacao.isRepliable()) {
-        await interacao.reply({
-          content: 'Os comandos só funcionam dentro de um servidor.',
-          ...EFEMERO,
-        });
+        await interacao
+          .reply({ content: 'Os comandos só funcionam dentro de um servidor.', ...EFEMERO })
+          .catch(avisarFalha);
       }
       return;
     }
@@ -44,10 +47,12 @@ export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
 
     const espera = limite.usar(interacao.user.id);
     if (espera > 0) {
-      await interacao.reply({
-        content: `Muitos comandos seguidos. Espere ${Math.ceil(espera / 1000)} segundos e tente de novo.`,
-        ...EFEMERO,
-      });
+      await interacao
+        .reply({
+          content: `Muitos comandos seguidos. Espere ${Math.ceil(espera / 1000)} segundos e tente de novo.`,
+          ...EFEMERO,
+        })
+        .catch(avisarFalha);
       return;
     }
 
