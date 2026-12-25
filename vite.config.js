@@ -32,6 +32,7 @@ export default defineConfig({
   server: {
     host: true,        // bind to 0.0.0.0 — allows LAN access for players
     port: 5173,
+    strictPort: true,
     proxy: {
       // Proxy /api calls to the Node server in dev mode
       '/api': {

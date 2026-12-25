@@ -31,6 +31,7 @@ import { initServerLogger, log } from './serverLogger.js'
 import { handleMasterMessage } from './masterHandlers.js'
 import { handlePlayerMessage } from './playerHandlers.js'
 import { isLocalAddress, isLocalRequest, requireLocal } from './localAccess.js'
+import { createEngineRoutes } from '../../src/server/engineRoutes.ts'
 import { createPlayerSync } from '../../src/server/playerSync.ts'
 import { initAutoSave, saveSnapshot } from './autoSave.js'
 
@@ -56,7 +57,6 @@ initAutoSave(ROOT_DIR)
 
 // ── Environment & Config ──────────────────────────────────────────────────────
 const PORT = parseInt(process.env.PORT || '3001', 10)
-const PYTHON_ENGINE_URL = process.env.PYTHON_ENGINE_URL || 'http://127.0.0.1:8000'
 const MASTER_PASSWORD = process.env.MASTER_PASSWORD || (() => {
   const argIdx = process.argv.indexOf('--master-password')
   if (argIdx !== -1 && process.argv[argIdx + 1]) {
@@ -128,50 +128,6 @@ app.post('/api/new-code', requireLocal, (_req, res) => {
   res.json({ sessionCode })
 })
 
-const ALLOWED_FOLDERS = ['personalities', 'classes', 'effects', 'auras', 'species', 'tendencies', 'ambients', 'biomes', 'elements', 'locations', 'modifications', 'sessions', 'heroes', 'npcs', 'creatures', 'items', 'skills']
-
-app.post('/api/save-entity', requireLocal, async (req, res) => {
-  const { folder, id, data } = req.body || {}
-  if (!folder || !id || !data) {
-    return res.status(400).json({ error: 'Missing folder, id, or data' })
-  }
-  if (!ALLOWED_FOLDERS.includes(folder)) {
-    return res.status(400).json({ error: 'Invalid folder' })
-  }
-  if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,99}$/i.test(id)) {
-    return res.status(400).json({ error: 'Invalid id' })
-  }
-
-  // 1. Tentar gravação atômica segura via Python Engine
-  try {
-    const pyRes = await fetch(`${PYTHON_ENGINE_URL}/storage/save-entity`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ folder, id, data }),
-    })
-    if (pyRes.ok) {
-      const pyData = await pyRes.json()
-      log('info', `[Server] Saved entity ${folder}/${id} atomically via Python Engine`)
-      return res.json(pyData)
-    }
-  } catch {
-    // Python engine offline, fallback para gravação local Node.js
-  }
-
-  // 2. Fallback local Node.js
-  try {
-    const dir = path.join(ROOT_DIR, 'database', 'infodata', folder)
-    fs.mkdirSync(dir, { recursive: true })
-    const filePath = path.join(dir, `${id}.json`)
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf-8')
-    log('info', `[Server] Saved entity ${folder}/${id} via Node fallback`)
-    res.json({ success: true, path: filePath, atomic: false })
-  } catch (e) {
-    log('error', `[Server] Error saving JSON file: ${e.message}`)
-    res.status(500).json({ error: e.message })
-  }
-})
-
 // ── Error log endpoint (receives frontend errors) ─────────────────────────────
 app.post('/api/save-error-log', (req, res) => {
   let body = req.body
@@ -198,35 +154,7 @@ app.post('/api/save-error-log', (req, res) => {
   }
 })
 
-// ── Python Intelligence Engine Proxy ──────────────────────────────────────────
-
-app.use('/api/engine/storage', requireLocal)
-
-app.all(/^\/api\/engine/, async (req, res) => {
-  const targetPath = req.url.replace('/api/engine', '') || '/'
-  const targetUrl = `${PYTHON_ENGINE_URL}${targetPath}`
-
-  try {
-    const fetchOptions = {
-      method: req.method,
-      headers: { 'Content-Type': 'application/json' },
-    }
-    if (['POST', 'PUT', 'PATCH'].includes(req.method) && req.body && Object.keys(req.body).length > 0) {
-      fetchOptions.body = JSON.stringify(req.body)
-    }
-
-    const response = await fetch(targetUrl, fetchOptions)
-    const data = await response.json()
-    res.status(response.status).json(data)
-  } catch (err) {
-    log('warn', `[Engine] Python engine offline at ${targetUrl}: ${err.message}`)
-    res.status(503).json({
-      error: 'Python Intelligence Engine indisponível',
-      message: 'Inicie o motor Python com "npm run engine" para habilitar geradores procedurais e pathfinding em Python.',
-      offline: true,
-    })
-  }
-})
+app.use('/api/engine', createEngineRoutes(ROOT_DIR))
 
 // ── WebSocket ─────────────────────────────────────────────────────────────────
 
