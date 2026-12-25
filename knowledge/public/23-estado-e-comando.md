@@ -81,5 +81,3 @@ Edito de Celebração:
 O Comandante organiza um evento, banquete ou feriado para elevar os ânimos. Além do PC, precisa prover rações equivalentes a 10% da tropa.
 
 Efeito: todos os aliados e subordinados no alcance do domínio ficam amigáveis e felizes por 24 horas.
-
-Bônus político: o próximo Teste de Estabilidade ou Manutenção de Ordem feito na semana seguinte tem Vantagem (rola 2 dados e fica com o maior).
