@@ -5,8 +5,8 @@
     "en-us": "Short Circuit"
   },
   "description": {
-    "pt-br": "O afetado sofre interferência elétrica, perdendo controle sobre habilidades enquanto o efeito durar.",
-    "en-us": "The affected suffers electrical interference, losing control over abilities while the effect lasts."
+    "pt-br": "No início do turno, se 1d4 <= 2, o afetado fica paralisado: não age nem se move naquele turno.",
+    "en-us": "At the start of the turn, if 1d4 <= 2, the affected is paralyzed: they cannot act or move that turn."
   },
   "category": "condicao",
   "type": "condicao",

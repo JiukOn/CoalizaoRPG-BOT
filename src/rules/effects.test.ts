@@ -36,6 +36,21 @@ describe('efeitos no início do turno', () => {
     expect(startTurn(withEffects('bleeding')).changes.hp).toBe(9)
   })
 
+  it('Queimadura tira 1 de vida por turno', () => {
+    expect(startTurn(withEffects('burning')).changes.hp).toBe(9)
+  })
+
+  it('Congelamento fica com o pior dado de movimento', () => {
+    dice([4, 4], [2, 4])
+    expect(rollMovementDie(withEffects('freezing')).roll).toBe(2)
+  })
+
+  it.each([[2, false], [3, true]])('Curto com 1d4 = %i deixa agir: %s', (roll, free) => {
+    dice([roll, 4])
+    const { changes } = startTurn(withEffects('short_circuit'))
+    expect([canAct(changes), canMove(changes)]).toEqual([free, free])
+  })
+
   it('Florada nunca zera a vida e trava quem fica com 1', () => {
     dice([4, 4])
     const { changes } = startTurn({ ...withEffects('florescence'), hp: 3 })

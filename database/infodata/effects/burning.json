@@ -5,8 +5,8 @@
     "en-us": "Burning"
   },
   "description": {
-    "pt-br": "O afetado sofre dano contínuo de elemento Fogo por turno enquanto o efeito durar.",
-    "en-us": "The affected suffers continuous Fire element damage per turn while the effect lasts."
+    "pt-br": "O afetado queima e recebe 1 de dano por turno.",
+    "en-us": "The affected burns and takes 1 damage per turn."
   },
   "category": "condicao",
   "type": "condicao",

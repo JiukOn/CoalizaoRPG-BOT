@@ -5,8 +5,8 @@
     "en-us": "Freezing"
   },
   "description": {
-    "pt-br": "O afetado fica paralisado pelo frio e não pode se mover enquanto o efeito durar.",
-    "en-us": "The affected is paralyzed by cold and cannot move while the effect lasts."
+    "pt-br": "O frio deixa o afetado lento: ele joga um dado de prejuízo para ações de movimento.",
+    "en-us": "The cold slows the affected: they roll a disadvantage die for movement actions."
   },
   "category": "condicao",
   "type": "condicao",

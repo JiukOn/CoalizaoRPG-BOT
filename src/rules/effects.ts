@@ -65,7 +65,7 @@ const AURA_MODIFIERS: Record<string, { name: string; modifier: (attribute: Attri
 const IMMOBILIZING = ['locked', 'unconscious']
 const CONFUSION_HARM_LIMIT = 7
 
-export const WITHOUT_RULE = ['burning', 'freezing', 'short_circuit', 'aging', 'rejuvenation']
+export const WITHOUT_RULE = ['aging', 'rejuvenation']
 export const NARRATED = ['servitude', 'no_swim', 'dyslexia']
 
 export const MOMENT_TESTS: Record<string, { label: string; needsRoll: boolean }> = {
@@ -156,12 +156,13 @@ export function rollTest(entity: MaybeEntity, { attribute, action = 'test', adva
 
 export function rollMovementDie(entity: MaybeEntity) {
   const slow = hasEffect(entity, 'slowness')
+  const frozen = hasEffect(entity, 'freezing')
   const sick = hasEffect(entity, 'nausea')
-  const results = rollDice(slow ? 2 : 1, 4)
+  const results = rollDice(slow || frozen ? 2 : 1, 4)
   return {
     results,
     roll: Math.max(1, Math.min(...results) - (sick ? 1 : 0)),
-    notes: [slow && 'Lentidão: dado de prejuízo', sick && 'Náusea: -1 no dado'].filter(note => typeof note === 'string'),
+    notes: [slow && 'Lentidão: dado de prejuízo', frozen && 'Congelamento: dado de prejuízo', sick && 'Náusea: -1 no dado'].filter(note => typeof note === 'string'),
   }
 }
 
