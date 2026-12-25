@@ -28,6 +28,7 @@ export interface OpcoesSeletor {
   tentativas: number;
   /** Tempo limite de cada tentativa. */
   tempoPorTentativaMs: number;
+  tempoSemTextoNovoMs: number;
   /** Tempo total de uma pergunta, somando as tentativas. */
   tempoTotalMs: number;
   /** Tempo limite para listar os modelos. */
@@ -43,6 +44,7 @@ export interface OpcoesSeletor {
 export const OPCOES_SELETOR: OpcoesSeletor = {
   tentativas: 5,
   tempoPorTentativaMs: 25_000,
+  tempoSemTextoNovoMs: 15_000,
   tempoTotalMs: 90_000,
   tempoListagemMs: 10_000,
   validadeListaMs: 6 * 60 * 60_000,
@@ -62,6 +64,7 @@ export function geracaoDe(modelo: string): string {
 /** O que o seletor lembra de uma chave entre perguntas. */
 export interface EstadoChave {
   lista?: { ids: string[]; ate: number };
+  buscando?: Promise<string[]> | undefined;
   /** Modelo → até quando fica no fim da fila. */
   castigos: Map<string, number>;
 }
@@ -113,6 +116,24 @@ export function resumirFalhas(falhas: readonly FalhaTentativa[]): ErroProvedor {
   return new ErroProvedor(tipo, undefined, detalhe);
 }
 
+function criarPrazo(ms: number) {
+  const controle = new AbortController();
+  const estourar = () => {
+    controle.abort(new DOMException('tempo esgotado', 'TimeoutError'));
+  };
+  let relogio = setTimeout(estourar, ms);
+  return {
+    sinal: controle.signal,
+    renovar(novoMs: number) {
+      clearTimeout(relogio);
+      relogio = setTimeout(estourar, novoMs);
+    },
+    encerrar() {
+      clearTimeout(relogio);
+    },
+  };
+}
+
 export class ProvedorAutomatico implements Provedor {
   readonly nome: NomeProvedor;
   private readonly listar: Listar;
@@ -142,22 +163,38 @@ export class ProvedorAutomatico implements Provedor {
   }
 
   /** Modelos disponíveis em ordem de preferência (lista em cache). Chave inválida lança erro. */
-  async modelosDisponiveis(): Promise<string[]> {
+  async modelosDisponiveis(aceitaVencida = true): Promise<string[]> {
     const cache = this.estado.lista;
     if (cache && cache.ate > this.agora()) return cache.ids;
+    const busca = this.buscarLista();
+    if (cache && aceitaVencida) {
+      busca.catch(() => undefined);
+      return cache.ids;
+    }
     try {
-      const lista = await this.listar(AbortSignal.timeout(this.opcoes.tempoListagemMs));
-      const ids = ordenarModelos(this.nome, lista);
-      if (ids.length) {
-        this.estado.lista = { ids, ate: this.agora() + this.opcoes.validadeListaMs };
-        return ids;
-      }
+      const ids = await busca;
+      if (ids.length) return ids;
     } catch (erro) {
       const e = erroDeRede(erro);
       if (e.tipo === 'chave-invalida') throw e;
       // Sem lista (rede, API de listagem fora do ar): segue com os modelos de reserva.
     }
     return [...MODELOS_RESERVA[this.nome]];
+  }
+
+  private buscarLista(): Promise<string[]> {
+    this.estado.buscando ??= this.listar(AbortSignal.timeout(this.opcoes.tempoListagemMs))
+      .then((lista) => {
+        const ids = ordenarModelos(this.nome, lista);
+        if (ids.length) {
+          this.estado.lista = { ids, ate: this.agora() + this.opcoes.validadeListaMs };
+        }
+        return ids;
+      })
+      .finally(() => {
+        this.estado.buscando = undefined;
+      });
+    return this.estado.buscando;
   }
 
   /** Ordem das tentativas: o modelo fixo, depois os livres, depois os de castigo. */
@@ -204,10 +241,18 @@ export class ProvedorAutomatico implements Provedor {
       const modelo = fila.shift() ?? '';
       const restante = this.opcoes.tempoTotalMs - (this.agora() - inicio);
       if (restante < 2_000) break;
-      const tempo = AbortSignal.timeout(Math.min(this.opcoes.tempoPorTentativaMs, restante));
-      const sinal = p.sinal ? AbortSignal.any([p.sinal, tempo]) : tempo;
+      const prazo = criarPrazo(Math.min(this.opcoes.tempoPorTentativaMs, restante));
+      const sinal = p.sinal ? AbortSignal.any([p.sinal, prazo.sinal]) : prazo.sinal;
+      const { aoReceber } = p;
+      const receber = aoReceber && {
+        aoReceber: (texto: string) => {
+          if (sinal.aborted) return;
+          prazo.renovar(this.opcoes.tempoSemTextoNovoMs);
+          aoReceber(texto);
+        },
+      };
       try {
-        const r = await this.criar(modelo).gerar({ ...p, sinal });
+        const r = await this.criar(modelo).gerar({ ...p, sinal, ...receber });
         this.estado.castigos.delete(modelo);
         return { ...r, tentativas: falhas.length + 1 };
       } catch (erro) {
@@ -226,6 +271,8 @@ export class ProvedorAutomatico implements Provedor {
             fila.splice(0, fila.length, ...outras, ...mesma);
           }
         }
+      } finally {
+        prazo.encerrar();
       }
     }
     throw resumirFalhas(falhas);
@@ -233,7 +280,7 @@ export class ProvedorAutomatico implements Provedor {
 
   /** Confere a chave: listar os modelos não gasta tokens. Com modelo fixo, confere ele também. */
   async testar(): Promise<void> {
-    const ids = await this.modelosDisponiveis();
+    const ids = await this.modelosDisponiveis(false);
     if (this.modeloFixo) {
       await this.criar(this.modeloFixo).testar();
       return;

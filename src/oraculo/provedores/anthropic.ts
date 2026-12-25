@@ -59,6 +59,22 @@ export class ProvedorAnthropic implements Provedor {
     this.modelo = modelo;
   }
 
+  private async pedir(
+    corpo: Anthropic.Beta.MessageCreateParamsNonStreaming,
+    opcoes: { signal?: AbortSignal },
+    aoReceber?: (texto: string) => void,
+  ): Promise<Anthropic.Beta.BetaMessage> {
+    if (!aoReceber) return this.cliente.beta.messages.create(corpo, opcoes);
+    let texto = '';
+    return this.cliente.beta.messages
+      .stream(corpo, opcoes)
+      .on('text', (parte) => {
+        texto += parte;
+        aoReceber(texto);
+      })
+      .finalMessage();
+  }
+
   async gerar(p: Pedido): Promise<Resposta> {
     const mensagens: Anthropic.Beta.BetaMessageParam[] = p.mensagens.map((m, i) => {
       const ultima = i === p.mensagens.length - 1;
@@ -83,31 +99,30 @@ export class ProvedorAnthropic implements Provedor {
 
     const atual = MODELOS_ATUAIS.test(this.modelo);
     try {
-      const r = await this.cliente.beta.messages.create(
-        {
-          model: this.modelo,
-          max_tokens: p.maxTokens,
-          system: p.contexto
-            ? [
-                { type: 'text', text: p.sistema, cache_control: { type: 'ephemeral' } },
-                { type: 'text', text: p.contexto },
-              ]
-            : p.sistema,
-          messages: mensagens,
-          ...(atual
-            ? {
-                output_config: {
-                  effort: p.esforco === 'baixo' ? ('low' as const) : ('medium' as const),
-                },
-              }
-            : {}),
-          // Se o modelo recusar por política, o servidor tenta outro modelo na mesma chamada.
-          ...(COM_FALLBACK.test(this.modelo)
-            ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
-            : {}),
-        },
-        p.sinal ? { signal: p.sinal } : {},
-      );
+      const corpo: Anthropic.Beta.MessageCreateParamsNonStreaming = {
+        model: this.modelo,
+        max_tokens: p.maxTokens,
+        system: p.contexto
+          ? [
+              { type: 'text', text: p.sistema, cache_control: { type: 'ephemeral' } },
+              { type: 'text', text: p.contexto },
+            ]
+          : p.sistema,
+        messages: mensagens,
+        ...(atual
+          ? {
+              output_config: {
+                effort: p.esforco === 'baixo' ? ('low' as const) : ('medium' as const),
+              },
+            }
+          : {}),
+        // Se o modelo recusar por política, o servidor tenta outro modelo na mesma chamada.
+        ...(COM_FALLBACK.test(this.modelo)
+          ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
+          : {}),
+      };
+      const opcoes = p.sinal ? { signal: p.sinal } : {};
+      const r = await this.pedir(corpo, opcoes, p.aoReceber);
       if (r.stop_reason === 'refusal') throw new ErroProvedor('recusado');
       const texto = r.content
         .flatMap((b) => (b.type === 'text' ? [b.text] : []))

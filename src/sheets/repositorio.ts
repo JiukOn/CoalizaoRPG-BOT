@@ -20,6 +20,9 @@ import {
 import { lerFicha } from './parser.ts';
 
 export const TAMANHO_MAXIMO_TEXTO = 500;
+const TTL_ABAS_MS = 5 * 60_000;
+const TOLERANCIA_ABAS_MS = 12 * 60 * 60_000;
+const ABAS_RECENTES_MS = 30_000;
 const INTERVALO_GUILDA = 'A1:Z100';
 
 /** Erro de uma edição recusada pelo bot (permissão ou valor inválido), antes de tocar na planilha. */
@@ -89,6 +92,7 @@ export interface ValidacaoAba {
 export interface OpcoesRepositorio {
   ttlFichaMs?: number;
   ttlAbasMs?: number;
+  agora?: () => number;
 }
 
 /** Acesso às fichas e guildas da planilha, com cache e escrita restrita aos campos permitidos. */
@@ -102,11 +106,26 @@ export class RepositorioFichas {
     this.api = api;
     this.cacheFichas = new CacheTemporario(opcoes.ttlFichaMs ?? 45_000);
     this.cacheGuildas = new CacheTemporario(opcoes.ttlFichaMs ?? 45_000);
-    this.cacheAbas = new CacheTemporario(opcoes.ttlAbasMs ?? 5 * 60_000);
+    this.cacheAbas = new CacheTemporario(
+      opcoes.ttlAbasMs ?? TTL_ABAS_MS,
+      opcoes.agora,
+      TOLERANCIA_ABAS_MS,
+    );
   }
 
   private abas(): Promise<string[]> {
     return this.cacheAbas.obter('abas', () => this.api.listarAbas());
+  }
+
+  private async procurar<T>(achar: (abas: string[]) => T | undefined): Promise<T | undefined> {
+    const achado = achar(await this.abas());
+    if (achado !== undefined || this.cacheAbas.idade('abas') < ABAS_RECENTES_MS) return achado;
+    this.cacheAbas.invalidar();
+    return achar(await this.abas());
+  }
+
+  async aquecer(): Promise<void> {
+    await this.abas();
   }
 
   /** Abas de personagem: todas, menos a "Base" e as de guilda. */
@@ -121,7 +140,7 @@ export class RepositorioFichas {
   /** Encontra a aba pelo nome, sem diferenciar acento e caixa. */
   async encontrarAba(nome: string): Promise<string | undefined> {
     const chave = chaveBusca(nome);
-    return (await this.listarPersonagens()).find((a) => chaveBusca(a) === chave);
+    return this.procurar((abas) => abas.find((a) => ehAbaPersonagem(a) && chaveBusca(a) === chave));
   }
 
   /**
@@ -165,9 +184,19 @@ export class RepositorioFichas {
   }
 
   async buscarFicha(nomeAba: string): Promise<Ficha> {
-    const aba = await this.encontrarAba(nomeAba);
-    if (!aba)
-      throw new ErroPlanilha('nao-encontrada', `Não encontrei a ficha "${nomeAba}" na planilha.`);
+    const aba = await this.exigirAba(nomeAba);
+    try {
+      return await this.lerAba(aba);
+    } catch (erro) {
+      if (!(erro instanceof ErroPlanilha) || erro.tipo !== 'invalido') throw erro;
+      if (this.cacheAbas.idade('abas') >= ABAS_RECENTES_MS) this.cacheAbas.invalidar();
+      const atual = await this.exigirAba(nomeAba);
+      if (atual === aba) throw erro;
+      return this.lerAba(atual);
+    }
+  }
+
+  private lerAba(aba: string): Promise<Ficha> {
     return this.cacheFichas.obter(aba, async () => {
       const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_ABA)]);
       return lerFicha(aba, grade ?? []);
@@ -175,12 +204,13 @@ export class RepositorioFichas {
   }
 
   async buscarGuilda(nomeAba?: string): Promise<Guilda> {
-    const guildas = await this.listarGuildas();
-    const aba =
-      nomeAba === undefined
-        ? guildas[0]
-        : guildas.find((g) => chaveGuilda(g) === chaveGuilda(nomeAba));
+    const aba = await this.procurar((abas) =>
+      abas.find(
+        (a) => ehAbaGuilda(a) && (nomeAba === undefined || chaveGuilda(a) === chaveGuilda(nomeAba)),
+      ),
+    );
     if (!aba) {
+      const guildas = await this.listarGuildas();
       throw new ErroPlanilha(
         'nao-encontrada',
         nomeAba === undefined || guildas.length === 0
@@ -230,7 +260,7 @@ export class RepositorioFichas {
       );
     }
     const valor = prepararValor(pos, entrada);
-    const aba = await this.exigirAba(nomeAba);
+    const aba = await this.exigirAbaAtual(nomeAba);
     await this.api.escreverCelulas([
       { intervalo: intervalo(aba, enderecoA1(pos.valor.coluna, pos.valor.linha)), valor },
     ]);
@@ -252,10 +282,15 @@ export class RepositorioFichas {
         'O valor do atributo precisa ser um número inteiro de até 999, positivo ou negativo.',
       );
     }
-    const aba = await this.exigirAba(nomeAba);
+    const aba = await this.exigirAbaAtual(nomeAba);
     const celula = enderecoA1(ATRIBUTOS_TABELA.colunas[coluna], ATRIBUTOS_TABELA.linhas[atributo]);
     await this.api.escreverCelulas([{ intervalo: intervalo(aba, celula), valor }]);
     this.cacheFichas.invalidar(aba);
+  }
+
+  private exigirAbaAtual(nomeAba: string): Promise<string> {
+    if (this.cacheAbas.idade('abas') > TTL_ABAS_MS) this.cacheAbas.invalidar();
+    return this.exigirAba(nomeAba);
   }
 
   private async exigirAba(nomeAba: string): Promise<string> {

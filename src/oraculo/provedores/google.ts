@@ -1,4 +1,4 @@
-import { pedirJson } from './http.ts';
+import { pedirEventos, pedirJson } from './http.ts';
 import {
   ErroProvedor,
   sistemaInteiro,
@@ -26,6 +26,25 @@ interface RespostaGemini {
     candidatesTokenCount?: number;
     thoughtsTokenCount?: number;
   };
+}
+
+function juntar(total: RespostaGemini, parte: RespostaGemini): void {
+  const novo = parte.candidates?.[0];
+  if (novo) {
+    const atual = (total.candidates ??= [{ content: { parts: [] } }])[0];
+    atual?.content?.parts?.push(...(novo.content?.parts ?? []));
+    if (atual && novo.finishReason) atual.finishReason = novo.finishReason;
+  }
+  if (parte.promptFeedback) total.promptFeedback = parte.promptFeedback;
+  if (parte.modelVersion) total.modelVersion = parte.modelVersion;
+  if (parte.usageMetadata) total.usageMetadata = parte.usageMetadata;
+}
+
+function textoDe(r: RespostaGemini): string {
+  return (r.candidates?.[0]?.content?.parts ?? [])
+    .filter((x) => !x.thought && typeof x.text === 'string')
+    .map((x) => x.text)
+    .join('');
 }
 
 interface ListaGemini {
@@ -86,23 +105,35 @@ export class ProvedorGoogle implements Provedor {
           : []),
       ],
     }));
-    const pedir = (nivel?: string) =>
-      pedirJson<RespostaGemini>(
-        `${BASE}/models/${encodeURIComponent(this.modelo)}:generateContent`,
-        {
-          headers: this.cabecalhos,
-          sinal: p.sinal,
-          corpo: {
-            systemInstruction: { parts: [{ text: sistemaInteiro(p) }] },
-            contents,
-            generationConfig: {
-              maxOutputTokens: p.maxTokens,
-              ...(nivel ? { thinkingConfig: { thinkingLevel: nivel } } : {}),
-            },
+    const pedir = async (nivel?: string): Promise<RespostaGemini> => {
+      const endereco = `${BASE}/models/${encodeURIComponent(this.modelo)}`;
+      const init = {
+        headers: this.cabecalhos,
+        sinal: p.sinal,
+        corpo: {
+          systemInstruction: { parts: [{ text: sistemaInteiro(p) }] },
+          contents,
+          generationConfig: {
+            maxOutputTokens: p.maxTokens,
+            ...(nivel ? { thinkingConfig: { thinkingLevel: nivel } } : {}),
           },
+        },
+      };
+      const { aoReceber } = p;
+      if (!aoReceber) return pedirJson(`${endereco}:generateContent`, init, this.buscar);
+      const total: RespostaGemini = {};
+      await pedirEventos(
+        `${endereco}:streamGenerateContent?alt=sse`,
+        init,
+        (parte) => {
+          juntar(total, parte as RespostaGemini);
+          const texto = textoDe(total);
+          if (texto) aoReceber(texto);
         },
         this.buscar,
       );
+      return total;
+    };
     const nivel =
       p.esforco && COM_NIVEL.test(this.modelo) && !semNivel.has(this.modelo)
         ? p.esforco === 'baixo'
@@ -122,11 +153,7 @@ export class ProvedorGoogle implements Provedor {
     if (candidato?.finishReason === 'SAFETY' || candidato?.finishReason === 'PROHIBITED_CONTENT') {
       throw new ErroProvedor('recusado');
     }
-    const texto = (candidato?.content?.parts ?? [])
-      .filter((x) => !x.thought && typeof x.text === 'string')
-      .map((x) => x.text)
-      .join('')
-      .trim();
+    const texto = textoDe(r).trim();
     if (!texto) throw new ErroProvedor('indisponivel', undefined, 'resposta vazia');
     return {
       texto,

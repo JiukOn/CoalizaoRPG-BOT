@@ -140,3 +140,37 @@ export async function responder(
 export async function adiar(i: Interacao, privado = false): Promise<void> {
   if (!i.deferred && !i.replied) await i.deferReply(privado ? EFEMERO : {});
 }
+
+const ESPERA_ANTES_DE_ADIAR_MS = 60;
+
+async function terminaLogo(busca: Promise<unknown>): Promise<boolean> {
+  let relogio: ReturnType<typeof setTimeout> | undefined;
+  const demora = new Promise<boolean>((r) => {
+    relogio = setTimeout(() => {
+      r(false);
+    }, ESPERA_ANTES_DE_ADIAR_MS);
+  });
+  const fim = busca.then(
+    () => true,
+    () => true,
+  );
+  const logo = await Promise.race([fim, demora]);
+  clearTimeout(relogio);
+  return logo;
+}
+
+/**
+ * Espera a busca e só adia a resposta se ela demorar. Com a ficha em cache, o comando responde
+ * de uma vez, sem a ida e volta extra ao Discord.
+ */
+export async function aguardar<T>(
+  i: Interacao | Botao,
+  busca: Promise<T>,
+  privado = false,
+): Promise<T> {
+  if (!(await terminaLogo(busca))) {
+    if (i.isButton()) await i.deferUpdate();
+    else await adiar(i, privado);
+  }
+  return busca;
+}

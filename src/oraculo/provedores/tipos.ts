@@ -55,6 +55,7 @@ export interface Pedido {
   maxTokens: number;
   /** Cancela a chamada (o seletor usa para o tempo limite de cada tentativa). */
   sinal?: AbortSignal;
+  aoReceber?: (textoAteAqui: string) => void;
 }
 
 export function sistemaInteiro(p: Pedido): string {

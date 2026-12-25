@@ -4,6 +4,8 @@ import { mensagemDeErro } from './erros.ts';
 import { LimiteUso } from './permissoes.ts';
 import type { Servicos } from './servicos.ts';
 
+const COMANDO_LENTO_MS = 2_000;
+
 /** Liga as interações do Discord aos comandos, com limite de uso e tratamento de erros único. */
 export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
   const porNome = new Map(comandos.map((c) => [c.dados.name, c]));
@@ -70,7 +72,10 @@ export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
       } else {
         await porPrefixo.get(nome)?.botoes?.executar(interacao, s);
       }
-      s.log.debug('comando', { nome, guild: interacao.guildId, ms: Date.now() - inicio });
+      const ms = Date.now() - inicio;
+      if (ms >= COMANDO_LENTO_MS && nome !== 'oraculo') {
+        s.log.info('comando lento', { nome, guild: interacao.guildId, ms });
+      } else s.log.debug('comando', { nome, guild: interacao.guildId, ms });
     } catch (erro) {
       const msg = mensagemDeErro(erro);
       if (msg.inesperado) {

@@ -114,6 +114,71 @@ export function acessoOraculo(papel: Papel, assumido: boolean, servidorPrincipal
   return papel === 'mestre' && !assumido && servidorPrincipal ? 'mestre' : 'publico';
 }
 
+function embedsDaResposta(texto: string, pergunta: string, rodape: string, completa = true) {
+  const pedacos = partirResposta(texto);
+  const grupos = agruparEmMensagens(pedacos, pergunta.length + rodape.length + 60);
+  const total = pedacos.length;
+  let n = 0;
+  return grupos.map((g, k) =>
+    g.map((pedaco, j) => {
+      n++;
+      const e = embed(
+        completa && total > 1
+          ? `🔮 Oráculo do Planejamento (${n} de ${total})`
+          : '🔮 Oráculo do Planejamento',
+        COR.principal,
+      ).setDescription(pedaco || '*O Oráculo ficou em silêncio.*');
+      if (n === 1) e.addFields({ name: 'Pergunta', value: cortar(pergunta, LIMITE.campo) });
+      const ultimo = completa ? n === total : k === 0 && j === g.length - 1;
+      if (ultimo) e.setFooter({ text: rodape });
+      return e;
+    }),
+  );
+}
+
+const INTERVALO_PREVIA_MS = 1_500;
+
+export function criarPrevia(
+  publicar: (texto: string) => Promise<unknown>,
+  intervaloMs = INTERVALO_PREVIA_MS,
+) {
+  let pendente = '';
+  let mostrado = '';
+  let encerrada = false;
+  let envio: Promise<void> | undefined;
+  let relogio: ReturnType<typeof setTimeout> | undefined;
+
+  const enviar = () => {
+    if (encerrada || envio || relogio || !pendente.trim() || pendente === mostrado) return;
+    mostrado = pendente;
+    envio = publicar(mostrado)
+      .then(
+        () => undefined,
+        () => undefined,
+      )
+      .then(() => {
+        envio = undefined;
+        if (encerrada) return;
+        relogio = setTimeout(() => {
+          relogio = undefined;
+          enviar();
+        }, intervaloMs);
+      });
+  };
+
+  return {
+    mostrar(texto: string): void {
+      pendente = texto;
+      enviar();
+    },
+    async encerrar(): Promise<void> {
+      encerrada = true;
+      clearTimeout(relogio);
+      await envio;
+    },
+  };
+}
+
 export const oraculoCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('oraculo')
@@ -217,56 +282,59 @@ export const oraculoCmd: Comando = {
 
     const pergunta = i.options.getString('pergunta', true);
     const anexo = i.options.getAttachment('imagem');
-    await adiar(i, i.options.getBoolean('privado') ?? false);
+    const privado = i.options.getBoolean('privado') ?? false;
+    const inicio = Date.now();
+    s.oraculo.aquecer(i.user.id);
 
     // Com um personagem assumido, o mestre pergunta como o jogador perguntaria.
     const querFicha = i.options.getBoolean('ficha');
-    let ficha: Ficha | undefined;
-    let semFicha = false;
-    if (emUso && (querFicha ?? true)) {
+    const buscarFicha = async (): Promise<{ ficha?: Ficha; semFicha: boolean }> => {
+      if (!emUso || querFicha === false) return { semFicha: false };
       try {
-        ficha = await s.fichas(i.guildId).buscarFicha(emUso.aba);
+        return { ficha: await s.fichas(i.guildId).buscarFicha(emUso.aba), semFicha: false };
       } catch (erro) {
         if (querFicha || !(erro instanceof ErroPlanilha)) throw erro;
-        semFicha = true;
         s.log.warn('Oráculo respondeu sem a ficha', { guild: i.guildId, tipo: erro.tipo });
+        return { semFicha: true };
       }
-    }
-    const imagem = anexo ? await baixarImagem(anexo) : undefined;
+    };
+    const preparo = Promise.all([buscarFicha(), anexo ? baixarImagem(anexo) : undefined]);
+    preparo.catch(() => undefined);
+    await adiar(i, privado);
+    const [{ ficha, semFicha }, imagem] = await preparo;
+    const msPreparo = Date.now() - inicio;
 
-    const r = await s.oraculo.perguntar({
-      guildId: i.guildId,
-      usuarioId: i.user.id,
-      texto: pergunta,
-      acesso,
-      ...(ficha ? { ficha } : {}),
-      ...(imagem ? { imagem } : {}),
+    let msPrimeiroTexto: number | undefined;
+    const previa = criarPrevia((texto) =>
+      i.editReply({ embeds: embedsDaResposta(texto, pergunta, 'Escrevendo...', false)[0] ?? [] }),
+    );
+    const r = await s.oraculo
+      .perguntar({
+        guildId: i.guildId,
+        usuarioId: i.user.id,
+        texto: pergunta,
+        acesso,
+        ...(ficha ? { ficha } : {}),
+        ...(imagem ? { imagem } : {}),
+        aoReceber: (texto) => {
+          msPrimeiroTexto ??= Date.now() - inicio;
+          previa.mostrar(texto);
+        },
+      })
+      .finally(() => previa.encerrar());
+
+    s.log.info('oráculo respondeu', {
+      modelo: r.modelo,
+      tentativas: r.tentativas,
+      ...r.uso,
+      msPreparo,
+      msPrimeiroTexto,
+      msTotal: Date.now() - inicio,
     });
 
-    s.log.info('oráculo respondeu', { modelo: r.modelo, tentativas: r.tentativas, ...r.uso });
-
     // Respostas longas viram vários blocos (e, se preciso, mais de uma mensagem).
-    const pedacos = partirResposta(r.texto);
     const rodape = `${ficha ? `Ficha de ${ficha.nome ?? ficha.aba} · ` : ''}${semFicha ? 'Sem a ficha, que não consegui abrir agora · ' : ''}${r.cortada ? 'Resposta cortada por tamanho · ' : ''}${nomeModelo(r.modelo)} · A palavra final é sempre do mestre`;
-    const extra = pergunta.length + rodape.length + 60;
-    const grupos = agruparEmMensagens(pedacos, extra);
-    const total = pedacos.length;
-    let n = 0;
-    const embeds = grupos.map((g) =>
-      g.map((texto) => {
-        n++;
-        const e = embed(
-          total > 1
-            ? `🔮 Oráculo do Planejamento (${n} de ${total})`
-            : '🔮 Oráculo do Planejamento',
-          COR.principal,
-        ).setDescription(texto || '*O Oráculo ficou em silêncio.*');
-        if (n === 1) e.addFields({ name: 'Pergunta', value: cortar(pergunta, LIMITE.campo) });
-        if (n === total) e.setFooter({ text: rodape });
-        return e;
-      }),
-    );
-    const privado = i.options.getBoolean('privado') ?? false;
+    const embeds = embedsDaResposta(r.texto, pergunta, rodape);
     await responder(i, { embeds: embeds[0] ?? [] });
     for (const g of embeds.slice(1)) {
       await i.followUp({ embeds: g, ...(privado ? { flags: MessageFlags.Ephemeral } : {}) });

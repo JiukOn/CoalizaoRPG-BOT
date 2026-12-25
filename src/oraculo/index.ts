@@ -48,6 +48,8 @@ export interface ChaveConfigurada {
   resumo: ResumoSegredo;
 }
 
+const CODIGO_INCOMPLETO = /\s*\(?\s*\b[HL]\d{0,3}$/;
+
 export interface LimitesOraculo {
   /** Intervalo mínimo entre perguntas do mesmo usuário. */
   esperaMs: number;
@@ -80,6 +82,7 @@ export interface Pergunta {
   acesso: Acesso;
   ficha?: Ficha;
   imagem?: Imagem;
+  aoReceber?: (textoAteAqui: string) => void;
 }
 
 /** Resposta para quem ainda não cadastrou chave de IA. */
@@ -322,6 +325,14 @@ export class Oraculo {
     });
   }
 
+  aquecer(usuarioId: string): void {
+    const [nome] = this.ordem(usuarioId);
+    const cred = nome && this.credencialDe(usuarioId, nome);
+    if (!cred) return;
+    const p = this.fabrica(nome, cred, cred.modelo ?? null);
+    if (p instanceof ProvedorAutomatico) p.modelosDisponiveis().catch(() => undefined);
+  }
+
   /** Verifica espera e cota sem consumir. Lança ErroOraculo com a mensagem para o usuário. */
   verificarLimites(guildId: string, usuarioId: string): string {
     const agora = this.agora();
@@ -360,6 +371,7 @@ export class Oraculo {
       comImagem: p.imagem !== undefined,
       ...(p.ficha ? { ficha: p.ficha } : {}),
     });
+    const { aoReceber } = p;
     const resposta = await provedor
       .gerar({
         sistema,
@@ -368,6 +380,13 @@ export class Oraculo {
         esforco: plano.esforco,
         maxTokens: Math.min(TOKENS_POR_TAMANHO[plano.tamanho], this.limites.maxTokens),
         ...(p.imagem ? { imagem: p.imagem } : {}),
+        ...(aoReceber
+          ? {
+              aoReceber: (texto: string) => {
+                aoReceber(this.base.semCodigos(texto.replace(CODIGO_INCOMPLETO, '')));
+              },
+            }
+          : {}),
       })
       .catch((erro: unknown) => {
         this.usoDiario.set(chaveDia, Math.max(0, (this.usoDiario.get(chaveDia) ?? 1) - 1));
