@@ -2,7 +2,7 @@ import { MessageFlags, MessageFlagsBitField } from 'discord.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Comando } from '../src/bot/comando.ts';
 import { listaCmd } from '../src/bot/comandos/catalogo.ts';
-import { iniciativaCmd } from '../src/bot/comandos/mesa.ts';
+import { iniciativaCmd } from '../src/bot/comandos/iniciativa.ts';
 import { oraculoCmd, partirResposta } from '../src/bot/comandos/oraculo.ts';
 import { guildaCmd, personagemCmd } from '../src/bot/comandos/vinculos.ts';
 import { criarRoteador } from '../src/bot/roteador.ts';

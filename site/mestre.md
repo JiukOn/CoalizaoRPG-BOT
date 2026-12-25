@@ -54,7 +54,18 @@ As fórmulas da planilha continuam valendo: o bot só escreve nas células de en
 
 ## Combate
 
-`/iniciativa iniciar` abre a ordem de combate no canal (já com os inimigos, se quiser), cada jogador entra com `/iniciativa entrar` e `/iniciativa adicionar` ou `remover` ajustam a lista. Até a primeira passagem de vez, começa quem tiver o maior resultado, mesmo que entre depois. `/iniciativa proximo` passa a vez e `/iniciativa encerrar` termina.
+`/iniciativa iniciar` abre a ordem de combate no canal (já com os inimigos, se quiser), cada jogador entra com `/iniciativa entrar` e `/iniciativa adicionar` ou `remover` ajustam a lista. Até a primeira passagem de vez, começa quem tiver o maior resultado, mesmo que entre depois. `/iniciativa proximo` passa a vez, conta as rodadas e chama o jogador da vez.
+
+| Comando                | Para quê                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `/iniciativa inimigo`  | Coloca um inimigo com defesa e vida que só você vê                                  |
+| `/iniciativa dano`     | Anota o dano, já descontando a Força (físico) ou a Resiliência (energético) do alvo |
+| `/iniciativa cura`     | Diminui o dano anotado                                                              |
+| `/iniciativa efeito`   | Põe um efeito e conta os turnos; sem número, dura até você tirar                    |
+| `/iniciativa ver`      | Com `detalhes`, mostra em particular a vida e a defesa dos inimigos                 |
+| `/iniciativa encerrar` | Termina e resume o dano e os efeitos de cada jogador                                |
+
+O dano e os efeitos ficam só no combate. O bot não muda a ficha: o que continuar valendo, você anota nela.
 
 ## Oráculo para o mestre
 

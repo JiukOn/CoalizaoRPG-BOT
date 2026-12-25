@@ -161,6 +161,9 @@ export const MIGRACOES: readonly string[] = [
     PRIMARY KEY (teste_id, usuario_id)
   ) STRICT;
   `,
+  `
+  ALTER TABLE iniciativas ADD COLUMN rodada INTEGER NOT NULL DEFAULT 1;
+  `,
 ];
 
 export type Banco = DatabaseSync;
