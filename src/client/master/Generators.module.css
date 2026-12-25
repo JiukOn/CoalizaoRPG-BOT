@@ -1,0 +1,44 @@
+.form {
+  display: grid;
+  gap: 14px;
+  width: min(520px, 86vw);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.attributes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.attributes input {
+  width: 100%;
+}
+
+.sheet {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: var(--bg-tertiary);
+}
+
+.sheet p,
+.hint {
+  margin: 0;
+}
+
+.hint {
+  color: var(--text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

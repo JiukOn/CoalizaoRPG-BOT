@@ -8,7 +8,6 @@ import { rollDice, classifyD20, classifyD4 } from '../../utils/diceRoller.js'
 import { ATTRIBUTES, getBonus, calculateShortMovement } from '../../utils/characterUtils.js'
 import { toggleStealthMode, calculateStealthScore } from '@shared/utils/stealthUtils.js'
 import { getWeaponAmmo, consumeWeaponAmmo, reloadWeaponAmmo } from '@shared/utils/ammoTracker.js'
-import { resolveOvercharge } from '@shared/utils/weaponOvercharge.js'
 import { consumeItem, findCatalogItem, getConsumables } from '@shared/utils/consumables.js'
 import { getModificationBonuses } from '@shared/utils/craftingWorkshop.js'
 import { getWeaponModifications } from '@shared/utils/combatUtils.js'
@@ -32,7 +31,6 @@ export default function ActionBar({
   const [shown, setShown] = useState(null)
   const [activeSubmenu, setActiveSubmenu] = useState(null) // 'attributes' | 'spells' | 'hp' | null
   const [rollMode, setRollMode] = useState('normal') // 'normal' | 'advantage' | 'disadvantage'
-  const [isOvercharge, setIsOvercharge] = useState(false)
 
   if (!entity) return null
 
@@ -65,13 +63,12 @@ export default function ActionBar({
     const rawVal = attrs[attrKey] ?? 0
     const bonus = getBonus(rawVal)
 
-    const isSuper = rollMode === 'super_advantage'
     const isAdv = rollMode === 'advantage'
     const isDis = rollMode === 'disadvantage'
-    const count = isSuper ? 3 : (isAdv || isDis ? 2 : 1)
+    const count = isAdv || isDis ? 2 : 1
     const results = rollDice(count, 20)
-    const d20 = isSuper || isAdv ? Math.max(...results) : (isDis ? Math.min(...results) : results[0])
-    const modeTag = isSuper ? ' (Super-Vantagem)' : (isAdv ? ' (Vantagem)' : (isDis ? ' (Desvantagem)' : ''))
+    const d20 = isAdv ? Math.max(...results) : (isDis ? Math.min(...results) : results[0])
+    const modeTag = isAdv ? ' (Vantagem)' : (isDis ? ' (Desvantagem)' : '')
 
     const classification = classifyD20(d20)
     const total = d20 + bonus
@@ -173,41 +170,21 @@ export default function ActionBar({
     const weaponBonus = getModificationBonuses(getWeaponModifications(entity), attrKey).attack
     const totalBonus = attrBonus + weaponBonus
 
-    const isSuper = rollMode === 'super_advantage'
     const isAdv = rollMode === 'advantage'
     const isDis = rollMode === 'disadvantage'
-    const count = isSuper ? 3 : (isAdv || isDis ? 2 : 1)
+    const count = isAdv || isDis ? 2 : 1
     const results = rollDice(count, 20)
-    const d20 = isSuper || isAdv ? Math.max(...results) : (isDis ? Math.min(...results) : results[0])
-    const modeTag = isSuper ? ' [Super-Vantagem]' : (isAdv ? ' [Vantagem]' : (isDis ? ' [Desvantagem]' : ''))
+    const d20 = isAdv ? Math.max(...results) : (isDis ? Math.min(...results) : results[0])
+    const modeTag = isAdv ? ' [Vantagem]' : (isDis ? ' [Desvantagem]' : '')
 
     const classification = classifyD20(d20)
-
-    // Overcharge check for ranged attacks
-    let overchargeTag = ''
-    if (!isMelee && isOvercharge) {
-      const ocRes = resolveOvercharge(d20)
-      if (ocRes.isOverheated) {
-        sfx.init()
-        sfx.play('combat_hit')
-        addLog(ocRes.message)
-        if (wsSend) {
-          const curEnr = entity.enr ?? 0
-          const nextEnr = Math.max(0, curEnr - 2)
-          wsSend('token_move', { data: { id: entity.tableId || entity.id, changes: { enr: nextEnr } } })
-          wsSend('chat_message', { text: ocRes.message, timestamp: new Date().toISOString() })
-        }
-        return
-      }
-      overchargeTag = ` [+${ocRes.extraDamage} Plasma]`
-    }
 
     const total = d20 + totalBonus
     const sign = totalBonus >= 0 ? `+${totalBonus}` : `${totalBonus}`
 
     const targetDesc = targetName ? ` contra **${targetName}**` : ''
     const distDesc = targetDistance != null ? ` (${targetDistance.toFixed(1)}m)` : ''
-    const resultText = `**Ataque (${weaponName})${modeTag}${overchargeTag}**${targetDesc}${distDesc}: [${results.join(', ')}] → [${d20}] ${sign} (${attrName}) = **${total}** — *${classification.label}*`
+    const resultText = `**Ataque (${weaponName})${modeTag}**${targetDesc}${distDesc}: [${results.join(', ')}] → [${d20}] ${sign} (${attrName}) = **${total}** — *${classification.label}*`
 
     const rollData = {
       rollerName: playerName,
@@ -344,7 +321,7 @@ export default function ActionBar({
   const rollPlain = (sides) => {
     sfx.init()
     sfx.play('dice_roll')
-    const pool = sides === 20 ? { advantage: 2, disadvantage: 2, super_advantage: 3 }[rollMode] || 1 : 1
+    const pool = sides === 20 ? { advantage: 2, disadvantage: 2 }[rollMode] || 1 : 1
     const results = rollDice(pool, sides)
     const used = rollMode === 'disadvantage' && sides === 20 ? Math.min(...results) : Math.max(...results)
     const classification = sides === 20 ? classifyD20(used) : classifyD4(used)
@@ -395,7 +372,7 @@ export default function ActionBar({
             {activeSubmenu === 'mais' && (
               <>
                 <div className="segmented" role="group" aria-label="Modo da rolagem">
-                  {[['normal', 'Normal'], ['advantage', 'Vantagem'], ['disadvantage', 'Desvantagem'], ['super_advantage', 'Super (3d20)']].map(([id, label]) => (
+                  {[['normal', 'Normal'], ['advantage', 'Vantagem'], ['disadvantage', 'Desvantagem']].map(([id, label]) => (
                     <button key={id} className={rollMode === id ? 'is-on' : ''} aria-pressed={rollMode === id} onClick={() => setRollMode(id)}>{label}</button>
                   ))}
                 </div>
@@ -414,9 +391,6 @@ export default function ActionBar({
                   <button className="rail-choice" onClick={() => rollPlain(4)}><Glyph name="d4" /> Rolar 1d4</button>
                   <button className={`rail-choice ${entity.stealth?.active ? 'is-on' : ''}`} aria-pressed={!!entity.stealth?.active} onClick={handleToggleStealth}>
                     <Glyph name="fantasma" /> {entity.stealth?.active ? `Furtivo (${entity.stealth.score})` : 'Ficar furtivo'}
-                  </button>
-                  <button className={`rail-choice ${isOvercharge ? 'is-on' : ''}`} aria-pressed={isOvercharge} onClick={() => setIsOvercharge(o => !o)}>
-                    <Glyph name="raio" /> <span>Sobrecarga<small>Falha em 1 a 3</small></span>
                   </button>
                   {ammo && <button className="rail-choice" onClick={handleReload}><Glyph name="renovar" /> Recarregar ({ammo.current}/{ammo.capacity})</button>}
                   {onOpenCombat && <button className="rail-choice" onClick={() => { setActiveSubmenu(null); onOpenCombat() }}><Glyph name="alvo" /> <span>Ataque completo<small>O VTT rola a defesa</small></span></button>}

@@ -270,21 +270,6 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
       return true
     }
 
-    // ── WebRTC Voice Signal Relay ─────────────────────────────────────────────
-    case 'voice_signal': {
-      if (client.role !== 'player') return true;
-      const voiceData = { ...msg.data, sender: client.playerName || 'Jogador' };
-      // Broadcast to host
-      ctx.broadcastToRole('host', { type: 'voice_signal', data: voiceData });
-      // Broadcast to other players
-      for (const [cid, c] of ctx.clients.entries()) {
-        if (c.role === 'player' && cid !== clientId && c.ws.readyState === 1) {
-          c.ws.send(JSON.stringify({ type: 'voice_signal', data: voiceData }));
-        }
-      }
-      return true;
-    }
-
     // ── Notes: save to disk + relay to host ──────────────────────────────────
     case 'notes_save': {
       if (client.role !== 'player') return true

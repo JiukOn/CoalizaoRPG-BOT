@@ -5,18 +5,11 @@ Servidor de inteligência, geração procedural e pathfinding assíncrono.
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from .generators import (
-    NPCGenerateRequest, NPCResponse, generate_npc,
-    EncounterBalanceRequest, EncounterBalanceResponse, balance_encounter
-)
 from .pathfinding import RouteRequest, RouteResponse, find_route
 from .analytics import SessionAnalyticsRequest, SessionAnalyticsResponse, analyze_session
 from .storage import (
     SaveEntityRequest, SaveEntityResponse, save_entity_atomic,
     BackupRequest, BackupResponse, create_campaign_backup, list_backups
-)
-from .dungeon_gen import (
-    DungeonGenerateRequest, DungeonGenerateResponse, generate_dungeon
 )
 from .db import (
     CombatLogEntry, DiceLogEntry, SessionStatsResponse,
@@ -49,20 +42,6 @@ def health_check():
         "version": "8.0.0",
         "system": "Coalizão RPG Official Rules Engine"
     }
-
-@app.post("/npc/generate", response_model=NPCResponse)
-def api_generate_npc(req: NPCGenerateRequest):
-    try:
-        return generate_npc(req)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erro na geração de NPC: {str(e)}")
-
-@app.post("/encounter/balance", response_model=EncounterBalanceResponse)
-def api_balance_encounter(req: EncounterBalanceRequest):
-    try:
-        return balance_encounter(req)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erro no balanceamento de encontro: {str(e)}")
 
 @app.post("/pathfinding/route", response_model=RouteResponse)
 def api_find_route(req: RouteRequest):
@@ -100,13 +79,6 @@ def api_list_backups():
         return list_backups()
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erro ao listar backups: {str(e)}")
-
-@app.post("/map/generate-dungeon", response_model=DungeonGenerateResponse)
-def api_generate_dungeon(req: DungeonGenerateRequest):
-    try:
-        return generate_dungeon(req)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erro na geração procedural de masmorra: {str(e)}")
 
 @app.post("/db/log-combat")
 def api_log_combat(entry: CombatLogEntry):

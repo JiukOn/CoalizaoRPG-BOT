@@ -207,13 +207,6 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
       return true;
     }
 
-    // ── WebRTC Voice Chat Signal ──────────────────────────────────────────────
-    case 'voice_signal': {
-      if (client.role !== 'host') return true;
-      ctx.broadcastToRole('player', { type: 'voice_signal', data: msg.data });
-      return true;
-    }
-
     // ── Dynamic Weather Change ────────────────────────────────────────────────
     case 'weather_change': {
       if (client.role !== 'host') return true;

@@ -9,7 +9,8 @@ import MapToolbar, { MapImageInput } from '../components/map/MapToolbar.jsx'
 import ContextMenu from '../components/ui/ContextMenu.jsx'
 import WeatherModal from '../components/map/WeatherModal.jsx'
 import MapMarkerModal from '../components/map/MapMarkerModal.jsx'
-import GenerateDungeonModal from '../components/map/GenerateDungeonModal.jsx'
+import { createMapMarker } from '@shared/utils/mapMarkers.js'
+import DungeonGenerator from '@client/master/DungeonGenerator.tsx'
 import PhysicalTVModal from '../components/map/PhysicalTVModal.jsx'
 import { MARKER_TYPES } from '@shared/utils/mapMarkers.js'
 import { fetchTacticalPath } from '@shared/utils/pathfindingHelper.js'
@@ -342,29 +343,39 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     setTvModeActive(true)
   }
 
-  const handleApplyDungeon = (dungeonData) => {
+  const handleApplyDungeon = ({ walls, notes }) => {
+    setHintDismissed(true)
+    const view = containerRef.current?.getBoundingClientRect()
+    if (view) {
+      const xs = walls.flatMap(wall => [wall.x1, wall.x2])
+      const ys = walls.flatMap(wall => [wall.y1, wall.y2])
+      const width = Math.max(...xs) - Math.min(...xs)
+      const height = Math.max(...ys) - Math.min(...ys)
+      const fit = Math.max(0.15, Math.min(1, view.width / (width + 400), view.height / (height + 600)))
+      setScale(fit)
+      setOffset({
+        x: view.width / 2 - (Math.min(...xs) + width / 2) * fit,
+        y: view.height / 2 - (Math.min(...ys) + height / 2) * fit,
+      })
+    }
     setMapData(prev => ({
       ...prev,
-      wallSegments: dungeonData.wallSegments || [],
+      wallSegments: walls.map(wall => ({
+        ...wall,
+        color: wall.isDoor ? '#dcb765' : '#f0e6d8',
+        width: 4,
+      })),
       markers: [
-        ...(prev.markers || []),
-        ...(dungeonData.torches || []).map(t => ({
-          id: t.id,
-          x: t.x,
-          y: t.y,
-          type: 'torch',
-          title: 'Tocha Iluminada',
-          description: `Tocha da masmorra (${t.radius}m de raio)`,
-          color: t.color,
-        })),
-        ...(dungeonData.spawns || []).map((s, idx) => ({
-          id: `spawn_${idx}`,
-          x: s.x,
-          y: s.y,
-          type: s.type === 'players' ? 'hero' : 'monster',
-          title: s.label,
-          description: s.type === 'players' ? 'Ponto de entrada dos heróis' : 'Guarnição de combate',
-          color: s.type === 'players' ? '#7cc2ab' : '#e4573d',
+        ...(prev.markers || []).filter(marker => !marker.fromDungeon),
+        ...notes.map(note => ({
+          ...createMapMarker({
+            x: note.x,
+            y: note.y,
+            type: note.creature ? 'monster' : 'note',
+            title: note.title,
+            description: note.creature ? `Criatura sugerida: ${note.creature}` : 'Entrada da masmorra',
+          }),
+          fromDungeon: true,
         })),
       ],
     }))
@@ -1872,7 +1883,10 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
 
       {/* ── Procedural Dungeon Modal ────────────────────────────────────────── */}
       {dungeonModalOpen && (
-        <GenerateDungeonModal
+        <DungeonGenerator
+          mapSize={Math.min(MAP_WIDTH, MAP_HEIGHT)}
+          cell={gridConfig.size}
+          loadCreatures={() => db.creatures.toArray()}
           onGenerate={handleApplyDungeon}
           onClose={() => setDungeonModalOpen(false)}
         />

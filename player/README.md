@@ -15,7 +15,7 @@ player/
 │   │   └── PlayerDashboard.jsx   # Dashboard com as 7 abas ativas do jogador
 │   ├── components/
 │   │   ├── character/            # Habilidades ENR, Oficina, Loja, LevelUp, Rest, Equip
-│   │   ├── hud/                  # ActionBar flutuante, Macros rápidas, VoiceStatusBar
+│   │   ├── hud/                  # ActionBar flutuante, Macros rápidas
 │   │   ├── map/                  # PlayerMap com Névoa em 3 Camadas, Shroud e LoS
 │   │   └── handouts/             # Visualizador de documentos e cenas do Mestre
 │   └── memory/                   # Notas de sessão salvas localmente
@@ -38,4 +38,3 @@ player/
    - Inimigos fora do campo de visão são automaticamente ocultados.
 5. **🎲 Rolador de Dados e Chat de Voz:**
    - Rolagens rápidas de atributos (VIT, DEX, CRM, FRC, INT, RES, PRE, ENR) com 1 clique na ficha.
-   - Indicador de fala e volume no token via WebRTC P2P Voice Chat.

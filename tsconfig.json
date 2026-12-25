@@ -4,7 +4,14 @@
     "module": "NodeNext",
     "jsx": "react-jsx",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["node"],
+    "types": ["node", "vite/client"],
+    "allowJs": true,
+    "checkJs": false,
+    "paths": {
+      "@data/*": ["./database/infodata/*"],
+      "@shared/*": ["./shared/*"],
+      "@services/*": ["./database/services/*"]
+    },
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "erasableSyntaxOnly": true,

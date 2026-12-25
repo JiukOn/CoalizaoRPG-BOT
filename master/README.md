@@ -22,7 +22,7 @@ master/
 │   │   ├── TvDisplayPage.jsx     # Modo Telão / TV Tabletop para mesas presenciais
 │   │   └── ServerPage.jsx        # Painel do servidor WebSocket local
 │   ├── components/
-│   │   ├── combat/               # Auras, Condições, Iniciativa, Sequelas, Fumble, Loot
+│   │   ├── combat/               # Auras, Condições, Iniciativa, Loot
 │   │   ├── map/                  # Canvas 2D, Toolbar, Biomas, Clima, Marcadores, Tokens
 │   │   ├── campaign/             # Diário, Quests, Handouts, Cenas cinematográficas
 │   │   ├── entities/             # Fichas de monstros e gerador de NPCs

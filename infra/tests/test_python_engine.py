@@ -9,10 +9,6 @@ import unittest
 
 os.environ["VTT_DB_PATH"] = os.path.join(tempfile.mkdtemp(), "test.db")
 
-from server.engine.generators import (
-    NPCGenerateRequest, generate_npc,
-    EncounterBalanceRequest, balance_encounter
-)
 from server.engine.pathfinding import (
     Coordinate, WallSegment, RouteRequest, find_route
 )
@@ -21,11 +17,9 @@ from server.engine.analytics import (
 )
 
 from server.engine.storage import (
+    ROOT_DIR,
     SaveEntityRequest, save_entity_atomic,
     BackupRequest, create_campaign_backup, list_backups
-)
-from server.engine.dungeon_gen import (
-    DungeonGenerateRequest, generate_dungeon
 )
 from server.engine.db import (
     CombatLogEntry, DiceLogEntry, log_combat_action, log_dice_roll, get_session_stats
@@ -35,26 +29,6 @@ from server.engine.tunnel import (
 )
 
 class TestPythonIntelligenceEngine(unittest.TestCase):
-
-    def test_npc_generator_canonical_species(self):
-        req = NPCGenerateRequest(species_id="lancax", character_class="Atirador", level=3)
-        npc = generate_npc(req)
-        self.assertEqual(npc.species, "Lancax")
-        self.assertEqual(npc.character_class, "Atirador")
-        self.assertEqual(npc.level, 3)
-        self.assertGreater(npc.hp_max, 20)
-        self.assertIn("vit", npc.attributes)
-        self.assertIn("dex", npc.attributes)
-        # Bônus = floor(valor / 5)
-        self.assertEqual(npc.attribute_bonuses["dex"], npc.attributes["dex"] // 5)
-
-    def test_encounter_balance_calculator(self):
-        req = EncounterBalanceRequest(party_size=4, average_level=3, difficulty="normal")
-        res = balance_encounter(req)
-        self.assertEqual(res.party_size, 4)
-        self.assertEqual(res.average_level, 3)
-        self.assertGreater(res.target_xp, 0)
-        self.assertEqual(res.recommended_creature_count, 4)
 
     def test_pathfinding_distance_and_wall_corners(self):
         straight = find_route(RouteRequest(start=Coordinate(x=25, y=25), goal=Coordinate(x=125, y=25)))
@@ -125,6 +99,8 @@ class TestPythonIntelligenceEngine(unittest.TestCase):
             id="npc_test_unitario",
             data={"id": "npc_test_unitario", "name": "NPC de Teste Unitário", "level": 1}
         )
+        saved_file = ROOT_DIR / 'database' / 'infodata' / 'npcs' / 'npc_test_unitario.json'
+        self.addCleanup(saved_file.unlink, missing_ok=True)
         save_res = save_entity_atomic(save_req)
         self.assertTrue(save_res.success)
         self.assertGreater(save_res.bytes_written, 0)
@@ -151,23 +127,6 @@ class TestPythonIntelligenceEngine(unittest.TestCase):
             )
             save_entity_atomic(save_req)
 
-    def test_procedural_dungeon_generation(self):
-        req = DungeonGenerateRequest(
-            width=2000,
-            height=2000,
-            grid_size=50,
-            min_rooms=4,
-            max_rooms=6,
-            dungeon_name="Masmorra de Teste Unitário"
-        )
-        res = generate_dungeon(req)
-        self.assertEqual(res.name, "Masmorra de Teste Unitário")
-        self.assertGreaterEqual(res.total_rooms, 4)
-        self.assertGreater(res.total_walls, 0)
-        self.assertGreater(len(res.wallSegments), 0)
-        self.assertGreater(len(res.torches), 0)
-        self.assertGreater(len(res.spawns), 0)
-
     def test_sqlite_wal_combat_and_dice_logging(self):
         code = "TEST_SESSION_WAL"
 
@@ -181,7 +140,7 @@ class TestPythonIntelligenceEngine(unittest.TestCase):
             dice_result=19,
             damage_dealt=24,
             is_crit=True,
-            details="Golpe Crítico com Rifle de Plasma"
+            details="Golpe Crítico com Espada de Aço"
         ))
         self.assertTrue(c_res["success"])
         self.assertGreater(c_res["id"], 0)

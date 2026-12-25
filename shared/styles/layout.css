@@ -617,7 +617,6 @@
   .action { width: 72px; padding: 7px 2px; font-size: 0.78rem; }
   .actions-main { gap: 3px; }
   .vitals { left: 8px; }
-  .voice-extra { display: none; }
   .map-tools { right: 8px; }
   .map-empty { top: 46%; left: 76px; right: 8px; width: auto; transform: translateY(-50%); }
   .detail-column { position: fixed; inset: 0; width: 100%; z-index: 100; }

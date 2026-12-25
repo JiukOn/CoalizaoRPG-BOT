@@ -29,7 +29,6 @@ import EquipmentSlots from '../components/character/EquipmentSlots.jsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import InventoryList from '../components/character/InventoryList.jsx'
 import QuickMacrosBar from '../components/hud/QuickMacrosBar.jsx'
-import VoiceStatusBar from '../components/hud/VoiceStatusBar.jsx'
 import LevelUpModal from '../components/character/LevelUpModal.jsx'
 import RestModal from '../components/character/RestModal.jsx'
 import MerchantModal from '../components/character/MerchantModal.jsx'
@@ -80,8 +79,6 @@ function PlayerTable({ session, onDisconnect }) {
   const [activeScene, setActiveScene]           = useState(null) // Fullscreen scene object | null
   const [quests, setQuests]                     = useState(session.quests || [])
   const [discoveredHandouts, setDiscoveredHandouts] = useState([])
-  const [activeVoiceUsers, setActiveVoiceUsers] = useState([])
-  const [isMyVoiceSpeaking, setIsMyVoiceSpeaking] = useState(false)
   const [weather, setWeather]                   = useState('none')
   const [levelUpModalOpen, setLevelUpModalOpen] = useState(false)
   const [restModalOpen, setRestModalOpen]       = useState(false)
@@ -302,14 +299,6 @@ function PlayerTable({ session, onDisconnect }) {
           })
         }
         break
-      case 'voice_signal':
-        if (msg.data?.sender) {
-          setActiveVoiceUsers(prev => {
-            const filtered = prev.filter(u => u.name !== msg.data.sender)
-            return [...filtered, { name: msg.data.sender, isSpeaking: !!msg.data.isSpeaking }]
-          })
-        }
-        break
       case 'weather_change':
         if (msg.data?.weather) {
           setWeather(msg.data.weather)
@@ -415,7 +404,6 @@ function PlayerTable({ session, onDisconnect }) {
             playerName={playerName}
             targetedEntityId={targetedEntityId}
             onSelectTarget={id => setTargetedEntityId(prev => prev === id ? null : id)}
-            speakingPlayerNames={activeVoiceUsers.filter(u => u.isSpeaking).map(u => u.name)}
             weather={weather}
           />
         </ErrorBoundary>
@@ -428,14 +416,6 @@ function PlayerTable({ session, onDisconnect }) {
       <div className="player-top">
         <span />
         <div className="plate">
-          <VoiceStatusBar
-            activeUsers={activeVoiceUsers}
-            isSpeaking={isMyVoiceSpeaking}
-            onToggleMute={(muted) => {
-              setIsMyVoiceSpeaking(!muted)
-              wsSend('voice_signal', { data: { sender: playerName, isSpeaking: !muted } })
-            }}
-          />
           <span
             className="btn-icon"
             style={{ display: 'grid', placeItems: 'center' }}

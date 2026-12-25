@@ -235,16 +235,6 @@ export const SceneRevealSchema = z.object({
   }),
 });
 
-export const VoiceSignalSchema = z.object({
-  type: z.literal('voice_signal'),
-  data: z.object({
-    sender: z.string(),
-    target: z.string().optional(),
-    signal: z.any().optional(),
-    isSpeaking: z.boolean().optional(),
-  }),
-});
-
 export const WeatherChangeSchema = z.object({
   type: z.literal('weather_change'),
   data: z.object({
@@ -283,7 +273,6 @@ export const masterMessageSchema = z.discriminatedUnion('type', [
   QuestUpdateSchema,
   SceneRevealSchema,
   NpcDialogueSchema,
-  VoiceSignalSchema,
   WeatherChangeSchema,
   AwardInspirationSchema,
 ]);
@@ -301,7 +290,6 @@ export const playerMessageSchema = z.discriminatedUnion('type', [
   ResyncRequestSchema,
   ChatMessageSchema,
   MapPingSchema,
-  VoiceSignalSchema,
 ]);
 
 // Validation helpers

@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import CreatureCard from '../components/entities/CreatureCard.jsx'
 import EntityForm from '../components/entities/EntityForm.jsx'
 import Modal from '../components/common/Modal.jsx'
-import CreatureForgeModal from '../components/entities/CreatureForgeModal.jsx'
+import CreatureForge from '@client/master/CreatureForge.tsx'
 
 export default function BestiaryPage({ onSelectEntity, onEntityContextMenu }) {
   const { t, ui } = useLanguage()
@@ -32,6 +32,11 @@ export default function BestiaryPage({ onSelectEntity, onEntityContextMenu }) {
     } finally {
       setLoading(false)
     }
+  }
+
+  const saveForgedCreature = async (creature) => {
+    await db.creatures.add({ ...creature, isCustom: 1 })
+    await loadCreatures()
   }
 
   useEffect(() => {
@@ -64,7 +69,7 @@ export default function BestiaryPage({ onSelectEntity, onEntityContextMenu }) {
             className="btn btn-secondary"
             onClick={() => setShowForge(true)}
             style={{ display: 'flex', alignItems: 'center', gap: 6 }}
-            title="Criar e balancear monstros com cálculos automáticos de ND e atributos"
+            title="Criar uma variação de uma criatura do bestiário em outro nível"
           >
             <Sparkles size={16} /> Forja de Criaturas
           </button>
@@ -136,11 +141,13 @@ export default function BestiaryPage({ onSelectEntity, onEntityContextMenu }) {
         />
       </Modal>
 
-      <CreatureForgeModal
-        isOpen={showForge}
-        onClose={() => setShowForge(false)}
-        onCreatureCreated={loadCreatures}
-      />
+      {showForge && (
+        <CreatureForge
+          creatures={creatures}
+          onClose={() => setShowForge(false)}
+          onSave={saveForgedCreature}
+        />
+      )}
     </div>
   )
 }

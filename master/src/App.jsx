@@ -9,7 +9,7 @@ import ContextMenu from './components/ui/ContextMenu.jsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import NpcSpotlightOverlay from '@shared/components/NpcSpotlightOverlay.jsx'
 
-import NpcQuickGeneratorModal from './components/entities/NpcQuickGeneratorModal.jsx'
+import NpcGenerator from '@client/master/NpcGenerator.tsx'
 import Modal from './components/common/Modal.jsx'
 import CharacterForm from './components/characters/CharacterForm.jsx'
 
@@ -400,8 +400,7 @@ function App() {
       </ErrorBoundary>
 
       {generatorModalOpen && (
-        <NpcQuickGeneratorModal
-          isOpen={generatorModalOpen}
+        <NpcGenerator
           onClose={() => setGeneratorModalOpen(false)}
           onAddEntity={handleAddToTable}
         />

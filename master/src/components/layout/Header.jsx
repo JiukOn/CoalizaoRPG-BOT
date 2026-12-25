@@ -8,11 +8,9 @@ import AmbientSoundModal from '../audio/AmbientSoundModal.jsx'
 import HandoutModal from '../campaign/HandoutModal.jsx'
 import QuestLogModal from '../campaign/QuestLogModal.jsx'
 import ScenePresentationModal from '../campaign/ScenePresentationModal.jsx'
-import RumorsModal from '../generators/RumorsModal.jsx'
 import SessionRecapModal from '../campaign/SessionRecapModal.jsx'
 import JournalModal from '../campaign/JournalModal.jsx'
 import InitiativeDeckModal from '../combat/InitiativeDeckModal.jsx'
-import InjuryModal from '../combat/InjuryModal.jsx'
 import AuraEmitterModal from '../combat/AuraEmitterModal.jsx'
 import BiomeModal from '../map/BiomeModal.jsx'
 import ConditionManagerModal from '../combat/ConditionManagerModal.jsx'
@@ -32,11 +30,9 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
   const [handoutModalOpen, setHandoutModalOpen] = useState(false)
   const [questModalOpen, setQuestModalOpen] = useState(false)
   const [sceneModalOpen, setSceneModalOpen] = useState(false)
-  const [rumorsModalOpen, setRumorsModalOpen] = useState(false)
   const [recapModalOpen, setRecapModalOpen] = useState(false)
   const [journalModalOpen, setJournalModalOpen] = useState(false)
   const [initDeckModalOpen, setInitDeckModalOpen] = useState(false)
-  const [injuryModalOpen, setInjuryModalOpen] = useState(false)
   const [auraModalOpen, setAuraModalOpen] = useState(false)
   const [biomeModalOpen, setBiomeModalOpen] = useState(false)
   const [conditionModalOpen, setConditionModalOpen] = useState(false)
@@ -126,7 +122,6 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
         { label: 'Quadro de missões', icon: 'alvo', run: () => setQuestModalOpen(true) },
         { label: 'Cenas ilustradas', icon: 'imagem', run: () => setSceneModalOpen(true) },
         { label: 'Fala de NPC', icon: 'conversa', run: () => setSpotlightModalOpen(true) },
-        { label: 'Rumores de taverna', icon: 'caneca', run: () => setRumorsModalOpen(true) },
         { label: 'Diário de campanha', icon: 'campanha', run: () => setJournalModalOpen(true) },
         { label: 'Resumo da sessão', icon: 'metricas', run: () => setRecapModalOpen(true) },
       ],
@@ -135,11 +130,10 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
       title: 'Tática',
       items: [
         { label: 'Baralho de iniciativa', icon: 'camadas', run: () => setInitDeckModalOpen(true) },
-        { label: 'Sequelas de combate', icon: 'sangue', run: () => setInjuryModalOpen(true) },
         { label: 'Auras', icon: 'magia', run: () => setAuraModalOpen(true) },
         { label: 'Biomas e clima', icon: 'madeira', run: () => setBiomeModalOpen(true) },
         { label: 'Condições e efeitos', icon: 'ficha', run: () => setConditionModalOpen(true) },
-        ...(onOpenGenerator ? [{ label: 'Gerar NPC ou criatura', icon: 'bestiario', run: onOpenGenerator }] : []),
+        ...(onOpenGenerator ? [{ label: 'Gerar NPC', icon: 'bestiario', run: onOpenGenerator }] : []),
       ],
     },
     {
@@ -335,18 +329,6 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
         />
       )}
 
-      {rumorsModalOpen && (
-        <RumorsModal
-          isOpen={rumorsModalOpen}
-          onClose={() => setRumorsModalOpen(false)}
-          onBroadcastMessage={(text) => {
-            if (serverOnline && broadcast) {
-              broadcast('chat_message', { text, sender: 'Narrador' })
-            }
-          }}
-        />
-      )}
-
       {recapModalOpen && (
         <SessionRecapModal
           isOpen={recapModalOpen}
@@ -371,18 +353,6 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
           isOpen={initDeckModalOpen}
           onClose={() => setInitDeckModalOpen(false)}
           onBroadcastRoundCards={(summary) => {
-            if (serverOnline && broadcast) {
-              broadcast('chat_message', { text: summary, sender: 'Mestre' })
-            }
-          }}
-        />
-      )}
-
-      {injuryModalOpen && (
-        <InjuryModal
-          isOpen={injuryModalOpen}
-          onClose={() => setInjuryModalOpen(false)}
-          onApplyInjury={(summary) => {
             if (serverOnline && broadcast) {
               broadcast('chat_message', { text: summary, sender: 'Mestre' })
             }

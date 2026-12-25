@@ -1,7 +1,7 @@
 import { Glyph, drawGlyph } from '@shared/icons/index.jsx'
 import { getEntityInitials } from '@shared/utils/entityFormatting.js'
 import { getEntityKind } from '@shared/utils/entityKind.js'
-/* PlayerMap.jsx — Restricted map view for players with dynamic lighting, touch gestures, weather and speaking aura */
+/* PlayerMap.jsx — Restricted map view for players with dynamic lighting, touch gestures, weather */
 import { useEffect, useRef, useState, useMemo } from 'react'
 import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '../../utils/visionUtils.js'
 import { calculateLightCells, mergeVisionWithLights, calculateRouteDistance } from '@shared/utils/lightingUtils.js'
@@ -32,7 +32,6 @@ export default function PlayerMap({
   playerName,
   targetedEntityId = null,
   onSelectTarget = null,
-  speakingPlayerNames = [],
   weather = 'none',
 }) {
   const canvasRef = useRef(null)
@@ -485,19 +484,6 @@ export default function PlayerMap({
       ctx.textBaseline = 'middle'
       ctx.fillText(getEntityInitials(e.name), 0, size * 0.03)
 
-      // Speaking Voice Aura
-      if (speakingPlayerNames.includes(e.name)) {
-        ctx.save()
-        ctx.beginPath()
-        ctx.arc(0, 0, size / 2 + 5 / zoom, 0, Math.PI * 2)
-        ctx.strokeStyle = '#9bbf74'
-        ctx.lineWidth = 3 / zoom
-        ctx.shadowColor = '#9bbf74'
-        ctx.shadowBlur = 12
-        ctx.stroke()
-        ctx.restore()
-      }
-
       // Condition rings
       const conditions = e.conditions || []
       if (conditions.length > 0) {
@@ -721,7 +707,7 @@ export default function PlayerMap({
     if (weather !== 'none') {
       drawWeatherParticles(ctx, weatherParticlesRef.current, weather)
     }
-  }, [mapData, entityMap, pan, zoom, myVision, effectiveVision, myEntity, canvasSize, mapImageReady, pings, renderTick, targetedEntityId, draggingEntity, dragStartPos, dragCurrentPos, speakingPlayerNames, weather])
+  }, [mapData, entityMap, pan, zoom, myVision, effectiveVision, myEntity, canvasSize, mapImageReady, pings, renderTick, targetedEntityId, draggingEntity, dragStartPos, dragCurrentPos, weather])
 
   return (
     <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>

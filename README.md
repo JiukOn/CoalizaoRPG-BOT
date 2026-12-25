@@ -45,10 +45,8 @@ O **VTT Coalizão** adota uma **Arquitetura Híbrida Ativa**, combinando o melho
 ### 1. 🟢 Gateway Node.js (`server/src/` — Porta 3001)
 - **Comunicação em Tempo Real**: WebSocket de baixa latência (<1ms) para sincronização de tokens, iniciativa, dados e pings.
 - **Proxy Integrado**: Redirecionamento transparente de `/api/engine/*` para o motor Python com fallback inteligente.
-- **Sinalização WebRTC / Áudio**: Broadcast de estados de voz, efeitos sonoros (SFX) e chat com sussurros (`/whisper`).
 
 ### 2. 🐍 Python Intelligence Engine (`server/engine/` — Porta 8000)
-- **🏰 Geração Procedural de Masmorras (`dungeon_gen.py`)**: Geração de salas temáticas, corredores, tochas e paredes de Linha de Visão (LoS) automáticas.
 - **🧭 Pathfinding Tático A\* (`pathfinding.py`)**: Cálculo da menor rota desviando de cantos, portas e obstáculos no grid.
 - **🗄️ Motor Relacional SQLite WAL (`db.py`)**: Banco relacional em `database/coalizao.db` com Write-Ahead Logging para histórico de combates e rolagens.
 - **💾 Gravação Atômica Anti-Corrupção (`storage.py`)**: Gravação segura com `tempfile` + `os.replace` + checksum SHA-256 e criação de backups `.vttpack` em ZIP.
@@ -99,10 +97,10 @@ O projeto inclui a ferramenta de linha de comando **`vtt`**, que unifica todas a
 
 ### 🗺️ Mapa Tático & Linha de Visão (Canvas 2D)
 - **Névoa de Guerra em 3 Camadas (3-Tier Fog)**: Área visível em tempo real (100% clara), área já explorada (Shroud 50% cinza) e escuridão total (0%).
-- **🏰 Gerador de Masmorras LoS**: O motor Python gera a masmorra e injeta as paredes e portas no Canvas com 1 clique.
+- **🏰 Gerador de Masmorras LoS**: Cria salas, paredes e portas direto no mapa, com nome de sala e criatura sugerida do bestiário.
 - **🧭 Pathfinding Tático A\***: Cálculo visual de rota contornando paredes com medição precisa em metros.
 - **📍 Laser Pointer & Ping**: Mestre e Jogadores podem apontar pontos no mapa com anéis luminosos sincronizados.
-- **🌧️ Clima Dinâmico**: Chuva de plasma, tempestade de areia, neve e cinzas vulcânicas renderizadas no Canvas.
+- **🌧️ Clima Dinâmico**: Chuva, tempestade de areia, neve e cinzas vulcânicas renderizadas no Canvas.
 - **📐 Áreas de Efeito (AoE)**: Modelos geométricos de magias (Círculo, Cone e Linha) com detecção de tokens atingidos.
 
 ### ⚔️ Combate e Resolução de Regras (Coalizão)
@@ -157,7 +155,7 @@ O repositório possui garantia rigorosa de integridade e cobertura de testes:
 
 | Suíte de Testes | Escopo | Resultado |
 | :--- | :--- | :---: |
-| **Python Unittest** (`infra/tests/test_python_engine.py`) | Storage, Geradores, Masmorras, SQLite WAL, Tunnel | ✅ **12/12 Testes (100%)** |
+| **Python Unittest** (`infra/tests/test_python_engine.py`) | Storage, SQLite WAL, Tunnel, Rotas | ✅ **9/9 Testes (100%)** |
 | **JavaScript Vitest** (`infra/tests/*.test.js`) | Regras, Combate, Fichas, WebSocket, Pathfinding, Backups | ✅ **288/288 Testes (100%)** |
 | **Auditoria Canônica** (`infra/scripts/validate_db.py`) | Validação dos 758 arquivos JSON de regras e dados | ✅ **758/758 Arquivos (100%)** |
 | **ESLint** (`eslint .`) | Qualidade estática e regras de React | ✅ **0 Erros, 0 Avisos** |

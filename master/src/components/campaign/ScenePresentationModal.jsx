@@ -3,43 +3,14 @@ import { Image as ImageIcon, Send, X, Plus, Sparkles, Eye } from '@shared/icons/
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
 import { generateUUID } from '@shared/utils/uuid.js'
 
-const PRESET_SCENES = [
-  {
-    id: 's1',
-    title: 'Neo-Kyoto: Setor 7',
-    subtitle: 'Distrito Baixo · Nível -14',
-    description: 'Arranha-céus colossais rasgam as nuvens ácidas. Luzes de néon roxo e ciano refletem no asfalto molhado enquanto veículos planadores cortam a noite.',
-    imageUrl: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1200&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 's2',
-    title: 'Entrada do Complexo Subterrâneo',
-    subtitle: 'Instalação Militar Desativada',
-    description: 'Comportas de titânio maciço entreabertas revelam uma escuridão impenetrável. Cabos de alta tensão estalam emitindo fagulhas intermitentes.',
-    imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1200&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 's3',
-    title: 'Fronteira Selvagem da Coalizão',
-    subtitle: 'Zona de Quarentena Mutante',
-    description: 'Vegetação bioluminescente pulsa suavemente na penumbra. O ar está denso e carregado de eletricidade estática antes da tempestade.',
-    imageUrl: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1200&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 's4',
-    title: 'Salão do Alto Conselho',
-    subtitle: 'Bastião da Coalizão',
-    description: 'Painéis holográficos gigantescos projetam o mapa estelar e o estado de prontidão das frotas enquanto diplomatas debatem o destino da resistência.',
-    imageUrl: 'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=1200&auto=format&fit=crop&q=80',
-  },
-]
+const REMOVED_PRESET_IDS = new Set(['s1', 's2', 's3', 's4'])
 
 export default function ScenePresentationModal({ isOpen, onClose, onBroadcastScene }) {
   const [scenes, setScenes] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('vtt_scenes') || JSON.stringify(PRESET_SCENES))
+      return JSON.parse(localStorage.getItem('vtt_scenes') || '[]').filter(scene => !REMOVED_PRESET_IDS.has(scene.id))
     } catch {
-      return PRESET_SCENES
+      return []
     }
   })
   const [selectedScene, setSelectedScene] = useState(scenes[0] || null)

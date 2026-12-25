@@ -494,22 +494,6 @@ function handleMessage(clientId, ws, msg) {
       break
     }
 
-    case 'voice_signal': {
-      const room = rooms.get(meta.roomCode)
-      if (!room) return
-      if (meta.role === 'host') {
-        relayToPlayers(room, { type: 'voice_signal', data: msg.data })
-      } else if (meta.role === 'player') {
-        const player = room.players.get(clientId)
-        const voiceData = { ...msg.data, sender: player?.playerName || 'Jogador' }
-        if (room.host) safeSend(room.host.ws, { type: 'voice_signal', data: voiceData })
-        for (const [cid, p] of room.players.entries()) {
-          if (cid !== clientId) safeSend(p.ws, { type: 'voice_signal', data: voiceData })
-        }
-      }
-      break
-    }
-
     // ── Events: player → host & other players ─────────────────────────────────
     case 'dice_roll': {
       if (meta.role !== 'player') return
