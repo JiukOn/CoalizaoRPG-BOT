@@ -119,7 +119,7 @@ export default function JournalModal({ isOpen, onClose }) {
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
-                Diário de Campanha & Linha do Tempo
+                Diário de campanha
               </h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Crônicas, memórias e eventos históricos da Coalizão

@@ -1,13 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { addToTable, countTokens, goToSection, openMasterTable } from './table.ts'
+import { addToTable, countTokens, goToSection, openMasterTable, openTool } from './table.ts'
 
 test('Esc fecha as janelas e o resumo só mostra o que aconteceu', async ({ page }) => {
   await openMasterTable(page)
   for (const name of ['Documentos e pistas', 'Resumo da sessão']) {
-    await page.getByRole('button', { name: 'Abrir menu' }).click()
-    const tool = page.getByRole('button', { name })
-    if (!await tool.isVisible()) await page.getByText('Narrativa', { exact: true }).click()
-    await tool.click()
+    await openTool(page, 'Narrativa', name)
     const dialog = page.getByRole('dialog', { name })
     await expect(dialog).toBeVisible()
     if (name === 'Resumo da sessão') await expect(dialog).toContainText('Nada aconteceu na mesa hoje')

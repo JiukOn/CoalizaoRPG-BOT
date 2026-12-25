@@ -12,6 +12,7 @@ import { db } from '@services/database.js'
 import { keepCampaignSaved, loadCampaign } from '@client/master/sync/campaignSync.ts'
 import CampaignChoice from '@client/master/sync/CampaignChoice.tsx'
 import SyncNotice from '@client/master/sync/SyncNotice.tsx'
+import StorageNotice from '@client/master/StorageNotice.tsx'
 import { initErrorLogger } from '@shared/utils/errorLogger.js'
 import PlayerLoginPage from '@player/pages/PlayerLoginPage.jsx'
 import PlayerDashboard from '@player/pages/PlayerDashboard.jsx'
@@ -66,6 +67,7 @@ function MasterApp() {
             <PanelsProvider storageKey="vtt_paineis_mestre">
               <App />
               <SyncNotice />
+              <StorageNotice />
             </PanelsProvider>
           </ServerProvider>
         </CampaignProvider>

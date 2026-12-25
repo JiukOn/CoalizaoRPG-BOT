@@ -8,7 +8,7 @@ const THEMES = [
   { id: 'none',    name: 'Silêncio / Desativado', icon: VolumeX,       desc: 'Nenhum som de fundo',           color: '#71717A' },
   { id: 'dungeon', name: 'Masmorra Sombria',     icon: Castle,        desc: 'Ecos graves, goteiras e vento',  color: '#b98ba6' },
   { id: 'forest',  name: 'Floresta Mística',     icon: Trees,         desc: 'Brisa suave e pássaros',        color: '#9bbf74' },
-  { id: 'storm',   name: 'Tempestade & Trovões', icon: CloudRain,     desc: 'Chuva densa e relâmpagos',      color: '#7cc2ab' },
+  { id: 'storm',   name: 'Tempestade', icon: CloudRain,     desc: 'Chuva densa e relâmpagos',      color: '#7cc2ab' },
   { id: 'tavern',  name: 'Taverna Medieval',     icon: Beer,          desc: 'Conversas e lareira quente',    color: '#dcb765' },
   { id: 'battle',  name: 'Combate Intenso',      icon: ShieldAlert,   desc: 'Tambores de guerra e tensão',   color: '#e4573d' },
 ]
@@ -64,7 +64,7 @@ export default function AmbientSoundModal({ isOpen, onClose, onBroadcastTheme, c
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Radio size={18} style={{ color: 'var(--accent-primary)' }} />
-            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Ambiência & Trilha Sonora</h3>
+            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Som ambiente</h3>
           </div>
           <button
             onClick={onClose}

@@ -52,6 +52,7 @@ export default function NpcSpotlightOverlay({ dialogue, onDismiss }) {
         <button
           onClick={() => { setDismissedKey(key); onDismiss?.() }}
           title="Fechar"
+          aria-label="Fechar fala"
           style={{
             position: 'absolute',
             top: 10,

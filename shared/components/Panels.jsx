@@ -7,10 +7,21 @@ const PHONE = '(max-width: 760px)'
 const FIRST_SPOT = { right: 16, top: 68 }
 const PANEL_ROOM = 540
 
+function closeStacked(layout) {
+  const taken = new Set()
+  return Object.fromEntries(Object.entries(layout).map(([id, panel]) => {
+    if (!panel?.spot || panel.x != null || panel.mode === 'closed') return [id, panel]
+    const place = `${panel.spot.right}:${panel.spot.top}`
+    if (taken.has(place)) return [id, { ...panel, mode: 'closed' }]
+    taken.add(place)
+    return [id, panel]
+  }))
+}
+
 function readLayout(key) {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || '{}')
-    return saved && typeof saved === 'object' ? saved : {}
+    return saved && typeof saved === 'object' ? closeStacked(saved) : {}
   } catch {
     return {}
   }

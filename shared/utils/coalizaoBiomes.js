@@ -3,7 +3,7 @@
 export const COALIZAO_BIOMES = {
   ash_forest: {
     id: 'ash_forest',
-    name: 'Floresta de Cinzas (Ash Forest)',
+    name: 'Floresta de Cinzas',
     icon: 'terra',
     weather: 'embers',
     color: '#F97316',
@@ -12,7 +12,7 @@ export const COALIZAO_BIOMES = {
   },
   deep_purple_forest: {
     id: 'deep_purple_forest',
-    name: 'Floresta Roxa Profunda (Deep Purple)',
+    name: 'Floresta Roxa Profunda',
     icon: 'vazio',
     weather: 'acid_rain',
     color: '#b98ba6',
@@ -28,7 +28,7 @@ export const COALIZAO_BIOMES = {
   },
   blue_stone_forest: {
     id: 'blue_stone_forest',
-    name: 'Floresta das Pedras Azuis (Blue Stone)',
+    name: 'Floresta das Pedras Azuis',
     icon: 'caixa',
     weather: 'fog',
     color: '#7cc2ab',

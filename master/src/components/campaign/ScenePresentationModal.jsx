@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Image as ImageIcon, Send, X, Plus, Sparkles, Eye } from '@shared/icons/index.jsx'
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
 import { generateUUID } from '@shared/utils/uuid.js'
+import { saveToStorage } from '@shared/utils/campaignStorage.js'
 import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 const REMOVED_PRESET_IDS = new Set(['s1', 's2', 's3', 's4'])
@@ -53,9 +54,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
     const updated = [newScene, ...scenes]
     setScenes(updated)
     setSelectedScene(newScene)
-    try {
-      localStorage.setItem('vtt_scenes', JSON.stringify(updated))
-    } catch { /* ignore */ }
+    saveToStorage('vtt_scenes', updated)
 
     setNewTitle('')
     setNewSubtitle('')
@@ -97,7 +96,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
               <ImageIcon size={18} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Teatro da Mente & Cenários Cinematográficos</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Cenas ilustradas</h3>
               <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>Apresente artes conceituais e panoramas em tela cheia para os jogadores</p>
             </div>
           </div>
@@ -240,7 +239,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
                     onClick={() => handlePresent(selectedScene)}
                     style={{ display: 'flex', alignItems: 'center', gap: 8 }}
                   >
-                    <Send size={15} /> Apresentar aos Jogadores (Tela Cheia)
+                    <Send size={15} /> Apresentar aos jogadores
                   </button>
                 </div>
               </div>

@@ -156,6 +156,7 @@
   max-width: calc(100vw - 16px);
   max-height: calc(100vh - 176px);
 }
+.app-container:not(.on-map) .panel { display: none !important; }
 .panel-head {
   display: flex;
   align-items: center;

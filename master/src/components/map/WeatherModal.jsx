@@ -43,7 +43,7 @@ export default function WeatherModal({ isOpen, onClose, currentWeather = 'none',
               <CloudRain size={18} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Clima & Partículas Animadas</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Clima</h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Efeitos visuais dinâmicos sobre o mapa</span>
             </div>
           </div>
