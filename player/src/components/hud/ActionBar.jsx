@@ -5,14 +5,18 @@ import { useState } from 'react'
 import { Zap, Heart, FlaskConical, Shield, Sparkles, Glyph } from '@shared/icons/index.jsx'
 import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { rollDice, classifyD20, classifyD4 } from '../../utils/diceRoller.js'
-import { ATTRIBUTES, getBonus, calculateShortMovement } from '../../utils/characterUtils.js'
+import { ATTRIBUTES, getBonus } from '../../utils/characterUtils.js'
+import { shortMovement } from '@rules/movement.ts'
 import { toggleStealthMode, calculateStealthScore } from '@shared/utils/stealthUtils.js'
 import { getWeaponAmmo, consumeWeaponAmmo, reloadWeaponAmmo } from '@shared/utils/ammoTracker.js'
 import { consumeItem, findCatalogItem, getConsumables } from '@shared/utils/consumables.js'
 import { getModificationBonuses } from '@shared/utils/craftingWorkshop.js'
 import { getWeaponModifications } from '@shared/utils/combatUtils.js'
 import { BASE_ITEMS } from '@data/items/index.js'
+import { changeEquipment, findEquippedWeapon } from '@shared/utils/equipment.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+
+const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
 export default function ActionBar({
   entity,
@@ -55,6 +59,9 @@ export default function ActionBar({
   const enrPercent = maxEnr > 0 ? Math.max(0, Math.min(100, (enr / maxEnr) * 100)) : 0
 
   const attrs = getFinalAttributes(entity)
+  const equipped = findEquippedWeapon(entity.equipment, ITEMS_BY_ID)
+  const weaponAmmo = getWeaponAmmo(equipped?.weapon)
+  const ammo = weaponAmmo.isRanged ? weaponAmmo : null
 
   // ── Quick Roll Attribute ───────────────────────────────────────────────────
   const rollAttribute = (attrKey, attrName) => {
@@ -110,7 +117,7 @@ export default function ActionBar({
     const dexBonus = getBonus(attrs.dex ?? 0)
     const [d4] = rollDice(1, 4)
     const classification = classifyD4(d4)
-    const meters = calculateShortMovement(d4, dexBonus)
+    const meters = shortMovement(d4, dexBonus)
     const resultText = `**Movimento Curto**: [d4=${d4} *${classification.label}*] com DEX +${dexBonus} → **${meters} metros**`
 
     const rollData = {
@@ -143,11 +150,11 @@ export default function ActionBar({
   // ── Quick Melee / Ranged Attack ──────────────────────────────────────────
   const rollQuickAttack = (type = 'melee') => {
     const isMelee = type === 'melee'
-    const equippedWeapon = entity.equipment?.mainHand || null
+    const equippedWeapon = equipped?.weapon || null
     const weaponName = equippedWeapon?.name || (isMelee ? 'Corpo a Corpo' : 'à Distância')
 
     // Ammo check for ranged weapons
-    if (!isMelee) {
+    if (!isMelee && ammo) {
       const ammoStatus = getWeaponAmmo(equippedWeapon)
       if (ammoStatus.current <= 0) {
         sfx.init()
@@ -157,8 +164,8 @@ export default function ActionBar({
       }
       const ammoRes = consumeWeaponAmmo(equippedWeapon, 1)
       if (wsSend && ammoRes.updatedWeapon) {
-        const updatedEquip = { ...(entity.equipment || {}), mainHand: ammoRes.updatedWeapon }
-        wsSend('token_move', { data: { id: entity.tableId || entity.id, changes: { equipment: updatedEquip } } })
+        const changes = changeEquipment(entity.equipment, equipped.slot, ammoRes.updatedWeapon, ITEMS_BY_ID)
+        wsSend('token_move', { data: { id: entity.tableId || entity.id, changes } })
       }
     }
 
@@ -225,14 +232,13 @@ export default function ActionBar({
 
   // ── Tactical Reload ───────────────────────────────────────────────────────
   const handleReload = () => {
-    const equippedWeapon = entity.equipment?.mainHand || null
-    if (!equippedWeapon) return
+    if (!equipped) return
     sfx.init()
     sfx.play('turn_alert')
-    const res = reloadWeaponAmmo(equippedWeapon)
+    const res = reloadWeaponAmmo(equipped.weapon)
     if (wsSend && res.updatedWeapon) {
-      const updatedEquip = { ...(entity.equipment || {}), mainHand: res.updatedWeapon }
-      wsSend('token_move', { data: { id: entity.tableId || entity.id, changes: { equipment: updatedEquip } } })
+      const changes = changeEquipment(entity.equipment, equipped.slot, res.updatedWeapon, ITEMS_BY_ID)
+      wsSend('token_move', { data: { id: entity.tableId || entity.id, changes } })
     }
     addLog(res.message)
   }
@@ -313,7 +319,6 @@ export default function ActionBar({
     setActiveSubmenu(null)
   }
 
-  const ammo = entity.equipment?.mainHand ? getWeaponAmmo(entity.equipment.mainHand) : null
   const expanded = shown ?? canAct
   const toggleTray = (tray) => setActiveSubmenu(prev => (prev === tray ? null : tray))
   const trayTitles = { vida: 'Vida e energia', mais: 'Mais ações' }

@@ -5,7 +5,8 @@ import { getEntityKind } from '@shared/utils/entityKind.js'
 import { useEffect, useRef, useState, useMemo } from 'react'
 import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '../../utils/visionUtils.js'
 import { calculateLightCells, mergeVisionWithLights, calculateRouteDistance } from '@shared/utils/lightingUtils.js'
-import { calculateMaxMovement } from '@shared/utils/aoeTargeting.js'
+import { getAttributeBonus } from '@shared/utils/attributeRules.js'
+import { movementRange } from '@rules/movement.ts'
 import { getTouchDistance, isLongPress } from '@shared/utils/touchUtils.js'
 import { createWeatherSystem, updateWeatherParticles, drawWeatherParticles } from '@shared/utils/weatherEffects.js'
 
@@ -593,12 +594,12 @@ export default function PlayerMap({
       const endY = dragCurrentPos.y
 
       const { distanceMeters, formatted } = calculateRouteDistance(startX, startY, endX, endY, 1.5)
-      const maxMove = calculateMaxMovement(myEntity)
-      const routeColor = distanceMeters <= maxMove.normalMeters
-        ? '#9bbf74' // Green (Normal)
-        : distanceMeters <= maxMove.runMeters
-        ? '#dcb765' // Yellow (Dash / Run)
-        : '#e4573d' // Red (Exceeded)
+      const maxMove = movementRange(getAttributeBonus(myEntity, 'dex'))
+      const routeColor = distanceMeters <= maxMove.sureMeters
+        ? '#9bbf74'
+        : distanceMeters <= maxMove.bestMeters
+        ? '#dcb765'
+        : '#e4573d'
 
       ctx.save()
       // Dashed route line

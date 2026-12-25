@@ -1,0 +1,19 @@
+{
+  "id": "sorrow",
+  "name": {
+    "pt-br": "Pesar",
+    "en-us": "Sorrow"
+  },
+  "description": {
+    "pt-br": "Emana tristeza e sofrimento, oprime o ambiente e faz os outros verem o portador como uma figura de desolação."
+  },
+  "effect": {
+    "pt-br": "Causa Medo e fortalece traumas em todos os seres no alcance."
+  },
+  "resistance": {
+    "pt-br": "1d20 menor que RES/2 do alvo."
+  },
+  "icon": "pessoa",
+  "color": "#8fa3b8",
+  "isCustom": false
+}

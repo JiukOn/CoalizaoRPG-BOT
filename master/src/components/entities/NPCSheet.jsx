@@ -1,16 +1,15 @@
 /* NPCSheet.jsx — Full NPC character sheet display (Phase 10) */
 import { User, Shield, Zap, Star, Package, Heart, Swords } from '@shared/icons/index.jsx'
 import { getAbilityName } from '@shared/utils/abilityCatalog.js'
+import { BASE_ITEMS } from '@data/items/index.js'
+import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
 import { getClassName } from '@shared/utils/catalogNames.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const ATTR_KEYS = ['vit', 'dex', 'crm', 'frc', 'int', 'res', 'pre', 'enr']
 const ATTR_LABELS = { vit: 'VIT', dex: 'DEX', crm: 'CRM', frc: 'FRC', int: 'INT', res: 'RES', pre: 'PRE', enr: 'ENR' }
 
-const EQUIP_SLOTS = [
-  'Head', 'Face', 'Neck', 'Chest', 'Back',
-  'Right Hand', 'Left Hand', 'Hand Accessories', 'Legs', 'Feet',
-]
+const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
 function getBonus(value) {
   return Math.floor((value || 0) / 5)
@@ -29,8 +28,8 @@ export default function NPCSheet({ npc }) {
     abilities.myth
   )
 
-  const equipment = npc.equipment || {}
-  const filledEquipSlots = EQUIP_SLOTS.filter(slot => equipment[slot])
+  const equipment = normalizeEquipment(npc.equipment)
+  const filledEquipSlots = EQUIPMENT_SLOTS.filter(slot => equipment[slot.key])
 
   const inventory = npc.inventory || {}
   const inventoryItems = Object.entries(inventory)
@@ -119,12 +118,12 @@ export default function NPCSheet({ npc }) {
             >
               {filledEquipSlots.map(slot => (
                 <div
-                  key={slot}
+                  key={slot.key}
                   className="cs-equip-slot cs-equip-filled"
                   style={{ display: 'flex', flexDirection: 'column', gap: 2 }}
                 >
-                  <span className="cs-equip-label">{slot}</span>
-                  <span className="cs-equip-item">{equipment[slot]}</span>
+                  <span className="cs-equip-label">{slot.label}</span>
+                  <span className="cs-equip-item">{resolveItem(equipment[slot.key], ITEMS_BY_ID).name}</span>
                 </div>
               ))}
             </div>

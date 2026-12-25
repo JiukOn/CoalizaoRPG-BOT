@@ -35,19 +35,16 @@ describe('Inventory & Encumbrance Calculations', () => {
     it('classifies light encumbrance (<= 60%)', () => {
       const status = getEncumbranceStatus(30, 100)
       expect(status.status).toBe('light')
-      expect(status.movementPenalty).toBe(0)
     })
 
     it('classifies medium encumbrance (61% - 100%)', () => {
       const status = getEncumbranceStatus(80, 100)
       expect(status.status).toBe('medium')
-      expect(status.movementPenalty).toBe(0)
     })
 
     it('classifies overburdened (> 100%) with movement penalty', () => {
       const status = getEncumbranceStatus(110, 100)
       expect(status.status).toBe('overburdened')
-      expect(status.movementPenalty).toBe(2)
     })
   })
 })

@@ -5,6 +5,8 @@ import {
   Clock, ToggleLeft, ToggleRight
 } from '@shared/icons/index.jsx'
 import { ATTRIBUTES, getBonus } from '../../utils/characterUtils'
+import { BASE_ITEMS } from '@data/items/index.js'
+import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
 import { BASE_AURAS, AURA_RULES } from '@data/auras/index'
 import { ABILITY_GROUPS, listAbilities } from '@shared/utils/abilityCatalog.js'
 import { getClassName, getSpeciesName } from '@shared/utils/catalogNames.js'
@@ -12,17 +14,11 @@ import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { getFinalAttribute } from '@shared/utils/attributeRules.js'
 import { calculateLevelProgress } from '@shared/utils/levelProgression.js'
 
-const EQUIP_SLOTS = [
-  { key: 'cabeca',      label: 'Cabeça',   icon: Crown },
-  { key: 'rosto',       label: 'Rosto',    icon: Eye },
-  { key: 'pescoco',     label: 'Pescoço',  icon: CircleDot },
-  { key: 'corpo',       label: 'Corpo',    icon: Shirt },
-  { key: 'maoDireita',  label: 'Mão Dta',  icon: Swords },
-  { key: 'maoEsquerda', label: 'Mão Esq',  icon: Shield },
-  { key: 'acessoriosMaos', label: 'Acess. Mãos', icon: Hand },
-  { key: 'pernas',      label: 'Pernas',   icon: Footprints },
-  { key: 'pes',         label: 'Pés',      icon: Footprints },
-]
+const SLOT_ICONS = {
+  Head: Crown, Face: Eye, Neck: CircleDot, Chest: Shirt, Back: Shirt,
+  'Right Hand': Swords, 'Left Hand': Shield, 'Hand Accessories': Hand, Legs: Footprints, Feet: Footprints,
+}
+const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
 export default function CharacterSheet({ character, onUpdate }) {
   if (!character) return null
@@ -159,9 +155,9 @@ export default function CharacterSheet({ character, onUpdate }) {
       <section className="cs-section">
         <h3 className="cs-section-title"><Shield size={16} /> Equipamento</h3>
         <div className="cs-equip-grid">
-          {EQUIP_SLOTS.map(slot => {
-            const item = character.equipment?.[slot.key]
-            const Icon = slot.icon
+          {EQUIPMENT_SLOTS.map(slot => {
+            const item = resolveItem(normalizeEquipment(character.equipment)[slot.key], ITEMS_BY_ID)
+            const Icon = SLOT_ICONS[slot.key]
             return (
               <div key={slot.key} className={`cs-equip-slot ${item ? 'cs-equip-filled' : ''}`}>
                 <Icon size={18} />

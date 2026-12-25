@@ -11,7 +11,7 @@ import ScenePresentationModal from '../campaign/ScenePresentationModal.jsx'
 import SessionRecapModal from '../campaign/SessionRecapModal.jsx'
 import JournalModal from '../campaign/JournalModal.jsx'
 import InitiativeDeckModal from '../combat/InitiativeDeckModal.jsx'
-import AuraEmitterModal from '../combat/AuraEmitterModal.jsx'
+import AuraActivation from '@client/master/AuraActivation.tsx'
 import BiomeModal from '../map/BiomeModal.jsx'
 import ConditionManagerModal from '../combat/ConditionManagerModal.jsx'
 import NpcSpotlightModal from '../dialogue/NpcSpotlightModal.jsx'
@@ -21,7 +21,7 @@ import { exportCampaignFile, restoreCampaignFile } from '@client/master/campaign
 import { dynamicMusic, MUSIC_MOODS } from '@shared/utils/ambientMusicSynth.js'
 import SettingsModal from '@shared/components/SettingsModal.jsx'
 
-export default function Header({ tabs, activeTab, onTabChange, serverOnline = false, onToggleTvMode, onOpenGenerator, onSlotReady }) {
+export default function Header({ tabs, activeTab, onTabChange, serverOnline = false, onToggleTvMode, onOpenGenerator, onSlotReady, tableEntities = [], onUpdateTableEntity }) {
   const { t } = useLanguage()
   const [isMuted, setIsMuted] = useState(sfx.isMuted())
   const [shareModalOpen, setShareModalOpen] = useState(false)
@@ -361,10 +361,11 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
       )}
 
       {auraModalOpen && (
-        <AuraEmitterModal
-          isOpen={auraModalOpen}
+        <AuraActivation
+          entities={tableEntities}
           onClose={() => setAuraModalOpen(false)}
-          onBroadcastAura={(summary) => {
+          onUpdateEntity={onUpdateTableEntity}
+          onAnnounce={(summary) => {
             if (serverOnline && broadcast) {
               broadcast('chat_message', { text: summary, sender: 'Mestre' })
             }

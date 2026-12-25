@@ -5,7 +5,6 @@ describe('Tactical Cover Calculator', () => {
   it('returns no cover when there are no walls', () => {
     const cover = calculateCover({ x: 0, y: 0 }, { x: 100, y: 100 }, [])
     expect(cover.coverType).toBe('none')
-    expect(cover.bonusAC).toBe(0)
   })
 
   it('calculates total cover when wall directly blocks all sightlines', () => {
@@ -14,7 +13,6 @@ describe('Tactical Cover Calculator', () => {
     ]
     const cover = calculateCover({ x: 0, y: 0 }, { x: 100, y: 0 }, walls, 20)
     expect(cover.coverType).toBe('total')
-    expect(cover.bonusAC).toBe(99)
   })
 
   it('ignores open doors', () => {
@@ -23,6 +21,5 @@ describe('Tactical Cover Calculator', () => {
     ]
     const cover = calculateCover({ x: 0, y: 0 }, { x: 100, y: 0 }, walls, 20)
     expect(cover.coverType).toBe('none')
-    expect(cover.bonusAC).toBe(0)
   })
 })

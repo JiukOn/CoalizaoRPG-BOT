@@ -101,6 +101,16 @@ function App() {
     setTableEntities(prev => [...prev, { ...prepared, tableId: Date.now() + Math.random() }])
   }
 
+  useEffect(() => {
+    const syncPoints = ({ detail: { id, stylePoint, creativityPoint } }) => {
+      setTableEntities(prev => prev.map(entity => (
+        entity.id === id ? { ...entity, stylePoint, creativityPoint } : entity
+      )))
+    }
+    window.addEventListener('vtp:points_changed', syncPoints)
+    return () => window.removeEventListener('vtp:points_changed', syncPoints)
+  }, [setTableEntities])
+
   const handleUpdateTableEntity = useCallback((id, changes) => {
     const updates = clearNearDeathOnHeal(changes)
     let matchedCharId = null
@@ -367,6 +377,8 @@ function App() {
         onToggleTvMode={() => setIsTvMode(true)}
         onOpenGenerator={() => setGeneratorModalOpen(true)}
         onSlotReady={setHeaderSlot}
+        tableEntities={tableEntities}
+        onUpdateTableEntity={handleUpdateTableEntity}
       />}
       <div className="app-body">
         {['personagens', 'npcs', 'bestiario', 'habilidades', 'itens'].includes(activeTab) && (

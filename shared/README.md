@@ -9,7 +9,6 @@ O módulo **SHARED** é o núcleo compartilhado do **VTT Coalizão**, contendo f
 ```
 shared/
 ├── rules/                        # Regras canônicas oficiais da Coalizão
-│   ├── coalizaoAuras.js          # Auras oficiais e raio de efeito
 │   ├── coalizaoSkills.js         # Lançador de habilidades e custo de ENR
 │   ├── coalizaoBiomes.js         # Modificadores ambientais e climáticos por bioma
 │   ├── coalizaoConditions.js     # Resolução de testes de condições (1d4, 1d20)

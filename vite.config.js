@@ -26,6 +26,7 @@ export default defineConfig({
       // @services → database/services (database, dataSeeder)
       '@services': path.resolve(__dirname, 'database/services'),
       '@client': path.resolve(__dirname, 'src/client'),
+      '@rules': path.resolve(__dirname, 'src/rules'),
     },
   },
   server: {

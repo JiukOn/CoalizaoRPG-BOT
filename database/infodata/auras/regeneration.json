@@ -1,0 +1,19 @@
+{
+  "id": "regeneration",
+  "name": {
+    "pt-br": "Regeneração",
+    "en-us": "Regeneration"
+  },
+  "description": {
+    "pt-br": "Irradia vitalidade, um bálsamo para feridas."
+  },
+  "effect": {
+    "pt-br": "Todos os seres no alcance restauram 1 de VIT por turno. O portador perde 2 de ENR temporariamente por turno enquanto a aura durar."
+  },
+  "resistance": {
+    "pt-br": ""
+  },
+  "icon": "coracao",
+  "color": "#d98c8c",
+  "isCustom": false
+}

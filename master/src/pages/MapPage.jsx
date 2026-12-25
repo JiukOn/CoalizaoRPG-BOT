@@ -1,5 +1,5 @@
 /* MapPage.jsx — Tactical map with multi-tab maps, fog, walls, text labels */
-import { getCurrentHp, getMaxHp } from '@shared/utils/attributeRules.js'
+import { getAttributeBonus, getCurrentHp, getMaxHp } from '@shared/utils/attributeRules.js'
 import { clearNearDeathOnHeal } from '@shared/utils/nearDeath.js'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
@@ -10,6 +10,7 @@ import ContextMenu from '../components/ui/ContextMenu.jsx'
 import WeatherModal from '../components/map/WeatherModal.jsx'
 import MapMarkerModal from '../components/map/MapMarkerModal.jsx'
 import { createMapMarker } from '@shared/utils/mapMarkers.js'
+import { movementRange } from '@rules/movement.ts'
 import DungeonGenerator from '@client/master/DungeonGenerator.tsx'
 import PhysicalTVModal from '../components/map/PhysicalTVModal.jsx'
 import { MARKER_TYPES } from '@shared/utils/mapMarkers.js'
@@ -25,7 +26,6 @@ import {
   getTokensInConeAoE,
   getTokensInLineAoE,
   calculatePathDistance,
-  calculateMaxMovement,
 } from '@shared/utils/aoeTargeting.js'
 import {
   canEntityMount,
@@ -797,14 +797,14 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     // ── Tactical Movement Trajectory & Waypoints ─────────────────────────────
     if (dragWaypoints.length > 1 && activeTokenId) {
       const activeEntity = tableEntities.find(en => en.tableId === activeTokenId)
-      const maxMove = calculateMaxMovement(activeEntity)
+      const maxMove = movementRange(getAttributeBonus(activeEntity, 'dex'))
       const pathDist = calculatePathDistance(dragWaypoints, gridConfig.size, METERS_PER_SQUARE)
 
-      const trajColor = pathDist.totalMeters <= maxMove.normalMeters
-        ? '#9bbf74' // Green (Normal movement)
-        : pathDist.totalMeters <= maxMove.runMeters
-        ? '#dcb765' // Yellow (Dash / Run movement)
-        : '#e4573d' // Red (Exceeded)
+      const trajColor = pathDist.totalMeters <= maxMove.sureMeters
+        ? '#9bbf74'
+        : pathDist.totalMeters <= maxMove.bestMeters
+        ? '#dcb765'
+        : '#e4573d'
 
       ctx.save()
       ctx.beginPath()

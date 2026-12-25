@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   LEVEL_POINTS, ATTRIBUTES, getBonus, getTotalPointsForLevel,
-  calculateShortMovement, createBlankCharacter
+  createBlankCharacter
 } from '../../shared/utils/characterUtils.js';
 
 describe('characterUtils', () => {
@@ -41,35 +41,13 @@ describe('characterUtils', () => {
     });
   });
 
-  describe('calculateShortMovement', () => {
-    it('d4=1 always returns 4', () => {
-      expect(calculateShortMovement(1, 0)).toBe(4);
-      expect(calculateShortMovement(1, 5)).toBe(4);
-    });
-    it('d4=4 returns dexBonus*4', () => {
-      expect(calculateShortMovement(4, 2)).toBe(8);
-      expect(calculateShortMovement(4, 3)).toBe(12);
-    });
-    it('d4=2 returns ceil(4 + dexBonus*4/2)', () => {
-      expect(calculateShortMovement(2, 3)).toBe(10); // Math.ceil(4 + 12/2) = 10
-      expect(calculateShortMovement(2, 2)).toBe(8);  // Math.ceil(4 + 8/2) = 8
-    });
-    it('d4=3 returns floor(dexBonus*4 - 4/2)', () => {
-      expect(calculateShortMovement(3, 3)).toBe(10); // Math.floor(12 - 2) = 10
-      expect(calculateShortMovement(3, 2)).toBe(6);  // Math.floor(8 - 2) = 6
-    });
-  });
-
   describe('createBlankCharacter', () => {
     it('creates template with campaign ID', () => {
       const char = createBlankCharacter('camp-123');
       expect(char.campaignId).toBe('camp-123');
     });
-    it('has the 9 equipment slots of the Ficha', () => {
-      const char = createBlankCharacter('camp-123');
-      expect(Object.keys(char.equipment)).toEqual([
-        'cabeca', 'rosto', 'pescoco', 'corpo', 'maoDireita', 'maoEsquerda', 'acessoriosMaos', 'pernas', 'pes',
-      ]);
+    it('starts with nothing equipped', () => {
+      expect(createBlankCharacter('camp-123').equipment).toEqual({});
     });
     it('has all 8 attributes at 0', () => {
       const char = createBlankCharacter('camp-123');

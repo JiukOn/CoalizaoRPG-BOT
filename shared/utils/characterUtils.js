@@ -52,23 +52,6 @@ export function getTotalPointsForLevel(level) {
 }
 
 /**
- * Calculates movement range (short movement)
- * @param {number} d4Result - The d4 roll result (1-4)
- * @param {number} dexBonus - DEX bonus of the character
- * @returns {number} Movement in meters
- */
-export function calculateShortMovement(d4Result, dexBonus) {
-  if (d4Result === 4) return dexBonus * 4
-  if (d4Result === 1) return 4
-  // For 2 and 3, using Option B (calculated):
-  const worst = 4
-  const best = dexBonus * 4
-  if (d4Result === 2) return Math.ceil(worst + (best / 2))
-  if (d4Result === 3) return Math.floor(best - (worst / 2))
-  return 4
-}
-
-/**
  * Creates a blank character template
  */
 export function createBlankCharacter(campaignId) {
@@ -113,17 +96,7 @@ export function createBlankCharacter(campaignId) {
       vit: 0, dex: 0, crm: 0, frc: 0,
       int: 0, res: 0, pre: 0, enr: 0,
     },
-    equipment: {
-      cabeca: null,
-      rosto: null,
-      pescoco: null,    // Pescoço
-      corpo: null,      // Corpo
-      maoDireita: null, // Mão Dta (arma principal / escudo)
-      maoEsquerda: null,// Mão Esq (arma secundária / escudo / tocha)
-      acessoriosMaos: null,
-      pernas: null,     // Pernas
-      pes: null,        // Pés
-    },
+    equipment: {},
     inventory: [],
     abilities: [],
     effects: [],

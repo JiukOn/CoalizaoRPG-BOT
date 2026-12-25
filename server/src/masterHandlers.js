@@ -214,13 +214,6 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
       return true;
     }
 
-    // ── Award Heroic Points / Inspiration ─────────────────────────────────────
-    case 'award_inspiration': {
-      if (client.role !== 'host') return true;
-      ctx.broadcastToRole('player', { type: 'award_inspiration', data: msg.data });
-      return true;
-    }
-
     // ── Chat Messages ─────────────────────────────────────────────────────────
     case 'chat_message': {
       if (client.role !== 'host') return true;

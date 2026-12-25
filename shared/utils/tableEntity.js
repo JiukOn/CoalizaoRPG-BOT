@@ -1,7 +1,7 @@
 import { getInventoryType } from './itemTypes.js'
 import { getEntityKind } from './entityKind.js'
 import { getCurrentHp, getMaxEnr, getMaxHp } from './attributeRules.js'
-import { parseDamageFormula } from './combatUtils.js'
+import { findEquippedWeapon, normalizeEquipment } from './equipment.js'
 import { getEntityName, getI18nText } from './entityFormatting.js'
 
 function prettifyId(id) {
@@ -34,12 +34,6 @@ export function toInventoryList(inventory, itemsById = new Map()) {
   return [...list.values()]
 }
 
-function findWeapon(equipment, itemsById) {
-  return [equipment?.['Right Hand'], equipment?.['Left Hand']]
-    .map(id => itemsById?.get(id))
-    .find(item => parseDamageFormula(item?.damage))
-}
-
 export function toTableEntity(entity, itemsById) {
   if (!entity) return entity
   const next = { ...entity }
@@ -53,7 +47,8 @@ export function toTableEntity(entity, itemsById) {
     next.hp = getCurrentHp(entity)
     next.maxEnr = getMaxEnr(entity)
     next.enr = entity.enr ?? next.maxEnr
-    const weapon = findWeapon(entity.equipment, itemsById)
+    next.equipment = normalizeEquipment(entity.equipment)
+    const weapon = findEquippedWeapon(entity.equipment, itemsById)?.weapon
     if (weapon) {
       next.weaponDamage = weapon.damage
       next.weaponModifications = weapon.modifications || []

@@ -1,0 +1,19 @@
+{
+  "id": "tyrant",
+  "name": {
+    "pt-br": "Tirano",
+    "en-us": "Tyrant"
+  },
+  "description": {
+    "pt-br": "Exala autoridade sombria, domina e subjuga."
+  },
+  "effect": {
+    "pt-br": "Amplia debuffs e maldições de todos os seres no alcance. Encantamentos das armas do portador dão +2 no dado de ataque."
+  },
+  "resistance": {
+    "pt-br": "1d20 menor que RES/2 do alvo, com prejuízo."
+  },
+  "icon": "coroa",
+  "color": "#b05a6e",
+  "isCustom": false
+}

@@ -30,7 +30,8 @@ import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import InventoryList from '../components/character/InventoryList.jsx'
 import QuickMacrosBar from '../components/hud/QuickMacrosBar.jsx'
 import LevelUpModal from '../components/character/LevelUpModal.jsx'
-import RestModal from '../components/character/RestModal.jsx'
+import RestPanel from '@client/player/RestPanel.tsx'
+import SpecialPoints from '@client/player/SpecialPoints.tsx'
 import MerchantModal from '../components/character/MerchantModal.jsx'
 import CraftingModal from '../components/character/CraftingModal.jsx'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
@@ -38,6 +39,8 @@ import SkillShelf from '@shared/components/SkillShelf.jsx'
 import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
 import { resolveOpposedCheck } from '@shared/utils/opposedRolls.js'
 import { calculateLevelProgress } from '@shared/utils/levelProgression.js'
+import { BASE_ITEMS } from '@data/items/index.js'
+import { EQUIPMENT_SLOTS, changeEquipment, findItemSlot, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
 import { calculateCover } from '@shared/utils/coverUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
@@ -603,28 +606,14 @@ function PlayerTable({ session, onDisconnect }) {
 
       {/* Rest & Recovery Modal */}
       {restModalOpen && myEntity && (
-        <RestModal
-          isOpen={restModalOpen}
-          onClose={() => setRestModalOpen(false)}
+        <RestPanel
           entity={myEntity}
-          onApplyRest={(updated, restType, details) => {
-            if (wsSend) {
-              wsSend('token_move', {
-                data: {
-                  id: myEntity.tableId || myEntity.id,
-                  changes: {
-                    hp: updated.hp,
-                    enr: updated.enr,
-                    heroicPoints: updated.heroicPoints,
-                    effects: updated.effects,
-                  },
-                },
-              })
-              const label = restType === 'short' ? 'Descanso Curto (1h)' : 'Descanso Longo (8h)'
-              const announce = `**${playerName}** concluiu um **${label}** (Recuperou +${details.hpGained} HP, +${details.enrGained} ENR).`
-              addLog(announce)
-              wsSend('chat_message', { text: announce, timestamp: new Date().toISOString() })
-            }
+          onClose={() => setRestModalOpen(false)}
+          onRest={(changes, message) => {
+            const text = `**${playerName}** ${message}`
+            wsSend('token_move', { data: { id: myEntity.tableId || myEntity.id, changes } })
+            wsSend('chat_message', { text, timestamp: new Date().toISOString() })
+            addLog(text)
           }}
         />
       )}
@@ -665,9 +654,7 @@ function PlayerTable({ session, onDisconnect }) {
               wsSend('token_move', {
                 data: {
                   id: myEntity.tableId || myEntity.id,
-                  changes: {
-                    equipment: updated.equipment,
-                  },
+                  changes: updated,
                 },
               })
             }
@@ -697,6 +684,7 @@ function PlayerTable({ session, onDisconnect }) {
 }
 
 // ── Tab: Ficha ─────────────────────────────────────────────────────────────────
+const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 const ATTR_LABELS = { vit: 'VIT', dex: 'DEX', crm: 'CRM', frc: 'FRC', int: 'INT', res: 'RES', pre: 'PRE', enr: 'ENR' }
 
 function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRest, onOpenSkills }) {
@@ -761,7 +749,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
             <button
               className="btn btn-ghost btn-icon btn-sm"
               onClick={onOpenRest}
-              title="Descanso Curto ou Longo"
+              title="Descansar"
               style={{ color: '#b98ba6' }}
             >
               <Moon size={18} />
@@ -884,6 +872,16 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
         </div>
       )}
 
+      <SpecialPoints
+        entity={entity}
+        onSpend={(changes, message) => {
+          const text = `**${playerName}** ${message}`
+          wsSend('token_move', { data: { id: entity.tableId || entity.id, changes } })
+          wsSend('chat_message', { text, timestamp: new Date().toISOString() })
+          addLog(text)
+        }}
+      />
+
       {onOpenSkills && (
         <button className="btn btn-secondary" onClick={onOpenSkills}>
           <Glyph name="magia" size={18} /> Habilidades
@@ -895,7 +893,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
 
 function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
   if (!entity) return <p className="text-muted">Seus itens aparecem quando o Mestre colocar seu herói na mesa.</p>
-  const attrs = entity.attributes || {}
+  const attrs = getFinalAttributes(entity)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -906,16 +904,15 @@ function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
 
       {/* Equipment Slots */}
       <EquipmentSlots
-        equipment={entity.equipment || {}}
+        equipment={entity.equipment}
+        itemsById={ITEMS_BY_ID}
         onUnequipSlot={(slotKey) => {
-          const updatedEquip = { ...(entity.equipment || {}) }
-          const unequippedItem = updatedEquip[slotKey]
-          delete updatedEquip[slotKey]
+          const unequippedItem = resolveItem(normalizeEquipment(entity.equipment)[slotKey], ITEMS_BY_ID)
           if (wsSend) {
             wsSend('token_move', {
               data: {
                 id: entity.tableId || entity.id,
-                changes: { equipment: updatedEquip },
+                changes: changeEquipment(entity.equipment, slotKey, null, ITEMS_BY_ID),
               },
             })
           }
@@ -929,26 +926,21 @@ function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
       <InventoryList
         items={entity.inventory || []}
         forceAttribute={attrs.frc}
+        canEquip={item => findItemSlot(item, ITEMS_BY_ID) !== null}
         onEquipItem={(item) => {
-          const slotMap = {
-            weapon: 'mainHand',
-            shield: 'offHand',
-            armor: 'armor',
-            accessory: 'accessory',
-          }
-          const targetSlot = slotMap[item.type] || 'mainHand'
-          const updatedEquip = { ...(entity.equipment || {}), [targetSlot]: item }
+          const slot = EQUIPMENT_SLOTS.find(option => option.key === findItemSlot(item, ITEMS_BY_ID))
+          if (!slot) return
           if (wsSend) {
             wsSend('token_move', {
               data: {
                 id: entity.tableId || entity.id,
-                changes: { equipment: updatedEquip },
+                changes: changeEquipment(entity.equipment, slot.key, item, ITEMS_BY_ID),
               },
             })
           }
           sfx.init()
           sfx.play('turn_alert')
-          addLog(`Equipou **${item.name}** em *${targetSlot}*`)
+          addLog(`Equipou **${item.name}** em *${slot.label}*`)
         }}
         onUpdateQuantity={(itemId, quantity) => {
           const curInv = entity.inventory || []

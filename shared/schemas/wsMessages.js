@@ -243,15 +243,6 @@ export const WeatherChangeSchema = z.object({
   }),
 });
 
-export const AwardInspirationSchema = z.object({
-  type: z.literal('award_inspiration'),
-  data: z.object({
-    targetPlayer: z.string(),
-    points: z.number().default(1),
-    reason: z.string().optional(),
-  }),
-});
-
 // Discriminated unions
 export const masterMessageSchema = z.discriminatedUnion('type', [
   HostHelloSchema,
@@ -274,7 +265,6 @@ export const masterMessageSchema = z.discriminatedUnion('type', [
   SceneRevealSchema,
   NpcDialogueSchema,
   WeatherChangeSchema,
-  AwardInspirationSchema,
 ]);
 
 export const playerMessageSchema = z.discriminatedUnion('type', [

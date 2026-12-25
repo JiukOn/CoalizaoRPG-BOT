@@ -33,7 +33,7 @@ describe('Oficina de armas', () => {
   it('applies attack and damage bonuses in combat', () => {
     const attack = (modifications, attackType = 'melee') => {
       vi.spyOn(diceRoller, 'rollDice').mockReturnValueOnce([10]).mockReturnValueOnce([3])
-      return resolveAttack({ attacker: { equipment: { mainHand: { damage: '1d4', modifications } } }, defender: {}, attackType })
+      return resolveAttack({ attacker: { equipment: { "Right Hand": { damage: '1d4', modifications } } }, defender: {}, attackType })
     }
     expect(attack([])).toMatchObject({ attackTotal: 10, damage: 3 })
     expect(attack(['sharpened'])).toMatchObject({ attackTotal: 10, damage: 4 })

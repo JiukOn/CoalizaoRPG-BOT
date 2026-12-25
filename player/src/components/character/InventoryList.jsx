@@ -7,6 +7,7 @@ export default function InventoryList({
   items = [],
   forceAttribute = 0,
   onEquipItem,
+  canEquip = () => false,
   onUpdateQuantity,
   onRemoveItem,
   onAddItem,
@@ -145,7 +146,7 @@ export default function InventoryList({
           </div>
         ) : (
           items.map(item => {
-            const isEquippable = ['weapon', 'armor', 'shield', 'accessory'].includes(item.type)
+            const isEquippable = canEquip(item)
             const itemTotalWeight = Math.round((item.weight || 0) * (item.quantity || 1) * 10) / 10
 
             return (

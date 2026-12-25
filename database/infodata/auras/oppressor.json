@@ -5,12 +5,15 @@
     "en-us": "Oppressor"
   },
   "description": {
-    "pt-br": "Uma aura de dominância e intimidação que pressiona os seres ao redor. Inimigos próximos tendem a sentir medo e hesitação, enquanto o portador irradia autoridade absoluta.",
-    "en-us": "An aura of dominance and intimidation that pressures nearby beings. Nearby enemies tend to feel fear and hesitation, while the bearer radiates absolute authority."
+    "pt-br": "Presença esmagadora que drena energia e vontade e deixa os outros lentos e pesados."
   },
-  "activationMoments": {
-    "pt-br": "Sempre ativa. Os efeitos de intimidação são mais fortes quando o portador exerce autoridade diretamente ou em combate.",
-    "en-us": "Always active. The intimidation effects are stronger when the bearer exerts authority directly or in combat."
+  "effect": {
+    "pt-br": "Causa Fraqueza (1d4 de dano e -2 em testes de FRC) e Lentidão (dado de prejuízo no movimento) em todos os seres no alcance."
   },
+  "resistance": {
+    "pt-br": "1d20 menor que o maior valor entre RES/2 e FRC/2 do alvo, com prejuízo."
+  },
+  "icon": "alerta",
+  "color": "#b98ba6",
   "isCustom": false
 }

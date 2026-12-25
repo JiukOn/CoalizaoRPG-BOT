@@ -5,12 +5,15 @@
     "en-us": "Disorder"
   },
   "description": {
-    "pt-br": "Uma aura de desequilíbrio que fragmenta a concentração e a coordenação de todos ao redor. Seres próximos tendem a agir de forma descoordenada e impulsiva.",
-    "en-us": "An aura of imbalance that fragments the concentration and coordination of everyone nearby. Beings in range tend to act in a disorganized and impulsive manner."
+    "pt-br": "Irradia imprevisibilidade, como se o portador estivesse fora de sincronia com a realidade."
   },
-  "activationMoments": {
-    "pt-br": "Sempre ativa. Intensifica-se quando o portador perde o controle emocional ou entra em combate.",
-    "en-us": "Always active. Intensifies when the bearer loses emotional control or enters combat."
+  "effect": {
+    "pt-br": "Causa Confusão em todos os seres no alcance. Falha com prejuízo de 7 ou menos causa 1d4 de dano e impede de compreender palavras."
   },
+  "resistance": {
+    "pt-br": "1d20 menor que RES/2 do alvo."
+  },
+  "icon": "raio",
+  "color": "#e4573d",
   "isCustom": false
 }

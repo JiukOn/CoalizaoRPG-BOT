@@ -3,6 +3,7 @@
    Initiative, attack resolution, damage calculation
    ============================================================ */
 
+import { findEquippedWeapon } from './equipment.js'
 import { rollDice, classifyD20 } from './diceRoller.js'
 import { getBonus } from './characterUtils.js'
 import { getAttributeBonus } from './attributeRules.js'
@@ -43,12 +44,12 @@ export function parseDamageFormula(formula) {
 }
 
 export function getWeaponDamage(entity) {
-  const formula = entity?.equipment?.mainHand?.damage || entity?.weaponDamage || ''
+  const formula = findEquippedWeapon(entity?.equipment)?.weapon.damage || entity?.weaponDamage || ''
   return parseDamageFormula(formula) ? formula : ''
 }
 
 export function getWeaponModifications(entity) {
-  return entity?.equipment?.mainHand?.modifications || entity?.weaponModifications || []
+  return findEquippedWeapon(entity?.equipment)?.weapon.modifications || entity?.weaponModifications || []
 }
 
 export function getDefense(entity, attackType = 'melee', extraBonus = 0) {

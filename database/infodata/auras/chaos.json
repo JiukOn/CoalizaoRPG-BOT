@@ -5,12 +5,15 @@
     "en-us": "Chaos"
   },
   "description": {
-    "pt-br": "Uma aura de imprevisibilidade e desordem que perturba o ambiente ao redor. Aliados e inimigos próximos podem ter suas ações alteradas de forma inesperada, gerando confusão no campo de batalha.",
-    "en-us": "An aura of unpredictability and disorder that disturbs the surrounding environment. Nearby allies and enemies may have their actions altered in unexpected ways, generating confusion on the battlefield."
+    "pt-br": "Força imprevisível e perturbadora, que distorce a realidade ao redor."
   },
-  "activationMoments": {
-    "pt-br": "Sempre ativa. Em situações de alta tensão ou combate, os efeitos se intensificam, podendo desencadear efeitos aleatórios nos seres ao redor.",
-    "en-us": "Always active. In high-tension situations or combat, the effects intensify and may trigger random effects on nearby beings."
+  "effect": {
+    "pt-br": "Desvantagem em todos os testes de d20 dos seres no alcance. O portador ganha +2 no dado em qualquer ação. Habilidades mágicas na área gastam +1 de ENR."
   },
+  "resistance": {
+    "pt-br": ""
+  },
+  "icon": "renovar",
+  "color": "#c08bd0",
   "isCustom": false
 }

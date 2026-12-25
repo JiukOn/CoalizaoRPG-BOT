@@ -16,6 +16,11 @@ const ATTR_LABELS = {
   int: 'INT', res: 'RES', pre: 'PRE', enr: 'ENR',
 }
 
+const SPECIAL_POINTS = [
+  { key: 'stylePoint', label: 'Ponto de Estilo', hint: 'Por interpretar bem. Dá Vantagem a um alvo próximo e se perde no fim do arco.' },
+  { key: 'creativityPoint', label: 'Ponto de Criatividade', hint: 'Por resolver algo de forma criativa. Dá Desvantagem ao alvo e se perde no fim da próxima batalha.' },
+]
+
 function getBonus(val) {
   const n = parseInt(val) || 0
   return Math.floor(n / 5)
@@ -172,6 +177,21 @@ export default function DetailPanel({ floating = false, onClose, entity, onAddTo
                     </div>
 
                     <div className="divider" />
+
+                    {tableEntity?.tableId && onUpdateTableEntity && (
+                      <fieldset className="flex-col gap-xs" style={{ display: 'flex', border: 'none', padding: 0, margin: 0 }}>
+                        {SPECIAL_POINTS.map(point => (
+                          <label key={point.key} className="flex items-center gap-sm" title={point.hint}>
+                            <input
+                              type="checkbox"
+                              checked={Boolean(tableEntity[point.key])}
+                              onChange={e => onUpdateTableEntity(tableEntity.tableId, { [point.key]: e.target.checked })}
+                            />
+                            {point.label}
+                          </label>
+                        ))}
+                      </fieldset>
+                    )}
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
                       <button className="btn btn-secondary btn-sm w-full" onClick={() => onAddToTable?.(entity)}>

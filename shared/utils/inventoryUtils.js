@@ -25,7 +25,7 @@ export function calculateTotalWeight(items = []) {
  * Evaluates encumbrance state based on current and maximum weight
  * @param {number} currentWeight Total weight in kg
  * @param {number} maxWeight Maximum carrying capacity in kg
- * @returns {{ status: 'light'|'medium'|'overburdened', label: string, color: string, movementPenalty: number }}
+ * @returns {{ status: 'light'|'medium'|'overburdened', label: string, color: string }}
  */
 export function getEncumbranceStatus(currentWeight = 0, maxWeight = 50) {
   const max = maxWeight > 0 ? maxWeight : 50
@@ -36,21 +36,18 @@ export function getEncumbranceStatus(currentWeight = 0, maxWeight = 50) {
       status: 'light',
       label: 'Carga Leve',
       color: '#9bbf74',
-      movementPenalty: 0,
     }
   } else if (ratio <= 1.0) {
     return {
       status: 'medium',
       label: 'Carga Pesada',
       color: '#dcb765',
-      movementPenalty: 0,
     }
   } else {
     return {
       status: 'overburdened',
-      label: 'Sobrecarga (-2m Deslocamento)',
+      label: 'Acima do limite',
       color: '#e4573d',
-      movementPenalty: 2,
     }
   }
 }

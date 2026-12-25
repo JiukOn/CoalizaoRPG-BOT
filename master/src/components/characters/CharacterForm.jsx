@@ -5,6 +5,8 @@ import AttributeDistributor from './AttributeDistributor'
 import { createBlankCharacter, ATTRIBUTES, getBonus, getTotalPointsForLevel } from '../../utils/characterUtils'
 import { calculateFinalValue } from '@shared/utils/attributeRules.js'
 import { BASE_PERSONALITIES } from '@data/personalities/index'
+import { BASE_ITEMS } from '@data/items/index.js'
+import { EQUIPMENT_SLOTS, findItemSlot, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
 import { BASE_AURAS } from '@data/auras/index'
 import { getAbilityName } from '@shared/utils/abilityCatalog.js'
 import { CLASS_DATA } from '@data/classes/index'
@@ -36,17 +38,7 @@ const TENDENCY_OPTIONS = [
 
 const STEP_LABELS = ['Identidade', 'Classe & Atributos', 'Equipamento', 'Revisão']
 
-const EQUIP_SLOTS_DEF = [
-  { key: 'cabeca',      label: 'Cabeça',  hint: 'Capacetes, chapéus, elmos' },
-  { key: 'rosto',       label: 'Rosto',   hint: 'Óculos, brincos, máscaras' },
-  { key: 'pescoco',     label: 'Pescoço', hint: 'Colares, amuletos' },
-  { key: 'corpo',       label: 'Corpo',   hint: 'Armaduras, vestimentas' },
-  { key: 'maoDireita',  label: 'Mão Dta', hint: 'Arma principal, escudo' },
-  { key: 'maoEsquerda', label: 'Mão Esq', hint: 'Arma secundária, tocha' },
-  { key: 'acessoriosMaos', label: 'Acess. Mãos', hint: 'Anéis, luvas, pulseiras' },
-  { key: 'pernas',      label: 'Pernas',  hint: 'Calças, grevas' },
-  { key: 'pes',         label: 'Pés',     hint: 'Botas, sandálias' },
-]
+const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
 export default function CharacterForm({ campaignId, onSave, onCancel, editCharacter }) {
   const isEditing = !!editCharacter
@@ -80,7 +72,7 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
         backstory: initialBackstory,
         catchphrase: initialCatchphrase,
         attributes: editCharacter.attributes || blank.attributes,
-        equipment: editCharacter.equipment || blank.equipment,
+        equipment: normalizeEquipment(editCharacter.equipment),
         tendencies: editCharacter.tendencies || [],
         alignments: editCharacter.alignments || [],
       }
@@ -153,11 +145,12 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
   }
 
   function updateEquipSlot(slotKey, value) {
+    const known = BASE_ITEMS.find(item => getI18nText(item.name).toLowerCase() === value.trim().toLowerCase())
     setCharacter(prev => ({
       ...prev,
       equipment: {
         ...prev.equipment,
-        [slotKey]: value ? { name: value } : null,
+        [slotKey]: known ? known.id : value ? { name: value } : null,
       },
     }))
   }
@@ -657,8 +650,9 @@ function StepEquipment({ character, updateEquipSlot }) {
         Opcional — preencha os slots com itens iniciais. Pode ser feito a qualquer momento na ficha do personagem.
       </p>
       <div className="equip-slots-grid">
-        {EQUIP_SLOTS_DEF.map(slot => {
-          const current = character.equipment?.[slot.key]
+        {EQUIPMENT_SLOTS.map(slot => {
+          const current = resolveItem(character.equipment?.[slot.key], ITEMS_BY_ID)
+          const fitsHere = item => findItemSlot(item, ITEMS_BY_ID) === slot.key || (slot.key === 'Left Hand' && item.category === 'weapons')
           return (
             <div key={slot.key} className="equip-slot-row">
               <div className="equip-slot-label">
@@ -668,10 +662,15 @@ function StepEquipment({ character, updateEquipSlot }) {
               <input
                 className="input"
                 style={{ fontSize: '0.82rem', height: 30, padding: '4px 8px' }}
-                placeholder={slot.hint}
+                list={`itens-${slot.key}`}
+                placeholder="Escolha do acervo ou escreva"
+                aria-label={slot.label}
                 value={current?.name || ''}
                 onChange={e => updateEquipSlot(slot.key, e.target.value)}
               />
+              <datalist id={`itens-${slot.key}`}>
+                {BASE_ITEMS.filter(fitsHere).map(item => <option key={item.id} value={getI18nText(item.name)} />)}
+              </datalist>
             </div>
           )
         })}
@@ -773,14 +772,14 @@ function StepReview({ character, classData, totalPoints }) {
       )}
 
       {/* Equipment */}
-      {Object.values(character.equipment || {}).some(v => v?.name) && (
+      {Object.values(character.equipment || {}).some(Boolean) && (
         <>
           <div className="divider" />
           <div className="review-section">
             <h4 className="card-title"><Shield size={16} /> Equipamento Inicial</h4>
             <div className="review-grid">
-              {EQUIP_SLOTS_DEF.filter(s => character.equipment?.[s.key]?.name).map(slot => (
-                <ReviewField key={slot.key} label={slot.label} value={character.equipment[slot.key].name} />
+              {EQUIPMENT_SLOTS.filter(s => character.equipment?.[s.key]).map(slot => (
+                <ReviewField key={slot.key} label={slot.label} value={resolveItem(character.equipment[slot.key], ITEMS_BY_ID).name} />
               ))}
             </div>
           </div>

@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  calculateMaxMovement,
   calculatePathDistance,
   getTokensInCircleAoE,
   getTokensInConeAoE,
@@ -14,14 +13,6 @@ describe('aoeTargeting — Movement and AoE Calculations', () => {
     { id: 't3', name: 'Goblin 1', mapX: 150, mapY: 150 },
     { id: 't4', name: 'Goblin 2', mapX: 500, mapY: 500 }, // Far away
   ]
-
-  it('calculates base movement from DEX', () => {
-    const hero1 = { attributes: { dex: 10 } } // +2 bonus -> 9 + 3 = 12m
-    const hero2 = { attributes: { dex: 20 } } // +4 bonus -> 9 + 6 = 15m
-    expect(calculateMaxMovement(hero1).normalMeters).toBe(12)
-    expect(calculateMaxMovement(hero1).runMeters).toBe(24)
-    expect(calculateMaxMovement(hero2).normalMeters).toBe(15)
-  })
 
   it('calculates path distances across waypoints', () => {
     const points = [

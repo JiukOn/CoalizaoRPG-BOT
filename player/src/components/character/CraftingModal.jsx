@@ -2,16 +2,12 @@ import { Wrench, Plus, Trash2, X } from '@shared/icons/index.jsx'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
 import { applyWeaponModification, getWeaponModificationOptions, removeWeaponModification } from '@shared/utils/craftingWorkshop.js'
-import { toInventoryItem } from '@shared/utils/itemTypes.js'
+import { changeEquipment, findEquippedWeapon } from '@shared/utils/equipment.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 const OPTIONS = getWeaponModificationOptions(BASE_MODIFICATIONS)
 
-function getEquippedWeapon(equipment) {
-  if (equipment?.mainHand) return equipment.mainHand
-  const item = BASE_ITEMS.find(entry => entry.id === equipment?.['Right Hand'] && entry.category === 'weapons')
-  return item ? toInventoryItem(item) : null
-}
+const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
 export default function CraftingModal({
   isOpen,
@@ -23,7 +19,8 @@ export default function CraftingModal({
 }) {
   if (!isOpen || !playerEntity) return null
 
-  const weapon = getEquippedWeapon(playerEntity.equipment)
+  const equipped = findEquippedWeapon(playerEntity.equipment, ITEMS_BY_ID)
+  const weapon = equipped?.weapon
   const current = BASE_MODIFICATIONS.find(mod => mod.id === weapon?.modifications?.[0])
 
   const commit = (result) => {
@@ -34,10 +31,7 @@ export default function CraftingModal({
       return
     }
     sfx.play('turn_alert')
-    onUpdatePlayer?.({
-      ...playerEntity,
-      equipment: { ...(playerEntity.equipment || {}), mainHand: result.updatedWeapon },
-    })
+    onUpdatePlayer?.(changeEquipment(playerEntity.equipment, equipped.slot, result.updatedWeapon, ITEMS_BY_ID))
     addLog?.(result.message)
     wsSend?.('chat_message', { text: result.message, timestamp: new Date().toISOString() })
   }

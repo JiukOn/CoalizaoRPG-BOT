@@ -1,14 +1,13 @@
 /* EquipmentSlots.jsx — Visual active equipment slots for character sheet */
+import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
 import { Swords, Shield, Shirt, Sparkles, X } from '@shared/icons/index.jsx'
 
-const SLOTS = [
-  { key: 'mainHand',  label: 'Mão Principal (Arma)', icon: Swords, color: '#7cc2ab', defaultDesc: 'Mãos Livres / Desarmado' },
-  { key: 'offHand',   label: 'Mão Secundária (Escudo/Foco)', icon: Shield, color: '#b98ba6', defaultDesc: 'Vazio' },
-  { key: 'armor',     label: 'Traje / Armadura', icon: Shirt, color: '#9bbf74', defaultDesc: 'Roupas Comuns' },
-  { key: 'accessory', label: 'Acessório / Relíquia', icon: Sparkles, color: '#dcb765', defaultDesc: 'Nenhum' },
-]
+const SLOT_ICONS = { 'Right Hand': Swords, 'Left Hand': Shield, 'Hand Accessories': Sparkles }
+const SLOT_COLOR = '#dcb765'
 
-export default function EquipmentSlots({ equipment = {}, onUnequipSlot }) {
+export default function EquipmentSlots({ equipment, itemsById, onUnequipSlot }) {
+  const worn = normalizeEquipment(equipment)
+
   return (
     <div style={{
       background: 'var(--bg-secondary)',
@@ -24,16 +23,16 @@ export default function EquipmentSlots({ equipment = {}, onUnequipSlot }) {
       </span>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
-        {SLOTS.map(slot => {
-          const item = equipment[slot.key]
-          const Icon = slot.icon
+        {EQUIPMENT_SLOTS.map(slot => {
+          const item = resolveItem(worn[slot.key], itemsById)
+          const Icon = SLOT_ICONS[slot.key] || Shirt
 
           return (
             <div
               key={slot.key}
               style={{
                 background: 'var(--bg-primary)',
-                border: `1px solid ${item ? slot.color : 'var(--border-subtle)'}`,
+                border: `1px solid ${item ? SLOT_COLOR : 'var(--border-subtle)'}`,
                 borderRadius: 2,
                 padding: '10px 12px',
                 display: 'flex',
@@ -44,8 +43,8 @@ export default function EquipmentSlots({ equipment = {}, onUnequipSlot }) {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, overflow: 'hidden' }}>
                 <div style={{
-                  background: `${slot.color}18`,
-                  color: slot.color,
+                  background: `${SLOT_COLOR}18`,
+                  color: SLOT_COLOR,
                   width: 32,
                   height: 32,
                   borderRadius: 2,
@@ -67,11 +66,11 @@ export default function EquipmentSlots({ equipment = {}, onUnequipSlot }) {
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                   }}>
-                    {item?.name || slot.defaultDesc}
+                    {item?.name || 'Vazio'}
                   </span>
-                  {item && (
-                    <span style={{ fontSize: '0.82rem', color: slot.color }}>
-                      {item.damage ? `Dano: ${item.damage}` : item.ac ? `CA: ${item.ac}` : item.desc || ''}
+                  {item?.damage && (
+                    <span style={{ fontSize: '0.82rem', color: SLOT_COLOR }}>
+                      Dano: {item.damage}
                     </span>
                   )}
                 </div>
@@ -91,6 +90,7 @@ export default function EquipmentSlots({ equipment = {}, onUnequipSlot }) {
                     justifyContent: 'center',
                   }}
                   title="Desequipar"
+                  aria-label={`Desequipar ${item.name}`}
                 >
                   <X size={14} />
                 </button>

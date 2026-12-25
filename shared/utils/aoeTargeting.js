@@ -4,29 +4,9 @@
  * Provides mathematical functions for calculating:
  * 1. Tokens enclosed by Circle, Cone, and Line AoE templates.
  * 2. Total distance and waypoints length in tactical movement.
- * 3. Base movement allowance based on DEX attribute.
  */
 
 const METERS_PER_SQUARE = 1.5
-
-/**
- * Calculates base movement distance in meters for an entity.
- * Formula: 9m base + floor(DEX / 5) * 1.5m
- * @param {object} entity
- * @returns {{ normalMeters: number, runMeters: number, normalSquares: number, runSquares: number }}
- */
-export function calculateMaxMovement(entity) {
-  const dex = entity?.attributes?.dex ?? entity?.dex ?? 10
-  const bonus = Math.floor(dex / 5)
-  const normalMeters = Math.max(4.5, 9 + bonus * METERS_PER_SQUARE)
-  const runMeters = normalMeters * 2
-  return {
-    normalMeters,
-    runMeters,
-    normalSquares: Math.round(normalMeters / METERS_PER_SQUARE),
-    runSquares: Math.round(runMeters / METERS_PER_SQUARE),
-  }
-}
 
 /**
  * Calculates the total length of a path of waypoints in pixels, squares, and meters.

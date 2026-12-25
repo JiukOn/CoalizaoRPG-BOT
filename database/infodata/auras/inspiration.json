@@ -5,12 +5,15 @@
     "en-us": "Inspiration"
   },
   "description": {
-    "pt-br": "Uma aura motivadora que eleva o potencial de todos ao redor. Aliados próximos sentem-se encorajados a superar seus limites, enquanto inimigos podem sentir sua resolução fraquejar.",
-    "en-us": "A motivating aura that elevates the potential of everyone nearby. Nearby allies feel encouraged to surpass their limits, while enemies may feel their resolve weaken."
+    "pt-br": "Irradia confiança e carisma. O portador é visto como líder."
   },
-  "activationMoments": {
-    "pt-br": "Sempre ativa. Fortalece-se em momentos de adversidade ou quando aliados estão em desvantagem.",
-    "en-us": "Always active. Strengthens in moments of adversity or when allies are at a disadvantage."
+  "effect": {
+    "pt-br": "Todos os seres no alcance ganham +2 no dado em todos os testes por 2 turnos. Quem falhar no teste sofre Perda de Confiança (-1 de FRC ou DEX)."
   },
+  "resistance": {
+    "pt-br": "1d20 menor que RES/2 do alvo."
+  },
+  "icon": "estrela",
+  "color": "#dcb765",
   "isCustom": false
 }

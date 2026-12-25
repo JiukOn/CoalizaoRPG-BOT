@@ -15,11 +15,12 @@ export function calculateAttributeBonus(finalValue) {
 
 export function getFinalAttribute(entity, key) {
   if (!entity) return 0
-  return calculateFinalValue(
+  const value = calculateFinalValue(
     entity.attributes?.[key] ?? entity[key],
     entity.multipliers?.[key] ?? 1,
     entity.tempModifiers?.[key],
   )
+  return value - toNumber(entity.attributeLosses?.[key])
 }
 
 export function getFinalAttributes(entity) {

@@ -70,6 +70,7 @@ export default function CharacterList({ campaignId, onSelectCharacter, onContext
     db.characters.put(updated).then(() => {
       reloadCharacters()
       window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
+      window.dispatchEvent(new CustomEvent('vtp:points_changed', { detail: updated }))
     }).catch(console.error)
   }
 
