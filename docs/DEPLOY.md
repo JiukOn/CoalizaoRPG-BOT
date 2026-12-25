@@ -6,7 +6,7 @@ A VM **não tem IP público** (o IP fixo Standard era o único item cobrado, ~US
 
 | Workflow | Quando | O que faz |
 |---|---|---|
-| `ci.yml` | todo push e PR | tipos, lint, formatação, testes e dados |
+| `ci.yml` | todo push e PR | tipos, lint, formatação, testes, dados e partida do bot com dados falsos |
 | `deploy.yml` | CI aprovado na `main` (ou manual) | aponta o ramo `producao` para o commit aprovado e, se a VM estiver ligada, reinicia o bot |
 | `sessao.yml` | manual, ou agendado como reserva | liga (`az vm start`) ou desaloca (`az vm deallocate`) a VM |
 
@@ -169,6 +169,11 @@ No portal: **Gerenciamento de Custos → Orçamentos → Adicionar**, escopo da 
 | Mudar uma variável | edite `/etc/coalizao/env` e reinicie |
 | Atualizar o conteúdo do mestre | copie os `.md` para `/etc/coalizao/mestre`, rode `sudo bash deploy/instalar.sh` (acerta as permissões) e reinicie |
 | Atualizar os arquivos de `deploy/` na VM | copie a pasta de novo e rode `sudo bash deploy/instalar.sh` |
-| Backup do banco | `sudo sqlite3 /var/lib/coalizao/coalizao.db ".backup /tmp/coalizao.db"` (ou copie com o bot parado) |
+| Restaurar o banco | pare o bot, copie `/var/lib/coalizao/backups/coalizao-AAAA-MM-DD.db` para `/var/lib/coalizao/coalizao.db`, apague os arquivos `-wal` e `-shm` ao lado, acerte o dono com `chown coalizao:coalizao` e inicie |
+| Backup manual do banco | `sudo sqlite3 /var/lib/coalizao/coalizao.db ".backup /tmp/coalizao.db"` (ou copie com o bot parado) |
+
+O bot copia o próprio banco uma vez por dia em `/var/lib/coalizao/backups` e guarda as 14 cópias mais recentes. Elas protegem contra erro ou dado corrompido, mas ficam no mesmo disco: para se proteger da perda da VM, guarde uma cópia fora dela de vez em quando.
+
+Quando a VM é ligada pelo workflow Sessão, ele confere se o bot ficou no ar. Se não ficou, a execução falha e o GitHub avisa por e-mail.
 
 O agendamento do GitHub atrasa horas (em dezembro de 2026, de 3 a 20 horas) e é pausado se o repositório ficar 60 dias sem atividade. Por isso ele é só a reserva: cada execução olha o relógio e deixa a VM ligada das 14:00 às 03:00 e desligada fora disso, sem derrubar uma sessão por chegar atrasada. Uma sessão extra fora do horário pode ser encerrada por uma dessas execuções; se acontecer, ligue de novo.

@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { ActivityType, Client, Events, GatewayIntentBits, type Guild } from 'discord.js';
 import { COMANDOS } from './bot/comandos/index.ts';
+import { esperarDiscord } from './bot/conexao.ts';
 import { criarRoteador } from './bot/roteador.ts';
 import { criarServicos, planilhaDoServidor } from './bot/servicos.ts';
 import { carregarEnv } from './config/env.ts';
@@ -9,6 +10,7 @@ import { criarLog } from './core/log.ts';
 import { Cofre, lerChaveMestra } from './oraculo/cofre.ts';
 import { carregarConhecimento } from './oraculo/conhecimento.ts';
 import { Oraculo } from './oraculo/index.ts';
+import { fazerBackup, pastaDeBackup } from './storage/backup.ts';
 import { abrirArmazenamento } from './storage/index.ts';
 
 const env = carregarEnv();
@@ -102,8 +104,19 @@ client.on(Events.Error, (erro) => {
   log.error('erro do cliente Discord', { erro });
 });
 
+function copiarBanco(): void {
+  if (env.DATABASE_FILE === ':memory:') return;
+  try {
+    const copia = fazerBackup(dados.db, pastaDeBackup(env.DATABASE_FILE));
+    if (copia) log.info('backup do banco feito', { arquivo: copia });
+  } catch (erro) {
+    log.error('falha no backup do banco', { erro });
+  }
+}
+
 // Limpeza periódica de memória vencida, iniciativas abandonadas e limites de uso.
 const faxina = setInterval(() => {
+  copiarBanco();
   try {
     dados.limpar();
     roteador.limpar();
@@ -130,4 +143,10 @@ process.on('unhandledRejection', (erro) => {
   log.error('promessa rejeitada sem tratamento', { erro });
 });
 
+copiarBanco();
+if (process.argv.includes('--conferir')) {
+  log.info('partida conferida', { comandos: COMANDOS.length });
+  await encerrar('--conferir');
+}
+await esperarDiscord(log);
 await client.login(env.DISCORD_TOKEN);

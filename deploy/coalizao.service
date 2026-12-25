@@ -5,8 +5,7 @@
 Description=Bot Coalizão (Discord)
 Wants=network-online.target coalizao-atualizar.service
 After=network-online.target coalizao-atualizar.service
-StartLimitIntervalSec=300
-StartLimitBurst=5
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -17,7 +16,7 @@ EnvironmentFile=/etc/coalizao/env
 Environment=NODE_ENV=production
 ExecStart=@NODE@ src/main.ts
 Restart=on-failure
-RestartSec=10
+RestartSec=30
 TimeoutStopSec=20
 
 # Banco SQLite em /var/lib/coalizao, a única pasta em que o bot escreve.

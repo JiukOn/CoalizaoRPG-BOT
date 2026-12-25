@@ -40,3 +40,20 @@ jobs:
 
       - name: Dados do jogo
         run: npm run validate:data
+
+  partida:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: Instala como na VM
+        run: npm ci --omit=dev --ignore-scripts
+
+      - name: Liga o bot com dados falsos
+        run: bash scripts/conferir-partida.sh
