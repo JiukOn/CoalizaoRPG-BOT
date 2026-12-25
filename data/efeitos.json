@@ -159,31 +159,31 @@
     "id": 27,
     "nome": "Queimadura",
     "tipo": "Passivo",
-    "descricao": ""
+    "descricao": "O afetado recebe 1 de dano do elemento Fogo por turno."
   },
   {
     "id": 28,
     "nome": "Congelamento",
     "tipo": "Passivo",
-    "descricao": ""
+    "descricao": "O afetado joga um dado de prejuízo para ações de movimento. Se 1d4 = 1, perde seu turno."
   },
   {
     "id": 29,
     "nome": "Curto",
     "tipo": "Passivo",
-    "descricao": ""
+    "descricao": "Se 1d4 <= 2, o afetado perde seu turno."
   },
   {
     "id": 30,
     "nome": "Envelhecer",
     "tipo": "Efeito Único",
-    "descricao": ""
+    "descricao": "O afetado envelhece 1 ano."
   },
   {
     "id": 31,
     "nome": "Rejuvelhecer",
     "tipo": "Efeito Único",
-    "descricao": ""
+    "descricao": "O afetado rejuvenesce 1 ano."
   },
   {
     "id": 32,
