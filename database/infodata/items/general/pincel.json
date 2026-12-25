@@ -2,21 +2,22 @@
   "id": "pincel",
   "name": {
     "pt-br": "Pincel",
-    "en-us": "Pincel"
+    "en-us": "Paintbrush"
   },
   "category": "general",
   "type": "Ferramenta",
   "description": {
-    "pt-br": "Um pincel de baixa durabilidade que concede +1 PRE ao criar \"Arte\". .",
-    "en-us": ""
+    "pt-br": "Um pincel de baixa durabilidade que concede +1 PRE ao criar \"Arte\".",
+    "en-us": "A paintbrush with low durability that grants +1 PRE when creating \"Art\"."
   },
-  "stats": {
-    "pre": 1
-  },
+  "rarity": "comum",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [],
   "price": 10,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 10
+  "isCustom": false
 }

@@ -7,16 +7,21 @@
   "category": "vestments",
   "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Peitoral forjado em aço, oferecendo proteção frontal robusta. Fornece +1 FRC. Possui a modificação Blindado, diminuindo em 1 o dano recebido. .",
-    "en-us": "Chestplate forged in steel, oferecendo proteção frontal robust. Fornece +1 FRC. Has the modification Armored, reducing received damage by 1. ."
+    "pt-br": "Peitoral forjado em aço, oferecendo proteção frontal robusta. Fornece +1 FRC. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "A chestplate forged in steel, offering sturdy frontal protection. Grants +1 FRC. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {
     "frc": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [
+    "armored"
+  ],
   "price": 8,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

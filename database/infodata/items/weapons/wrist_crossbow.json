@@ -7,17 +7,17 @@
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Uma besta compacta de pulso. Concede +2 PRE e causa 1d4 + 1 de dano.",
-    "en-us": "A compact wrist crossbow. Grants +2 PRE and deals 1d4 + 1 damage."
+    "pt-br": "Uma besta compacta de pulso. Causa 1d4 + 1 de dano.",
+    "en-us": "A compact wrist crossbow. Deals 1d4 + 1 damage."
   },
-  "stats": {
-    "pre": 2
-  },
+  "rarity": "especial",
+  "stats": {},
   "damage": "1d4 + 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [],
   "price": 35,
   "weight": 1,
-  "rarity": "especial",
-  "dp": 15,
-  "range": "12m",
   "isCustom": false
 }

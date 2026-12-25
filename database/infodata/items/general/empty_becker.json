@@ -1,20 +1,23 @@
 {
   "id": "empty_becker",
   "name": {
-    "pt-br": "Bequar Vazio",
-    "en-us": "Empty Becker"
+    "pt-br": "Béquer Vazio",
+    "en-us": "Empty Beaker"
   },
   "category": "general",
-  "type": "Item Geral",
+  "type": "Item Diverso",
   "description": {
-    "pt-br": "Um bequar de vidro vazio para uso em alquimia.",
+    "pt-br": "Um béquer de vidro vazio para uso em alquimia.",
     "en-us": "An empty glass beaker for use in alchemy."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 5,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

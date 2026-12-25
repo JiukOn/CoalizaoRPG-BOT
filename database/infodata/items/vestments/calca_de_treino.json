@@ -2,19 +2,24 @@
   "id": "calca_de_treino",
   "name": {
     "pt-br": "Calça de Treino",
-    "en-us": "Calca De Treino"
+    "en-us": "Training Pants"
   },
   "category": "vestments",
   "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Calças flexíveis e leves para sessões de treino. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso. .",
-    "en-us": "Pants flexíveis e leves for training sessions. Has the modification Conforto, grantsndo 1 dado de vantagem em testes de descanso. ."
+    "pt-br": "Calças flexíveis e leves para sessões de treino. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "en-us": "Flexible, light pants for training sessions. Has the Comfort modification: Exceptional comfort that contributes to the user's well-being and recovery. Grants 1 advantage die in rest tests."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [
+    "comfort"
+  ],
   "price": 2,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 2
+  "isCustom": false
 }

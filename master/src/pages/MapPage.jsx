@@ -1,4 +1,6 @@
 /* MapPage.jsx — Tactical map with multi-tab maps, fog, walls, text labels */
+import { getCurrentHp, getMaxHp } from '@shared/utils/attributeRules.js'
+import { clearNearDeathOnHeal } from '@shared/utils/nearDeath.js'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import Token from '../components/map/Token.jsx'
 import { CONDITIONS } from '../utils/conditionUtils.js'
@@ -866,13 +868,12 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       if (!isTarget) return en
 
       if (effectType === 'damage') {
-        const curHp = en.hp ?? en.vitMax ?? 20
+        const curHp = getCurrentHp(en)
         return { ...en, hp: Math.max(0, curHp - amount) }
       }
       if (effectType === 'heal') {
-        const curHp = en.hp ?? en.vitMax ?? 20
-        const maxHp = en.maxHp ?? en.vitMax ?? 30
-        return { ...en, hp: Math.min(maxHp, curHp + amount) }
+        const curHp = getCurrentHp(en)
+        return { ...en, ...clearNearDeathOnHeal({ hp: Math.min(getMaxHp(en), curHp + amount) }) }
       }
       if (effectType === 'condition') {
         const conditions = Array.isArray(en.conditions) ? [...en.conditions] : []

@@ -2,19 +2,24 @@
   "id": "capacete_de_treino",
   "name": {
     "pt-br": "Capacete de Treino",
-    "en-us": "Capacete De Treino"
+    "en-us": "Training Helmet"
   },
   "category": "vestments",
   "type": "Vestimenta - Cabeça",
   "description": {
-    "pt-br": "Capacete básico e leve, ideal para sessões de treino. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso. .",
-    "en-us": "Helmet básico e leve, ideal for training sessions. Has the modification Conforto, grantsndo 1 dado de vantagem em testes de descanso. ."
+    "pt-br": "Capacete básico e leve, ideal para sessões de treino. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "en-us": "A basic, light helmet, ideal for training sessions. Has the Comfort modification: Exceptional comfort that contributes to the user's well-being and recovery. Grants 1 advantage die in rest tests."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [
+    "comfort"
+  ],
   "price": 2,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 2
+  "isCustom": false
 }

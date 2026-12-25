@@ -8,13 +8,18 @@
   "type": "Projetil",
   "description": {
     "pt-br": "Um projétil pequeno e afiado, ideal para lançamentos rápidos. Causa 1d4 - 1 de dano. Possui a modificação Afiado, aumentando sua capacidade de corte em +1 de dano.",
-    "en-us": ""
+    "en-us": "A small, sharp projectile, ideal for quick throws. Deals 1d4 - 1 damage. Has the Sharpened modification: Increases the item's cutting capacity. Raises slashing attack damage by +1. Exclusive to Slashing Weapons."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [
+    "sharpened"
+  ],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

@@ -1,7 +1,8 @@
+import { getInventoryType } from './itemTypes.js'
 import { getEntityKind } from './entityKind.js'
+import { getCurrentHp, getMaxEnr, getMaxHp } from './attributeRules.js'
+import { parseDamageFormula } from './combatUtils.js'
 import { getEntityName, getI18nText } from './entityFormatting.js'
-
-const TYPE_BY_CATEGORY = { weapons: 'weapon', shields: 'shield', consumables: 'consumable' }
 
 function prettifyId(id) {
   const text = String(id).replace(/_/g, ' ').trim()
@@ -25,11 +26,18 @@ export function toInventoryList(inventory, itemsById = new Map()) {
       name: item ? getEntityName(item.name) : prettifyId(id),
       weight: Number(item?.weight) || 0,
       quantity: 1,
-      type: TYPE_BY_CATEGORY[item?.category] || 'misc',
+      type: getInventoryType(item),
       ...(item?.damage ? { damage: item.damage } : {}),
+      ...(item?.modifications?.length ? { modifications: item.modifications } : {}),
     })
   }
   return [...list.values()]
+}
+
+function findWeapon(equipment, itemsById) {
+  return [equipment?.['Right Hand'], equipment?.['Left Hand']]
+    .map(id => itemsById?.get(id))
+    .find(item => parseDamageFormula(item?.damage))
 }
 
 export function toTableEntity(entity, itemsById) {
@@ -39,6 +47,17 @@ export function toTableEntity(entity, itemsById) {
   if (entity.surname && typeof entity.surname === 'object') next.surname = getI18nText(entity.surname)
   if (getEntityKind(entity) === 'hero' && !Array.isArray(entity.inventory)) {
     next.inventory = toInventoryList(entity.inventory, itemsById)
+  }
+  if (getEntityKind(entity) === 'hero' && entity.attributes) {
+    next.maxHp = getMaxHp(entity)
+    next.hp = getCurrentHp(entity)
+    next.maxEnr = getMaxEnr(entity)
+    next.enr = entity.enr ?? next.maxEnr
+    const weapon = findWeapon(entity.equipment, itemsById)
+    if (weapon) {
+      next.weaponDamage = weapon.damage
+      next.weaponModifications = weapon.modifications || []
+    }
   }
   return next
 }

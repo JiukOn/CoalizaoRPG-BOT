@@ -1,50 +1,44 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import * as diceRoller from '../../shared/utils/diceRoller.js'
+import { BASE_MODIFICATIONS } from '../../database/infodata/modifications/index.js'
+import { resolveAttack } from '../../shared/utils/combatUtils.js'
 import {
-  installWeaponAttachment,
-  removeWeaponAttachment,
-  WEAPON_ATTACHMENTS,
+  applyWeaponModification,
+  getWeaponModificationOptions,
+  removeWeaponModification,
 } from '../../shared/utils/craftingWorkshop.js'
 
-describe('Weapon Crafting Workshop & Attachments', () => {
-  it('installs holographic sight adding +1 attack bonus', () => {
-    const rifle = { name: 'Rifle', attackBonus: 0, ammoCapacity: 12, attachments: [] }
-    const res = installWeaponAttachment(rifle, 'holo_sight')
+const find = id => BASE_MODIFICATIONS.find(mod => mod.id === id)
 
-    expect(res.success).toBe(true)
-    expect(res.updatedWeapon.attackBonus).toBe(1)
-    expect(res.updatedWeapon.attachments.length).toBe(1)
+describe('Oficina de armas', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('offers only weapon modifications that are not penalties', () => {
+    const ids = getWeaponModificationOptions(BASE_MODIFICATIONS).map(mod => mod.id)
+    expect(ids).toEqual(expect.arrayContaining(['sharpened', 'heated', 'lightweight']))
+    expect(ids).not.toContain('fragile')
+    expect(ids).not.toContain('armored')
   })
 
-  it('installs extended magazine increasing ammo capacity', () => {
-    const pistol = { name: 'Pistola', attackBonus: 0, ammoCapacity: 12, currentAmmo: 12, attachments: [] }
-    const res = installWeaponAttachment(pistol, 'extended_mag')
-
-    expect(res.success).toBe(true)
-    expect(res.updatedWeapon.ammoCapacity).toBe(18)
+  it('keeps a single modification per weapon', () => {
+    const bow = { name: 'Arco', modifications: ['perceptive'] }
+    const changed = applyWeaponModification(bow, find('lightweight'))
+    expect(changed.updatedWeapon.modifications).toEqual(['lightweight'])
+    expect(applyWeaponModification(changed.updatedWeapon, find('lightweight')).success).toBe(false)
+    expect(applyWeaponModification(bow, find('armored')).success).toBe(false)
+    expect(removeWeaponModification(changed.updatedWeapon).updatedWeapon.modifications).toEqual([])
+    expect(removeWeaponModification({ name: 'Arco' }).success).toBe(false)
   })
 
-  it('prevents installing duplicate attachment', () => {
-    const rifle = {
-      name: 'Rifle',
-      attackBonus: 1,
-      attachments: [{ id: 'holo_sight', name: 'Mira Holográfica' }],
+  it('applies attack and damage bonuses in combat', () => {
+    const attack = (modifications, attackType = 'melee') => {
+      vi.spyOn(diceRoller, 'rollDice').mockReturnValueOnce([10]).mockReturnValueOnce([3])
+      return resolveAttack({ attacker: { equipment: { mainHand: { damage: '1d4', modifications } } }, defender: {}, attackType })
     }
-    const res = installWeaponAttachment(rifle, 'holo_sight')
-
-    expect(res.success).toBe(false)
-    expect(res.message).toContain('já está instalado')
-  })
-
-  it('removes installed attachment', () => {
-    const rifle = {
-      name: 'Rifle',
-      attackBonus: 1,
-      attachments: [{ id: 'holo_sight', attackBonus: 1 }],
-    }
-    const res = removeWeaponAttachment(rifle, 'holo_sight')
-
-    expect(res.success).toBe(true)
-    expect(res.updatedWeapon.attackBonus).toBe(0)
-    expect(res.updatedWeapon.attachments.length).toBe(0)
+    expect(attack([])).toMatchObject({ attackTotal: 10, damage: 3 })
+    expect(attack(['sharpened'])).toMatchObject({ attackTotal: 10, damage: 4 })
+    expect(attack(['heavyweight'])).toMatchObject({ attackTotal: 11, damage: 3 })
+    expect(attack(['lightweight'])).toMatchObject({ attackTotal: 10 })
+    expect(attack(['lightweight'], 'ranged')).toMatchObject({ attackTotal: 11 })
   })
 })

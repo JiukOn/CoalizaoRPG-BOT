@@ -5,18 +5,19 @@
     "en-us": "Gold Ring"
   },
   "category": "vestments",
-  "type": "Vestimenta - Mao",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
   "description": {
-    "pt-br": "Um anel de ouro fino. Concede +1 CRM.",
-    "en-us": "A ring de ouro fino. Grants +1 CRM."
+    "pt-br": "Um anel de ouro fino.",
+    "en-us": "A fine gold ring."
   },
-  "stats": {
-    "crm": 1
-  },
+  "rarity": "sentimental",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 14,
+  "modifications": [],
   "price": 25,
   "weight": 0,
-  "rarity": "sentimental",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

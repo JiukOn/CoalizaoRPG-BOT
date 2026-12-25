@@ -8,15 +8,18 @@
   "type": "Vestimenta - Costas",
   "description": {
     "pt-br": "Uma faixa de seda. Concede +1 CRM.",
-    "en-us": "Uma faixa de seda. Grants +1 CRM."
+    "en-us": "A silk sash. Grants +1 CRM."
   },
+  "rarity": "sentimental",
   "stats": {
     "crm": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 10,
   "weight": 0,
-  "rarity": "sentimental",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

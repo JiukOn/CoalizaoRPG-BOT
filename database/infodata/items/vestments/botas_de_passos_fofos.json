@@ -2,19 +2,24 @@
   "id": "botas_de_passos_fofos",
   "name": {
     "pt-br": "Botas de Passos Fofos",
-    "en-us": "Botas De Passos Fofos"
+    "en-us": "Fluffy Steps Boots"
   },
   "category": "vestments",
   "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Botas fofas e macias, parte do conjunto de pele. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso. .",
-    "en-us": "Boots fofas e macias, part of the hide set. Has the modification Conforto, grantsndo 1 dado de vantagem em testes de descanso. ."
+    "pt-br": "Botas fofas e macias, parte do conjunto de pele. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "en-us": "Soft, fluffy boots, part of the fur set. Has the Comfort modification: Exceptional comfort that contributes to the user's well-being and recovery. Grants 1 advantage die in rest tests."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [
+    "comfort"
+  ],
   "price": 2,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 2
+  "isCustom": false
 }

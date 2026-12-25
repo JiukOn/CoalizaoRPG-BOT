@@ -7,16 +7,21 @@
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Um item fraco, leve e de baixa durabilidade que fornece +1 PRE. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão. .",
-    "en-us": ""
+    "pt-br": "Um item fraco, leve e de baixa durabilidade que fornece +1 PRE. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
+    "en-us": "A weak, light item with low durability. Grants +1 PRE. Deals 1d4 - 2 damage. Has the Fragile modification: The item is more susceptible to breaking. In damage tests directed at the item, the attacker receives +1 to the die. Found in Weapons, Vestments, and Shields."
   },
+  "rarity": "comum",
   "stats": {
     "pre": 1
   },
   "damage": "1d4 - 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [
+    "fragile"
+  ],
   "price": 8,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 8,
   "isCustom": false
 }

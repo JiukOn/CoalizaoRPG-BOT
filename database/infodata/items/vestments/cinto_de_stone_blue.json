@@ -2,21 +2,24 @@
   "id": "cinto_de_stone_blue",
   "name": {
     "pt-br": "Cinto de Pedra Azul",
-    "en-us": "Stone Blue Belt"
+    "en-us": "Blue Stone Belt"
   },
   "category": "vestments",
-  "type": "Vestimenta - Mao",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
   "description": {
-    "pt-br": "Um cinto com pedras azuis que concedem +1 ENR.",
-    "en-us": "Um cinto com pedras azuis which grant +1 ENR."
+    "pt-br": "Um cinto com pedras azuis. Concede +1 ENR.",
+    "en-us": "A belt set with blue stones. Grants +1 ENR."
   },
+  "rarity": "especial",
   "stats": {
     "enr": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 20,
   "weight": 1,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

@@ -5,16 +5,19 @@
     "en-us": "Fiber Shoes"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pe",
+  "type": "Vestimenta - Pé",
   "description": {
     "pt-br": "Sapatos feitos de fibra natural.",
-    "en-us": "Sapatos feitos de fibra natural."
+    "en-us": "Shoes made of natural fiber."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 6,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

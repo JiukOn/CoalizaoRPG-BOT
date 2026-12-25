@@ -5,16 +5,19 @@
     "en-us": "Glass Cup"
   },
   "category": "general",
-  "type": "Item Geral",
+  "type": "Item Diverso",
   "description": {
     "pt-br": "Um copo de vidro simples.",
     "en-us": "A simple glass cup."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 2,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

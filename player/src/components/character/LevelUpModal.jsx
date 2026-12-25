@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { Sparkles, Heart, Zap, Plus, Minus, ArrowRight, Check, X, Shield, Award } from 'lucide-react'
 import { ATTRIBUTES, getBonus } from '../../utils/characterUtils.js'
-import { calculateMaxHpOnLevelUp, calculateMaxEnrOnLevelUp, applyLevelUp } from '@shared/utils/levelProgression.js'
+import { getFinalAttributes, getMaxEnr, getMaxHp } from '@shared/utils/attributeRules.js'
+import { applyLevelUp, getLevelPoints } from '@shared/utils/levelProgression.js'
 
 export default function LevelUpModal({
   isOpen,
@@ -10,29 +11,26 @@ export default function LevelUpModal({
   entity,
   onApply,
 }) {
-  const [pointsAvailable, setPointsAvailable] = useState(1)
   const [allocatedPoints, setAllocatedPoints] = useState({})
 
   if (!isOpen || !entity) return null
 
   const currentLevel = entity.level || 1
   const nextLevel = currentLevel + 1
+  const spentPoints = Object.values(allocatedPoints).reduce((sum, value) => sum + value, 0)
+  const pointsAvailable = getLevelPoints(nextLevel) - spentPoints
 
-  const currentAttrs = entity.attributes || {}
-  const previewAttrs = { ...currentAttrs }
-  for (const [k, v] of Object.entries(allocatedPoints)) {
-    previewAttrs[k] = (previewAttrs[k] || 0) + v
-  }
+  const preview = applyLevelUp(entity, { attributeIncreases: allocatedPoints })
+  const previewAttrs = getFinalAttributes(preview)
 
-  const curMaxHp = entity.maxHp ?? entity.vitMax ?? 20
-  const nextMaxHp = calculateMaxHpOnLevelUp(curMaxHp, previewAttrs.vit ?? 2)
+  const curMaxHp = getMaxHp(entity)
+  const nextMaxHp = preview.maxHp
 
-  const curMaxEnr = entity.maxEnr ?? 20
-  const nextMaxEnr = calculateMaxEnrOnLevelUp(curMaxEnr, previewAttrs.enr ?? 2)
+  const curMaxEnr = getMaxEnr(entity)
+  const nextMaxEnr = preview.maxEnr
 
   const handleAddPoint = (attrKey) => {
     if (pointsAvailable <= 0) return
-    setPointsAvailable(p => p - 1)
     setAllocatedPoints(prev => ({
       ...prev,
       [attrKey]: (prev[attrKey] || 0) + 1,
@@ -41,7 +39,6 @@ export default function LevelUpModal({
 
   const handleRemovePoint = (attrKey) => {
     if (!allocatedPoints[attrKey] || allocatedPoints[attrKey] <= 0) return
-    setPointsAvailable(p => p + 1)
     setAllocatedPoints(prev => {
       const next = { ...prev }
       if (next[attrKey] <= 1) delete next[attrKey]
@@ -51,10 +48,7 @@ export default function LevelUpModal({
   }
 
   const handleFinish = () => {
-    const updated = applyLevelUp(entity, {
-      attributeIncreases: allocatedPoints,
-    })
-    onApply?.(updated)
+    onApply?.(preview)
     onClose()
   }
 

@@ -2,19 +2,24 @@
   "id": "peitoral_de_treino",
   "name": {
     "pt-br": "Peitoral de Treino",
-    "en-us": "Peitoral De Treino"
+    "en-us": "Training Chestplate"
   },
   "category": "vestments",
   "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Peça principal da armadura, focada em conforto. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso. .",
-    "en-us": "Peça principal da armadura, focada em conforto. Has the modification Conforto, grantsndo 1 dado de vantagem em testes de descanso. ."
+    "pt-br": "Peça principal da armadura, focada em conforto. Possui a modificação Conforto, concedendo 1 dado de vantagem em testes de descanso.",
+    "en-us": "The main piece of the armor, focused on comfort. Has the Comfort modification: Exceptional comfort that contributes to the user's well-being and recovery. Grants 1 advantage die in rest tests."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [
+    "comfort"
+  ],
   "price": 4,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 4
+  "isCustom": false
 }

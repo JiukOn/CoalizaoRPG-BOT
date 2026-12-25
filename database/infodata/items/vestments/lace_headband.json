@@ -5,16 +5,19 @@
     "en-us": "Lace Headband"
   },
   "category": "vestments",
-  "type": "Vestimenta - Cabeca",
+  "type": "Vestimenta - Cabeça",
   "description": {
     "pt-br": "Uma faixa de renda delicada.",
-    "en-us": "Uma faixa de renda delicada."
+    "en-us": "A delicate lace headband."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [],
   "price": 5,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 2
+  "isCustom": false
 }

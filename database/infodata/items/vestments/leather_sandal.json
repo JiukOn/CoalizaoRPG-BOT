@@ -1,20 +1,23 @@
 {
   "id": "leather_sandal",
   "name": {
-    "pt-br": "Sandalia de Couro",
+    "pt-br": "Sandália de Couro",
     "en-us": "Leather Sandal"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pe",
+  "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Sandalias de couro.",
-    "en-us": "Sandalias of leather."
+    "pt-br": "Sandálias de couro.",
+    "en-us": "Leather sandals."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 8,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

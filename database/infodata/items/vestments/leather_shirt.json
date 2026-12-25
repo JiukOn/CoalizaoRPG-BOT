@@ -5,16 +5,21 @@
     "en-us": "Leather Shirt"
   },
   "category": "vestments",
-  "type": "Vestimenta - Torso",
+  "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Uma camisa leve de couro.",
-    "en-us": "Uma camisa leve of leather."
+    "pt-br": "Uma camisa leve de couro. Possui a modificação Blindado: Confere proteção extra ao item, diminuindo em 1 o dano recebido. Ideal para Vestimentas e Escudos.",
+    "en-us": "A light leather shirt. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 6,
+  "modifications": [
+    "armored"
+  ],
   "price": 12,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 6
+  "isCustom": false
 }

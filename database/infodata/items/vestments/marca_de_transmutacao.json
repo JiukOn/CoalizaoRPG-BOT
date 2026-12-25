@@ -1,22 +1,25 @@
 {
   "id": "marca_de_transmutacao",
   "name": {
-    "pt-br": "Marca de Transmutacao",
+    "pt-br": "Marca de Transmutação",
     "en-us": "Transmutation Mark"
   },
   "category": "vestments",
-  "type": "Vestimenta - Torso",
+  "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Uma marca magica gravada na pele. Concede +1 INT.",
-    "en-us": "Uma marca magica gravada na pele. Grants +1 INT."
+    "pt-br": "Uma marca mágica gravada na pele. Concede +1 INT.",
+    "en-us": "A magical mark engraved on the skin. Grants +1 INT."
   },
+  "rarity": "especial",
   "stats": {
     "int": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [],
   "price": 0,
   "weight": 0,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 10
+  "isCustom": false
 }

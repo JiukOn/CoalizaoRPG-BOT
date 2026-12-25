@@ -2,19 +2,24 @@
   "id": "dagger_de_cobre",
   "name": {
     "pt-br": "Adaga de Cobre",
-    "en-us": "Dagger De Cobre"
+    "en-us": "Copper Dagger"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Uma lâmina simples e leve, ideal para tarefas do campo, mas de pouca resistência em combate. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão. .",
-    "en-us": ""
+    "pt-br": "Uma lâmina simples e leve, ideal para tarefas do campo, mas de pouca resistência em combate. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
+    "en-us": "A simple, light blade, ideal for field work but weak in combat. Deals 1d4 - 2 damage. Has the Fragile modification: The item is more susceptible to breaking. In damage tests directed at the item, the attacker receives +1 to the die. Found in Weapons, Vestments, and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4 - 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [
+    "fragile"
+  ],
   "price": 10,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 10,
   "isCustom": false
 }

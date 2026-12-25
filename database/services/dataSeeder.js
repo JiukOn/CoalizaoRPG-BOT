@@ -7,6 +7,7 @@
 import db from './database.js'
 import { adoptAbilitySlots, applyIdAliases, mergeSeed, toBaseline } from './seedMerge.js'
 import { ID_ALIASES } from './idAliases.js'
+import { getMaxHp } from '../../shared/utils/attributeRules.js'
 import { BASE_CREATURES } from '@data/creatures/index.js'
 import { BASE_ABILITIES } from '@data/skills/index.js'
 import { BASE_ITEMS } from '@data/items/index.js'
@@ -21,7 +22,7 @@ import { BASE_AURAS } from '@data/auras/index.js'
 
 const SEED_VERSION_KEY = 'vtp-seed-version'
 const SEED_BASELINE_KEY = 'vtp-seed-baseline'
-const CURRENT_SEED_VERSION = '12.2.0'
+const CURRENT_SEED_VERSION = '12.3.0'
 
 /** Base sessions extracted from campaign reference documents */
 const BASE_SESSIONS = [
@@ -68,13 +69,18 @@ function mapHero(h) {
   const base = h.stats?.stats_base || {}
   // Support both 'multipliers' (current actual format) and 'stats_multiplier' (old template format)
   const mult = h.stats?.multipliers || h.stats?.stats_multiplier || {}
+  const added = h.stats?.stats_add || {}
+  const removed = h.stats?.stats_remove || {}
   const attrs = {}
   const mults = {}
+  const modifiers = {}
   const keys = ['VIT','DEX','CRM','FRC','INT','RES','PRE','ENR']
   keys.forEach(k => {
     attrs[k.toLowerCase()] = base[k] || 0
     mults[k.toLowerCase()] = mult[k] ?? 1
+    modifiers[k.toLowerCase()] = (added[k] || 0) - (k === 'VIT' ? 0 : removed[k] || 0)
   })
+  const hero = { entityType: 'hero', attributes: attrs, multipliers: mults, tempModifiers: modifiers }
   return {
     id:          h.id,
     name:        h.name,
@@ -86,6 +92,8 @@ function mapHero(h) {
     ouris:       h.ouris || 0,
     attributes:  attrs,
     multipliers: mults,
+    tempModifiers: modifiers,
+    hp:          Math.max(0, getMaxHp(hero) - (removed.VIT || 0)),
     aura:        h.aura_id || h.auraId || h.aura || '',
     personality: h.personality_id || h.personalityId || h.personality || '',
     tendencies:  h.tendencies_id || h.tendencies || [],
@@ -185,6 +193,11 @@ function repairZeroMultipliers(record, source) {
   return { ...record, multipliers }
 }
 
+function fillMissingModifiers(record, source) {
+  if (record.tempModifiers || !source?.tempModifiers) return record
+  return { ...record, tempModifiers: source.tempModifiers }
+}
+
 async function seedEditableTable(tableName, incoming, baselines, keepWithoutBaseline = false) {
   const table = db[tableName]
   const stored = await table.toArray()
@@ -198,10 +211,11 @@ async function seedEditableTable(tableName, incoming, baselines, keepWithoutBase
   const kept = stored
     .filter(record => !replaced.has(String(record.id)))
     .map(record => applyIdAliases(record, ID_ALIASES))
-    .map(record => adoptAbilitySlots(record, incoming.find(item => String(item.id) === String(record.id))))
-    .map(record => (baselines[tableName]
-      ? record
-      : repairZeroMultipliers(record, incoming.find(item => String(item.id) === String(record.id)))))
+    .map(record => {
+      const source = incoming.find(item => String(item.id) === String(record.id))
+      const filled = fillMissingModifiers(adoptAbilitySlots(record, source), source)
+      return baselines[tableName] ? filled : repairZeroMultipliers(filled, source)
+    })
   await table.bulkDelete(remove)
   await table.bulkPut([...kept, ...put])
 }

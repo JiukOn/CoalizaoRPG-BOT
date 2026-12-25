@@ -2,22 +2,22 @@
   "id": "camisa_de_passos_fofos",
   "name": {
     "pt-br": "Camisa de Passos Fofos",
-    "en-us": "Camisa De Passos Fofos"
+    "en-us": "Fluffy Steps Shirt"
   },
   "category": "vestments",
   "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Camisa feita de pele macia que aumenta o calor corporal. (Maldição: Fraqueza - Se o personagem possuir maior FRC que o alvo, ele perde -2 FRC e -1 DEX). .",
-    "en-us": "Shirt feita of soft hide que increases body heat. (Curse: Fraqueza - If the character has higher STR than the target, they lose -2 STR and -1 DEX). ."
+    "pt-br": "Camisa feita de pele macia que aumenta o calor corporal. (Maldição: Fraqueza - Se o personagem possuir maior FRC que o alvo, ele perde -2 FRC e -1 DEX).",
+    "en-us": "A soft fur shirt that raises body heat. Curse: Weakness. If the character has more FRC than the target, they lose 2 FRC and 1 DEX."
   },
-  "stats": {
-    "dex": -1,
-    "frc": -2
-  },
+  "rarity": "comum",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [],
   "price": 4,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 4
+  "isCustom": false
 }

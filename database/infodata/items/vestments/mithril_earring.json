@@ -5,18 +5,21 @@
     "en-us": "Mithril Earring"
   },
   "category": "vestments",
-  "type": "Vestimenta - Cabeca",
+  "type": "Vestimenta - Cabeça",
   "description": {
-    "pt-br": "Um brinco forjado em mithril. Concede +1 ENR.",
-    "en-us": "Um brinco forjado em mithril. Grants +1 ENR."
+    "pt-br": "Um brinco forjado em mithril. Concede +3 ENR.",
+    "en-us": "An earring forged in mithril. Grants +3 ENR."
   },
+  "rarity": "especial",
   "stats": {
-    "enr": 1
+    "enr": 3
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [],
   "price": 30,
   "weight": 0,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 15
+  "isCustom": false
 }

@@ -1,20 +1,23 @@
 {
   "id": "chapeu_de_leather",
   "name": {
-    "pt-br": "Chapeu de Couro",
+    "pt-br": "Chapéu de Couro",
     "en-us": "Leather Hat"
   },
   "category": "vestments",
-  "type": "Vestimenta - Cabeca",
+  "type": "Vestimenta - Cabeça",
   "description": {
-    "pt-br": "Um chapeu de couro simples.",
-    "en-us": "A hat of leather simples."
+    "pt-br": "Um chapéu de couro simples.",
+    "en-us": "A simple leather hat."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [],
   "price": 10,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

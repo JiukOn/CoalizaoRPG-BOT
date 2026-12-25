@@ -1,22 +1,25 @@
 {
   "id": "wolf_leather_sandal",
   "name": {
-    "pt-br": "Sandalia de Couro de Lobo",
+    "pt-br": "Sandália de Couro de Lobo",
     "en-us": "Wolf Leather Sandal"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pe",
+  "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Sandalias de couro de lobo. Concedem +1 DEX.",
-    "en-us": "Sandalias of wolf leather. Grant +1 DEX."
+    "pt-br": "Sandálias de couro de lobo. Concede +1 DEX.",
+    "en-us": "Wolf leather sandals. Grants +1 DEX."
   },
+  "rarity": "especial",
   "stats": {
     "dex": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 15,
   "weight": 1,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

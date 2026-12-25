@@ -1,22 +1,25 @@
 {
   "id": "calca_de_leather_de_ganlan",
   "name": {
-    "pt-br": "Calca de Couro de Ganlan",
+    "pt-br": "Calça de Couro de Ganlan",
     "en-us": "Ganlan Leather Pants"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pernas",
+  "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Calcas de couro no estilo Ganlan. Concedem +1 DEX.",
-    "en-us": "Calcas of leather no estilo Ganlan. Grant +1 DEX."
+    "pt-br": "Calças de couro no estilo Ganlan. Concede +1 DEX.",
+    "en-us": "Ganlan-style leather pants. Grants +1 DEX."
   },
+  "rarity": "especial",
   "stats": {
     "dex": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 18,
   "weight": 2,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

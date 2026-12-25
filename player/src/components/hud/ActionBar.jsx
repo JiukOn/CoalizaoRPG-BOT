@@ -1,4 +1,6 @@
 /* ActionBar.jsx — Floating quick-action bar for player screen */
+import { getNearDeath } from '@shared/utils/nearDeath.js'
+import { getFinalAttributes, getMaxEnr, getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState } from 'react'
 import {
   Swords, Zap, Heart, Dices, ChevronUp, ChevronDown,
@@ -10,6 +12,10 @@ import { ATTRIBUTES, getBonus, calculateShortMovement } from '../../utils/charac
 import { toggleStealthMode, calculateStealthScore } from '@shared/utils/stealthUtils.js'
 import { getWeaponAmmo, consumeWeaponAmmo, reloadWeaponAmmo } from '@shared/utils/ammoTracker.js'
 import { resolveOvercharge } from '@shared/utils/weaponOvercharge.js'
+import { consumeItem, findCatalogItem, getConsumables } from '@shared/utils/consumables.js'
+import { getModificationBonuses } from '@shared/utils/craftingWorkshop.js'
+import { getWeaponModifications } from '@shared/utils/combatUtils.js'
+import { BASE_ITEMS } from '@data/items/index.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 export default function ActionBar({
@@ -29,15 +35,27 @@ export default function ActionBar({
 
   if (!entity) return null
 
+  const nearDeath = getNearDeath(entity)
+  if (nearDeath) {
+    return (
+      <div role="status" style={{ position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 100, padding: '12px 18px', borderRadius: 10, background: 'var(--bg-secondary)', border: '1px solid #F87171', color: '#F87171', fontWeight: 700, textAlign: 'center' }}>
+        💀 Quase Morte: turno {nearDeath.turns} de {nearDeath.limit}
+        <div style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--text-secondary)' }}>
+          Você está inconsciente e não pode agir.
+        </div>
+      </div>
+    )
+  }
+
   const hp = entity.hp ?? 0
-  const maxHp = entity.maxHp ?? entity.vitMax ?? (entity.attributes?.vit ? entity.attributes.vit * 2 : 20)
+  const maxHp = getMaxHp(entity)
   const hpPercent = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0
 
   const enr = entity.enr ?? 0
-  const maxEnr = entity.maxEnr ?? (entity.attributes?.enr ? entity.attributes.enr * 2 : 20)
+  const maxEnr = getMaxEnr(entity)
   const enrPercent = maxEnr > 0 ? Math.max(0, Math.min(100, (enr / maxEnr) * 100)) : 0
 
-  const attrs = entity.attributes || {}
+  const attrs = getFinalAttributes(entity)
 
   // ── Quick Roll Attribute ───────────────────────────────────────────────────
   const rollAttribute = (attrKey, attrName) => {
@@ -151,7 +169,7 @@ export default function ActionBar({
     const attrKey = isMelee ? 'frc' : 'pre'
     const attrName = isMelee ? 'Força' : 'Precisão'
     const attrBonus = getBonus(attrs[attrKey] ?? 0)
-    const weaponBonus = equippedWeapon?.attackBonus || 0
+    const weaponBonus = getModificationBonuses(getWeaponModifications(entity), attrKey).attack
     const totalBonus = attrBonus + weaponBonus
 
     const isSuper = rollMode === 'super_advantage'
@@ -300,13 +318,6 @@ export default function ActionBar({
     }
   }
 
-const QUICK_ITEMS = [
-  { key: 'potion_hp', name: 'Poção de Cura', desc: '+10 HP', icon: FlaskConical, color: '#10B981', type: 'hp', amount: 10 },
-  { key: 'potion_enr', name: 'Elixir de Energia', desc: '+8 ENR', icon: Zap, color: '#3B82F6', type: 'enr', amount: 8 },
-  { key: 'antidote', name: 'Antídoto', desc: 'Cura Veneno / Sangria', icon: Heart, color: '#F59E0B', type: 'cure' },
-  { key: 'shield', name: 'Bálsamo Protetor', desc: '+Protegido', icon: Shield, color: '#8B5CF6', type: 'condition', condition: 'shielded' },
-]
-
 const QUICK_SPELLS = [
   { key: 'kinetic_beam', name: 'Raio Cinético', cost: 4, attr: 'int', attrName: 'Inteligência', icon: Zap, color: '#38BDF8', desc: 'Dano INT (12m)', isAttack: true },
   { key: 'shockwave',    name: 'Onda de Choque', cost: 6, attr: 'frc', attrName: 'Força', icon: Sparkles, color: '#F59E0B', desc: 'Cone 6m AoE', isAttack: true },
@@ -315,53 +326,18 @@ const QUICK_SPELLS = [
 ]
 
   // ── Quick Item Use ─────────────────────────────────────────────────────────
+  const consumables = getConsumables(entity.inventory)
+
   const handleUseItem = (item) => {
+    const result = consumeItem(entity, item.id, BASE_ITEMS)
+    if (!result) return
     sfx.init()
-    sfx.play('turn_alert')
-    if (item.type === 'hp') {
-      const nextHp = Math.min(maxHp, hp + item.amount)
-      if (wsSend) {
-        wsSend('token_move', {
-          data: { id: entity.tableId || entity.id, changes: { hp: nextHp } },
-        })
-      }
-      const msg = `🧪 **${playerName}** usou **${item.name}** (+${item.amount} HP ➔ ${nextHp}/${maxHp})`
-      addLog(msg)
-      if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
-    } else if (item.type === 'enr') {
-      const nextEnr = Math.min(maxEnr, enr + item.amount)
-      if (wsSend) {
-        wsSend('token_move', {
-          data: { id: entity.tableId || entity.id, changes: { enr: nextEnr } },
-        })
-      }
-      const msg = `⚡ **${playerName}** usou **${item.name}** (+${item.amount} ENR ➔ ${nextEnr}/${maxEnr})`
-      addLog(msg)
-      if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
-    } else if (item.type === 'cure') {
-      const curConds = entity.conditions || []
-      const nextConds = curConds.filter(c => c !== 'poisoned' && c !== 'bleeding')
-      if (wsSend) {
-        wsSend('token_move', {
-          data: { id: entity.tableId || entity.id, changes: { conditions: nextConds } },
-        })
-      }
-      const msg = `🌿 **${playerName}** usou **${item.name}** (Veneno e Sangria curados!)`
-      addLog(msg)
-      if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
-    } else if (item.type === 'condition') {
-      const curConds = entity.conditions || []
-      if (!curConds.includes(item.condition)) {
-        const nextConds = [...curConds, item.condition]
-        if (wsSend) {
-          wsSend('token_move', {
-            data: { id: entity.tableId || entity.id, changes: { conditions: nextConds } },
-          })
-        }
-      }
-      const msg = `🛡️ **${playerName}** usou **${item.name}** (Condição Protegido ativada!)`
-      addLog(msg)
-      if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
+    sfx.play('dice_roll')
+    const msg = `**${playerName}** ${result.message}`
+    addLog(msg)
+    if (wsSend) {
+      wsSend('token_move', { data: { id: entity.tableId || entity.id, changes: result.changes } })
+      wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
     }
     setActiveSubmenu(null)
   }
@@ -534,35 +510,35 @@ const QUICK_SPELLS = [
           marginBottom: -1,
           minWidth: 280,
         }}>
-          {QUICK_ITEMS.map(item => {
-            const Icon = item.icon
-            return (
-              <button
-                key={item.key}
-                onClick={() => handleUseItem(item)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '8px 10px',
-                  borderRadius: 6,
-                  border: `1px solid ${item.color}44`,
-                  background: `${item.color}15`,
-                  color: 'var(--text-primary)',
-                  cursor: 'pointer',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  textAlign: 'left',
-                }}
-              >
-                <Icon size={16} style={{ color: item.color, flexShrink: 0 }} />
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span>{item.name}</span>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem', fontWeight: 400 }}>{item.desc}</span>
-                </div>
-              </button>
-            )
-          })}
+          {consumables.length === 0 && (
+            <span style={{ gridColumn: '1 / -1', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+              Você não tem consumíveis no inventário.
+            </span>
+          )}
+          {consumables.map(item => (
+            <button
+              key={item.id}
+              onClick={() => handleUseItem(item)}
+              title={findCatalogItem(item, BASE_ITEMS)?.description['pt-br'] || ''}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '8px 10px',
+                borderRadius: 6,
+                border: '1px solid #10B98144',
+                background: '#10B98115',
+                color: 'var(--text-primary)',
+                cursor: 'pointer',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                textAlign: 'left',
+              }}
+            >
+              <FlaskConical size={16} style={{ color: '#10B981', flexShrink: 0 }} />
+              <span>{item.name} ({item.quantity ?? 1})</span>
+            </button>
+          ))}
         </div>
       )}
 

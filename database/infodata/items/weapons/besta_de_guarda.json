@@ -2,22 +2,26 @@
   "id": "besta_de_guarda",
   "name": {
     "pt-br": "Besta de Guarda",
-    "en-us": "Besta De Guarda"
+    "en-us": "Guard Crossbow"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Capaz de lançar projéteis finos e alongados, confere +2 PRE. Distância Máxima de lançamento: 12 metros. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva. .",
-    "en-us": ""
+    "pt-br": "Capaz de lançar projéteis finos e alongados, confere +2 PRE. Distância Máxima de lançamento: 12 metros. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva.",
+    "en-us": "Able to launch thin, elongated projectiles. Grants +2 PRE. Maximum launch distance: 12 meters. Has the Heavyweight modification: Considerable weight and inertia, granting crushing impact power. Grants +1 to attack test dice, but imposes -1 to evasion test dice."
   },
+  "rarity": "comum",
   "stats": {
     "pre": 2
   },
   "damage": "",
+  "defense": null,
+  "range": "12m",
+  "dpMax": 18,
+  "modifications": [
+    "heavyweight"
+  ],
   "price": 18,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 18,
-  "range": "12m",
   "isCustom": false
 }

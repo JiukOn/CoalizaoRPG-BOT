@@ -1,0 +1,23 @@
+{
+  "id": "bandages",
+  "name": {
+    "pt-br": "Bandagem",
+    "en-us": "Bandage"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
+    "en-us": "An item from the player sheets, not yet described in the rules."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

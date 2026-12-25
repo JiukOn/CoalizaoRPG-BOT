@@ -7,17 +7,21 @@
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Capaz de lançar projéteis finos e alongados, confere +3 PRE. Distância Máxima de lançamento: 16 metros. Possui a modificação Perceptivo, permitindo, uma vez por combate, ignorar a defesa do alvo em um ataque. .",
-    "en-us": ""
+    "pt-br": "Capaz de lançar projéteis finos e alongados, confere +3 PRE. Distância Máxima de lançamento: 16 metros. Possui a modificação Perceptivo, permitindo, uma vez por combate, ignorar a defesa do alvo em um ataque.",
+    "en-us": "Able to launch thin, elongated projectiles. Grants +3 PRE. Maximum launch distance: 16 meters. Has the Perceptive modification: Once per combat, the user can roll (1d20 + PRE > 10 + target DEX) to bypass the target's defense in an attack. Applicable to Weapons."
   },
+  "rarity": "comum",
   "stats": {
     "pre": 3
   },
   "damage": "",
+  "defense": null,
+  "range": "16m",
+  "dpMax": 18,
+  "modifications": [
+    "perceptive"
+  ],
   "price": 18,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 18,
-  "range": "16m",
   "isCustom": false
 }

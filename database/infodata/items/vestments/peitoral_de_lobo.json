@@ -2,21 +2,24 @@
   "id": "peitoral_de_lobo",
   "name": {
     "pt-br": "Peitoral de Lobo",
-    "en-us": "Peitoral De Lobo"
+    "en-us": "Wolf Chestplate"
   },
   "category": "vestments",
   "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Peitoral feito de couro de lobo, oferecendo proteção leve e agilidade. Fornece +1 DEX. .",
-    "en-us": "Chestplate feito of wolf leather, oferecendo light protection and agility. Fornece +1 DEX. ."
+    "pt-br": "Peitoral feito de couro de lobo, oferecendo proteção leve e agilidade. Fornece +1 DEX.",
+    "en-us": "A chestplate made of wolf leather, offering light protection and agility. Grants +1 DEX."
   },
+  "rarity": "comum",
   "stats": {
     "dex": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 6,
+  "modifications": [],
   "price": 6,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 6
+  "isCustom": false
 }

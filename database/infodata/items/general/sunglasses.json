@@ -1,20 +1,23 @@
 {
   "id": "sunglasses",
   "name": {
-    "pt-br": "Oculos de Sol",
+    "pt-br": "Óculos Escuros",
     "en-us": "Sunglasses"
   },
   "category": "general",
   "type": "Vestimenta - Rosto",
   "description": {
-    "pt-br": "Oculos escuros modernos.",
+    "pt-br": "Óculos escuros modernos.",
     "en-us": "Modern dark glasses."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 8,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

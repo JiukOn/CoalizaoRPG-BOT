@@ -5,16 +5,21 @@
     "en-us": "Wooden Bracelet"
   },
   "category": "vestments",
-  "type": "Vestimenta - Mao",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
   "description": {
-    "pt-br": "Um bracelete de madeira.",
-    "en-us": "A bracelet de madeira."
+    "pt-br": "Um bracelete de madeira. Concede +1 RES.",
+    "en-us": "A wooden bracelet. Grants +1 RES."
   },
-  "stats": {},
+  "rarity": "comum",
+  "stats": {
+    "res": 1
+  },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 5,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

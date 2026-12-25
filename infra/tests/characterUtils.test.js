@@ -65,9 +65,11 @@ describe('characterUtils', () => {
       const char = createBlankCharacter('camp-123');
       expect(char.campaignId).toBe('camp-123');
     });
-    it('has 8 equipment slots', () => {
+    it('has the 9 equipment slots of the Ficha', () => {
       const char = createBlankCharacter('camp-123');
-      expect(Object.keys(char.equipment).length).toBe(8);
+      expect(Object.keys(char.equipment)).toEqual([
+        'cabeca', 'rosto', 'pescoco', 'corpo', 'maoDireita', 'maoEsquerda', 'acessoriosMaos', 'pernas', 'pes',
+      ]);
     });
     it('has all 8 attributes at 0', () => {
       const char = createBlankCharacter('camp-123');

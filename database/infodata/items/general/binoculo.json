@@ -2,21 +2,22 @@
   "id": "binoculo",
   "name": {
     "pt-br": "Binóculo",
-    "en-us": "Binoculo"
+    "en-us": "Binoculars"
   },
   "category": "general",
   "type": "Item Diverso",
   "description": {
     "pt-br": "Um binóculo usado para ver maiores distâncias, aumentando 1 no teste de vista (+1 PRE em testes de percepção visual).",
-    "en-us": ""
+    "en-us": "Binoculars used to see greater distances, granting +1 PRE in visual perception tests."
   },
-  "stats": {
-    "pre": 1
-  },
+  "rarity": "comum",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 10
+  "isCustom": false
 }

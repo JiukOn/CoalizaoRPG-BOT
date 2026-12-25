@@ -2,22 +2,27 @@
   "id": "peitoral_hiunrimu",
   "name": {
     "pt-br": "Peitoral HiunRimu",
-    "en-us": "Peitoral Hiunrimu"
+    "en-us": "HiunRimu Chestplate"
   },
   "category": "vestments",
   "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Peitoral feito de casco de HiunRimu, com resistência exótica. Concede +1 FRC, -1 DEX. Possui a modificação Blindado, diminuindo em 1 o dano recebido. .",
-    "en-us": "Chestplate feito of HiunRimu carapace, com exotic resistance. Grants +1 FRC, -1 DEX. Has the modification Armored, reducing received damage by 1. ."
+    "pt-br": "Peitoral feito de casco de HiunRimu, com resistência exótica. Concede +1 FRC, -1 DEX. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "A chestplate made from HiunRimu shell, with exotic resistance. Grants -1 DEX and +1 FRC. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {
-    "dex": -1,
-    "frc": 1
+    "frc": 1,
+    "dex": -1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [
+    "armored"
+  ],
   "price": 8,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

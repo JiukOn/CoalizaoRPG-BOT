@@ -2,22 +2,26 @@
   "id": "arco_de_treino",
   "name": {
     "pt-br": "Arco de Treino",
-    "en-us": "Arco De Treino"
+    "en-us": "Training Bow"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Capaz de lançar projéteis finos e alongados, confere +1 PRE. Distância Máxima de lançamento: 8 metros. Possui a modificação Leve, concedendo +1 no dado em testes de ataque com PRE. .",
-    "en-us": ""
+    "pt-br": "Capaz de lançar projéteis finos e alongados, confere +1 PRE. Distância Máxima de lançamento: 8 metros. Possui a modificação Leve, concedendo +1 no dado em testes de ataque com PRE.",
+    "en-us": "Able to launch thin, elongated projectiles. Grants +1 PRE. Maximum launch distance: 8 meters. Has the Lightweight modification: Exceptionally light, granting surprising agility to the carrier. Grants +1 to PRE attack test dice. Applicable only to Weapons."
   },
+  "rarity": "comum",
   "stats": {
     "pre": 1
   },
   "damage": "",
+  "defense": null,
+  "range": "8m",
+  "dpMax": 12,
+  "modifications": [
+    "lightweight"
+  ],
   "price": 12,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 12,
-  "range": "8m",
   "isCustom": false
 }

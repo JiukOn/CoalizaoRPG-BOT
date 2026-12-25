@@ -2,22 +2,27 @@
   "id": "estrela_da_meia_noite",
   "name": {
     "pt-br": "Estrela da Meia-Noite",
-    "en-us": "Estrela Da Meia Noite"
+    "en-us": "Midnight Star"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Um item pesado de durabilidade média, que impõe -1 DEX, mas concede +1 FRC. Causa 1d4 de dano. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva. .",
-    "en-us": ""
+    "pt-br": "Um item pesado de durabilidade média, que impõe -1 DEX, mas concede +1 FRC. Causa 1d4 de dano. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva.",
+    "en-us": "A heavy item with average durability. Grants -1 DEX and +1 FRC. Deals 1d4 damage. Has the Heavyweight modification: Considerable weight and inertia, granting crushing impact power. Grants +1 to attack test dice, but imposes -1 to evasion test dice."
   },
+  "rarity": "comum",
   "stats": {
     "dex": -1,
     "frc": 1
   },
   "damage": "1d4",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [
+    "heavyweight"
+  ],
   "price": 20,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 20,
   "isCustom": false
 }

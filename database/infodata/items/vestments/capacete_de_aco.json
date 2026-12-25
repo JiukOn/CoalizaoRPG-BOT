@@ -2,19 +2,24 @@
   "id": "capacete_de_aco",
   "name": {
     "pt-br": "Capacete de Aço",
-    "en-us": "Capacete De Aco"
+    "en-us": "Steel Helmet"
   },
   "category": "vestments",
   "type": "Vestimenta - Cabeça",
   "description": {
-    "pt-br": "Capacete forjado em aço, resistente e durável. Possui a modificação Blindado, diminuindo em 1 o dano recebido. .",
-    "en-us": "Helmet forged in steel, resistant and durable. Has the modification Armored, reducing received damage by 1. ."
+    "pt-br": "Capacete forjado em aço, resistente e durável. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "A helmet forged in steel, tough and durable. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [
+    "armored"
+  ],
   "price": 4,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 4
+  "isCustom": false
 }

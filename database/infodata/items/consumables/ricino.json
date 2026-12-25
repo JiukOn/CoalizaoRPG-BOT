@@ -2,19 +2,22 @@
   "id": "ricino",
   "name": {
     "pt-br": "Ricino",
-    "en-us": "Ricino"
+    "en-us": "Ricin"
   },
   "category": "consumables",
   "type": "Veneno",
   "description": {
     "pt-br": "Um veneno forte que causa 1d4 - 1 de dano de VIT a cada turno.",
-    "en-us": ""
+    "en-us": "A strong poison that deals 1d4 - 1 VIT damage each turn."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 1
+  "isCustom": false
 }

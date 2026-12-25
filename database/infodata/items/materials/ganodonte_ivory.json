@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Marfim denso e branco extraido de um Ganodonte. Material precioso usado em entalhes e itens de luxo.",
+    "pt-br": "Marfim denso e branco extraído de um Ganodonte. Material precioso usado em entalhes e itens de luxo.",
     "en-us": "Dense white ivory from a Ganodonte. Precious material used in carvings and luxury items."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

@@ -1,22 +1,25 @@
 {
   "id": "manoplas_de_leonidas",
   "name": {
-    "pt-br": "Manoplas de Leonidas",
+    "pt-br": "Manoplas de Leônidas",
     "en-us": "Leonidas Gauntlets"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Manoplas resistentes de Leonidas. Concedem +2 FRC e causam 1d4 + 2 de dano.",
-    "en-us": "Leonidas gauntlets. Grant +2 FRC and deal 1d4 + 2 damage."
+    "pt-br": "Manoplas resistentes de Leônidas. Concede +2 FRC. Causa 1d4 + 2 de dano.",
+    "en-us": "Sturdy gauntlets of Leonidas. Grants +2 FRC. Deals 1d4 + 2 damage."
   },
+  "rarity": "especial",
   "stats": {
     "frc": 2
   },
   "damage": "1d4 + 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [],
   "price": 45,
   "weight": 3,
-  "rarity": "especial",
-  "dp": 20,
   "isCustom": false
 }

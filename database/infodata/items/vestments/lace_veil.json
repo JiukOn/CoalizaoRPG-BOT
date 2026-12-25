@@ -1,20 +1,23 @@
 {
   "id": "lace_veil",
   "name": {
-    "pt-br": "Veu de Renda",
+    "pt-br": "Véu de Renda",
     "en-us": "Lace Veil"
   },
   "category": "vestments",
-  "type": "Vestimenta - Cabeca",
+  "type": "Vestimenta - Cabeça",
   "description": {
-    "pt-br": "Um veu de renda fino.",
-    "en-us": "Um veu de renda fino."
+    "pt-br": "Um véu de renda fino.",
+    "en-us": "A fine lace veil."
   },
+  "rarity": "sentimental",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [],
   "price": 10,
   "weight": 0,
-  "rarity": "sentimental",
-  "isCustom": false,
-  "dp": 2
+  "isCustom": false
 }

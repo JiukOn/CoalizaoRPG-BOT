@@ -2,19 +2,24 @@
   "id": "perneiras_de_ossos",
   "name": {
     "pt-br": "Perneiras de Ossos",
-    "en-us": "Perneiras De Ossos"
+    "en-us": "Bone Greaves"
   },
   "category": "vestments",
   "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Proteção para as pernas feita de ossos reforçados. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa. .",
-    "en-us": "Proteção para as pernas feita of reinforced bones. Has the modification Fortificado, reforçando sua estrutura e grantsndo +1 no dado em testes de Defesa. ."
+    "pt-br": "Proteção para as pernas feita de ossos reforçados. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "en-us": "Leg protection made of reinforced bones. Has the Fortified modification: Grants +1 to Defense test dice. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "fortified"
+  ],
   "price": 3,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

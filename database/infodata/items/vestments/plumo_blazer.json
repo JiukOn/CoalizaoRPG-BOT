@@ -1,22 +1,25 @@
 {
   "id": "plumo_blazer",
   "name": {
-    "pt-br": "Blazer Plumo",
+    "pt-br": "Blazer de Plumo",
     "en-us": "Plumo Blazer"
   },
   "category": "vestments",
-  "type": "Vestimenta - Torso",
+  "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Um blazer elegant da marca Plumo. Concede +1 CRM.",
-    "en-us": "Um blazer elegant da marca Plumo. Grants +1 CRM."
+    "pt-br": "Um blazer elegante da marca Plumo. Concede +2 FRC.",
+    "en-us": "An elegant blazer by the Plumo brand. Grants +2 FRC."
   },
+  "rarity": "especial",
   "stats": {
-    "crm": 1
+    "frc": 2
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [],
   "price": 20,
   "weight": 1,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

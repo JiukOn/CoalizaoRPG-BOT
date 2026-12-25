@@ -5,18 +5,19 @@
     "en-us": "Silk Shirt"
   },
   "category": "vestments",
-  "type": "Vestimenta - Torso",
+  "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Uma camisa de seda suave. Concede +1 CRM.",
-    "en-us": "Uma camisa de seda suave. Grants +1 CRM."
+    "pt-br": "Uma camisa de seda suave.",
+    "en-us": "A soft silk shirt."
   },
-  "stats": {
-    "crm": 1
-  },
+  "rarity": "sentimental",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 18,
   "weight": 1,
-  "rarity": "sentimental",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

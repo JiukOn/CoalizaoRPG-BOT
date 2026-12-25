@@ -5,18 +5,21 @@
     "en-us": "Iron Bracelet"
   },
   "category": "vestments",
-  "type": "Vestimenta - Mao",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
   "description": {
     "pt-br": "Um bracelete de ferro resistente. Concede +1 RES.",
-    "en-us": "A bracelet de ferro resistente. Grants +1 RES."
+    "en-us": "A sturdy iron bracelet. Grants +1 RES."
   },
+  "rarity": "comum",
   "stats": {
     "res": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 15,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

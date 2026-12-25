@@ -1,22 +1,25 @@
 {
   "id": "calca_de_leather",
   "name": {
-    "pt-br": "Calca de Couro",
+    "pt-br": "Calça de Couro",
     "en-us": "Leather Pants"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pernas",
+  "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Calcas de couro resistente. Concedem +1 RES.",
-    "en-us": "Calcas of leather resistente. Grant +1 RES."
+    "pt-br": "Calças de couro simples, leves e confortáveis. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "Simple leather pants, light and comfortable. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
   },
-  "stats": {
-    "res": 1
-  },
+  "rarity": "comum",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "armored"
+  ],
   "price": 14,
   "weight": 2,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

@@ -1,15 +1,23 @@
 {
   "id": "volcanic_claws",
   "name": {
-    "pt-br": "Garras Vulcanicas",
+    "pt-br": "Garras Vulcânicas",
     "en-us": "Volcanic Claws"
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Garras de uma criatura vulcanica, imbuidas de calor. Material para armas com elemento Fogo.",
+    "pt-br": "Garras de uma criatura vulcânica, imbuídas de calor. Material para armas com elemento Fogo.",
     "en-us": "Claws from a volcanic creature, imbued with heat. Material for fire-element weapons."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

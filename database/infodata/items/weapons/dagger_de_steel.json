@@ -1,22 +1,27 @@
 {
   "id": "dagger_de_steel",
   "name": {
-    "pt-br": "Adaga de Aco",
+    "pt-br": "Adaga de Aço",
     "en-us": "Steel Dagger"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Uma adaga afiada de aco. Concede +1 PRE e causa 1d4 de dano.",
-    "en-us": "A sharp steel dagger. Grants +1 PRE and deals 1d4 damage."
+    "pt-br": "Uma adaga afiada que fornece +1 PRE ao seu portador. Causa 1d4 - 1 de dano. Possui a modificação Afiado, aumentando sua capacidade de corte em +1 de dano.",
+    "en-us": "A sharp dagger. Grants +1 PRE. Deals 1d4 - 1 damage. Has the Sharpened modification: Increases the item's cutting capacity. Raises slashing attack damage by +1. Exclusive to Slashing Weapons."
   },
+  "rarity": "comum",
   "stats": {
     "pre": 1
   },
-  "damage": "1d4",
+  "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [
+    "sharpened"
+  ],
   "price": 12,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 15,
   "isCustom": false
 }

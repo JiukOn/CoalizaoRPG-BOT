@@ -2,19 +2,22 @@
   "id": "correntes_de_defesa",
   "name": {
     "pt-br": "Correntes de Defesa",
-    "en-us": "Correntes De Defesa"
+    "en-us": "Defense Chains"
   },
   "category": "shields",
   "type": "Escudo",
   "description": {
-    "pt-br": "Cadeias de alta durabilidade projetadas para imobilizar armas de proximidade. Concedem 1d4 - 3 de defesa de dano. .",
-    "en-us": ""
+    "pt-br": "Cadeias de alta durabilidade projetadas para imobilizar armas de proximidade. Concedem 1d4 - 3 de defesa de dano.",
+    "en-us": "Highly durable chains designed to immobilize melee weapons. Grants 1d4 - 3 damage defense."
   },
+  "rarity": "comum",
   "stats": {},
-  "damage": "1d4 - 3",
+  "damage": "",
+  "defense": "1d4 - 3",
+  "range": null,
+  "dpMax": 25,
+  "modifications": [],
   "price": 25,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 25,
   "isCustom": false
 }

@@ -15,7 +15,7 @@ database/
 │   ├── elements/                 # 7 Elementos canônicos (Fogo, Água, Raio, Terra, etc.)
 │   ├── skills/                   # ~140 Habilidades ativas, legado, míticas
 │   ├── effects/                  # Condições, maldições e doenças
-│   ├── items/                    # ~184 Armas, armaduras e consumíveis
+│   ├── items/                    # 288 Armas, armaduras e consumíveis
 │   ├── modifications/            # 41 Modificadores de armamentos
 │   ├── biomes/ & ambients/       # Biomas e climas oficiais
 │   ├── tendencies/               # Tendências e aptidões da ficha

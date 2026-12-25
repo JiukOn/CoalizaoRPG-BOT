@@ -2,19 +2,24 @@
   "id": "sapato_da_thanatos",
   "name": {
     "pt-br": "Sapato da Thanatos",
-    "en-us": "Sapato Da Thanatos"
+    "en-us": "Thanatos Shoe"
   },
   "category": "vestments",
   "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Um sapato leve feito de couro de quimeras, focado em mobilidade para longas distâncias. Possui a modificação Mochileiro, que dá maior velocidade para longas distancias. .",
-    "en-us": "Um sapato leve feito of chimera leathers, focused on mobility for long distances. Has the modification Backpacker, granting faster movement over long distances. ."
+    "pt-br": "Um sapato leve feito de couro de quimeras, focado em mobilidade para longas distâncias. Possui a modificação Mochileiro, que dá maior velocidade para longas distancias.",
+    "en-us": "A light shoe made of chimera leather, focused on long-distance mobility. Has the Backpacker modification: Grants improved agility on long journeys. Grants 1 advantage die on all long movement tests. Applicable to foot Vestments."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [
+    "backpacker"
+  ],
   "price": 10,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 10
+  "isCustom": false
 }

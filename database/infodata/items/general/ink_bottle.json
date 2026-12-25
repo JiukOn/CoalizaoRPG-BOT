@@ -10,11 +10,14 @@
     "pt-br": "Um frasco de tinta preta para escrever.",
     "en-us": "A bottle of black ink for writing."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 3,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

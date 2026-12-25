@@ -2,19 +2,24 @@
   "id": "calca_de_lobo",
   "name": {
     "pt-br": "Calça de Lobo",
-    "en-us": "Calca De Lobo"
+    "en-us": "Wolf Pants"
   },
   "category": "vestments",
   "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Calças feitas de couro de lobo, rústicas e duráveis. Possui a modificação Blindado, diminuindo em 1 o dano recebido. .",
-    "en-us": "Pants feitas of wolf leather, rustic and durable. Has the modification Armored, reducing received damage by 1. ."
+    "pt-br": "Calças feitas de couro de lobo, rústicas e duráveis. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "Pants made of wolf leather, rustic and durable. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "armored"
+  ],
   "price": 3,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

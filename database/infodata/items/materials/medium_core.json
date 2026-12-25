@@ -1,15 +1,23 @@
 {
   "id": "medium_core",
   "name": {
-    "pt-br": "Nucleo Medio",
+    "pt-br": "Núcleo Médio",
     "en-us": "Medium Core"
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Um nucleo de energia de tamanho medio, extraido de uma criatura. Armazena e emite energia estaval.",
+    "pt-br": "Um núcleo de energia de tamanho médio, extraído de uma criatura. Armazena e emite energia estável.",
     "en-us": "A medium-sized energy core extracted from a creature. Stores and emits stable energy."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }
