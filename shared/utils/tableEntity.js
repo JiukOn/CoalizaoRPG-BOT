@@ -28,15 +28,16 @@ export function toInventoryList(inventory, itemsById = new Map()) {
       quantity: 1,
       type: getInventoryType(item),
       ...(item?.damage ? { damage: item.damage } : {}),
+      ...(item?.modifications?.length ? { modifications: item.modifications } : {}),
     })
   }
   return [...list.values()]
 }
 
-function findWeaponDamage(equipment, itemsById) {
-  const damages = [equipment?.['Right Hand'], equipment?.['Left Hand']]
-    .map(id => itemsById?.get(id)?.damage)
-  return damages.find(parseDamageFormula) || ''
+function findWeapon(equipment, itemsById) {
+  return [equipment?.['Right Hand'], equipment?.['Left Hand']]
+    .map(id => itemsById?.get(id))
+    .find(item => parseDamageFormula(item?.damage))
 }
 
 export function toTableEntity(entity, itemsById) {
@@ -52,8 +53,11 @@ export function toTableEntity(entity, itemsById) {
     next.hp = getCurrentHp(entity)
     next.maxEnr = getMaxEnr(entity)
     next.enr = entity.enr ?? next.maxEnr
-    const weaponDamage = findWeaponDamage(entity.equipment, itemsById)
-    if (weaponDamage) next.weaponDamage = weaponDamage
+    const weapon = findWeapon(entity.equipment, itemsById)
+    if (weapon) {
+      next.weaponDamage = weapon.damage
+      next.weaponModifications = weapon.modifications || []
+    }
   }
   return next
 }

@@ -4,7 +4,7 @@ import { Swords, Shield, Shirt, Sparkles, X } from 'lucide-react'
 const SLOTS = [
   { key: 'mainHand',  label: 'Mão Principal (Arma)', icon: Swords, color: '#38BDF8', defaultDesc: 'Mãos Livres / Desarmado' },
   { key: 'offHand',   label: 'Mão Secundária (Escudo/Foco)', icon: Shield, color: '#818CF8', defaultDesc: 'Vazio' },
-  { key: 'armor',     label: 'Traje / Armadura', icon: Shirt, color: '#34D399', defaultDesc: 'Roupas Comuns (CA 10)' },
+  { key: 'armor',     label: 'Traje / Armadura', icon: Shirt, color: '#34D399', defaultDesc: 'Roupas Comuns' },
   { key: 'accessory', label: 'Acessório / Relíquia', icon: Sparkles, color: '#FBBF24', defaultDesc: 'Nenhum' },
 ]
 

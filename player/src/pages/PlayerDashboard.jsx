@@ -688,8 +688,6 @@ export default function PlayerDashboard({ session, onDisconnect }) {
                 data: {
                   id: myEntity.tableId || myEntity.id,
                   changes: {
-                    credits: updated.credits,
-                    money: updated.money,
                     equipment: updated.equipment,
                   },
                 },

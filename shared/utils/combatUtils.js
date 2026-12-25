@@ -6,6 +6,7 @@
 import { rollDice, classifyD20 } from './diceRoller.js'
 import { getBonus } from './characterUtils.js'
 import { getAttributeBonus } from './attributeRules.js'
+import { getModificationBonuses } from './craftingWorkshop.js'
 
 /**
  * Rolls initiative for a list of entities
@@ -46,6 +47,10 @@ export function getWeaponDamage(entity) {
   return parseDamageFormula(formula) ? formula : ''
 }
 
+export function getWeaponModifications(entity) {
+  return entity?.equipment?.mainHand?.modifications || entity?.weaponModifications || []
+}
+
 export function getDefense(entity, attackType = 'melee', extraBonus = 0) {
   const { defenseAttr } = ATTACK_TYPES[attackType] || ATTACK_TYPES.melee
   return getAttributeBonus(entity, defenseAttr)
@@ -56,9 +61,12 @@ export function getDefense(entity, attackType = 'melee', extraBonus = 0) {
 export function rollDamage(attacker, attackType, defense, formula = getWeaponDamage(attacker)) {
   const weapon = parseDamageFormula(formula)
   const { count, faces, modifier } = weapon || { count: 1, faces: 4, modifier: 0 }
-  const attributeBonus = getAttributeBonus(attacker, (ATTACK_TYPES[attackType] || ATTACK_TYPES.melee).attackAttr)
+  const { attackAttr } = ATTACK_TYPES[attackType] || ATTACK_TYPES.melee
+  const attributeBonus = getAttributeBonus(attacker, attackAttr)
+  const ownWeapon = weapon && formula === getWeaponDamage(attacker)
+  const modificationBonus = ownWeapon ? getModificationBonuses(getWeaponModifications(attacker), attackAttr).damage : 0
   const unarmed = !weapon && attackType === 'melee'
-  const damageBonus = unarmed ? Math.max(0, Math.floor(attributeBonus / 2)) : attributeBonus
+  const damageBonus = (unarmed ? Math.max(0, Math.floor(attributeBonus / 2)) : attributeBonus) + modificationBonus
   const damageRoll = rollDice(count, faces).reduce((sum, value) => sum + value, 0) + modifier
   return {
     damageFormula: weapon ? formula.trim() : '1d4',
@@ -73,6 +81,7 @@ export function resolveAttack({ attacker, defender, attackType = 'melee', damage
   const { label, attackAttr, defenseAttr } = ATTACK_TYPES[type]
   const attackRoll = rollDice(1, 20)[0]
   const attackBonus = getAttributeBonus(attacker, attackAttr)
+    + getModificationBonuses(getWeaponModifications(attacker), attackAttr).attack
   const attackTotal = attackRoll + attackBonus
   const defense = getDefense(defender, type, defenseBonus)
   const hit = attackRoll !== 1 && (attackRoll === 20 || attackTotal >= defense)

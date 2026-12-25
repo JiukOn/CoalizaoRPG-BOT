@@ -35,6 +35,7 @@ export function toInventoryItem(item) {
     cost: Number(item.price) || 0,
     ...(item.damage ? { damage: item.damage } : {}),
     ...(item.defense ? { defense: item.defense } : {}),
+    ...(item.modifications?.length ? { modifications: item.modifications } : {}),
   }
 }
 
