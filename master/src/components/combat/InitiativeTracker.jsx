@@ -4,6 +4,10 @@ import { ChevronRight, RotateCcw, CheckSquare, Square, Dices, Award, Coins, X, C
 import { rollInitiative } from '@rules/combat.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { getFinalAttribute } from '@rules/attributes.ts'
+import { effectName, getBlock } from '@rules/effects.ts'
+import { endTurn, startTurn } from '@rules/effectTurns.ts'
+import { passStealthTurn } from '@rules/stealth.ts'
+import StealthControls from '@client/master/StealthControls.tsx'
 import { getNearDeath, passNearDeathTurn } from '@rules/nearDeath.ts'
 import NearDeathControls from './NearDeathControls.jsx'
 import { useServer } from '../../context/ServerContext.jsx'
@@ -52,6 +56,21 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
   const enemies = entities.filter(e => !heroes.includes(e))
   const threat = calculateEncounterThreat(heroes, enemies)
 
+  const report = ({ id, name }, { changes, messages }) => {
+    if (Object.keys(changes).length > 0) onUpdateEntity?.(id, changes)
+    messages.forEach(message => onLogEntry?.(`${name}: ${message}`))
+  }
+
+  const beginTurn = (entry, entity) => {
+    if (!entity) return
+    const { changes, messages } = startTurn(entity)
+    const stealth = passStealthTurn(entity)
+    report(entry, {
+      changes: { ...changes, ...(stealth ? { stealth } : {}) },
+      messages: stealth?.needsRetest ? [...messages, 'precisa refazer o teste de furtividade.'] : messages,
+    })
+  }
+
   const handleRollInitiative = () => {
     if (entities.length === 0) {
       onLogEntry?.('Adicione entidades à mesa antes de rolar iniciativa.')
@@ -73,6 +92,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
     rolled.forEach(e => onLogEntry?.(
       `${e.name}: Iniciativa ${e.initiativeTotal} (${e.initiativeRoll} + DEX${e.initiativeBonus >= 0 ? '+' : ''}${e.initiativeBonus}) — ${e.classification.label}`
     ))
+    beginTurn(rolled[0], entities.find(e => (e.tableId || e.id) === rolled[0].id))
     window.dispatchEvent(new CustomEvent('vtp:turn_change', {
       detail: {
         order: rolled,
@@ -108,42 +128,13 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
             : `${currentEntity.name} chegou ao limite e pode morrer. A decisão é do Mestre.`)
         }
       }
-      if (fullEntity?.effects?.length > 0) {
-        const updatedEffects = []
-        const expiredNames = []
-        for (const eff of fullEntity.effects) {
-          if (eff.turnsRemaining != null) {
-            const remaining = eff.turnsRemaining - 1
-            if (remaining <= 0) {
-              expiredNames.push(eff.name || eff.id || 'Efeito')
-            } else {
-              updatedEffects.push({ ...eff, turnsRemaining: remaining })
-              if (remaining === 1) {
-                onLogEntry?.(`${fullEntity.name}: efeito "${eff.name || eff.id}" expira no próximo turno.`)
-              }
-            }
-          } else {
-            updatedEffects.push(eff)
-          }
-        }
-        if (expiredNames.length > 0) {
-          onLogEntry?.(`${fullEntity.name}: efeito(s) expirado(s) — ${expiredNames.join(', ')}`)
-          onUpdateEntity(fullEntity.tableId || fullEntity.id, { effects: updatedEffects })
-        } else if (updatedEffects.some((e, i) => e.turnsRemaining !== fullEntity.effects[i]?.turnsRemaining)) {
-          onUpdateEntity(fullEntity.tableId || fullEntity.id, { effects: updatedEffects })
-        }
-      }
-    }
-
-    // Stealth retest alert every 2 rounds when new round starts
-    if (next === 0) {
-      onLogEntry?.(`— Rodada ${newRound} —`)
-      if (newRound % 2 === 0) {
-        const stealthEntities = entities.filter(e => e.effects?.some(ef => ef.id === 'stealth' || ef.name?.toLowerCase().includes('furtiv')))
-        stealthEntities.forEach(e => onLogEntry?.(`${e.name}: re-teste de furtividade necessário (rodada par).`))
-      }
-    } else {
-      onLogEntry?.(`Turno: ${order[next]?.name}`)
+      const ended = endTurn(fullEntity ?? {})
+      report(currentEntity, ended)
+      const nextEntity = entities.find(e => (e.tableId || e.id) === order[next].id)
+      const carried = nextEntity === fullEntity ? { ...nextEntity, ...ended.changes, ...(nearDeath ? { nearDeath } : {}) } : nextEntity
+      if (next === 0) onLogEntry?.(`— Rodada ${newRound} —`)
+      onLogEntry?.(`Turno: ${order[next].name}`)
+      beginTurn(order[next], carried)
     }
 
     // Reset actions for the NEXT entity (fix BUG-003)
@@ -182,6 +173,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
   }
 
   const handleReset = () => {
+    entities.filter(e => e.turnBlock).forEach(e => onUpdateEntity?.(e.tableId || e.id, { turnBlock: null }))
     setOrder([])
     setCurrentIndex(0)
     setRound(1)
@@ -298,6 +290,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
           const entityActions = actions[entity.id] || {}
           const fullEntity = entities.find(e => (e.tableId || e.id) === entity.id)
           const activeEffects = fullEntity?.effects || []
+          const turnBlock = getBlock(fullEntity)
 
           return (
             <div
@@ -325,6 +318,18 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
 
               <NearDeathControls entity={fullEntity} onLogEntry={onLogEntry} onUpdateEntity={onUpdateEntity} />
 
+              {turnBlock && (
+                <div role="status" style={{ marginTop: 5, paddingLeft: 28, color: '#e4573d', fontWeight: 700, fontSize: '0.82rem' }}>
+                  {turnBlock.reason}: {turnBlock.action ? 'não pode agir' : 'não pode se mover'}
+                </div>
+              )}
+
+              {fullEntity?.stealth?.active && (
+                <div style={{ marginTop: 5, paddingLeft: 28 }}>
+                  <StealthControls entity={fullEntity} others={entities} onUpdate={onUpdateEntity} onLog={onLogEntry} />
+                </div>
+              )}
+
               {isActive && !getNearDeath(fullEntity) && (
                 <div style={{ marginTop: 5, paddingLeft: 28, display: 'flex', flexDirection: 'column', gap: 2 }}>
                   {[
@@ -335,6 +340,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
                     <button
                       key={key}
                       onClick={() => toggleAction(entity.id, key)}
+                      disabled={key === 'movement' ? turnBlock?.movement : turnBlock?.action}
                       style={{
                         display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer',
                         color: entityActions[key] ? 'var(--color-success)' : 'var(--text-muted)',
@@ -349,8 +355,8 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
                   {activeEffects.length > 0 && (
                     <div style={{ marginTop: 3, borderTop: '1px solid var(--border-subtle)', paddingTop: 3 }}>
                       {activeEffects.map((eff, i) => (
-                        <div key={eff.id || `${eff.name || 'eff'}-${i}`} style={{ fontSize: '0.82rem', color: '#dcb765', display: 'flex', gap: 4 }}>
-                          <span>{eff.name || eff.id || 'Efeito'}</span>
+                        <div key={eff.id || i} style={{ fontSize: '0.82rem', color: '#dcb765', display: 'flex', gap: 4 }}>
+                          <span>{effectName(eff)}</span>
                           {eff.turnsRemaining != null && (
                             <span style={{ color: eff.turnsRemaining <= 1 ? '#e4573d' : 'var(--text-muted)' }}>
                               ({eff.turnsRemaining}t)

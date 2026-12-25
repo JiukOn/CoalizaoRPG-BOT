@@ -2,12 +2,17 @@ import { useState } from 'react'
 import { Swords, Crosshair, Zap, ChevronRight, Check, X, AlertTriangle, RefreshCw } from '@shared/icons/index.jsx'
 import { getWeaponDamage, parseDamageFormula, resolveAttack, resolveDodge } from '@rules/combat.ts'
 import { getFinalAttribute } from '@rules/attributes.ts'
+import { BASE_ITEMS } from '@data/items/index.js'
+import { canAct, isHelpless } from '@rules/effects.ts'
+import { wearAttackerWeapon, wearDefenderGear } from '@rules/durability.ts'
 import { isUnconscious } from '@rules/nearDeath.ts'
 import { classifyD20 } from '@rules/dice.ts'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { useServer } from '../../context/ServerContext.jsx'
 import { logCombat } from '../../services/telemetry.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+
+const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -72,7 +77,7 @@ const ATTACK_TYPES = [
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export default function CombatResolver({ entities = [], onLogEntry, onApplyDamage }) {
+export default function CombatResolver({ entities = [], onLogEntry, onApplyDamage, onUpdateEntity }) {
   const { sessionCode } = useServer()
   const [attackerId,    setAttackerId]    = useState('')
   const [defenderId,    setDefenderId]    = useState('')
@@ -85,7 +90,7 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
 
   const attacker = entities.find(e => String(e.tableId) === String(attackerId))
   const defender = entities.find(e => String(e.tableId) === String(defenderId))
-  const canResolve = attackerId && defenderId && attackerId !== defenderId && !rolling && !isUnconscious(attacker)
+  const canResolve = attackerId && defenderId && attackerId !== defenderId && !rolling && !isUnconscious(attacker) && canAct(attacker)
     && (!damageFormula.trim() || parseDamageFormula(damageFormula) !== null)
 
   const reset = () => {
@@ -122,6 +127,14 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
         sfx.play('combat_miss')
       }
 
+      res.notes.forEach(note => onLogEntry?.(`${an}: ${note}.`))
+      if (res.selfDamage > 0) onApplyDamage?.(attackerId, res.selfDamage)
+      const worn = wearAttackerWeapon(attacker, res, ITEMS_BY_ID)
+      if (worn) {
+        onUpdateEntity?.(attacker.tableId, worn.changes)
+        onLogEntry?.(`${an}: ${worn.message}`)
+      }
+
       logCombat(sessionCode, {
         attacker: getI18nText(an),
         target: getI18nText(dn),
@@ -145,6 +158,11 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
     setDamageApplied(true)
     const dn = defender?.name ?? 'Defensor'
     onLogEntry?.(`${dn}: −${result.damage} HP`)
+    const worn = wearDefenderGear(defender, result, ITEMS_BY_ID)
+    if (worn) {
+      onUpdateEntity?.(defender.tableId, worn.changes)
+      onLogEntry?.(`${dn}: ${worn.message}`)
+    }
   }
 
   // ── Dodge test ────────────────────────────────────────────────────────────
@@ -300,7 +318,7 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
             </span>
             {result.hit && (
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: '#e4573d', fontWeight: 700 }}>
-                {result.damage} ({result.damageFormula}: {result.damageRoll} + {result.damageBonus} − {result.defense})
+                {result.damage} ({result.damageFormula}: {result.damageRoll} + {result.damageBonus}{result.weaknessLoss > 0 ? ` − ${result.weaknessLoss} de Fraqueza` : ''} − {result.defense})
               </span>
             )}
           </div>
@@ -325,7 +343,7 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
               <button
                 className="btn btn-sm btn-ghost"
                 onClick={handleDodgeTest}
-                disabled={damageApplied}
+                disabled={damageApplied || isHelpless(defender)}
                 title="Rolar esquiva para o defensor (1d20+DEX vs total do ataque)"
                 style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 4 }}
               >

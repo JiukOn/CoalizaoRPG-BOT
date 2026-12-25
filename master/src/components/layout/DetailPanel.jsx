@@ -3,6 +3,9 @@ import { getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState, useEffect } from 'react'
 import { X, Heart, Shield, Zap, Swords, User, Eye, Activity, ScrollText } from '@shared/icons/index.jsx'
 import { Panel } from '@shared/components/Panels.jsx'
+import { BASE_ITEMS } from '@data/items/index.js'
+import EquipmentWear from '@client/master/EquipmentWear.tsx'
+import StealthControls from '@client/master/StealthControls.tsx'
 import EffectManager from '../effects/EffectManager.jsx'
 import NPCSheet from '../entities/NPCSheet.jsx'
 import CreatureSheet from '../entities/CreatureSheet.jsx'
@@ -10,6 +13,8 @@ import { useLanguage } from '../../context/LanguageContext.jsx'
 import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { getClassName, getPersonalityName, getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
+
+const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
 const ATTR_LABELS = {
   vit: 'VIT', dex: 'DEX', crm: 'CRM', frc: 'FRC',
@@ -43,7 +48,7 @@ function DetailFrame({ floating, title, onClose, children }) {
   )
 }
 
-export default function DetailPanel({ floating = false, onClose, entity, onAddToTable, tableEntities = [], onUpdateTableEntity }) {
+export default function DetailPanel({ floating = false, onClose, entity, onAddToTable, tableEntities = [], onUpdateTableEntity, onLog }) {
   const { t } = useLanguage()
   const [activeTab, setActiveTab] = useState('info')
 
@@ -74,6 +79,11 @@ export default function DetailPanel({ floating = false, onClose, entity, onAddTo
     onUpdateTableEntity(tableEntity.tableId || tableEntity.id, {
       effects: [...activeEffects, effect],
     })
+  }
+
+  const applyMomentTest = (effects, message) => {
+    onUpdateTableEntity(tableEntity.tableId || tableEntity.id, { effects })
+    onLog?.(`${getI18nText(tableEntity.name)}: ${message}`)
   }
 
   const hasSheet = entity?.entityType === 'npc' || entity?.entityType === 'creature'
@@ -113,6 +123,13 @@ export default function DetailPanel({ floating = false, onClose, entity, onAddTo
               </div>
 
               <div style={{ paddingTop: 14 }}>
+                {tableEntity?.tableId && onUpdateTableEntity && activeTab !== 'efeitos' && (
+                  <section style={{ marginBottom: 14 }}>
+                    <h4 style={{ margin: '0 0 6px' }}>Furtividade</h4>
+                    <StealthControls key={tableEntity.tableId} entity={tableEntity} others={tableEntities} onUpdate={onUpdateTableEntity} onLog={onLog} />
+                  </section>
+                )}
+
                 {/* FICHA TAB — full NPCSheet or CreatureSheet */}
                 {activeTab === 'ficha' && (
                   entity?.entityType === 'npc'
@@ -193,6 +210,10 @@ export default function DetailPanel({ floating = false, onClose, entity, onAddTo
                       </fieldset>
                     )}
 
+                    {tableEntity?.tableId && onUpdateTableEntity && (
+                      <EquipmentWear entity={tableEntity} itemsById={ITEMS_BY_ID} onUpdate={onUpdateTableEntity} onLog={onLog} />
+                    )}
+
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)' }}>
                       <button className="btn btn-secondary btn-sm w-full" onClick={() => onAddToTable?.(entity)}>
                         <Swords size={14} /> Adicionar ao Mapa
@@ -252,6 +273,8 @@ export default function DetailPanel({ floating = false, onClose, entity, onAddTo
                 {/* EFEITOS TAB */}
                 {activeTab === 'efeitos' && (
                   <EffectManager
+                    entity={tableEntity}
+                    onMomentTest={onUpdateTableEntity ? applyMomentTest : undefined}
                     activeEffects={activeEffects}
                     onApplyEffect={onUpdateTableEntity ? applyEffect : undefined}
                     onRemoveEffect={onUpdateTableEntity ? removeEffect : undefined}

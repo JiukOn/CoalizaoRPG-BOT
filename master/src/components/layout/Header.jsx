@@ -388,9 +388,10 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
 
       {conditionModalOpen && (
         <ConditionManagerModal
-          isOpen={conditionModalOpen}
           onClose={() => setConditionModalOpen(false)}
-          onBroadcastCondition={(summary) => {
+          entities={tableEntities}
+          onUpdateEntity={onUpdateTableEntity}
+          onAnnounce={(summary) => {
             if (serverOnline && broadcast) {
               broadcast('chat_message', { text: summary, sender: 'Mestre' })
             }

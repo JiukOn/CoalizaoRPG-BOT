@@ -1,6 +1,8 @@
 import type { AttributeValues } from './attributes.ts'
+import type { ActiveEffect, TurnBlock } from './effects.ts'
 import type { Equipment } from './equipment.ts'
 import type { NearDeathState } from './nearDeath.ts'
+import type { StealthState } from './stealth.ts'
 
 export type EntityKind = 'hero' | 'npc' | 'creature'
 
@@ -23,6 +25,10 @@ export interface Entity extends Partial<AttributeValues> {
   weaponDamage?: string
   weaponModifications?: string[]
   nearDeath?: Partial<NearDeathState> | null
+  effects?: ActiveEffect[]
+  turnBlock?: TurnBlock | null
+  stealth?: StealthState
+  inventory?: unknown
   classId?: string
   species?: string
   speciesPrimary?: string

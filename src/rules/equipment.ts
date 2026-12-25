@@ -82,7 +82,7 @@ export function findEquippedWeapon(equipment: Equipment | null | undefined, item
   const worn = normalizeEquipment(equipment)
   for (const slot of HANDS) {
     const weapon = resolveItem(worn[slot], itemsById)
-    if (weapon && parseDamageFormula(weapon.damage)) return { slot, weapon }
+    if (weapon && weapon.dp !== 0 && parseDamageFormula(weapon.damage)) return { slot, weapon }
   }
   return null
 }

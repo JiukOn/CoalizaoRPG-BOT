@@ -13,7 +13,7 @@
   "sub_type": "penalidade_percepcao",
   "duration": 0,
   "removalCondition": {
-    "pt-br": "1d20 + RES > 16 a partir do 2º turno.",
-    "en-us": "1d20 + RES > 16 from 2nd turn."
+    "pt-br": "1d20 + RES > 1d20 + 5 a partir do 2º turno.",
+    "en-us": "1d20 + RES > 1d20 + 5 from 2nd turn."
   }
 }
