@@ -54,7 +54,7 @@ As fórmulas da planilha continuam valendo: o bot só escreve nas células de en
 
 ## Combate
 
-`/iniciativa iniciar` abre a ordem de combate no canal (já com os inimigos, se quiser), cada jogador entra com `/iniciativa entrar` e `/iniciativa adicionar` ou `remover` ajustam a lista. Até a primeira passagem de vez, começa quem tiver o maior resultado, mesmo que entre depois. `/iniciativa proximo` passa a vez, conta as rodadas e chama o jogador da vez.
+`/iniciativa iniciar` abre a ordem de combate no canal (já com os inimigos, se quiser), cada jogador entra com `/iniciativa entrar` e `/iniciativa adicionar` ou `remover` ajustam a lista. Até a primeira passagem de vez, começa quem tiver o maior resultado, mesmo que entre depois. `/iniciativa proximo` passa a vez, conta as rodadas e chama o jogador da vez. A mensagem da ordem também tem os botões **Entrar**, para os jogadores, e **Passar a vez**, só para o mestre.
 
 | Comando                | Para quê                                                                            |
 | ---------------------- | ----------------------------------------------------------------------------------- |

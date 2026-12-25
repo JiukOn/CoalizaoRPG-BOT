@@ -41,7 +41,7 @@ Atributos, XP, nível, dinheiro, itens novos e os demais campos são do mestre: 
 | `/furtividade`       | Teste de furtividade contra quem observa ou contra uma dificuldade                                                |
 | `/atacar`            | Ataque contra um alvo: os dois rolam 1d20 e o maior total vence. Em `combatente`, escolha quem está na iniciativa |
 | `/descansar`         | Rola o descanso e diz o que o personagem recupera                                                                 |
-| `/iniciativa entrar` | Entra na ordem de combate (d20 + DEX)                                                                             |
+| `/iniciativa entrar` | Entra na ordem de combate (d20 + DEX), como o botão **Entrar**                                                    |
 
 Quando o mestre pede um teste com `/mestre teste`, aparece um botão **Rolar** no canal: clique, e o bot usa a sua ficha.
 

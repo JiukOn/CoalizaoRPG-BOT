@@ -1,10 +1,16 @@
 import { acharCombatente, type Combate, type Combatente } from '../core/combate.ts';
 import type { EstadoIniciativa } from '../storage/registros.ts';
-import { filtrarNomes, responderOpcoes, type Autocompletar, type Interacao } from './comando.ts';
+import {
+  filtrarNomes,
+  responderOpcoes,
+  type Autocompletar,
+  type Botao,
+  type Interacao,
+} from './comando.ts';
 import { ErroUsuario } from './erros.ts';
 import type { Servicos } from './servicos.ts';
 
-export function combateDoCanal(i: Interacao, s: Servicos): EstadoIniciativa {
+export function combateDoCanal(i: Interacao | Botao, s: Servicos): EstadoIniciativa {
   const e = s.dados.iniciativas.obter(i.guildId, i.channelId);
   if (!e) {
     throw new ErroUsuario(

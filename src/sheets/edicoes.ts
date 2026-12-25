@@ -228,6 +228,9 @@ function linhasDeHabilidade(grade: Grade) {
 }
 
 export function adicionarHabilidade(grade: Grade, nome: string, legado: boolean): Edicao<string> {
+  if (VAZIO_HABILIDADE.has(chaveBusca(nome))) {
+    throw new ErroEdicao('Escreva o nome da habilidade.');
+  }
   const linhas = linhasDeHabilidade(grade);
   if (linhas.some((l) => chaveBusca(l.texto) === chaveBusca(nome))) {
     throw new ErroEdicao(`O personagem já tem a habilidade "${nome}".`);

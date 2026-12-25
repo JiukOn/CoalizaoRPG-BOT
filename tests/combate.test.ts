@@ -13,6 +13,7 @@ import {
   type Combate,
   type Combatente,
 } from '../src/core/combate.ts';
+import { lerFicha } from '../src/sheets/parser.ts';
 import { abrirArmazenamento, type Armazenamento } from '../src/storage/index.ts';
 
 const catalogo = carregarCatalogo();
@@ -54,6 +55,14 @@ describe('regras do combate', () => {
     const quatro = passarVez(passarVez(dois.combate).combate);
     expect(quatro.acabaram).toEqual([{ nome: 'Lobo', efeito: 'Queimadura' }]);
     expect(quatro.combate.participantes[1]?.efeitos).toEqual([]);
+  });
+
+  it('o efeito posto na própria vez só começa a contar no turno seguinte', () => {
+    const c = porEfeito(combate(RAVI), RAVI, 'Medo', 1);
+    if (!c) throw new Error('sem efeito');
+    const um = passarVez(c);
+    expect(um.acabaram).toEqual([]);
+    expect(passarVez(um.combate).acabaram).toEqual([{ nome: 'Ravi', efeito: 'Medo' }]);
   });
 
   it('tirar o último na vez dele começa a rodada seguinte', () => {
@@ -149,9 +158,75 @@ describe('comandos de combate', () => {
     expect(dados.iniciativas.obter(G, C)).toBeUndefined();
   });
 
+  it('não apaga um combate em andamento ao iniciar outro', async () => {
+    await expect(usar(iniciativaCmd, 'iniciar')).rejects.toThrow('Já há um combate');
+    expect(dados.iniciativas.obter(G, C)?.participantes).toHaveLength(2);
+  });
+
+  it('tirar quem está na vez chama o próximo', async () => {
+    expect(await usar(iniciativaCmd, 'remover', { nome: 'Lobo' })).toContain('<@u1>, é a sua vez.');
+  });
+
   it('coloca vários inimigos iguais com nomes diferentes', async () => {
     await usar(iniciativaCmd, 'inimigo', { nome: 'Orc', quantidade: 3, vida: 8 });
     const nomes = dados.iniciativas.obter(G, C)?.participantes.map((p) => p.nome);
     expect(nomes).toEqual(expect.arrayContaining(['Orc', 'Orc 2', 'Orc 3']));
+  });
+});
+
+describe('botões da iniciativa', () => {
+  let dados: Armazenamento;
+  beforeEach(() => {
+    dados = abrirArmazenamento(':memory:');
+    dados.iniciativas.salvar(G, C, { participantes: [LOBO, RAVI], turno: 0 });
+  });
+  afterEach(() => {
+    dados.fechar();
+  });
+
+  async function clicar(customId: string, mestre: boolean) {
+    const enviados: { como: string; texto: string }[] = [];
+    const guardar = (como: string) => (m: unknown) =>
+      Promise.resolve(enviados.push({ como, texto: JSON.stringify(m) }));
+    const i = {
+      guildId: G,
+      channelId: C,
+      customId,
+      user: { id: 'u2' },
+      member: {
+        permissions: { has: () => mestre },
+        roles: { cache: new Map() },
+      },
+      isButton: () => true,
+      deferred: false,
+      replied: false,
+      update: guardar('update'),
+      followUp: guardar('followUp'),
+    };
+    const ficha = { aba: 'Ling', nome: 'Ling', atributos: lerFicha('Ling', []).atributos };
+    const s = {
+      dados,
+      catalogo,
+      fichas: () => ({ buscarFicha: () => Promise.resolve(ficha) }),
+    } as unknown as Servicos;
+    await iniciativaCmd.botoes?.executar(i as never, s);
+    return enviados;
+  }
+
+  it('passar a vez chama o jogador e o clique repetido não pula ninguém', async () => {
+    const enviados = await clicar('iniciativa|proximo|1|0', true);
+    expect(enviados.map((e) => e.como)).toEqual(['update', 'followUp']);
+    expect(enviados[1]?.texto).toContain('<@u1>, é a sua vez.');
+    await expect(clicar('iniciativa|proximo|1|0', true)).rejects.toThrow('já mudou');
+    expect(dados.iniciativas.obter(G, C)?.turno).toBe(1);
+  });
+
+  it('jogador não passa a vez, mas entra pelo botão com o próprio personagem', async () => {
+    await expect(clicar('iniciativa|proximo|1|0', false)).rejects.toThrow('Só o mestre');
+    dados.vinculos.aprovar(G, 'u2', 'Ling', 'm');
+    const enviados = await clicar('iniciativa|entrar', false);
+    expect(enviados[0]?.texto).toContain('Ling entrou');
+    const ling = dados.iniciativas.obter(G, C)?.participantes.find((p) => p.nome === 'Ling');
+    expect(ling?.usuarioId).toBe('u2');
   });
 });

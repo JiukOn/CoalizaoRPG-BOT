@@ -1,4 +1,7 @@
 import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
   InteractionContextType,
   SlashCommandBuilder,
   type SlashCommandIntegerOption,
@@ -30,9 +33,12 @@ import {
   exigirJogador,
   exigirMestre,
   filtrarNomes,
+  papel,
   personagemAtivo,
   responder,
   responderOpcoes,
+  SEP,
+  type Botao,
   type Comando,
   type Interacao,
 } from '../comando.ts';
@@ -53,7 +59,10 @@ export function textoIniciativa(estado: Ordem, detalhes = false): string {
     const conta = p.inimigo && !detalhes ? '' : ` *(d20 ${p.rolagem} ${sinal(p.bonus)})*`;
     const partes = [`${marca} **${seguro(p.nome)}**: ${p.resultado}${conta}`];
     if (p.dano && (detalhes || !p.inimigo)) {
-      partes.push(`💥 ${p.dano}${detalhes && p.vida !== undefined ? ` de ${p.vida}` : ''}`);
+      const caiu = detalhes && p.vida !== undefined && p.dano >= p.vida;
+      partes.push(
+        `${caiu ? '☠️' : '💥'} ${p.dano}${detalhes && p.vida !== undefined ? ` de ${p.vida}` : ''}`,
+      );
     } else if (detalhes && p.vida !== undefined) partes.push(`❤️ ${p.vida}`);
     if (detalhes && p.defesas) {
       const defesas = ATRIBUTOS.flatMap((a) => {
@@ -69,16 +78,31 @@ export function textoIniciativa(estado: Ordem, detalhes = false): string {
   return cortar(linhas.join('\n'), LIMITE.descricao);
 }
 
-function mostrar(
-  i: Interacao,
-  estado: Combate,
-  titulo: string,
-  o: { extra?: string[]; chamar?: boolean } = {},
-) {
+function botoesIniciativa(estado: Combate): ActionRowBuilder<ButtonBuilder>[] {
+  const linha = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setCustomId(['iniciativa', 'entrar'].join(SEP))
+      .setLabel('Entrar')
+      .setEmoji('🎲')
+      .setStyle(ButtonStyle.Secondary),
+  );
+  if (estado.participantes.length) {
+    linha.addComponents(
+      new ButtonBuilder()
+        .setCustomId(['iniciativa', 'proximo', estado.rodada, posicaoDaVez(estado.turno)].join(SEP))
+        .setLabel('Passar a vez')
+        .setEmoji('⏭️')
+        .setStyle(ButtonStyle.Primary),
+    );
+  }
+  return [linha];
+}
+
+function painel(estado: Combate, titulo: string, o: { extra?: string[]; chamar?: boolean } = {}) {
   const atual = estado.participantes[posicaoDaVez(estado.turno)];
   const dono = o.chamar ? atual?.usuarioId : undefined;
   const lista = textoIniciativa(estado) || 'Ninguém na iniciativa ainda.';
-  return responder(i, {
+  return {
     ...(dono ? { content: `<@${dono}>, é a sua vez.`, allowedMentions: { users: [dono] } } : {}),
     embeds: [
       embed(`⚔️ ${titulo}`)
@@ -86,11 +110,14 @@ function mostrar(
         .setFooter({
           text: atual
             ? `Vez de ${atual.nome}`
-            : 'Jogadores entram com /iniciativa entrar; o mestre adiciona inimigos com /iniciativa adicionar',
+            : 'Jogadores entram pelo botão; o mestre coloca inimigos com /iniciativa inimigo',
         }),
     ],
-  });
+    components: botoesIniciativa(estado),
+  };
 }
+
+const mostrar = (i: Interacao, ...p: Parameters<typeof painel>) => responder(i, painel(...p));
 
 export function estaNaIniciativa(estado: Pick<Combate, 'participantes'>, nome: string): boolean {
   return acharCombatente(estado.participantes, nome) !== undefined;
@@ -136,7 +163,7 @@ function novoInimigo(i: Interacao): Combatente[] {
   }));
 }
 
-async function entrar(i: Interacao, s: Servicos): Promise<void> {
+async function entrar(i: Interacao | Botao, s: Servicos): Promise<void> {
   exigirJogador(i, s);
   const v = personagemAtivo(i, s);
   combateDoCanal(i, s);
@@ -156,7 +183,43 @@ async function entrar(i: Interacao, s: Servicos): Promise<void> {
   };
   const novo = inserir(estado, [entrada]);
   s.dados.iniciativas.salvar(i.guildId, i.channelId, novo);
-  await mostrar(i, novo, `${nome} entrou com ${entrada.resultado}`);
+  const conteudo = painel(novo, `${nome} entrou com ${entrada.resultado}`);
+  if (i.isButton() && !i.deferred) await i.update(conteudo);
+  else await responder(i, conteudo);
+}
+
+function avancar(i: Interacao | Botao, s: Servicos, estado: Combate) {
+  if (estado.participantes.length === 0) {
+    throw new ErroUsuario(
+      'Ninguém entrou na iniciativa ainda. Os jogadores entram com `/iniciativa entrar` e o mestre coloca inimigos com `/iniciativa inimigo`.',
+    );
+  }
+  const { combate, novaRodada, acabaram } = passarVez(estado);
+  s.dados.iniciativas.salvar(i.guildId, i.channelId, combate);
+  return painel(
+    combate,
+    novaRodada ? `Rodada ${combate.rodada}` : `Próximo turno · Rodada ${combate.rodada}`,
+    {
+      chamar: true,
+      extra: acabaram.map((a) => `⏳ ${seguro(a.efeito)} acabou em **${seguro(a.nome)}**.`),
+    },
+  );
+}
+
+async function clicar(i: Botao, s: Servicos): Promise<void> {
+  const [, acao, rodada, turno] = i.customId.split(SEP);
+  if (acao === 'entrar') return entrar(i, s);
+  if (acao !== 'proximo') return;
+  if (papel(i, s) !== 'mestre') throw new ErroUsuario('Só o mestre passa a vez.');
+  const estado = combateDoCanal(i, s);
+  if (estado.rodada !== Number(rodada) || posicaoDaVez(estado.turno) !== Number(turno)) {
+    throw new ErroUsuario(
+      'A ordem já mudou desde esta mensagem. Use o botão da mais recente ou `/iniciativa proximo`.',
+    );
+  }
+  const conteudo = avancar(i, s, estado);
+  await i.update({ components: [] });
+  await i.followUp(conteudo);
 }
 
 async function anotarDano(i: Interacao, s: Servicos): Promise<void> {
@@ -447,11 +510,17 @@ export const iniciativaCmd: Comando = {
     if (sub === 'efeito') return anotarEfeito(i, s);
 
     if (sub === 'iniciar') {
+      const aberto = s.dados.iniciativas.obter(i.guildId, i.channelId);
+      if (aberto?.participantes.length) {
+        throw new ErroUsuario(
+          `Já há um combate neste canal, na rodada ${aberto.rodada}. Termine com \`/iniciativa encerrar\` antes de começar outro.`,
+        );
+      }
       const texto = i.options.getString('inimigos');
       const vazio = { participantes: [], turno: ANTES_DO_PRIMEIRO_TURNO, rodada: 1 };
       const novo = texto ? inserir(vazio, lerInimigos(texto)) : vazio;
       salvar(novo);
-      return mostrar(i, novo, 'Combate iniciado. Jogadores, usem /iniciativa entrar');
+      return mostrar(i, novo, 'Combate iniciado. Jogadores, cliquem em Entrar');
     }
 
     if (sub === 'adicionar') {
@@ -485,28 +554,12 @@ export const iniciativaCmd: Comando = {
       const saindo = combatenteOuErro(estado, i.options.getString('nome', true));
       const novo = tirarCombatente(estado, saindo);
       salvar(novo);
-      return mostrar(i, novo, 'Iniciativa atualizada');
+      return mostrar(i, novo, 'Iniciativa atualizada', {
+        chamar: estado.participantes[estado.turno] === saindo,
+      });
     }
 
-    if (sub === 'proximo') {
-      const estado = combateDoCanal(i, s);
-      if (estado.participantes.length === 0) {
-        throw new ErroUsuario(
-          'Ninguém entrou na iniciativa ainda. Os jogadores entram com `/iniciativa entrar` e o mestre coloca inimigos com `/iniciativa adicionar`.',
-        );
-      }
-      const { combate, novaRodada, acabaram } = passarVez(estado);
-      salvar(combate);
-      return mostrar(
-        i,
-        combate,
-        novaRodada ? `Rodada ${combate.rodada}` : `Próximo turno · Rodada ${combate.rodada}`,
-        {
-          chamar: true,
-          extra: acabaram.map((a) => `⏳ ${seguro(a.efeito)} acabou em **${seguro(a.nome)}**.`),
-        },
-      );
-    }
+    if (sub === 'proximo') return responder(i, avancar(i, s, combateDoCanal(i, s)));
 
     if (sub === 'encerrar') {
       const estado = combateDoCanal(i, s);
@@ -516,6 +569,8 @@ export const iniciativaCmd: Comando = {
       });
     }
   },
+
+  botoes: { prefixo: 'iniciativa', executar: clicar },
 
   async autocompletar(i, s) {
     const { name, value } = i.options.getFocused(true);

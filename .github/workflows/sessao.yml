@@ -16,7 +16,7 @@ on:
       acao:
         description: O que fazer com a VM
         type: choice
-        options: [ligar, desligar]
+        options: [ligar, desligar, diagnostico]
         required: true
 
 permissions:
@@ -40,13 +40,23 @@ jobs:
       HORA_DESLIGAR: 3
       ACAO: ${{ inputs.acao }}
     steps:
+      - uses: actions/checkout@v7
+        if: inputs.acao == 'diagnostico'
+
       - uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Resume os registros das últimas 24 horas
+        if: inputs.acao == 'diagnostico'
+        run: |
+          az vm run-command invoke -g "$RG" -n "$VM" --command-id RunShellScript \
+            --scripts @scripts/diagnostico.sh --query "value[0].message" -o tsv
+
       - name: Liga ou desliga
+        if: inputs.acao != 'diagnostico'
         run: |
           if [ "$EVENTO" = schedule ]; then
             hora=$(TZ=America/Sao_Paulo date +%-H)

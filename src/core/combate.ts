@@ -6,6 +6,7 @@ import type { EntradaIniciativa } from './testes.ts';
 export interface EfeitoAtivo {
   nome: string;
   turnos: number | null;
+  poupa?: boolean | undefined;
 }
 
 export interface Combatente extends EntradaIniciativa {
@@ -85,7 +86,9 @@ export function porEfeito(
 ): Combate | null {
   const outros = (alvo.efeitos ?? []).filter((e) => chaveBusca(e.nome) !== chaveBusca(nome));
   if (outros.length >= MAXIMO_EFEITOS) return null;
-  return trocar(c, alvo, { efeitos: [...outros, { nome, turnos }] });
+  const naVez = c.participantes[c.turno] === alvo && turnos !== null;
+  const efeito: EfeitoAtivo = naVez ? { nome, turnos, poupa: true } : { nome, turnos };
+  return trocar(c, alvo, { efeitos: [...outros, efeito] });
 }
 
 export function tirarEfeito(c: Combate, alvo: Combatente, nome: string): Combate | null {
@@ -107,6 +110,7 @@ export function passarVez(c: Combate): {
   if (saindo?.efeitos?.length) {
     const efeitos = saindo.efeitos.flatMap((e) => {
       if (e.turnos === null) return [e];
+      if (e.poupa) return [{ nome: e.nome, turnos: e.turnos }];
       if (e.turnos > 1) return [{ ...e, turnos: e.turnos - 1 }];
       acabaram.push({ nome: saindo.nome, efeito: e.nome });
       return [];

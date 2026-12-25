@@ -17,7 +17,15 @@ const participanteSchema = z.object({
   defesas: z.partialRecord(z.enum(ATRIBUTOS), z.number()).optional(),
   vida: z.number().optional(),
   dano: z.number().optional(),
-  efeitos: z.array(z.object({ nome: z.string(), turnos: z.number().nullable() })).optional(),
+  efeitos: z
+    .array(
+      z.object({
+        nome: z.string(),
+        turnos: z.number().nullable(),
+        poupa: z.boolean().optional(),
+      }),
+    )
+    .optional(),
 });
 
 export interface EstadoIniciativa extends Combate {

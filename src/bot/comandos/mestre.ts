@@ -225,7 +225,10 @@ async function recompensa(i: Interacao, s: Servicos): Promise<void> {
   const e = embed('🏆 Recompensa', falhas ? COR.aviso : COR.sucesso).setDescription(
     linhas.join('\n').slice(0, 4000),
   );
-  if (falhas) e.setFooter({ text: 'Repita só para quem falhou, para ninguém receber duas vezes.' });
+  if (falhas)
+    e.setFooter({
+      text: 'Antes de repetir, confira a ficha de quem falhou. Repita só para quem não recebeu.',
+    });
   await responder(i, { embeds: [e] });
 }
 

@@ -4,8 +4,8 @@ import type { Ficha } from '../core/ficha.ts';
 import { chaveBusca } from '../core/text.ts';
 import { CacheTemporario } from './cache.ts';
 import { ErroPlanilha, type ApiPlanilha } from './cliente.ts';
-import { ErroEdicao, type Edicao } from './edicoes.ts';
-import { enderecoA1, intervalo, type Grade } from './grade.ts';
+import { ErroEdicao, type Edicao, type Escrita } from './edicoes.ts';
+import { enderecoA1, intervalo, texto, type Grade } from './grade.ts';
 import { lerGuilda, type Guilda } from './guilda.ts';
 import {
   ABA_MODELO,
@@ -305,14 +305,27 @@ export class RepositorioFichas {
     }
   }
 
+  private async foiGravado(aba: string, escritas: readonly Escrita[]): Promise<boolean> {
+    try {
+      const celulas = await this.api.lerIntervalos(escritas.map((e) => intervalo(aba, e.celula)));
+      return escritas.every((e, n) => texto(celulas[n] ?? [], 'A', 0) === String(e.valor).trim());
+    } catch {
+      return false;
+    }
+  }
+
   async alterar<R>(nomeAba: string, planejar: (grade: Grade) => Edicao<R>): Promise<R> {
     const aba = await this.exigirAbaAtual(nomeAba);
     return this.emFila(aba, async () => {
       const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_ABA)]);
       const { escritas, resultado } = planejar(grade ?? []);
-      await this.api.escreverCelulas(
-        escritas.map((e) => ({ intervalo: intervalo(aba, e.celula), valor: e.valor })),
-      );
+      try {
+        await this.api.escreverCelulas(
+          escritas.map((e) => ({ intervalo: intervalo(aba, e.celula), valor: e.valor })),
+        );
+      } catch (erro) {
+        if (!(await this.foiGravado(aba, escritas))) throw erro;
+      }
       return resultado;
     });
   }

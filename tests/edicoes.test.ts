@@ -157,6 +157,25 @@ describe('gravação na planilha', () => {
     expect(api.escreverCelulas).toHaveBeenCalledTimes(1);
   });
 
+  it('se a resposta se perde mas o valor entrou, não acusa falha', async () => {
+    const grade = aba({ E5: 5 });
+    const api = planilha(grade);
+    const intervalos = api.lerIntervalos.getMockImplementation();
+    api.escreverCelulas.mockImplementationOnce((valores) => {
+      for (const v of valores) por(grade, v.intervalo.split('!')[1] ?? '', v.valor);
+      return Promise.reject(new Error('tempo esgotado'));
+    });
+    api.lerIntervalos
+      .mockImplementationOnce(intervalos ?? (() => Promise.resolve([])))
+      .mockResolvedValueOnce([[[9]]]);
+    const r = await new RepositorioFichas(api).alterar('Ravi', (g) => recompensar(g, 0, 4));
+    expect(r.dinheiro).toBe(9);
+    api.escreverCelulas.mockRejectedValueOnce(new Error('tempo esgotado'));
+    await expect(
+      new RepositorioFichas(api).alterar('Ravi', (g) => recompensar(g, 0, 4)),
+    ).rejects.toThrow('tempo esgotado');
+  });
+
   it('apaga só a aba recém-criada se o preenchimento falhar', async () => {
     const api = planilha(aba());
     api.escreverCelulas.mockRejectedValueOnce(new Error('caiu'));

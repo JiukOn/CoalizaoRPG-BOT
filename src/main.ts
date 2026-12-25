@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { ActivityType, Client, Events, GatewayIntentBits, type Guild } from 'discord.js';
 import { COMANDOS } from './bot/comandos/index.ts';
 import { esperarDiscord } from './bot/conexao.ts';
+import { registrarComandos } from './bot/registro.ts';
 import { criarRoteador } from './bot/roteador.ts';
 import { criarServicos, planilhaDoServidor } from './bot/servicos.ts';
 import { carregarEnv } from './config/env.ts';
@@ -85,6 +86,16 @@ client.once(Events.ClientReady, (c) => {
   void (async () => {
     log.info('bot online', { usuario: c.user.tag, servidores: c.guilds.cache.size });
     c.user.setActivity('/ajuda', { type: ActivityType.Listening });
+    try {
+      const total = await registrarComandos(
+        c.rest,
+        env.DISCORD_APPLICATION_ID,
+        env.DISCORD_GUILD_ID,
+      );
+      log.info('comandos registrados', { total });
+    } catch (erro) {
+      log.error('não consegui registrar os comandos', { erro });
+    }
     for (const guild of c.guilds.cache.values()) await conferirServidor(guild);
     await aquecerPlanilhas(c.guilds.cache.map((g) => g.id));
   })();

@@ -176,7 +176,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Para os jogadores',
         valor: [
-          '`/iniciativa entrar`: rola a iniciativa do seu personagem e entra na ordem.',
+          '`/iniciativa entrar`: rola a iniciativa do seu personagem e entra na ordem. O botão Entrar faz o mesmo.',
           '`/iniciativa ver`: mostra a ordem, os efeitos ativos e de quem é a vez (marcado com ▶️). Quando chega a sua, o bot chama você.',
         ].join('\n'),
       },
@@ -189,7 +189,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
           '`/iniciativa dano` e `/iniciativa cura`: anotam o dano, já descontando a defesa.',
           '`/iniciativa efeito`: põe um efeito e conta os turnos até ele acabar.',
           '`/iniciativa ver` com `detalhes`: a vida e a defesa dos inimigos, só para você.',
-          '`/iniciativa proximo`: passa a vez e chama o próximo; ao fim da ordem, começa uma nova rodada.',
+          '`/iniciativa proximo`: passa a vez e chama o próximo, como o botão Passar a vez; ao fim da ordem, começa uma nova rodada.',
           '`/iniciativa remover`: tira alguém da ordem.',
           '`/iniciativa encerrar`: termina e resume como cada um saiu. As fichas não mudam.',
         ].join('\n'),

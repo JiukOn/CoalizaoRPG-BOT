@@ -174,6 +174,8 @@ No portal: **Gerenciamento de Custos → Orçamentos → Adicionar**, escopo da 
 
 O bot copia o próprio banco uma vez por dia em `/var/lib/coalizao/backups` e guarda as 14 cópias mais recentes. Elas protegem contra erro ou dado corrompido, mas ficam no mesmo disco: para se proteger da perda da VM, guarde uma cópia fora dela de vez em quando.
 
+Para ver a saúde do bot sem entrar na VM, rode o workflow Sessão com `diagnostico`: ele conta os avisos e erros das últimas 24 horas. O registro do GitHub é público, então só aparecem as mensagens fixas do código, sem nomes, textos nem identificadores.
+
 Quando a VM é ligada pelo workflow Sessão, ele confere se o bot ficou no ar. Se não ficou, a execução falha e o GitHub avisa por e-mail.
 
 O agendamento do GitHub atrasa horas (em dezembro de 2026, de 3 a 20 horas) e é pausado se o repositório ficar 60 dias sem atividade. Por isso ele é só a reserva: cada execução olha o relógio e deixa a VM ligada das 14:00 às 03:00 e desligada fora disso, sem derrubar uma sessão por chegar atrasada. Uma sessão extra fora do horário pode ser encerrada por uma dessas execuções; se acontecer, ligue de novo.
