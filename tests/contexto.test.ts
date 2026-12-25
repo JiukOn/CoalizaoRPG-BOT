@@ -50,7 +50,10 @@ describe('busca entende o jeito de perguntar', () => {
   const casos: [string, string][] = [
     ['como faço pra fugir de um golpe?', 'Teste de Destreza (1d20+DEX)'],
     ['minha espada pode estragar?', 'Durabilidade (DP)'],
-    ['ataque corpo a corpo é força contra o quê?', '1d20 + FRC do atacante contra 1d20 + FRC do alvo'],
+    [
+      'ataque corpo a corpo é força contra o quê?',
+      '1d20 + FRC do atacante contra 1d20 + FRC do alvo',
+    ],
     ['quem joga primeiro na briga?', '1d20 + DEX. Sempre'],
     ['o que acontece quando eu durmo?', 'O descanso não excederá 4 horas'],
     ['qual o dinheiro do jogo?', 'Ouris é a moeda'],
