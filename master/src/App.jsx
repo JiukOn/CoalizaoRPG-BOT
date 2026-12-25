@@ -88,6 +88,12 @@ function App() {
   }
 
   const handleAddToTable = async (entity) => {
+    const seated = getEntityKind(entity) === 'hero' && tableEntities.find(e => isSameRecord(e, entity))
+    if (seated) {
+      setFocusedTokenId(seated.tableId)
+      setActiveTab('mapa')
+      return
+    }
     const prepared = toTableEntity(entity, await loadItemsById())
     setTableEntities(prev => [...prev, { ...prepared, tableId: Date.now() + Math.random() }])
   }

@@ -67,6 +67,7 @@ export function useWebSocket(url, onMessage, { autoReconnect = true, onReconnect
     wsRef.current = ws
 
     ws.onopen = () => {
+      if (wsRef.current !== ws) return
       setStatus(WS_STATUS.CONNECTED)
       reconnectDelayRef.current = RECONNECT_BASE_MS // reset backoff on success
 
@@ -87,6 +88,7 @@ export function useWebSocket(url, onMessage, { autoReconnect = true, onReconnect
     }
 
     ws.onmessage = (evt) => {
+      if (wsRef.current !== ws) return
       try {
         const msg = JSON.parse(evt.data)
         // Silently ignore pong responses (keepalive reply from relay)
@@ -98,6 +100,7 @@ export function useWebSocket(url, onMessage, { autoReconnect = true, onReconnect
     }
 
     ws.onclose = () => {
+      if (wsRef.current !== ws) return
       clearKeepalive()
       setStatus(WS_STATUS.DISCONNECTED)
       if (!intentionalClose.current && autoReconnect) {
@@ -108,6 +111,7 @@ export function useWebSocket(url, onMessage, { autoReconnect = true, onReconnect
     }
 
     ws.onerror = () => {
+      if (wsRef.current !== ws) return
       clearKeepalive()
       setStatus(WS_STATUS.ERROR)
     }

@@ -1,4 +1,5 @@
 /* PhysicalTVModal.jsx — Tabletop Physical TV Calibration & Settings */
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 import { useState } from 'react'
 import { Tv, Sliders, Check, Maximize2, ShieldCheck, EyeOff } from '@shared/icons/index.jsx'
 import {
@@ -36,14 +37,7 @@ export default function PhysicalTVModal({
   }
 
   return (
-    <div
-      style={{
-        position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.75)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 350,
-        backdropFilter: 'blur(4px)',
-      }}
-      onClick={onClose}
-    >
+    <DialogLayer label="Mapa na TV" onClose={onClose} closeOnBackdrop>
       <div
         style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
@@ -71,7 +65,7 @@ export default function PhysicalTVModal({
               </span>
             </div>
           </div>
-          <button className="btn btn-ghost btn-icon" onClick={onClose}>&times;</button>
+          <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Fechar">&times;</button>
         </div>
 
         {/* Ruler Calibration Section */}
@@ -201,6 +195,6 @@ export default function PhysicalTVModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

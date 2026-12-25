@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Swords, Crosshair, Zap, Shield, Eye, MessageCircle, Flame, Skull, Dices, Edit3 } from '@shared/icons/index.jsx'
 import { loadHotbar, saveHotbar, resolveMacroCommand } from '@shared/utils/actionHotbar.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 const ICON_MAP = {
   swords: Swords,
@@ -172,18 +173,7 @@ export default function ActionHotbar({ entity = null, onExecuteCommand, docked =
 
       {/* Edit Slot Modal */}
       {editingSlot && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 10000,
-            background: 'rgba(0, 0, 0, 0.7)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          onClick={() => setEditingSlot(null)}
-        >
+        <DialogLayer label="Editar atalho" onClose={() => setEditingSlot(null)} closeOnBackdrop>
           <div
             onClick={e => e.stopPropagation()}
             style={{
@@ -261,7 +251,7 @@ export default function ActionHotbar({ entity = null, onExecuteCommand, docked =
               </div>
             </div>
           </div>
-        </div>
+        </DialogLayer>
       )}
     </div>
   )

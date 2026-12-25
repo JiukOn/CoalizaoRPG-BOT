@@ -14,6 +14,7 @@
 import { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react'
 import { useWebSocket, WS_STATUS } from '@shared/hooks/useWebSocket.js'
 import { useLocalStorage } from '@shared/hooks/index.js'
+import { findServer, socketUrl } from '@client/serverAddress.ts'
 
 const ServerContext = createContext(null)
 
@@ -27,15 +28,22 @@ function generateLocalCode(length = 6) {
   return code
 }
 
+const pageServer = findServer(window.location)
+
+function localServerUrl(port) {
+  return socketUrl({ ...pageServer, port: String(port || pageServer.port) })
+}
+
 export function ServerProvider({ children }) {
-  const [serverPort, setServerPort] = useLocalStorage('vtp_serverPort', 3001)
+  const [chosenPort, setServerPort] = useLocalStorage('vtp_server_port_choice', null)
+  const serverPort = chosenPort || Number(pageServer.port)
   const [relayUrl,   setRelayUrl]   = useLocalStorage('vtp_relayUrl',   '')
   const [relayMode,  setRelayMode]  = useLocalStorage('vtp_relayMode',  false)
   const [customServerUrl, setCustomServerUrl] = useLocalStorage('vtt_custom_server_url', '')
 
   const [wsUrl, setWsUrl]               = useState(() => {
     if (!relayMode) {
-      return customServerUrl ? customServerUrl : `ws://localhost:${serverPort || 3001}`
+      return customServerUrl ? customServerUrl : localServerUrl(chosenPort)
     }
     return null
   })
@@ -75,7 +83,6 @@ export function ServerProvider({ children }) {
           setAuthError(msg.message)
         } else if (msg.code === 'room_taken') {
           requestedCodeRef.current = null
-    hostTokenRef.current = null
           hostTokenRef.current = null
           sayHello()
         }
@@ -156,7 +163,7 @@ export function ServerProvider({ children }) {
   const connect = useCallback((port = serverPort) => {
     requestedCodeRef.current = null
     hostTokenRef.current = null
-    const url = customServerUrl ? customServerUrl : `ws://localhost:${port}`
+    const url = customServerUrl ? customServerUrl : localServerUrl(port)
     setWsUrl(url)
     setPlayers([])
     setSessionCode('')

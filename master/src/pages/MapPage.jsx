@@ -1,6 +1,7 @@
 /* MapPage.jsx — Tactical map with multi-tab maps, fog, walls, text labels */
 import { getAttributeBonus, getCurrentHp, getMaxHp } from '@rules/attributes.ts'
 import { clearNearDeathOnHeal } from '@rules/nearDeath.ts'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import Token from '../components/map/Token.jsx'
@@ -1646,11 +1647,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
 
         {/* Condition modal */}
         {conditionModal && (
-          <div style={{
-            position: 'fixed', inset: 0, zIndex: 1000,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'rgba(0, 0, 0, 0.5)',
-          }} onClick={() => setConditionModal(null)}>
+          <DialogLayer label="Condições" onClose={() => setConditionModal(null)} closeOnBackdrop>
             <div onClick={e => e.stopPropagation()} style={{
               background: 'var(--bg-secondary)', borderRadius: 2,
               border: '1px solid var(--border-subtle)',
@@ -1710,7 +1707,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
                 Fechar
               </button>
             </div>
-          </div>
+          </DialogLayer>
         )}
 
         {/* Ping indicators */}

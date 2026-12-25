@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Scroll, Eye, Plus, Trash2, X, Send, Sparkles, Image as ImageIcon } from '@shared/icons/index.jsx'
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
 import { generateUUID } from '@shared/utils/uuid.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 const HANDOUT_TYPES = [
   { id: 'letter',   name: 'Carta / Pergaminho', bg: '#2C2018', border: '#8B5A2B', font: 'serif' },
@@ -75,16 +76,7 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(6px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 999,
-    }}>
+    <DialogLayer label="Documentos e pistas" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -107,9 +99,9 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Scroll size={20} style={{ color: 'var(--accent-primary)' }} />
-            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Documentos, Cartas & Pistas (Handouts)</h3>
+            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Documentos e pistas</h3>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} aria-label="Fechar">
             <X size={20} />
           </button>
         </div>
@@ -323,6 +315,6 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
           </div>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

@@ -14,6 +14,7 @@ import NearDeathControls from './NearDeathControls.jsx'
 import { useServer } from '../../context/ServerContext.jsx'
 import { calculateEncounterThreat } from '@shared/utils/encounterUtils.js'
 import LootGeneratorModal from './LootGeneratorModal.jsx'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateEntity }) {
   const [order, setOrder] = useState([])
@@ -376,16 +377,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
 
       {/* Encounter Rewards Modal */}
       {rewardModalOpen && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(0, 0, 0, 0.7)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 9999,
-        }}>
+        <DialogLayer label="Recompensas do combate" onClose={() => setRewardModalOpen(false)}>
           <div style={{
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border-subtle)',
@@ -403,7 +395,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
                 <Award size={18} style={{ color: '#dcb765' }} />
                 <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>Recompensa de Encontro</h4>
               </div>
-              <button onClick={() => setRewardModalOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+              <button onClick={() => setRewardModalOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} aria-label="Fechar">
                 <X size={16} />
               </button>
             </div>
@@ -441,7 +433,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
               </button>
             </div>
           </div>
-        </div>
+        </DialogLayer>
       )}
 
       {/* Post-Combat Loot Generator Modal */}

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 import { Copy, Check, Smartphone, Globe, Wifi } from '@shared/icons/index.jsx'
 import { generateQRCodeSvg } from '@shared/utils/qrCodeGenerator.js'
 import { copyToClipboard } from '@shared/utils/clipboard.js'
@@ -59,13 +60,13 @@ export default function ShareSessionModal({ onClose, sessionCode, serverUrl, ser
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+    <DialogLayer label="Compartilhar sessão" onClose={onClose} closeOnBackdrop>
+      <div className="modal" style={{ maxWidth: '500px' }}>
         <div className="flex justify-between items-center" style={{ marginBottom: 'var(--space-md)' }}>
           <h2 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--text-primary)' }}>
             Compartilhar Sessão
           </h2>
-          <button className="btn btn-ghost btn-icon" onClick={onClose}>&times;</button>
+          <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Fechar">&times;</button>
         </div>
 
         <div className="flex-col items-center text-center gap-md" style={{ marginBottom: 'var(--space-md)' }}>
@@ -159,6 +160,6 @@ export default function ShareSessionModal({ onClose, sessionCode, serverUrl, ser
           <span>No celular no Wi-Fi: aponte a câmera para o QR Code.</span>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

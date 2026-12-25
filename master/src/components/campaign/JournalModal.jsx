@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { BookOpen, Calendar, Plus, Trash2, Tag, X, FileText, Sparkles, Clock, Compass } from '@shared/icons/index.jsx'
 import { createJournalEntry, createTimelineEvent } from '@shared/utils/journalUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 export default function JournalModal({ isOpen, onClose }) {
   const [activeTab, setActiveTab] = useState('journal') // 'journal' | 'timeline'
@@ -86,17 +87,7 @@ export default function JournalModal({ isOpen, onClose }) {
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(4px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999,
-      padding: 16,
-    }}>
+    <DialogLayer label="Diário" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -136,7 +127,7 @@ export default function JournalModal({ isOpen, onClose }) {
             </div>
           </div>
 
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} aria-label="Fechar">
             <X size={18} />
           </button>
         </div>
@@ -294,6 +285,6 @@ export default function JournalModal({ isOpen, onClose }) {
           )}
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

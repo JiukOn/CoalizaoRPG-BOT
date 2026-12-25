@@ -135,7 +135,7 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
       <Panel id="iniciativa" title="Iniciativa" icon="iniciativa" width={440} keepMounted>
         <InitiativeTracker entities={tableEntities} onLogEntry={addLogEntry} onUpdateEntity={onUpdateTableEntity} />
       </Panel>
-      <Panel id="combate" title="Combate" icon="corpo" width={430}>
+      <Panel id="combate" title="Combate" icon="corpo" width={430} keepMounted>
         <CombatResolver entities={tableEntities} onLogEntry={addLogEntry} onApplyDamage={handleApplyDamage} onUpdateEntity={onUpdateTableEntity} />
       </Panel>
       <Panel id="habilidades" title="Habilidades" icon="magia" width={400}>
