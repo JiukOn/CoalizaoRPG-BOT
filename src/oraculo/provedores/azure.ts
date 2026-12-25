@@ -1,6 +1,7 @@
 import { pedirJson } from './http.ts';
 import {
   ErroProvedor,
+  sistemaInteiro,
   type ModeloListado,
   type Pedido,
   type Provedor,
@@ -13,6 +14,11 @@ interface RespostaChat {
     finish_reason?: string;
   }[];
   model?: string;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    prompt_tokens_details?: { cached_tokens?: number };
+  };
 }
 
 /** Aceita só endpoints da Azure, para a chave nunca ser enviada a outro lugar. */
@@ -97,7 +103,7 @@ export class ProvedorAzure implements Provedor {
     });
     const r = await this.chamar(
       {
-        messages: [{ role: 'system', content: p.sistema }, ...mensagens],
+        messages: [{ role: 'system', content: sistemaInteiro(p) }, ...mensagens],
         max_completion_tokens: p.maxTokens,
       },
       p.sinal,
@@ -112,6 +118,15 @@ export class ProvedorAzure implements Provedor {
       texto,
       cortada: escolha?.finish_reason === 'length',
       modelo: r.model ?? this.deployment,
+      ...(r.usage
+        ? {
+            uso: {
+              entrada: r.usage.prompt_tokens ?? 0,
+              cache: r.usage.prompt_tokens_details?.cached_tokens ?? 0,
+              saida: r.usage.completion_tokens ?? 0,
+            },
+          }
+        : {}),
     };
   }
 

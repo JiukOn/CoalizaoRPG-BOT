@@ -9,6 +9,7 @@ export { entradasDoCatalogo, fichaEmTexto } from './especialistas.ts';
 
 /** Quantas mensagens do fim da conversa vão inteiras; as mais antigas vão resumidas. */
 const MENSAGENS_INTEIRAS = 4;
+const MENSAGENS_OUTRO_ASSUNTO = 6;
 /** Tamanho de uma resposta antiga do Oráculo depois de resumida. */
 const RESPOSTA_ANTIGA = 450;
 
@@ -16,8 +17,11 @@ const RESPOSTA_ANTIGA = 450;
  * Histórico para a IA: as últimas trocas inteiras e as mais antigas encurtadas, para lembrar
  * do assunto sem gastar o espaço das informações novas.
  */
-export function compactarHistorico(historico: Mensagem[]): Mensagem[] {
-  const corte = historico.length - MENSAGENS_INTEIRAS;
+export function compactarHistorico(
+  historico: Mensagem[],
+  inteiras = MENSAGENS_INTEIRAS,
+): Mensagem[] {
+  const corte = historico.length - inteiras;
   return historico.map((m, k) => {
     if (k >= corte || m.papel === 'usuario' || m.texto.length <= RESPOSTA_ANTIGA) return m;
     const curto = m.texto.slice(0, RESPOSTA_ANTIGA).replace(/\s+\S*$/, '');
@@ -30,6 +34,7 @@ export interface EntradaPrompt {
   acesso: Acesso;
   ficha?: Ficha;
   historico: Mensagem[];
+  comImagem?: boolean;
 }
 
 /**
@@ -41,9 +46,9 @@ export async function montarPrompt(
   base: BaseConhecimento,
   catalogo: Catalogo,
   e: EntradaPrompt,
-): Promise<{ sistema: string; mensagens: Mensagem[]; plano: Plano }> {
+): Promise<{ sistema: string; contexto: string; mensagens: Mensagem[]; plano: Plano }> {
   const plano = planejar(base, e);
-  const blocos = await consultarEspecialistas(plano, { base, catalogo });
+  const blocos = plano.conversa ? [] : await consultarEspecialistas(plano, { base, catalogo });
 
   const partes = [base.persona];
   partes.push(
@@ -51,25 +56,34 @@ export async function montarPrompt(
       ? 'Quem pergunta é o mestre da mesa: você pode usar também as informações secretas da campanha.'
       : 'Quem pergunta é um jogador. Não revele segredos de mestre.',
   );
-  if (blocos.length) partes.push(...blocos.map((b) => b.conteudo));
-  else partes.push('<informacoes>\nNada foi encontrado sobre esta pergunta.\n</informacoes>');
-
-  // A linha do tempo situa os eventos: o que veio antes, depois e onde o grupo está.
   const linhaDoTempo = base.linhaDoTempo[e.acesso];
-  if (linhaDoTempo && plano.foco !== 'regras') {
+  const comHistoria =
+    plano.foco === 'historia' ||
+    blocos.some((b) => /^(?:cronista|personagens)$/.test(b.especialista));
+  if (linhaDoTempo && comHistoria) {
     partes.push(
       '<linha_do_tempo>\nTodos os eventos da campanha em ordem cronológica, numerados; o último é o momento atual.\n' +
         `${linhaDoTempo}\n</linha_do_tempo>`,
     );
   }
-  partes.push(orientacao(plano));
 
-  const ultima = e.ficha
-    ? `<ficha>\n${fichaEmTexto(e.ficha)}\n</ficha>\n\nPergunta: ${e.pergunta}`
-    : e.pergunta;
+  const contexto = blocos.map((b) => b.conteudo);
+  if (!blocos.length && !plano.conversa) {
+    contexto.push('<informacoes>\nNada foi encontrado sobre esta pergunta.\n</informacoes>');
+  }
+  contexto.push(orientacao(plano));
+
+  const ultima =
+    e.ficha && !plano.conversa
+      ? `<ficha>\n${fichaEmTexto(e.ficha)}\n</ficha>\n\nPergunta: ${e.pergunta}`
+      : e.pergunta;
+  const historico = plano.continuacao
+    ? compactarHistorico(e.historico)
+    : compactarHistorico(e.historico.slice(-MENSAGENS_OUTRO_ASSUNTO), 2);
   return {
     sistema: partes.join('\n\n'),
-    mensagens: [...compactarHistorico(e.historico), { papel: 'usuario', texto: ultima }],
+    contexto: contexto.join('\n\n'),
+    mensagens: [...historico, { papel: 'usuario', texto: ultima }],
     plano,
   };
 }

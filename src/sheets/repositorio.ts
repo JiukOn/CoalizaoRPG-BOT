@@ -95,11 +95,13 @@ export interface OpcoesRepositorio {
 export class RepositorioFichas {
   private readonly api: ApiPlanilha;
   private readonly cacheFichas: CacheTemporario<Ficha>;
+  private readonly cacheGuildas: CacheTemporario<Guilda>;
   private readonly cacheAbas: CacheTemporario<string[]>;
 
   constructor(api: ApiPlanilha, opcoes: OpcoesRepositorio = {}) {
     this.api = api;
     this.cacheFichas = new CacheTemporario(opcoes.ttlFichaMs ?? 45_000);
+    this.cacheGuildas = new CacheTemporario(opcoes.ttlFichaMs ?? 45_000);
     this.cacheAbas = new CacheTemporario(opcoes.ttlAbasMs ?? 5 * 60_000);
   }
 
@@ -186,8 +188,10 @@ export class RepositorioFichas {
           : `Não encontrei a guilda "${nomeAba}" na planilha.`,
       );
     }
-    const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_GUILDA)]);
-    return lerGuilda(aba, grade ?? []);
+    return this.cacheGuildas.obter(aba, async () => {
+      const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_GUILDA)]);
+      return lerGuilda(aba, grade ?? []);
+    });
   }
 
   /**

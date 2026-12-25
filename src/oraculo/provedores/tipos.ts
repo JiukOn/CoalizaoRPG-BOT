@@ -35,9 +35,19 @@ export interface Mensagem {
   texto: string;
 }
 
+export type Esforco = 'baixo' | 'medio';
+
+export interface Uso {
+  entrada: number;
+  cache: number;
+  saida: number;
+}
+
 /** O mesmo pedido vai para qualquer provedor; cada adaptador só traduz o formato. */
 export interface Pedido {
   sistema: string;
+  contexto?: string;
+  esforco?: Esforco;
   mensagens: Mensagem[];
   /** Imagem anexada à última mensagem do usuário. */
   imagem?: Imagem;
@@ -47,11 +57,16 @@ export interface Pedido {
   sinal?: AbortSignal;
 }
 
+export function sistemaInteiro(p: Pedido): string {
+  return p.contexto ? `${p.sistema}\n\n${p.contexto}` : p.sistema;
+}
+
 export interface Resposta {
   texto: string;
   /** A resposta foi cortada pelo limite de tokens. */
   cortada: boolean;
   modelo: string;
+  uso?: Uso;
   /** Quantos modelos foram tentados até esta resposta (1 = o primeiro respondeu). */
   tentativas?: number;
   /** Provedor que respondeu (com várias chaves, pode não ser o preferido). */

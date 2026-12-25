@@ -11,8 +11,8 @@ import {
 } from './tipos.ts';
 
 /** Modelos que aceitam `output_config.effort` e o fallback automático no servidor. */
-const MODELOS_ATUAIS = /^claude-(?:opus-5|sonnet-5-5|fable-5|haiku-5-5)/;
-const COM_FALLBACK = /^claude-(?:opus-5|sonnet-5-5|fable-5)/;
+const MODELOS_ATUAIS = /^claude-(?:opus-5|sonnet-5-[56]|fable-5|haiku-5-5)/;
+const COM_FALLBACK = /^claude-(?:opus-5|sonnet-5-[56]|fable-5)/;
 
 function traduzirErro(erro: unknown): ErroProvedor {
   if (erro instanceof ErroProvedor) return erro;
@@ -87,9 +87,20 @@ export class ProvedorAnthropic implements Provedor {
         {
           model: this.modelo,
           max_tokens: p.maxTokens,
-          system: p.sistema,
+          system: p.contexto
+            ? [
+                { type: 'text', text: p.sistema, cache_control: { type: 'ephemeral' } },
+                { type: 'text', text: p.contexto },
+              ]
+            : p.sistema,
           messages: mensagens,
-          ...(atual ? { output_config: { effort: 'medium' as const } } : {}),
+          ...(atual
+            ? {
+                output_config: {
+                  effort: p.esforco === 'baixo' ? ('low' as const) : ('medium' as const),
+                },
+              }
+            : {}),
           // Se o modelo recusar por política, o servidor tenta outro modelo na mesma chamada.
           ...(COM_FALLBACK.test(this.modelo)
             ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
@@ -103,7 +114,13 @@ export class ProvedorAnthropic implements Provedor {
         .join('')
         .trim();
       if (!texto) throw new ErroProvedor('indisponivel', undefined, 'resposta vazia');
-      return { texto, cortada: r.stop_reason === 'max_tokens', modelo: r.model };
+      const lidos = r.usage.cache_read_input_tokens ?? 0;
+      const uso = {
+        entrada: r.usage.input_tokens + lidos + (r.usage.cache_creation_input_tokens ?? 0),
+        cache: lidos,
+        saida: r.usage.output_tokens,
+      };
+      return { texto, cortada: r.stop_reason === 'max_tokens', modelo: r.model, uso };
     } catch (erro) {
       throw traduzirErro(erro);
     }

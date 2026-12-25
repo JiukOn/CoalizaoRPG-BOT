@@ -78,4 +78,4 @@ Para a conta não fugir do controle, o bot impõe:
 
 - 20 segundos de espera entre perguntas de uma mesma pessoa;
 - um teto diário de perguntas por pessoa;
-- respostas curtas, pensadas para caber numa mensagem do Discord.
+- respostas do tamanho que a pergunta pede: curtas nas pontuais, mais longas nas de história.

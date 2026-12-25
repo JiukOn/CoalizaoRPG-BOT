@@ -2,7 +2,7 @@ import { ATRIBUTOS } from '../core/atributos.ts';
 import { nomesAura, type Catalogo } from '../core/catalogo.ts';
 import type { Ficha } from '../core/ficha.ts';
 import { chaveBusca } from '../core/text.ts';
-import type { BaseConhecimento, Evento } from './conhecimento.ts';
+import { raiz, termosDe, type BaseConhecimento, type Evento } from './conhecimento.ts';
 import type { Plano } from './orquestrador.ts';
 
 /**
@@ -30,6 +30,8 @@ export interface Bloco {
 }
 
 const LIMITE_CATALOGO = 4_000;
+const CORTE_REGRAS = 0.4;
+const CORTE_EVENTOS = 0.35;
 
 /** Remove marcadores que poderiam fechar os blocos de dados do prompt. */
 export function limpar(texto: string): string {
@@ -98,16 +100,31 @@ export function entradasDoCatalogo(catalogo: Catalogo, consulta: string, ficha?:
     const k = palavras(nome);
     return k.length >= 4 && alvo.includes(` ${k} `);
   };
-  const saida: string[] = [];
+  return registrosDoCatalogo(catalogo)
+    .filter((r) => r.nomes.some(cita))
+    .map((r) => r.texto);
+}
+
+interface Registro {
+  nomes: string[];
+  grupo: string;
+  texto: string;
+}
+
+const registrosPorCatalogo = new WeakMap<Catalogo, Registro[]>();
+
+function registrosDoCatalogo(catalogo: Catalogo): Registro[] {
+  const prontos = registrosPorCatalogo.get(catalogo);
+  if (prontos) return prontos;
+  const registros: Registro[] = [];
   for (const h of catalogo.habilidades.todos) {
-    if (!cita(h.nome)) continue;
-    let t = `Habilidade ${h.tipo} "${h.nome}": ${h.descricao}`;
-    if (h.requisitos) t += ` Requisitos: ${h.requisitos}.`;
-    if (h.peculiaridades) t += ` Peculiaridades: ${h.peculiaridades}.`;
-    saida.push(t);
+    let texto = `Habilidade ${h.tipo} "${h.nome}": ${h.descricao}`;
+    if (h.requisitos) texto += ` Requisitos: ${h.requisitos}.`;
+    if (h.peculiaridades) texto += ` Peculiaridades: ${h.peculiaridades}.`;
+    registros.push({ nomes: [h.nome], grupo: `habilidade ${h.tipo}`, texto });
   }
   for (const i of catalogo.itens.todos) {
-    if (!cita(i.nome)) continue;
+    const descricao = new Set(numerosEPalavras(i.descricao));
     const extras = (
       [
         ['modificação', i.modificacao],
@@ -117,23 +134,133 @@ export function entradasDoCatalogo(catalogo: Catalogo, consulta: string, ficha?:
         ['efeito', i.efeito],
         ['habilidade', i.habilidade],
         ['requisitos', i.requisitos],
+        ['distância', i.distancia],
+        ['munição', i.municao],
         ['custo', i.custo],
       ] as const
     )
-      .filter(([, v]) => v)
+      .filter(([, v]) => v && !numerosEPalavras(v).every((x) => descricao.has(x)))
       .map(([k, v]) => `${k}: ${v ?? ''}`)
       .join('; ');
-    saida.push(`Item (${i.tipo}) "${i.nome}": ${i.descricao}${extras ? ` (${extras})` : ''}`);
+    registros.push({
+      nomes: [i.nome],
+      grupo: `item ${i.tipo} ${i.subtipo ?? ''}`,
+      texto: `Item (${i.tipo}) "${i.nome}": ${i.descricao}${extras ? ` (${extras})` : ''}`,
+    });
   }
   for (const a of catalogo.auras.todos)
-    if (nomesAura(a.nome).some(cita)) saida.push(`Aura "${a.nome}": ${a.descricao}`);
-  for (const p of catalogo.personalidades.todos) {
-    if (cita(p.nome)) saida.push(`Personalidade "${p.nome}": ${p.descricao}`);
-  }
+    registros.push({
+      nomes: nomesAura(a.nome),
+      grupo: 'aura',
+      texto: `Aura "${a.nome}": ${a.descricao}`,
+    });
+  for (const p of catalogo.personalidades.todos)
+    registros.push({
+      nomes: [p.nome],
+      grupo: 'personalidade',
+      texto: `Personalidade "${p.nome}": ${p.descricao}`,
+    });
+  for (const c of catalogo.classesIniciais.todos)
+    registros.push({
+      nomes: [c.classe],
+      grupo: 'classe',
+      texto: `Classe inicial "${c.classe}", habilidade "${c.habilidade_nome}": ${c.habilidade_descricao}`,
+    });
+  for (const e of catalogo.especiesIniciais.todos)
+    registros.push({
+      nomes: [e.nome],
+      grupo: 'especie',
+      texto: `Espécie inicial "${e.nome}": ${e.descricao}`,
+    });
   for (const e of catalogo.efeitos.todos) {
-    if (cita(e.nome) && e.descricao) saida.push(`Efeito (${e.tipo}) "${e.nome}": ${e.descricao}`);
+    if (!e.descricao) continue;
+    registros.push({
+      nomes: [e.nome],
+      grupo: `efeito ${e.tipo}`,
+      texto: `Efeito (${e.tipo}) "${e.nome}": ${e.descricao}`,
+    });
   }
-  return saida;
+  registrosPorCatalogo.set(catalogo, registros);
+  return registros;
+}
+
+function numerosEPalavras(texto: string): string[] {
+  return chaveBusca(texto).match(/[+-]?\d+(?:d\d+)?|[a-z]{3,}/g) ?? [];
+}
+
+const CATEGORIAS: readonly [RegExp, RegExp][] = [
+  [/^(?:habilidade|legado|mito|poder|poderes)$/, /^habilidade/],
+  [/^(?:item|itens?|equipamento|objeto)$/, /^item/],
+  [/^arma$/, /^item (?:arma|projetil)/],
+  [/^(?:escudo)$/, /^item escudo/],
+  [/^(?:vestimenta|roupa|armadura)$/, /^item vestimenta/],
+  [/^(?:consumivel|consumivei|pocao|pocoe)$/, /^item consumivel/],
+  [/^veneno$/, /^item veneno/],
+  [/^aura$/, /^aura/],
+  [/^classe$/, /^classe/],
+  [/^especie$/, /^especie/],
+  [/^efeito$/, /^efeito/],
+  [/^personalidade$/, /^personalidade/],
+];
+
+const SEM_TEMA = new Set(
+  (
+    'lista listar liste quanto quanta custa custo preco comprar vender existe existem funciona ' +
+    'explique explica melhor posso pegar tipo todo toda tudo jogo rpg coalizao personagem teste ' +
+    'dado bonus ponto dano ataque combate turno classe nivel atributo ficha regra faz fazer usar ' +
+    'combina combinam devo quero indica recomenda sugere sugira forte bom boa pra meu minha legal novo nova ' +
+    'conta conte diga qualquer algum alguma'
+  ).split(' '),
+);
+
+const SINONIMOS: Readonly<Record<string, readonly string[]>> = {
+  cura: ['cura', 'curar', 'restaura', 'recupera', 'regenera'],
+  curar: ['cura', 'curar', 'restaura', 'recupera', 'regenera'],
+  fogo: ['fogo', 'chama', 'flamejante'],
+  gelo: ['gelo', 'frio', 'congelamento'],
+};
+
+const CONSULTA_DE_CATALOGO = /^(?:o que (?:faz\w*|e|sao)|list\w+|quais|quanto custa)\b/;
+
+function respondidaPeloCatalogo(plano: Plano, catalogo: Catalogo): boolean {
+  if (!CONSULTA_DE_CATALOGO.test(chaveBusca(plano.pergunta))) return false;
+  const categoria = termosDe(plano.pergunta).some((t) => CATEGORIAS.some(([p]) => p.test(t)));
+  return (
+    entradasDoCatalogo(catalogo, plano.pergunta).length > 0 ||
+    (categoria && buscarPorTema(catalogo, plano.pergunta).length > 0)
+  );
+}
+
+export function buscarPorTema(catalogo: Catalogo, pergunta: string, ficha?: Ficha): string[] {
+  const termos = termosDe(pergunta);
+  const categorias = CATEGORIAS.filter(([p]) => termos.some((t) => p.test(t)));
+  const daPergunta = termos.filter((t) => !SEM_TEMA.has(t) && !CATEGORIAS.some(([p]) => p.test(t)));
+  const temas = daPergunta.length
+    ? daPergunta
+    : termos.includes('habilidade')
+      ? termosDe([ficha?.classe, ficha?.especie].filter(Boolean).join(' '))
+      : [];
+  const registros = registrosDoCatalogo(catalogo).filter(
+    (r) => !categorias.length || categorias.some(([, g]) => g.test(chaveBusca(r.grupo))),
+  );
+  const achados = registros
+    .map((r) => {
+      const nome = new Set(termosDe(r.nomes.join(' ')).map(raiz));
+      const corpo = categorias.length ? new Set(termosDe(`${r.grupo} ${r.texto}`).map(raiz)) : nome;
+      const pontos = temas.reduce(
+        (n, t) =>
+          n +
+          (nome.has(raiz(t)) ? 3 : (SINONIMOS[t] ?? [t]).some((s) => corpo.has(raiz(s))) ? 1 : 0),
+        0,
+      );
+      return { r, pontos };
+    })
+    .filter((x) => x.pontos > 0)
+    .sort((a, b) => b.pontos - a.pontos)
+    .map((x) => x.r.texto);
+  if (achados.length || daPergunta.length || !categorias.length) return achados;
+  const todos = registros.map((r) => r.texto);
+  return todos.join('').length < LIMITE_CATALOGO - 200 ? todos : [];
 }
 
 // ---------------------------------------------------------------------------
@@ -150,9 +277,22 @@ function atributosXml(campos: Record<string, string>): string {
 /** Regras do jogo: os trechos de regra mais parecidos com a pergunta. */
 export const especialistaRegras: Especialista = {
   nome: 'regras',
-  executar(plano, { base }) {
-    const limite = plano.foco === 'historia' ? 3_000 : 9_000;
-    const trechos = base.selecionar(plano.consulta, plano.acesso, limite, (t) => !t.id);
+  executar(plano, { base, catalogo }) {
+    const historia = plano.foco === 'historia';
+    const limite = respondidaPeloCatalogo(plano, catalogo)
+      ? 3_000
+      : plano.foco !== 'regras'
+        ? 6_000
+        : 9_000;
+    const daFicha = plano.pessoal ? [plano.ficha?.classe, plano.ficha?.especie] : [];
+    const consulta = [plano.consulta, ...daFicha].filter(Boolean).join(' ');
+    const trechos = base.selecionar(
+      consulta,
+      plano.acesso,
+      limite,
+      (t) => !t.id && (!historia || t.tags.includes('mundo')),
+      CORTE_REGRAS,
+    );
     if (!trechos.length) return Promise.resolve(null);
     const conteudo =
       '<regras>\n' +
@@ -206,8 +346,14 @@ export const especialistaCronista: Especialista = {
     const ordens = posicoes(visiveis);
 
     // Eventos pela relevância dos trechos (o primeiro trecho de cada arquivo conta).
-    const ranking: string[] = [];
-    for (const t of base.selecionar(plano.consulta, plano.acesso, 60_000, (x) => !!x.id)) {
+    const ranking: string[] = [...plano.citados];
+    for (const t of base.selecionar(
+      plano.consulta,
+      plano.acesso,
+      60_000,
+      (x) => !!x.id,
+      CORTE_EVENTOS,
+    )) {
       if (t.id && !ranking.includes(t.id)) ranking.push(t.id);
     }
     // O evento mais parecido com a pergunta é a âncora. Com "depois" ou "antes", o cronista
@@ -284,18 +430,51 @@ export const especialistaPersonagens: Especialista = {
   },
 };
 
+function nomesDaCategoria(catalogo: Catalogo, pergunta: string): string[] {
+  const termos = termosDe(pergunta);
+  const categorias = CATEGORIAS.filter(([p]) => termos.some((t) => p.test(t)));
+  if (!categorias.length) return [];
+  return registrosDoCatalogo(catalogo)
+    .filter((r) => categorias.some(([, g]) => g.test(chaveBusca(r.grupo))))
+    .map((r) => r.nomes[0] ?? '');
+}
+
+function cortarLista(nomes: readonly string[], max: number): string {
+  let saida = '';
+  let usados = 0;
+  for (const n of nomes) {
+    if (saida.length + n.length + 2 > max) break;
+    saida += `${saida ? ', ' : ''}${n}`;
+    usados++;
+  }
+  return usados < nomes.length ? `${saida} e mais ${nomes.length - usados}` : saida;
+}
+
 /** Catálogo: itens, habilidades, auras e efeitos citados na pergunta ou presentes na ficha. */
 export const especialistaCatalogo: Especialista = {
   nome: 'catalogo',
   executar(plano, { catalogo }) {
+    const citadas = entradasDoCatalogo(catalogo, plano.pergunta);
+    const porTema =
+      citadas.length || plano.foco === 'historia'
+        ? []
+        : buscarPorTema(catalogo, plano.pergunta, plano.ficha);
+    const daFicha =
+      plano.ficha && plano.pessoal && plano.foco !== 'historia'
+        ? entradasDoCatalogo(catalogo, '', plano.ficha)
+        : [];
+    const nomes =
+      citadas.length || porTema.length ? [] : nomesDaCategoria(catalogo, plano.pergunta);
     let texto = '';
-    const linhas = new Set([
-      ...entradasDoCatalogo(catalogo, plano.pergunta),
-      ...entradasDoCatalogo(catalogo, '', plano.ficha),
-    ]);
-    for (const linha of linhas) {
-      if (texto.length + linha.length > LIMITE_CATALOGO) continue;
+    for (const linha of new Set([...citadas, ...porTema, ...daFicha])) {
+      if (texto.length + linha.length > LIMITE_CATALOGO) {
+        nomes.push(/"([^"]+)"/.exec(linha)?.[1] ?? '');
+        continue;
+      }
       texto += `- ${linha}\n`;
+    }
+    if (nomes.length) {
+      texto += `Outros nomes do catálogo ligados à pergunta, sem detalhes aqui: ${cortarLista(nomes, 1_500)}.\n`;
     }
     if (!texto) return Promise.resolve(null);
     return Promise.resolve({

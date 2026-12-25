@@ -270,6 +270,8 @@ describe('conhecimento', () => {
 
 // ---------------------------------------------------------------------------
 
+const inteiro = (r: { sistema: string; contexto: string }) => `${r.sistema}\n\n${r.contexto}`;
+
 describe('prompt', () => {
   const base = carregarConhecimento();
 
@@ -296,9 +298,9 @@ describe('prompt', () => {
         { papel: 'assistente', texto: 'olá, viajante' },
       ],
     });
-    expect(r.sistema).toContain('Oráculo do Planejamento');
-    expect(r.sistema).toContain('<orientacao>');
-    expect(r.sistema).toContain('Não revele segredos de mestre');
+    expect(inteiro(r)).toContain('Oráculo do Planejamento');
+    expect(inteiro(r)).toContain('<orientacao>');
+    expect(inteiro(r)).toContain('Não revele segredos de mestre');
     expect(r.mensagens).toHaveLength(3);
     const ultima = r.mensagens.at(-1)?.texto ?? '';
     expect(ultima).toMatch(/^<ficha>[\s\S]*<\/ficha>\n\nPergunta: Que habilidade/);
@@ -310,16 +312,16 @@ describe('prompt', () => {
       acesso: 'publico',
       historico: [],
     });
-    expect(historia.sistema).toMatch(
+    expect(inteiro(historia)).toMatch(
       /<linha_do_tempo>[\s\S]*1\. Chegada [\s\S]*<\/linha_do_tempo>/,
     );
-    expect(historia.sistema).toMatch(/<evento titulo="[^"]+" momento="18º de 18, o momento atual/);
+    expect(inteiro(historia)).toMatch(/<evento titulo="[^"]+" momento="18º de 18, o momento atual/);
     const regra = await montarPrompt(base, catalogo, {
       pergunta: 'Como funciona um teste de furtividade?',
       acesso: 'publico',
       historico: [],
     });
-    expect(regra.sistema).not.toContain('<linha_do_tempo>');
+    expect(inteiro(regra)).not.toContain('<linha_do_tempo>');
   });
 });
 
@@ -337,7 +339,7 @@ describe('orquestrador e especialistas', () => {
     });
     expect(r.plano.direcao).toBe('depois');
     expect(r.plano.tamanho).toBe('longa');
-    const titulos = [...r.sistema.matchAll(/<evento titulo="([^"]+)"/g)].map((m) => m[1]);
+    const titulos = [...inteiro(r).matchAll(/<evento titulo="([^"]+)"/g)].map((m) => m[1]);
     expect(titulos).toEqual([
       'A Guerra dos Porcos',
       'A Taverna Byron e a Florada',
@@ -345,8 +347,8 @@ describe('orquestrador e especialistas', () => {
       'A busca por Apolo no deserto',
       'A base da Thanatos e a lacraia',
     ]);
-    expect(r.sistema).toContain('Quem aparece: Polaris (ganha um anel de fogo');
-    expect(r.sistema).not.toMatch(semCodigo);
+    expect(inteiro(r)).toContain('Quem aparece: Polaris (ganha um anel de fogo');
+    expect(inteiro(r)).not.toMatch(semCodigo);
   });
 
   it('continua a conversa: "e o Ravi?" monta o dossiê dele em toda a história', async () => {
@@ -362,12 +364,12 @@ describe('orquestrador e especialistas', () => {
     expect(r.plano.continuacao).toBe(true);
     // Herda a direção da pergunta anterior: o que veio depois da guerra.
     expect(r.plano.direcao).toBe('depois');
-    expect(r.sistema).toContain('<evento titulo="A Guerra dos Porcos"');
-    expect(r.sistema).toMatch(/<personagem nome="Ravi">[\s\S]*Chegada ao deserto \(1º de 18\)/);
-    expect(r.sistema).toMatch(
+    expect(inteiro(r)).toContain('<evento titulo="A Guerra dos Porcos"');
+    expect(inteiro(r)).toMatch(/<personagem nome="Ravi">[\s\S]*Chegada ao deserto \(1º de 18\)/);
+    expect(inteiro(r)).toMatch(
       /Os pergaminhos de Ravi e a floresta de outono \(18º de 18\): sumido/,
     );
-    expect(r.sistema).not.toMatch(semCodigo);
+    expect(inteiro(r)).not.toMatch(semCodigo);
   });
 
   it('pergunta de regra não recebe a linha do tempo e vem curta quando é pontual', async () => {
@@ -378,8 +380,8 @@ describe('orquestrador e especialistas', () => {
     });
     expect(r.plano.foco).toBe('regras');
     expect(r.plano.tamanho).toBe('curta');
-    expect(r.sistema).toContain('<regras>');
-    expect(r.sistema).not.toContain('<linha_do_tempo>');
+    expect(inteiro(r)).toContain('<regras>');
+    expect(inteiro(r)).not.toContain('<linha_do_tempo>');
   });
 
   it('troca IDs citados nos textos pelo nome do evento', () => {
@@ -543,6 +545,7 @@ describe('provedores', () => {
       texto: 'Saudações',
       cortada: false,
       modelo: 'claude-opus-5-5',
+      uso: { entrada: 1, cache: 0, saida: 1 },
     });
     const corpo = JSON.parse(pedidos[0]?.init.body as string) as Record<string, unknown>;
     expect(corpo.system).toBe('Você é o Oráculo.');

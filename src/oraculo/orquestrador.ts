@@ -1,9 +1,9 @@
 import type { Catalogo } from '../core/catalogo.ts';
 import type { Ficha } from '../core/ficha.ts';
 import { chaveBusca } from '../core/text.ts';
-import type { Acesso, BaseConhecimento } from './conhecimento.ts';
+import { termosDe, type Acesso, type BaseConhecimento } from './conhecimento.ts';
 import { ESPECIALISTAS, type Bloco, type Especialista } from './especialistas.ts';
-import type { Mensagem } from './provedores/tipos.ts';
+import type { Esforco, Mensagem } from './provedores/tipos.ts';
 
 /**
  * Orquestrador do Oráculo. Antes de chamar a IA, ele lê a pergunta e monta um plano: do que ela
@@ -25,6 +25,10 @@ export interface Plano {
   direcao: Direcao;
   /** Personagens da história citados (ou retomados de perguntas anteriores). */
   personagens: string[];
+  citados: string[];
+  pessoal: boolean;
+  conversa: boolean;
+  esforco: Esforco;
   tamanho: Tamanho;
   /** A pergunta continua a anterior ("e o Ravi?", "e depois?"). */
   continuacao: boolean;
@@ -40,7 +44,9 @@ export const TOKENS_POR_TAMANHO: Record<Tamanho, number> = {
 const SOBRE_HISTORIA =
   /\b(?:historias?|aconteceu|acontece|acontecimentos?|campanha|cronologia|linha do tempo|eventos?|guerras?|batalhas?|lutas?|mortes?|morreu|morreram|matou|mataram|sumiu|sumiram|grupos?|onde (?:o grupo|eles|estamos)|quem (?:e|era|foi)|personage(?:m|ns)|ordem)\b/;
 const SOBRE_REGRAS =
-  /\b(?:regras?|testes?|dados?|d20|rolar|rolage(?:m|ns)|bonus|atributos?|dificuldades?|vantage(?:m|ns)|desvantage(?:m|ns)|fichas?|nive(?:l|is)|xp|pontos?|classes?|evolu\w*|habilidades?|item|itens|auras?|efeitos?|condic(?:ao|oes)|furtividade|investiga\w*|combates?|ataques?|defesas?|danos?|ac(?:ao|oes)|turnos?|criar|criacao)\b/;
+  /\b(?:regras?|testes?|dados?|d20|rolar|rolage(?:m|ns)|bonus|atributos?|dificuldades?|vantage(?:m|ns)|desvantage(?:m|ns)|fichas?|nive(?:l|is)|xp|pontos?|classes?|evolu\w*|habilidades?|item|itens|auras?|efeitos?|condic(?:ao|oes)|furtividade|investiga\w*|combates?|ataques?|defesas?|danos?|ac(?:ao|oes)|turnos?|criar|criacao|cust[ao]\w*|precos?|compr\w+|vend\w+|armas?|escudos?|armaduras?|vestimentas?|roupas?|espadas?|consumive(?:l|is)|venenos?|equipa\w*|modifica\w*)\b/;
+const PERSONAGEM_DE_REGRA =
+  /\b(?:cri\w+|mont\w+|evolu\w+|melhor\w+) (?:\w+ ){0,2}personage(?:m|ns)\b|\b(?:meus?|nossos?) personage(?:m|ns)\b/g;
 const TEMPO_DE_REGRA =
   /\b(?:proxim\w*|seguinte|ultim\w*|atual\w*) (?:nivel|turno|rodada|teste|rolagem|ataque|evolu\w*|classe|habilidade|xp|bonus)\b|\b(?:nivel|xp|bonus|classe|atributos?|turno|rodada) (?:seguinte|atual\w*)\b|\bresultados? (?:d[aeo]s?|n[ao]s?) (?:\w+ )?(?:testes?|dados?|d20|rolage(?:m|ns))\b/g;
 const DEPOIS = /\b(?:depois|apos|em seguida|seguinte|proxim\w*|pos|consequencia\w*|resultado)\b/;
@@ -51,6 +57,13 @@ const LONGA =
   /\b(?:o que aconteceu|aconteceu|resum\w*|cont[ea]\w*|expli\w*|detalh\w*|tudo|historia|como funciona|quais sao|list\w*|compar\w*|diferenca|completo|todos|todas)\b/;
 const CURTA =
   /^(?:quanto|quantos|quantas|qual o valor|qual e o bonus|posso|da pra|tem como|sim ou nao)\b/;
+const REGRA_AMPLA = /\b(?:tudo|resum\w*|detalh\w*|completo|compar\w*|todos|todas|passo a passo)\b/;
+const CONVERSA =
+  /^(?:(?:oi+|ola|opa|e ai|bom dia|boa tarde|boa noite|obrigad[oa]|muito|brigad[oa]|valeu|vlw|tchau|ate mais|beleza|blz|ok|certo|legal|show|entendi|tudo bem|oraculo)(?: |$))+$/;
+const PERGUNTA_GERAL =
+  /^(?:como funciona\w*|o que (?:faz\w*|e|sao|significa\w*)|qua(?:l|is) (?:e|sao|o|a|os|as)|quanto (?:e|custa)|quem|onde|list\w+|expli\w+|me expli\w+)\b/;
+const PESSOAL =
+  /\b(?:eu|meus?|minhas?|mim|comigo|posso|devo|deveria|tenho|consigo|preciso|quero|vou|fichas?|recomend\w*|suger\w*|melhor\w*|falta\w*|compensa|vale a pena)\b/;
 const CONTINUA =
   /^(?:e|mas|entao|certo|ok|beleza|e sobre|e o|e a|e quanto)\b|\b(?:ele|ela|eles|elas|dele|dela|isso|disso|esse|essa)\b/;
 
@@ -59,6 +72,7 @@ export interface EntradaPlano {
   acesso: Acesso;
   ficha?: Ficha;
   historico: Mensagem[];
+  comImagem?: boolean;
 }
 
 const semTempoDeRegra = (texto: string) => texto.replace(TEMPO_DE_REGRA, ' ');
@@ -73,7 +87,14 @@ function direcaoDe(pergunta: string): Direcao {
 
 /** Lê a pergunta e decide o que buscar e como responder. */
 export function planejar(base: BaseConhecimento, e: EntradaPlano): Plano {
-  const texto = chaveBusca(e.pergunta);
+  const citados = base
+    .eventosCitados(e.pergunta)
+    .filter((x) => e.acesso === 'mestre' || x.acesso === 'publico');
+  const inteiro = chaveBusca(e.pergunta);
+  const texto = citados.reduce(
+    (t, x) => t.replace(chaveBusca(x.titulo.replace(/^Documento: /, '')), 'evento'),
+    inteiro,
+  );
   const anteriores = e.historico
     .filter((m) => m.papel === 'usuario')
     .slice(-2)
@@ -86,10 +107,15 @@ export function planejar(base: BaseConhecimento, e: EntradaPlano): Plano {
     personagens = base.personagensCitados(anteriores.join(' '));
   }
 
+  const conversa = !e.comImagem && CONVERSA.test(texto.replace(/[^a-z0-9]+/g, ' ').trim());
+  const pessoal = PESSOAL.test(texto) || !PERGUNTA_GERAL.test(texto);
   const tempo = semTempoDeRegra(texto);
   const historia =
-    SOBRE_HISTORIA.test(texto) || personagens.length > 0 || DEPOIS.test(tempo) || AGORA.test(tempo);
-  const regras = SOBRE_REGRAS.test(texto);
+    SOBRE_HISTORIA.test(texto.replace(PERSONAGEM_DE_REGRA, ' ')) ||
+    personagens.length > 0 ||
+    DEPOIS.test(tempo) ||
+    AGORA.test(tempo);
+  const regras = SOBRE_REGRAS.test(texto) || texto.search(PERSONAGEM_DE_REGRA) >= 0;
   const foco: Foco = historia && !regras ? 'historia' : regras && !historia ? 'regras' : 'misto';
 
   // Numa continuação ("e o Ravi?"), vale a direção da pergunta anterior ("depois da guerra").
@@ -99,18 +125,22 @@ export function planejar(base: BaseConhecimento, e: EntradaPlano): Plano {
       : (direcaoDe(texto) ?? (continuacao ? direcaoDe(chaveBusca(anteriores.at(-1) ?? '')) : null));
 
   const tamanho: Tamanho =
-    LONGA.test(texto) || e.pergunta.length > 140 || personagens.length > 1
-      ? 'longa'
-      : CURTA.test(texto) && e.pergunta.length < 70
-        ? 'curta'
+    conversa || (CURTA.test(texto) && e.pergunta.length < 70)
+      ? 'curta'
+      : (foco === 'regras' ? REGRA_AMPLA : LONGA).test(texto) ||
+          e.pergunta.length > 140 ||
+          personagens.length > 1
+        ? 'longa'
         : 'media';
+  const esforco: Esforco =
+    tamanho === 'curta' || (tamanho === 'media' && foco === 'regras' && !(e.ficha && pessoal))
+      ? 'baixo'
+      : 'medio';
 
   const consulta = [
     e.pergunta,
-    ...(continuacao ? anteriores : anteriores.slice(-1)),
+    ...(continuacao ? anteriores : termosDe(e.pergunta).length < 3 ? anteriores.slice(-1) : []),
     ...personagens,
-    e.ficha?.classe,
-    e.ficha?.especie,
   ]
     .filter(Boolean)
     .join(' ');
@@ -123,6 +153,10 @@ export function planejar(base: BaseConhecimento, e: EntradaPlano): Plano {
     foco,
     direcao,
     personagens,
+    citados: citados.map((x) => x.id),
+    pessoal,
+    conversa,
+    esforco,
     tamanho,
     continuacao,
   };
@@ -139,15 +173,17 @@ export async function consultarEspecialistas(
 }
 
 const GUIA_TAMANHO: Record<Tamanho, string> = {
-  curta: 'A pergunta é pontual: responda direto, em um ou dois parágrafos curtos.',
-  media:
-    'Responda com o detalhe que a pergunta pede, em torno de 200 a 400 palavras, usando listas só quando ajudarem.',
+  curta: 'Responda direto, em um ou dois parágrafos curtos.',
+  media: 'Responda com o detalhe que a pergunta pede, em torno de 150 a 300 palavras.',
   longa:
-    'A pergunta pede uma resposta ampla. Cubra tudo o que as informações trazem sobre o assunto, com nomes, detalhes e consequências, em até umas 900 palavras. Organize em partes com um título curto em negrito cada.',
+    'A pergunta pede uma resposta ampla. Cubra o que as informações trazem sobre o assunto, com nomes, detalhes e consequências, em até umas 900 palavras. Se houver mais de um assunto ou momento, separe em partes com um título curto em negrito.',
 };
 
 /** Orientações do orquestrador para esta pergunta, em linguagem simples. */
 export function orientacao(plano: Plano): string {
+  if (plano.conversa) {
+    return '<orientacao>\nÉ só conversa, não uma consulta: responda em uma ou duas frases, no tom do Oráculo.\n</orientacao>';
+  }
   const linhas = [GUIA_TAMANHO[plano.tamanho]];
   if (plano.direcao === 'depois') {
     linhas.push(
