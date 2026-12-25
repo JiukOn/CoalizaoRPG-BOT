@@ -38,12 +38,17 @@ Enquanto você está com um personagem assumido, o Oráculo responde como respon
 
 ## Fichas
 
-| Comando            | Para quê                                                                        |
-| ------------------ | ------------------------------------------------------------------------------- |
-| `/ficha ver`       | Vê qualquer ficha (cada jogador só vê as próprias)                              |
-| `/ficha editar`    | Edita os campos de qualquer ficha, inclusive XP, nível, dinheiro, aura e classe |
-| `/ficha atributo`  | Muda o múltiplo, a base, o mais ou o menos de um atributo                       |
-| `/ficha historico` | Mostra quem mudou o quê e quando                                                |
+| Comando                 | Para quê                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `/ficha ver`            | Vê qualquer ficha (cada jogador só vê as próprias)                              |
+| `/ficha editar`         | Edita os campos de qualquer ficha, inclusive XP, nível, dinheiro, aura e classe |
+| `/ficha atributo`       | Muda o múltiplo, a base, o mais ou o menos de um atributo                       |
+| `/mestre recompensa`    | Soma XP e dinheiro em até 10 personagens e avisa quem já pode subir de nível    |
+| `/mestre habilidade`    | Dá ou tira uma habilidade                                                       |
+| `/inventario adicionar` | Põe um item no inventário de um personagem                                      |
+| `/ficha historico`      | Mostra quem mudou o quê e quando                                                |
+
+O bot nunca escreve por cima de um espaço ocupado e, se a aba estiver fora do formato, recusa a mudança.
 
 As fórmulas da planilha continuam valendo: o bot só escreve nas células de entrada.
 

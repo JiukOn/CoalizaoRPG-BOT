@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Comando } from '../src/bot/comando.ts';
 import { fichaCmd } from '../src/bot/comandos/ficha.ts';
+import { inventarioCmd } from '../src/bot/comandos/inventario.ts';
 import { mestreCmd } from '../src/bot/comandos/mestre.ts';
 import { personagemCmd, vinculoCmd } from '../src/bot/comandos/vinculos.ts';
 import type { Servicos } from '../src/bot/servicos.ts';
@@ -141,6 +142,21 @@ describe('cada jogador vê só a própria ficha', () => {
     const pedir = interagir({ sub: 'pedir' });
     await pedir.completar(personagemCmd);
     expect(pedir.respostas).toEqual(['[]']);
+  });
+
+  it('as sugestões do mestre não mostram nada a um jogador', async () => {
+    const c = interagir({ sub: 'recompensa' });
+    await c.completar(mestreCmd);
+    expect(c.respostas).toEqual(['[]']);
+  });
+
+  it('usar um item de outro personagem é recusado, e só o mestre adiciona', async () => {
+    dados.vinculos.aprovar(G, 'u1', 'Ravi', 'm');
+    const usar = { sub: 'usar', opcoes: { personagem: 'Ling', item: 'Corda' } };
+    await expect(interagir(usar).executar(inventarioCmd)).rejects.toThrow('só pode abrir as suas');
+    await expect(
+      interagir({ sub: 'adicionar', opcoes: { item: 'Corda' } }).executar(inventarioCmd),
+    ).rejects.toThrow('Só o mestre');
   });
 
   it('o Oráculo recebe a regra só quando fala com um jogador', async () => {

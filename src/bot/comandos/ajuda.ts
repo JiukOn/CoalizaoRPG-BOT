@@ -147,6 +147,15 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
         ].join('\n'),
       },
       {
+        nome: 'Itens',
+        valor: [
+          '`/inventario usar`: gasta ou descarta um item.',
+          '`/inventario equipar`: passa um item do inventário para uma parte do corpo.',
+          '`/inventario guardar`: tira o item do corpo e devolve ao inventário.',
+          'Só o mestre põe itens novos. Se um equipamento muda atributos, ele ajusta a ficha.',
+        ].join('\n'),
+      },
+      {
         nome: 'Criar um personagem',
         valor: [
           `\`/ficha criar\` monta a ficha a partir das opções iniciais. Distribua exatamente **${PONTOS_INICIAIS} pontos** entre os oito atributos, de 0 a ${MAXIMO_POR_ATRIBUTO} em cada.`,
@@ -228,6 +237,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Descanso (1d20)',
         valor: [
+          '`/descansar` rola o dado e mostra o resultado.',
           'Recupera só os valores negativos que não vêm dos seus próprios itens e habilidades.',
           '**1:** perde 1 de RES temporariamente, não recupera nada e sofre um efeito adverso.',
           '**2 a 9:** recupera até 1 ponto de VIT e ENR. Até 4 horas.',
@@ -349,6 +359,14 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
           '`/ficha editar`: o mestre pode mudar qualquer campo editável, em qualquer ficha.',
           '`/ficha atributo`: muda a tabela de atributos (múltiplo, base e ajustes). A planilha recalcula o valor final e o bônus.',
           '`/ficha historico`: as últimas mudanças feitas pelo bot, com quem fez cada uma.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Itens, habilidades e recompensas',
+        valor: [
+          '`/mestre recompensa`: soma XP e dinheiro em até 10 personagens de uma vez e avisa quem já pode subir de nível.',
+          '`/mestre habilidade`: dá ou tira uma habilidade.',
+          '`/inventario adicionar`: põe um item no inventário de um personagem.',
         ].join('\n'),
       },
       {

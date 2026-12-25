@@ -268,7 +268,8 @@ function apiFalsa(grades: Record<string, Grade> = {}) {
       ),
     ),
     escreverCelulas: vi.fn(() => Promise.resolve()),
-    duplicarAba: vi.fn(() => Promise.resolve()),
+    duplicarAba: vi.fn(() => Promise.resolve(77)),
+    apagarAba: vi.fn(() => Promise.resolve()),
   } satisfies ApiPlanilha;
   return api;
 }

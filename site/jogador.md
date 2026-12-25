@@ -20,13 +20,16 @@ Pode ter mais de um personagem. `/personagem meus` lista os seus e `/personagem 
 
 ## 2. Consulte e edite a ficha
 
-| Comando         | Para quê                                                                            |
-| --------------- | ----------------------------------------------------------------------------------- |
-| `/ficha ver`    | Mostra a sua ficha em páginas. Só você vê, a menos que desligue `privado`           |
-| `/ficha editar` | Muda os campos do jogador: apelido, altura, aniversário, frase de efeito e história |
-| `/guilda`       | Mostra a guilda e os membros                                                        |
+| Comando               | Para quê                                                                            |
+| --------------------- | ----------------------------------------------------------------------------------- |
+| `/ficha ver`          | Mostra a sua ficha em páginas. Só você vê, a menos que desligue `privado`           |
+| `/ficha editar`       | Muda os campos do jogador: apelido, altura, aniversário, frase de efeito e história |
+| `/guilda`             | Mostra a guilda e os membros                                                        |
+| `/inventario usar`    | Gasta ou descarta um item                                                           |
+| `/inventario equipar` | Passa um item do inventário para uma parte do corpo                                 |
+| `/inventario guardar` | Tira o item do corpo e devolve ao inventário                                        |
 
-Atributos, XP, nível, dinheiro e os demais campos são do mestre: peça a ele quando algo mudar.
+Atributos, XP, nível, dinheiro, itens novos e os demais campos são do mestre: peça a ele quando algo mudar. Equipar um item não muda os atributos sozinho.
 
 ## 3. Role os dados
 
@@ -37,6 +40,7 @@ Atributos, XP, nível, dinheiro e os demais campos são do mestre: peça a ele q
 | `/investigar`        | Teste de investigação, com o nível de informação obtido                    |
 | `/furtividade`       | Teste de furtividade contra quem observa ou contra uma dificuldade         |
 | `/atacar`            | Ataque contra um alvo: os dois rolam 1d20 e o maior total vence            |
+| `/descansar`         | Rola o descanso e diz o que o personagem recupera                          |
 | `/iniciativa entrar` | Entra na ordem de combate (d20 + DEX)                                      |
 
 Quando o mestre pede um teste com `/mestre teste`, aparece um botão **Rolar** no canal: clique, e o bot usa a sua ficha.
