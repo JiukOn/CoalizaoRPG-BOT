@@ -10,6 +10,7 @@ import {
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from 'discord.js';
 import type { Vinculo } from '../storage/vinculos.ts';
+import { chaveBusca } from '../core/text.ts';
 import { ErroUsuario } from './erros.ts';
 import { papelDe, type Papel } from './permissoes.ts';
 import type { Servicos } from './servicos.ts';
@@ -106,6 +107,11 @@ export async function resolverPersonagem(
     }
   }
   return aba;
+}
+
+export function filtrarNomes(nomes: readonly string[], termo: string): string[] {
+  const chave = chaveBusca(termo);
+  return nomes.filter((n) => chaveBusca(n).includes(chave));
 }
 
 /** Responde ao autocompletar com até 25 opções, sem estourar os limites do Discord. */

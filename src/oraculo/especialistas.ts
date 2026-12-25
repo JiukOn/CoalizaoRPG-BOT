@@ -72,9 +72,16 @@ export function fichaEmTexto(f: Ficha): string {
   return limpar(linhas.join('\n'));
 }
 
+const palavras = (texto: string) =>
+  chaveBusca(texto)
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+const semPlural = (texto: string, fim: RegExp) => palavras(texto).replace(fim, '$1');
+
 /** Entradas do catálogo citadas na pergunta ou presentes na ficha (habilidades, itens, aura…). */
 export function entradasDoCatalogo(catalogo: Catalogo, consulta: string, ficha?: Ficha): string[] {
-  const alvo = chaveBusca(
+  const citado = chaveBusca(
     [
       consulta,
       ficha?.aura,
@@ -86,9 +93,10 @@ export function entradasDoCatalogo(catalogo: Catalogo, consulta: string, ficha?:
       .filter(Boolean)
       .join(' | '),
   );
+  const alvo = ` ${palavras(citado)} ${semPlural(citado, /(\w{3,})s\b/g)} ${semPlural(citado, /(\w{3,})es\b/g)} `;
   const cita = (nome: string) => {
-    const k = chaveBusca(nome);
-    return k.length >= 4 && alvo.includes(k);
+    const k = palavras(nome);
+    return k.length >= 4 && alvo.includes(` ${k} `);
   };
   const saida: string[] = [];
   for (const h of catalogo.habilidades.todos) {
@@ -161,12 +169,18 @@ export const especialistaRegras: Especialista = {
 /** Teto dos eventos inteiros que o cronista manda (≈ 4 mil tokens). */
 const LIMITE_EVENTOS = 15_000;
 
-function eventoEmTexto(e: Evento, total: number): string {
+function posicoes(visiveis: readonly Evento[]): Map<string, number> {
+  return new Map(visiveis.filter((e) => e.tipo === 'evento').map((e, k) => [e.id, k + 1]));
+}
+
+function eventoEmTexto(e: Evento, ordens: ReadonlyMap<string, number>): string {
+  const total = ordens.size;
+  const ordem = ordens.get(e.id);
   const momento =
     e.tipo === 'evento'
-      ? e.ordem === total
-        ? `${e.ordem}º de ${total}, o momento atual da campanha`
-        : `${e.ordem}º de ${total}`
+      ? ordem === total
+        ? `${ordem}º de ${total}, o momento atual da campanha`
+        : `${ordem}º de ${total}`
       : '';
   const marca = e.tipo === 'evento' ? 'evento' : 'documento';
   const quem = e.participantes.length
@@ -188,8 +202,8 @@ export const especialistaCronista: Especialista = {
     if (plano.foco === 'regras') return Promise.resolve(null);
     const visiveis = base.eventosDo(plano.acesso);
     const soEventos = visiveis.filter((e) => e.tipo === 'evento');
-    const total = soEventos.length;
     if (!visiveis.length) return Promise.resolve(null);
+    const ordens = posicoes(visiveis);
 
     // Eventos pela relevância dos trechos (o primeiro trecho de cada arquivo conta).
     const ranking: string[] = [];
@@ -231,7 +245,7 @@ export const especialistaCronista: Especialista = {
     if (!lista.length) return Promise.resolve(null);
     return Promise.resolve({
       especialista: 'cronista',
-      conteudo: `<eventos>\n${lista.map((e) => eventoEmTexto(e, total)).join('\n')}\n</eventos>`,
+      conteudo: `<eventos>\n${lista.map((e) => eventoEmTexto(e, ordens)).join('\n')}\n</eventos>`,
       fontes: lista.map((e) => e.titulo),
     });
   },
@@ -246,14 +260,14 @@ export const especialistaPersonagens: Especialista = {
   executar(plano, { base }) {
     if (!plano.personagens.length) return Promise.resolve(null);
     const visiveis = base.eventosDo(plano.acesso);
-    const total = visiveis.filter((e) => e.tipo === 'evento').length;
+    const ordens = posicoes(visiveis);
     const fichas: string[] = [];
     for (const nome of plano.personagens.slice(0, 3)) {
       const chave = chaveBusca(nome);
       const linhas = visiveis.flatMap((e) => {
         const p = e.participantes.find((x) => chaveBusca(x.nome) === chave);
         if (!p) return [];
-        const quando = e.tipo === 'evento' ? `${e.ordem}º de ${total}` : 'documento';
+        const quando = e.tipo === 'evento' ? `${ordens.get(e.id)}º de ${ordens.size}` : 'documento';
         return [`- ${e.titulo} (${quando}): ${p.papel || 'aparece'}`];
       });
       if (linhas.length)
@@ -275,8 +289,12 @@ export const especialistaCatalogo: Especialista = {
   nome: 'catalogo',
   executar(plano, { catalogo }) {
     let texto = '';
-    for (const linha of entradasDoCatalogo(catalogo, plano.pergunta, plano.ficha)) {
-      if (texto.length + linha.length > LIMITE_CATALOGO) break;
+    const linhas = new Set([
+      ...entradasDoCatalogo(catalogo, plano.pergunta),
+      ...entradasDoCatalogo(catalogo, '', plano.ficha),
+    ]);
+    for (const linha of linhas) {
+      if (texto.length + linha.length > LIMITE_CATALOGO) continue;
       texto += `- ${linha}\n`;
     }
     if (!texto) return Promise.resolve(null);

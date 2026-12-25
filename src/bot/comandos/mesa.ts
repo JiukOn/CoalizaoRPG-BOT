@@ -4,7 +4,12 @@ import {
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from 'discord.js';
-import { lerParticipantes, MAXIMO_PARTICIPANTES, proximoTurno } from '../../core/iniciativa.ts';
+import {
+  lerParticipantes,
+  MAXIMO_PARTICIPANTES,
+  numerarRepetidos,
+  proximoTurno,
+} from '../../core/iniciativa.ts';
 import { ordenarIniciativa, rolarIniciativa, type EntradaIniciativa } from '../../core/testes.ts';
 import { chaveBusca } from '../../core/text.ts';
 import type { EstadoIniciativa } from '../../storage/registros.ts';
@@ -30,10 +35,14 @@ import { COR, embed, seguro, sinal } from '../visual.ts';
 // /iniciativa
 // ---------------------------------------------------------------------------
 
+const ANTES_DO_PRIMEIRO_TURNO = -1;
+
+const posicaoDaVez = (turno: number) => Math.max(turno, 0);
+
 export function textoIniciativa(estado: Pick<EstadoIniciativa, 'participantes' | 'turno'>): string {
   return estado.participantes
     .map((p, n) => {
-      const marca = n === estado.turno ? '▶️' : `\`${String(n + 1).padStart(2)}\``;
+      const marca = n === posicaoDaVez(estado.turno) ? '▶️' : `\`${String(n + 1).padStart(2)}\``;
       return `${marca} **${seguro(p.nome)}**: ${p.resultado} *(d20 ${p.rolagem} ${sinal(p.bonus)})*`;
     })
     .join('\n');
@@ -44,7 +53,7 @@ function mostrar(
   estado: Pick<EstadoIniciativa, 'participantes' | 'turno'>,
   titulo: string,
 ) {
-  const atual = estado.participantes[estado.turno];
+  const atual = estado.participantes[posicaoDaVez(estado.turno)];
   return responder(i, {
     embeds: [
       embed(`⚔️ ${titulo}`)
@@ -82,17 +91,14 @@ function inserir(
   novos: EntradaIniciativa[],
 ): Omit<EstadoIniciativa, 'atualizadoEm'> {
   const daVez = estado.participantes[estado.turno];
-  const semRepetir = estado.participantes.filter((p) => !novos.some((n) => n.nome === p.nome));
-  if (semRepetir.length + novos.length > MAXIMO_PARTICIPANTES) {
+  if (estado.participantes.length + novos.length > MAXIMO_PARTICIPANTES) {
     throw new ErroUsuario(`A iniciativa aceita no máximo ${MAXIMO_PARTICIPANTES} participantes.`);
   }
-  const participantes = ordenarIniciativa([...semRepetir, ...novos]);
-  const turno = daVez
-    ? Math.max(
-        0,
-        participantes.findIndex((p) => p.nome === daVez.nome),
-      )
-    : 0;
+  const participantes = ordenarIniciativa([
+    ...estado.participantes,
+    ...numerarRepetidos(novos, estado.participantes),
+  ]);
+  const turno = daVez ? participantes.indexOf(daVez) : ANTES_DO_PRIMEIRO_TURNO;
   return { participantes, turno };
 }
 
@@ -184,11 +190,14 @@ export const iniciativaCmd: Comando = {
         throw new ErroUsuario(
           'Não entendi a lista. Separe os nomes por vírgula e coloque o bônus depois do nome, como `Lobo +2, Goblin +1, Orc`.',
         );
-      const participantes = ordenarIniciativa(inimigos.map((p) => rolarIniciativa(p)));
-      ini.salvar(i.guildId, i.channelId, { participantes, turno: 0 });
+      const participantes = ordenarIniciativa(
+        numerarRepetidos(inimigos).map((p) => rolarIniciativa(p)),
+      );
+      const turno = ANTES_DO_PRIMEIRO_TURNO;
+      ini.salvar(i.guildId, i.channelId, { participantes, turno });
       return mostrar(
         i,
-        { participantes, turno: 0 },
+        { participantes, turno },
         'Combate iniciado. Jogadores, usem /iniciativa entrar',
       );
     }
@@ -210,19 +219,28 @@ export const iniciativaCmd: Comando = {
 
     if (sub === 'remover') {
       const estado = estadoOuErro(i, s);
-      const nome = i.options.getString('nome', true).toLowerCase();
-      const indice = estado.participantes.findIndex((p) => p.nome.toLowerCase() === nome);
+      const nome = chaveBusca(i.options.getString('nome', true));
+      const indice = estado.participantes.findIndex((p) => chaveBusca(p.nome) === nome);
       if (indice < 0) throw new ErroUsuario('Não há ninguém com esse nome na iniciativa.');
       const participantes = estado.participantes.filter((_, n) => n !== indice);
       let turno = indice < estado.turno ? estado.turno - 1 : estado.turno;
-      if (turno >= participantes.length) turno = 0;
+      if (participantes.length === 0) turno = ANTES_DO_PRIMEIRO_TURNO;
+      else if (turno >= participantes.length) turno = 0;
       ini.salvar(i.guildId, i.channelId, { participantes, turno });
       return mostrar(i, { participantes, turno }, 'Iniciativa atualizada');
     }
 
     if (sub === 'proximo') {
       const estado = estadoOuErro(i, s);
-      const { turno, novaRodada } = proximoTurno(estado.turno, estado.participantes.length);
+      if (estado.participantes.length === 0) {
+        throw new ErroUsuario(
+          'Ninguém entrou na iniciativa ainda. Os jogadores entram com `/iniciativa entrar` e o mestre coloca inimigos com `/iniciativa adicionar`.',
+        );
+      }
+      const { turno, novaRodada } = proximoTurno(
+        posicaoDaVez(estado.turno),
+        estado.participantes.length,
+      );
       ini.salvar(i.guildId, i.channelId, { participantes: estado.participantes, turno });
       return mostrar(
         i,

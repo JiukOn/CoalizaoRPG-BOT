@@ -38,9 +38,11 @@ export const TOKENS_POR_TAMANHO: Record<Tamanho, number> = {
 };
 
 const SOBRE_HISTORIA =
-  /\b(?:historia|aconteceu|acontece|acontecimentos?|campanha|cronologia|linha do tempo|evento|guerra|batalha|luta|morte|morreu|matou|sumiu|grupo|onde (?:o grupo|eles|estamos)|quem (?:e|era|foi)|personagem|ordem)\b/;
+  /\b(?:historias?|aconteceu|acontece|acontecimentos?|campanha|cronologia|linha do tempo|eventos?|guerras?|batalhas?|lutas?|mortes?|morreu|morreram|matou|mataram|sumiu|sumiram|grupos?|onde (?:o grupo|eles|estamos)|quem (?:e|era|foi)|personage(?:m|ns)|ordem)\b/;
 const SOBRE_REGRAS =
-  /\b(?:regra|teste|dado|d20|rolar|rolagem|bonus|atributo|dificuldade|vantagem|desvantagem|ficha|nivel|xp|pontos?|classe|evolu\w*|habilidade|item|itens|aura|efeito|condicao|furtividade|investiga\w*|combate|ataque|defesa|dano|acao|turno|criar|criacao)\b/;
+  /\b(?:regras?|testes?|dados?|d20|rolar|rolage(?:m|ns)|bonus|atributos?|dificuldades?|vantage(?:m|ns)|desvantage(?:m|ns)|fichas?|nive(?:l|is)|xp|pontos?|classes?|evolu\w*|habilidades?|item|itens|auras?|efeitos?|condic(?:ao|oes)|furtividade|investiga\w*|combates?|ataques?|defesas?|danos?|ac(?:ao|oes)|turnos?|criar|criacao)\b/;
+const TEMPO_DE_REGRA =
+  /\b(?:proxim\w*|seguinte|ultim\w*|atual\w*) (?:nivel|turno|rodada|teste|rolagem|ataque|evolu\w*|classe|habilidade|xp|bonus)\b|\b(?:nivel|xp|bonus|classe|atributos?|turno|rodada) (?:seguinte|atual\w*)\b|\bresultados? (?:d[aeo]s?|n[ao]s?) (?:\w+ )?(?:testes?|dados?|d20|rolage(?:m|ns))\b/g;
 const DEPOIS = /\b(?:depois|apos|em seguida|seguinte|proxim\w*|pos|consequencia\w*|resultado)\b/;
 const ANTES = /\b(?:antes|anterior\w*|origem|como comecou|o que levou)\b/;
 const AGORA =
@@ -59,7 +61,10 @@ export interface EntradaPlano {
   historico: Mensagem[];
 }
 
-function direcaoDe(texto: string): Direcao {
+const semTempoDeRegra = (texto: string) => texto.replace(TEMPO_DE_REGRA, ' ');
+
+function direcaoDe(pergunta: string): Direcao {
+  const texto = semTempoDeRegra(pergunta);
   if (DEPOIS.test(texto)) return 'depois';
   if (ANTES.test(texto)) return 'antes';
   if (AGORA.test(texto)) return 'agora';
@@ -81,14 +86,17 @@ export function planejar(base: BaseConhecimento, e: EntradaPlano): Plano {
     personagens = base.personagensCitados(anteriores.join(' '));
   }
 
+  const tempo = semTempoDeRegra(texto);
   const historia =
-    SOBRE_HISTORIA.test(texto) || personagens.length > 0 || DEPOIS.test(texto) || AGORA.test(texto);
+    SOBRE_HISTORIA.test(texto) || personagens.length > 0 || DEPOIS.test(tempo) || AGORA.test(tempo);
   const regras = SOBRE_REGRAS.test(texto);
   const foco: Foco = historia && !regras ? 'historia' : regras && !historia ? 'regras' : 'misto';
 
   // Numa continuação ("e o Ravi?"), vale a direção da pergunta anterior ("depois da guerra").
   const direcao =
-    direcaoDe(texto) ?? (continuacao ? direcaoDe(chaveBusca(anteriores.at(-1) ?? '')) : null);
+    foco === 'regras'
+      ? null
+      : (direcaoDe(texto) ?? (continuacao ? direcaoDe(chaveBusca(anteriores.at(-1) ?? '')) : null));
 
   const tamanho: Tamanho =
     LONGA.test(texto) || e.pergunta.length > 140 || personagens.length > 1

@@ -1,4 +1,5 @@
 import type { Participante } from './testes.ts';
+import { chaveBusca } from './text.ts';
 
 export const MAXIMO_PARTICIPANTES = 25;
 
@@ -20,6 +21,19 @@ export function lerParticipantes(texto: string): Participante[] | null {
     lista.push({ nome, bonus: m?.[2] ? Number(m[2].replace(/\s/g, '')) : 0 });
   }
   return lista;
+}
+
+export function numerarRepetidos<T extends Participante>(
+  novos: readonly T[],
+  jaNaOrdem: readonly Participante[] = [],
+): T[] {
+  const usados = new Set(jaNaOrdem.map((p) => chaveBusca(p.nome)));
+  return novos.map((p) => {
+    let nome = p.nome;
+    for (let n = 2; usados.has(chaveBusca(nome)); n++) nome = `${p.nome} ${n}`;
+    usados.add(chaveBusca(nome));
+    return { ...p, nome };
+  });
 }
 
 /** Próximo turno, voltando ao início ao fim da rodada. */

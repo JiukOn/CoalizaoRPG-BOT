@@ -248,7 +248,6 @@ export class ProvedorAutomatico implements Provedor {
           : 'a chave não tem modelos de texto disponíveis',
       );
     }
-    // A listagem não prova que a chave pode gerar texto; testa o primeiro da fila.
-    if (this.nome !== 'google' && this.nome !== 'anthropic') await this.criar(primeiro).testar();
+    if (this.nome === 'azure' || !this.estado.lista) await this.criar(primeiro).testar();
   }
 }

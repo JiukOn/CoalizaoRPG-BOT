@@ -1,4 +1,4 @@
-import type { Interaction } from 'discord.js';
+import { MessageFlags, type Interaction } from 'discord.js';
 import { EFEMERO, SEP, type Comando } from './comando.ts';
 import { mensagemDeErro } from './erros.ts';
 import { LimiteUso } from './permissoes.ts';
@@ -73,7 +73,11 @@ export function criarRoteador(comandos: readonly Comando[], s: Servicos) {
       }
       const conteudo = { content: `⚠️ ${msg.texto}`, embeds: [], components: [] };
       try {
-        if (interacao.deferred || interacao.replied) await interacao.editReply(conteudo);
+        const botaoEmMensagemPublica =
+          interacao.isButton() && !interacao.message.flags.has(MessageFlags.Ephemeral);
+        if (interacao.deferred && botaoEmMensagemPublica) {
+          await interacao.followUp({ ...conteudo, ...EFEMERO });
+        } else if (interacao.deferred || interacao.replied) await interacao.editReply(conteudo);
         else await interacao.reply({ ...conteudo, ...EFEMERO });
       } catch (erroResposta) {
         s.log.warn('não consegui responder com o erro', { nome, erro: erroResposta });

@@ -10,7 +10,8 @@ import { adiar, exigirJogador, responder, type Comando, personagemEmUso } from '
 import type { Acesso } from '../../oraculo/conhecimento.ts';
 import { ErroUsuario } from '../erros.ts';
 import type { Papel } from '../permissoes.ts';
-import { SEM_CHAVE } from '../../oraculo/index.ts';
+import { donoDaMemoria, SEM_CHAVE } from '../../oraculo/index.ts';
+import { ErroPlanilha } from '../../sheets/cliente.ts';
 import { ehServidorPrincipal } from '../servicos.ts';
 import { COR, cortar, embed, LIMITE } from '../visual.ts';
 
@@ -61,9 +62,17 @@ export function partirResposta(texto: string, max = PEDACO): string[] {
       atual = `${paragrafo}\n`;
       continue;
     }
-    for (const frase of paragrafo.split(/(?<=[.!?])\s+/)) {
-      if (atual.length + frase.length + 1 > max) fechar();
-      atual += `${cortar(frase, max)} `;
+    for (const linha of paragrafo.split('\n')) {
+      if (atual.length + linha.length + 1 > max) fechar();
+      if (linha.length <= max) {
+        atual += `${linha}\n`;
+        continue;
+      }
+      for (const frase of linha.split(/(?<=[.!?])\s+/)) {
+        if (atual.length + frase.length + 1 > max) fechar();
+        atual += `${cortar(frase, max)} `;
+      }
+      atual = `${atual.trimEnd()}\n`;
     }
   }
   fechar();
@@ -145,8 +154,16 @@ export const oraculoCmd: Comando = {
 
   async executar(i, s) {
     const papel = exigirJogador(i, s);
+    const emUso = personagemEmUso(i, s);
+    const acesso = acessoOraculo(
+      papel,
+      emUso?.assumido ?? false,
+      ehServidorPrincipal(i.guildId, s.env),
+    );
     if (i.options.getSubcommand() === 'esquecer') {
-      s.dados.memoria.esquecer(i.guildId, i.user.id);
+      for (const a of ['publico', 'mestre'] as const) {
+        s.dados.memoria.esquecer(i.guildId, donoDaMemoria(i.user.id, a));
+      }
       await responder(i, {
         privado: true,
         content: '🔮 O Oráculo esqueceu sua conversa. A próxima pergunta começa do zero.',
@@ -156,7 +173,9 @@ export const oraculoCmd: Comando = {
 
     if (i.options.getSubcommand() === 'memoria') {
       const m = s.dados.memoria;
-      const perguntas = m.historico(i.guildId, i.user.id).filter((x) => x.papel === 'usuario');
+      const perguntas = m
+        .historico(i.guildId, donoDaMemoria(i.user.id, acesso))
+        .filter((x) => x.papel === 'usuario');
       const agora = Date.now();
       const e = embed('🔮 Memória do Oráculo', COR.principal);
       if (!perguntas.length) {
@@ -199,10 +218,17 @@ export const oraculoCmd: Comando = {
     await adiar(i, i.options.getBoolean('privado') ?? false);
 
     // Com um personagem assumido, o mestre pergunta como o jogador perguntaria.
-    const emUso = personagemEmUso(i, s);
+    const querFicha = i.options.getBoolean('ficha');
     let ficha: Ficha | undefined;
-    if (emUso && (i.options.getBoolean('ficha') ?? true)) {
-      ficha = await s.fichas(i.guildId).buscarFicha(emUso.aba);
+    let semFicha = false;
+    if (emUso && (querFicha ?? true)) {
+      try {
+        ficha = await s.fichas(i.guildId).buscarFicha(emUso.aba);
+      } catch (erro) {
+        if (querFicha || !(erro instanceof ErroPlanilha)) throw erro;
+        semFicha = true;
+        s.log.warn('Oráculo respondeu sem a ficha', { guild: i.guildId, tipo: erro.tipo });
+      }
     }
     const imagem = anexo ? await baixarImagem(anexo) : undefined;
 
@@ -210,14 +236,14 @@ export const oraculoCmd: Comando = {
       guildId: i.guildId,
       usuarioId: i.user.id,
       texto: pergunta,
-      acesso: acessoOraculo(papel, emUso?.assumido ?? false, ehServidorPrincipal(i.guildId, s.env)),
+      acesso,
       ...(ficha ? { ficha } : {}),
       ...(imagem ? { imagem } : {}),
     });
 
     // Respostas longas viram vários blocos (e, se preciso, mais de uma mensagem).
     const pedacos = partirResposta(r.texto);
-    const rodape = `${ficha ? `Ficha de ${ficha.nome ?? ficha.aba} · ` : ''}${r.cortada ? 'Resposta cortada por tamanho · ' : ''}${nomeModelo(r.modelo)} · A palavra final é sempre do mestre`;
+    const rodape = `${ficha ? `Ficha de ${ficha.nome ?? ficha.aba} · ` : ''}${semFicha ? 'Sem a ficha, que não consegui abrir agora · ' : ''}${r.cortada ? 'Resposta cortada por tamanho · ' : ''}${nomeModelo(r.modelo)} · A palavra final é sempre do mestre`;
     const extra = pergunta.length + rodape.length + 60;
     const grupos = agruparEmMensagens(pedacos, extra);
     const total = pedacos.length;

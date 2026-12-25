@@ -187,11 +187,17 @@ export const efeitoCmd: Comando = {
 // /lista
 // ---------------------------------------------------------------------------
 
+interface Detalhe {
+  titulo: string;
+  destaque?: string;
+  descricao: string;
+}
+
 interface Categoria {
   titulo: string;
   nomes(c: Catalogo): string[];
   /** Detalhe de um registro, para categorias com descrição curta. */
-  detalhe?(c: Catalogo, nome: string): { titulo: string; descricao: string } | undefined;
+  detalhe?(c: Catalogo, nome: string): Detalhe | undefined;
 }
 
 const nomeDesc = (x: { nome: string; descricao: string } | undefined) =>
@@ -219,7 +225,11 @@ export const CATEGORIAS: Record<string, Categoria> = {
     detalhe: (c, n) => {
       const x = c.classesIniciais.exato(n);
       return (
-        x && { titulo: x.classe, descricao: `**${x.habilidade_nome}:** ${x.habilidade_descricao}` }
+        x && {
+          titulo: x.classe,
+          destaque: x.habilidade_nome,
+          descricao: x.habilidade_descricao,
+        }
       );
     },
   },
@@ -291,10 +301,11 @@ export const listaCmd: Comando = {
       } else {
         const d = cat.detalhe?.(s.catalogo, nome);
         if (d) {
+          const destaque = d.destaque ? `**${seguro(d.destaque)}:** ` : '';
           return responder(i, {
             embeds: [
               embed(d.titulo)
-                .setDescription(cortar(seguro(d.descricao), LIMITE.descricao))
+                .setDescription(cortar(destaque + seguro(d.descricao), LIMITE.descricao))
                 .setFooter({ text: cat.titulo }),
             ],
           });
