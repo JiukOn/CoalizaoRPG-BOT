@@ -1,19 +1,41 @@
 {
   "id": "blood_pact",
-  "name": { "pt-br": "Pacto de Sangue", "en-us": "Blood Pact" },
+  "name": {
+    "pt-br": "Pacto de Sangue",
+    "en-us": "Blood Pact"
+  },
   "description": {
-    "pt-br": "O usuário pode manter até 2 contratos simultâneos com seres não inteligentes. O segundo contrato impõe -2 permanente no maior atributo entre INT ou CRM. Se uma criatura contratada morrer, o usuário pode absorver 1 ponto de atributo dela (uma vez por sessão).",
-    "en-us": "The user can maintain up to 2 simultaneous contracts with non-intelligent beings. The second contract imposes a permanent -2 to the highest attribute between INT or CRM. If a contracted creature dies, the user can absorb 1 attribute point from it (once per session)."
+    "pt-br": "O usuário pode manter até 2 contratos simultâneos com seres não inteligentes. O segundo contrato impõe -2 permanente no maior atributo entre INT ou CRM. Ao gastar 20 XP, tenta um contrato: (1d20 + maior entre INT ou CRM) vs (1d20 + maior entre INT ou CRM do alvo). Se falhar, faz outro teste (1d20 >= 18); se este também falhar, perde 15 XP adicionais (o nível não regride, mas o XP pode ficar negativo). Se uma criatura contratada morrer, o usuário pode absorver permanentemente 1 ponto de um atributo dela, à sua escolha (uma vez por sessão).",
+    "en-us": "The user can keep up to 2 simultaneous contracts with non-intelligent beings. The second contract imposes a permanent -2 on the higher of INT or CRM. By spending 20 XP, attempts a contract: (1d20 + higher of INT or CRM) vs (1d20 + higher of the target's INT or CRM). On failure, makes another test (1d20 >= 18); if it also fails, loses 15 additional XP (level does not regress, but XP can go negative). If a contracted creature dies, the user can permanently absorb 1 point of one of its attributes, of their choice (once per session)."
   },
   "category": "active",
-  "legacy": { "islegacy": true, "class_id": "blood_pacter" },
-  "myth": { "ismyth": false, "item_id": "" },
-  "succession": { "issuccession": false, "npc_id": "" },
-  "evolved": { "isevolved": true, "skill_id": "blood_contract" },
+  "legacy": {
+    "islegacy": true,
+    "class_id": "tamer"
+  },
+  "myth": {
+    "ismyth": false,
+    "item_id": ""
+  },
+  "succession": {
+    "issuccession": false,
+    "npc_id": ""
+  },
+  "evolved": {
+    "isevolved": true,
+    "skill_id": "blood_contract"
+  },
   "single_use": false,
   "cost": "20 XP",
   "turns_duration": null,
   "turns_cooldown": null,
-  "requirements": { "CRM": 6, "INT": 6 },
+  "requirements": {
+    "CRM": 6,
+    "INT": 6
+  },
+  "special_requirement": {
+    "pt-br": "Ter usado Contrato de Sangue com sucesso e ter domínio sobre ao menos 1 criatura contratada há mais de uma sessão",
+    "en-us": "Having successfully used Blood Contract and having mastery over at least 1 creature contracted for more than one session"
+  },
   "isCustom": false
 }

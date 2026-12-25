@@ -71,18 +71,18 @@
     "Feet": "cloth_shoes"
   },
   "abilities": {
-    "legacy": "bare_hands_art",
+    "legacy": "unbreakable_spirit",
     "active": {
-      "1": "unbreakable_spirit",
-      "2": "fabrication",
-      "3": "telekinesis",
+      "1": "telekinesis",
+      "2": "",
+      "3": "",
       "4": "",
       "5": "",
       "6": ""
     },
     "passive": {
-      "1": "",
-      "2": "",
+      "1": "bare_hands_art",
+      "2": "fabrication",
       "3": "",
       "4": ""
     },

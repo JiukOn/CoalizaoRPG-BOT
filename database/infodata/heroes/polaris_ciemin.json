@@ -71,22 +71,22 @@
     "Feet": "thanatos_shoes"
   },
   "abilities": {
-    "legacy": "nullification",
+    "legacy": "living_chronicle",
     "active": {
-      "1": "shell",
+      "1": "nullification",
       "2": "contract",
-      "3": "absolute_control",
-      "4": "living_chronicle",
-      "5": "psychic_fortress",
-      "6": "magic_book_skill"
+      "3": "magic_book_skill",
+      "4": "attunement",
+      "5": "",
+      "6": ""
     },
     "passive": {
-      "1": "tuning",
-      "2": "",
+      "1": "shell",
+      "2": "psychic_fortress",
       "3": "",
       "4": ""
     },
-    "myth": ""
+    "myth": "absolute_control"
   },
   "history": {
     "pt-br": "Estudante de jornalismo, se interessou pela área e escreve desde os 13 anos. Teve um blog para contar suas Histórias de Fantasia.",

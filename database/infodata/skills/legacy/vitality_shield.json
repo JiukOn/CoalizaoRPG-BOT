@@ -1,15 +1,30 @@
 {
   "id": "vitality_shield",
-  "name": { "pt-br": "Escudo de Vitalidade", "en-us": "Vitality Shield" },
+  "name": {
+    "pt-br": "Escudo de Vitalidade",
+    "en-us": "Vitality Shield"
+  },
   "description": {
-    "pt-br": "O usuário gasta 3 VIT para conceder um bônus de defesa única ao alvo. Ativo por 1 turno; nos turnos 2 e 3, o alvo recupera 2 VIT por turno. Para reativar na mesma situação: 1d20 > 16. Efeito Secundário: quando VIT <= 3, ganha um dado extra de esquiva de uso único.",
-    "en-us": "The user spends 3 VIT to grant a unique defense bonus to the target. Active for 1 turn; on turns 2 and 3, the target recovers 2 VIT per turn. To reactivate in same situation: 1d20 > 16. Secondary effect: when VIT <= 3, gains a one-time extra evasion die."
+    "pt-br": "O usuário gasta 3 VIT para proteger a si mesmo ou a um aliado com uma barreira de energia vital, concedendo um bônus de defesa única. O escudo age no primeiro turno; nos turnos 2 e 3, o alvo recupera 2 VIT por turno. Para reativar na mesma situação: 1d20 > 16; se falhar, não pode usar a habilidade por 3 turnos. Efeito Secundário: quando a VIT do usuário for 3 ou menos, ele ganha um dado extra de esquiva de uso único.",
+    "en-us": "The user spends 3 VIT to protect themselves or an ally with a barrier of vital energy, granting a single-use defense bonus. The shield acts on the first turn; on turns 2 and 3, the target recovers 2 VIT per turn. To reactivate in the same situation: 1d20 > 16; on failure, the skill cannot be used for 3 turns. Secondary Effect: when the user's VIT is 3 or less, they gain a single-use extra dodge die."
   },
   "category": "active",
-  "legacy": { "islegacy": true, "class_id": "guardian" },
-  "myth": { "ismyth": false, "item_id": "" },
-  "succession": { "issuccession": false, "npc_id": "" },
-  "evolved": { "isevolved": false, "skill_id": "" },
+  "legacy": {
+    "islegacy": true,
+    "class_id": "guardian"
+  },
+  "myth": {
+    "ismyth": false,
+    "item_id": ""
+  },
+  "succession": {
+    "issuccession": false,
+    "npc_id": ""
+  },
+  "evolved": {
+    "isevolved": false,
+    "skill_id": ""
+  },
   "single_use": false,
   "cost": "3 VIT",
   "turns_duration": 3,
