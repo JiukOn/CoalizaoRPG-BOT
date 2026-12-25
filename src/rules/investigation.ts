@@ -31,7 +31,7 @@ function readRoll(roll: number, total: number): string {
 
 export function investigate(entity: Entity, id: string, attribute: Attribute, options: { advantage?: boolean; disadvantage?: boolean } = {}) {
   const kind = INVESTIGATIONS.find(option => option.id === id) ?? INVESTIGATIONS[0]
-  const test = rollTest(entity, { attribute, ...options })
+  const test = rollTest(entity, { attribute, action: 'investigation', ...options })
   const bonus = getAttributeBonus(entity, attribute) + test.modifier
   const total = test.roll + bonus
   return { ...test, bonus, total, message: `Investigação, ${kind.label.toLowerCase()} (${attribute.toUpperCase()}): ${test.roll} + ${bonus} = ${total}. ${readRoll(test.roll, total)}` }

@@ -6,7 +6,7 @@ import { Zap, Heart, FlaskConical, Shield, Sparkles, Glyph } from '@shared/icons
 import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { rollDice, classifyD20, classifyD4 } from '@rules/dice.ts'
 import { ATTRIBUTES, getBonus } from '@rules/attributes.ts'
-import { shortMovement } from '@rules/movement.ts'
+import { longMovement, shortMovement } from '@rules/movement.ts'
 import { canAct as canEntityAct, canMove, getBlock, rollMovementDie, rollTest } from '@rules/effects.ts'
 import { STEALTH_MODES, VISIBLE, rollStealth } from '@rules/stealth.ts'
 import { wearAttackerWeapon } from '@rules/durability.ts'
@@ -202,6 +202,15 @@ export default function ActionBar({
         timestamp: new Date().toISOString(),
       })
     }
+  }
+
+  const rollTravel = () => {
+    sfx.init()
+    sfx.play('dice_roll')
+    const { roll, notes } = rollMovementDie(entity)
+    const kilometers = longMovement(roll, getBonus(attrs.dex ?? 0))
+    tellTable(`**${playerName}**, viagem do dia: 1d4 = ${roll}, até **${kilometers} km**.${notes.map(note => ` ${note}.`).join('')}`)
+    setActiveSubmenu(null)
   }
 
   // ── Quick Melee / Ranged Attack ──────────────────────────────────────────
@@ -438,6 +447,7 @@ export default function ActionBar({
                 </div>
                 <div className="tray-grid">
                   <button className="rail-choice" onClick={rollMovement}><Glyph name="passos" /> Mover (1d4)</button>
+                  <button className="rail-choice" onClick={rollTravel}><Glyph name="mapa" /> <span>Viajar (1d4)<small>Quilômetros no dia</small></span></button>
                   <button className="rail-choice" onClick={() => rollPlain(4)}><Glyph name="d4" /> Rolar 1d4</button>
                   {onOpenCombat && <button className="rail-choice" onClick={() => { setActiveSubmenu(null); onOpenCombat() }}><Glyph name="alvo" /> <span>Ataque completo<small>O VTT rola a defesa</small></span></button>}
                   {onOpenHotbar && <button className="rail-choice" onClick={() => { setActiveSubmenu(null); onOpenHotbar() }}><Glyph name="comando" /> Atalhos (1 a 9)</button>}

@@ -1,7 +1,7 @@
 import { BASE_ABILITIES } from '@data/skills/index.js'
 import { getAbilityGroup, listAbilities } from './abilityCatalog.js'
 import { getAbilityUse, registerUse } from '../../src/rules/abilityUses.ts'
-import { canAct } from '../../src/rules/effects.ts'
+import { canAct, getAuraEnergyCost } from '../../src/rules/effects.ts'
 import { getI18nText } from './entityFormatting.js'
 
 const GROUP_ICONS = { legacy: 'magia', active: 'raio', myth: 'estrela', single_use: 'pergaminho', descent: 'coroa' }
@@ -21,6 +21,10 @@ function toCastable(ability) {
     singleUse: Boolean(ability.single_use),
     desc: getI18nText(ability.description),
   }
+}
+
+export function getEnergyCost(entity, skill) {
+  return skill.enrCost > 0 ? skill.enrCost + getAuraEnergyCost(entity) : 0
 }
 
 export const COALIZAO_SKILLS = Object.fromEntries(
@@ -50,15 +54,16 @@ export function castCoalizaoSkill(entity, skillId, targetName = '') {
   if (cooldown > 0) return refuse(`${skill.name} ainda recarrega por ${cooldown} ${cooldown === 1 ? 'turno' : 'turnos'}.`)
 
   const currentEnr = entity.enr ?? 0
-  if (currentEnr < skill.enrCost) {
+  const energyCost = getEnergyCost(entity, skill)
+  if (currentEnr < energyCost) {
     return {
       updatedPlayer: entity,
       success: false,
-      message: `Energia insuficiente para ${skill.name}: custa ${skill.enrCost} ENR e restam ${currentEnr}.`,
+      message: `Energia insuficiente para ${skill.name}: custa ${energyCost} ENR e restam ${currentEnr}.`,
     }
   }
 
-  const enr = currentEnr - skill.enrCost
+  const enr = currentEnr - energyCost
   const effects = (Array.isArray(entity.effects) ? entity.effects : []).filter(effect => skill.turnsDuration <= 0 || effect.id !== skill.id)
   if (skill.turnsDuration > 0) {
     effects.push({ id: skill.id, name: skill.name, icon: skill.icon, turnsRemaining: skill.turnsDuration, element: null })
@@ -66,12 +71,12 @@ export function castCoalizaoSkill(entity, skillId, targetName = '') {
 
   const abilityUses = registerUse(entity, skill.id, { cooldown: skill.turnsCooldown, singleUse: skill.singleUse })
   const target = targetName ? ` em **${targetName}**` : ''
-  const cost = skill.enrCost > 0
-    ? ` Gastou ${skill.enrCost} ENR, restam ${enr}.`
+  const cost = energyCost > 0
+    ? ` Gastou ${energyCost} ENR, restam ${enr}.`
     : skill.otherCost ? ` Custo: ${skill.otherCost}, a combinar com o Mestre.` : ''
   return {
     updatedPlayer: { ...entity, enr, effects, ...(abilityUses ? { abilityUses } : {}) },
-    changes: { ...(skill.enrCost > 0 ? { enr } : {}), ...(skill.turnsDuration > 0 ? { effects } : {}), ...(abilityUses ? { abilityUses } : {}) },
+    changes: { ...(energyCost > 0 ? { enr } : {}), ...(skill.turnsDuration > 0 ? { effects } : {}), ...(abilityUses ? { abilityUses } : {}) },
     success: true,
     message: `**${getI18nText(entity.name) || 'Herói'}** usou **${skill.name}**${target}.${cost}${skill.desc ? ` *${skill.desc}*` : ''}`,
   }

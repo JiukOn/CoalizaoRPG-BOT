@@ -1,5 +1,5 @@
 import { passCooldowns } from './abilityUses.ts'
-import { getAttributeBonus, getCurrentHp } from './attributes.ts'
+import { getAttributeBonus, getCurrentHp, getMaxEnr, getMaxHp } from './attributes.ts'
 import { rollDice } from './dice.ts'
 import { effectName, getEffects } from './effects.ts'
 import type { ActiveEffect, TurnBlock } from './effects.ts'
@@ -10,6 +10,7 @@ import { isUnconscious } from './nearDeath.ts'
 interface TurnState {
   entity: Entity
   hp: number
+  enr: number
   effects: ActiveEffect[]
   block: TurnBlock | null
   messages: string[]
@@ -54,6 +55,13 @@ function block(state: TurnState, reason: string, action = true) {
 const losesControl: EffectRule = (state, effect) => {
   const roll = d4()
   if (roll <= 2) state.messages.push(`${effectName(effect)}, 1d4 = ${roll}: pode perder o controle das ações. O Mestre decide.`)
+}
+
+function regenerate(state: TurnState) {
+  const next = Math.max(state.hp, Math.min(getMaxHp(state.entity), state.hp + 1))
+  if (next === state.hp) return
+  state.messages.push(`Aura Regeneração: vida ${state.hp} → ${next}.`)
+  state.hp = next
 }
 
 const RULES: Record<string, EffectRule> = {
@@ -117,6 +125,13 @@ const RULES: Record<string, EffectRule> = {
     block(state, 'Impostor')
     state.messages.push('Impostor: fica indeciso e perde o turno.')
   },
+  aura_regeneration(state) {
+    regenerate(state)
+    const next = Math.max(0, state.enr - 2)
+    state.messages.push(`Sustentar a aura: energia ${state.enr} → ${next}.`)
+    state.enr = next
+  },
+  under_regeneration: regenerate,
   protagonist: losesControl,
   adhd: losesControl,
   manic: losesControl,
@@ -159,9 +174,11 @@ function tryToInactivate(state: TurnState) {
 export function startTurn(entity: Entity): TurnOutcome {
   const current = getEffects(entity)
   if (current.length === 0) return { changes: {}, messages: [] }
+  const enr = Number(entity.enr ?? getMaxEnr(entity)) || 0
   const state: TurnState = {
     entity,
     hp: getCurrentHp(entity),
+    enr,
     effects: current.map(effect => ({ ...effect, triggered: false, turnsActive: (effect.turnsActive ?? 0) + 1 })),
     block: null,
     messages: [],
@@ -176,6 +193,7 @@ export function startTurn(entity: Entity): TurnOutcome {
       effects: state.effects,
       turnBlock: state.block,
       ...(state.hp === getCurrentHp(entity) ? {} : { hp: state.hp }),
+      ...(state.enr === enr ? {} : { enr: state.enr }),
     },
     messages: state.messages,
   }

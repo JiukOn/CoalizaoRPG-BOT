@@ -24,7 +24,7 @@ export interface TurnBlock {
 type MaybeEntity = Entity | null | undefined
 type Losses = Partial<Record<Attribute, number>>
 
-export type TestAction = 'attack' | 'ability' | 'test'
+export type TestAction = 'attack' | 'ability' | 'test' | 'stealth' | 'investigation'
 
 export interface TestOptions {
   attribute: Attribute
@@ -36,6 +36,9 @@ export interface TestOptions {
 const LASTING_LOSSES: Record<string, Losses> = {
   anxiety: { crm: 1 },
   depression: { crm: 2 },
+  low_confidence_frc: { frc: 1 },
+  low_confidence_dex: { dex: 1 },
+  aura_revelation: { res: 1 },
 }
 
 const TRIGGERED_LOSSES: Record<string, Losses> = {
@@ -43,6 +46,20 @@ const TRIGGERED_LOSSES: Record<string, Losses> = {
   arrhythmia: { dex: 1, vit: 1 },
   aphasia: { crm: 2 },
   prosopagnosia: { crm: 1 },
+}
+
+const revelationBonus = (attribute: Attribute, action: TestAction) => (action === 'investigation' && (attribute === 'int' || attribute === 'pre') ? 3 : 0)
+
+const AURA_MODIFIERS: Record<string, { name: string; modifier: (attribute: Attribute, action: TestAction) => number }> = {
+  aura_chaos: { name: 'Caos', modifier: () => 2 },
+  aura_inspiration: { name: 'Inspiração', modifier: () => 2 },
+  under_inspiration: { name: 'Inspiração', modifier: () => 2 },
+  aura_concealment: { name: 'Ocultação', modifier: (_, action) => (action === 'stealth' ? 2 : 0) },
+  under_concealment: { name: 'Ocultação', modifier: attribute => (attribute === 'pre' ? -3 : 0) },
+  aura_harmony: { name: 'Harmonia', modifier: attribute => (attribute === 'crm' ? 3 : 0) },
+  under_harmony: { name: 'Harmonia', modifier: (attribute, action) => (action === 'attack' ? -1 : 0) + (attribute === 'crm' ? 3 : 0) },
+  aura_revelation: { name: 'Revelação', modifier: revelationBonus },
+  under_revelation: { name: 'Revelação', modifier: revelationBonus },
 }
 
 const IMMOBILIZING = ['locked', 'unconscious']
@@ -97,29 +114,41 @@ export function canMove(entity: MaybeEntity): boolean {
   return !getBlock(entity)?.movement
 }
 
-export function getTestModifier(entity: MaybeEntity, attribute: Attribute): number {
-  let modifier = 0
-  if (attribute === 'frc' && hasEffect(entity, 'weakness')) modifier -= 2
-  if (attribute === 'pre' && hasEffect(entity, 'nausea')) modifier -= 2
-  return modifier
+function listTestModifiers(entity: MaybeEntity, attribute: Attribute, action: TestAction) {
+  const fromAuras = getEffects(entity).flatMap(({ id = '' }) => {
+    const aura = AURA_MODIFIERS[id]
+    return aura ? [{ name: `Aura ${aura.name}`, value: aura.modifier(attribute, action) }] : []
+  })
+  return [
+    { name: 'Fraqueza', value: attribute === 'frc' && hasEffect(entity, 'weakness') ? -2 : 0 },
+    { name: 'Náusea', value: attribute === 'pre' && hasEffect(entity, 'nausea') ? -2 : 0 },
+    ...fromAuras,
+  ].filter(({ value }) => value !== 0)
+}
+
+export function getAuraEnergyCost(entity: MaybeEntity): number {
+  return hasEffect(entity, 'aura_chaos') || hasEffect(entity, 'under_chaos') ? 1 : 0
 }
 
 export function rollTest(entity: MaybeEntity, { attribute, action = 'test', advantage = false, disadvantage = false }: TestOptions) {
   const confused = hasEffect(entity, 'confusion')
   const restricted = action === 'ability' && hasEffect(entity, 'restriction_curse')
-  const worse = disadvantage || confused || restricted
+  const chaotic = hasEffect(entity, 'under_chaos')
+  const worse = disadvantage || confused || restricted || chaotic
   const mode = advantage === worse ? 'normal' : worse ? 'disadvantage' : 'advantage'
   const results = rollDice(mode === 'normal' ? 1 : 2, 20)
   const picked = mode === 'disadvantage' ? Math.min(...results) : Math.max(...results)
   const unlucky = picked === 20 && hasEffect(entity, 'bad_luck')
   const roll = unlucky ? 19 : picked
-  const modifier = getTestModifier(entity, attribute)
+  const modifiers = listTestModifiers(entity, attribute, action)
+  const modifier = modifiers.reduce((total, { value }) => total + value, 0)
   const selfDamage = confused && roll <= CONFUSION_HARM_LIMIT ? rollDice(1, 4)[0]! : 0
   const notes = [
     confused && 'Confusão: dado de prejuízo',
     restricted && 'Restrição: dado de prejuízo',
+    chaotic && 'Aura Caos: dado de prejuízo',
     unlucky && 'Azar: o 20 não vale como crítico',
-    modifier < 0 && `${attribute === 'frc' ? 'Fraqueza' : 'Náusea'}: ${modifier} no dado`,
+    ...modifiers.map(({ name, value }) => `${name}: ${value > 0 ? '+' : ''}${value} no dado`),
     selfDamage > 0 && `Confusão: ${selfDamage} de dano em si`,
   ].filter(note => typeof note === 'string')
   return { results, roll, mode, modifier, selfDamage, notes }

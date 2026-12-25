@@ -4,6 +4,9 @@ import { clearNearDeathOnHeal } from '@rules/nearDeath.ts'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import Token from '../components/map/Token.jsx'
+import AreaAttack from '@client/master/AreaAttack.tsx'
+import { saveGridSize } from '@client/master/grid.ts'
+import { distanceToLeave } from '@rules/area.ts'
 import { CONDITIONS } from '../utils/conditionUtils.js'
 import MapToolbar, { MapImageInput } from '../components/map/MapToolbar.jsx'
 import ContextMenu from '../components/ui/ContextMenu.jsx'
@@ -21,7 +24,6 @@ import { db } from '../services/database.js'
 import { useServer } from '../context/ServerContext.jsx'
 import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '@rules/vision.ts'
 import { diffMap } from '@rules/mapPatch.ts'
-import AoEResolverModal from '../components/map/AoEResolverModal.jsx'
 import {
   getTokensInCircleAoE,
   getTokensInConeAoE,
@@ -257,6 +259,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
   const mapDataRef = useRef(mapData)  // for saving before switch without stale closure
 
   // ── Save current map state to DB ──────────────────────────────────────────
+  useEffect(() => saveGridSize(mapData.gridConfig.size), [mapData.gridConfig.size])
+
   const saveCurrentMap = useCallback(async (id, data) => {
     if (!id) return
     try {
@@ -880,30 +884,15 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
   }, [interactionKind, activeTokenId, tableEntities])
 
   // ── Mass AoE Effect Handler ────────────────────────────────────────────────
-  const handleApplyMassEffect = ({ effectType, amount, conditionId, targets, summary }) => {
+  const handleApplyMassEffect = ({ kind, amount, effect, tableIds, summary }) => {
     setTableEntities(prev => prev.map(en => {
-      const isTarget = targets.some(t => (t.tableId || t.id) === (en.tableId || en.id))
-      if (!isTarget) return en
-
-      if (effectType === 'damage') {
-        const curHp = getCurrentHp(en)
-        return { ...en, hp: Math.max(0, curHp - amount) }
-      }
-      if (effectType === 'heal') {
-        const curHp = getCurrentHp(en)
-        return { ...en, ...clearNearDeathOnHeal({ hp: Math.min(getMaxHp(en), curHp + amount) }) }
-      }
-      if (effectType === 'condition') {
-        const conditions = Array.isArray(en.conditions) ? [...en.conditions] : []
-        if (!conditions.includes(conditionId)) conditions.push(conditionId)
-        return { ...en, conditions }
-      }
-      return en
+      if (!tableIds.includes(en.tableId)) return en
+      if (kind === 'damage') return { ...en, hp: Math.max(0, getCurrentHp(en) - amount) }
+      if (kind === 'heal') return { ...en, ...clearNearDeathOnHeal({ hp: Math.min(getMaxHp(en), getCurrentHp(en) + amount) }) }
+      return { ...en, effects: [...(en.effects ?? []).filter(current => current.id !== effect.id), effect] }
     }))
-
-    if (serverOnline && broadcast) {
-      broadcast('chat_message', { text: summary, sender: 'Mestre' })
-    }
+    window.dispatchEvent(new CustomEvent('vtp:log', { detail: summary }))
+    if (serverOnline && broadcast) broadcast('chat_message', { text: summary, sender: 'Mestre' })
   }
 
   // ── Wheel zoom ────────────────────────────────────────────────────────────
@@ -1476,6 +1465,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
       {/* ── Viewport ─────────────────────────────────────────────────────── */}
       <div
         ref={containerRef}
+        data-testid="map-surface"
         style={{
           position: 'absolute',
           top: 0,
@@ -1802,6 +1792,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
         {activeAoe && (
           <button
             className="btn btn-sm btn-primary"
+            onMouseDown={e => e.stopPropagation()}
             onClick={() => {
               const { shape, x, y, radiusMeters, angle = 0 } = activeAoe
               const radiusPx = (radiusMeters / METERS_PER_SQUARE) * gridConfig.size
@@ -1812,7 +1803,11 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
                 const end = { x: x + Math.cos(angle) * radiusPx, y: y + Math.sin(angle) * radiusPx }
                 captured = getTokensInLineAoE({ x, y }, end, gridConfig.size, tableEntities, gridConfig.size)
               }
-              setAoeCapturedTargets(captured)
+              const area = { ...activeAoe, radiusPx }
+              setAoeCapturedTargets(captured.map(entity => ({
+                entity,
+                metersToLeave: distanceToLeave(area, { x: entity.mapX ?? 0, y: entity.mapY ?? 0 }, gridConfig.size),
+              })))
               setAoeResolverOpen(true)
             }}
             style={{
@@ -1827,20 +1822,17 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
               border: '1px solid rgba(255, 255, 255, 0.2)',
             }}
           >
-            <Zap size={16} /> Resolver Efeito da Área ({activeAoe.shape.toUpperCase()})
+            <Zap size={16} /> Resolver efeito da área
           </button>
         )}
       </div>
 
       {/* ── AoE Mass Effect Resolver Modal ──────────────────────────────────── */}
       {aoeResolverOpen && (
-        <AoEResolverModal
-          isOpen={aoeResolverOpen}
+        <AreaAttack
           onClose={() => setAoeResolverOpen(false)}
           targets={aoeCapturedTargets}
-          aoeType={activeAoe?.shape || 'circle'}
-          aoeRadiusMeters={activeAoe?.radiusMeters || 6}
-          onApplyMassEffect={handleApplyMassEffect}
+          onApply={handleApplyMassEffect}
         />
       )}
 

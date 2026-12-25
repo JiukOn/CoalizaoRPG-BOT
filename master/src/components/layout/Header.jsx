@@ -11,6 +11,7 @@ import ScenePresentationModal from '../campaign/ScenePresentationModal.jsx'
 import SessionRecapModal from '../campaign/SessionRecapModal.jsx'
 import JournalModal from '../campaign/JournalModal.jsx'
 import InitiativeDeckModal from '../combat/InitiativeDeckModal.jsx'
+import GroupMovement from '@client/master/GroupMovement.tsx'
 import AuraActivation from '@client/master/AuraActivation.tsx'
 import BiomeModal from '../map/BiomeModal.jsx'
 import ConditionManagerModal from '../combat/ConditionManagerModal.jsx'
@@ -33,6 +34,7 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
   const [recapModalOpen, setRecapModalOpen] = useState(false)
   const [journalModalOpen, setJournalModalOpen] = useState(false)
   const [initDeckModalOpen, setInitDeckModalOpen] = useState(false)
+  const [groupMovementOpen, setGroupMovementOpen] = useState(false)
   const [auraModalOpen, setAuraModalOpen] = useState(false)
   const [biomeModalOpen, setBiomeModalOpen] = useState(false)
   const [conditionModalOpen, setConditionModalOpen] = useState(false)
@@ -131,6 +133,7 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
       items: [
         { label: 'Baralho de iniciativa', icon: 'camadas', run: () => setInitDeckModalOpen(true) },
         { label: 'Auras', icon: 'magia', run: () => setAuraModalOpen(true) },
+        { label: 'Movimento do grupo', icon: 'passos', run: () => setGroupMovementOpen(true) },
         { label: 'Biomas e clima', icon: 'madeira', run: () => setBiomeModalOpen(true) },
         { label: 'Condições e efeitos', icon: 'ficha', run: () => setConditionModalOpen(true) },
         ...(onOpenGenerator ? [{ label: 'Gerar NPC', icon: 'bestiario', run: onOpenGenerator }] : []),
@@ -356,6 +359,16 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
             if (serverOnline && broadcast) {
               broadcast('chat_message', { text: summary, sender: 'Mestre' })
             }
+          }}
+        />
+      )}
+
+      {groupMovementOpen && (
+        <GroupMovement
+          entities={tableEntities}
+          onClose={() => setGroupMovementOpen(false)}
+          onAnnounce={(summary) => {
+            if (serverOnline && broadcast) broadcast('chat_message', { text: summary, sender: 'Mestre' })
           }}
         />
       )}

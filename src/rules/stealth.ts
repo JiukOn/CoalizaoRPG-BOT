@@ -1,6 +1,6 @@
 import { getAttributeBonus } from './attributes.ts'
 import type { Attribute } from './attributes.ts'
-import { rollTest } from './effects.ts'
+import { hasEffect, rollTest } from './effects.ts'
 import type { Entity } from './entity.ts'
 
 export const STEALTH_MODES = [
@@ -44,7 +44,7 @@ export function isHidden(entity: MaybeEntity): boolean {
 
 export function rollStealth(entity: MaybeEntity, modeId: string, options: { advantage?: boolean; disadvantage?: boolean } = {}) {
   const mode = modeOf(modeId)
-  const test = rollTest(entity, { attribute: mode.attribute, ...options })
+  const test = rollTest(entity, { attribute: mode.attribute, action: 'stealth', ...options })
   const bonus = getAttributeBonus(entity, mode.attribute) + test.modifier
   const score = test.roll + bonus
   const { level, text } = readRoll(test.roll)
@@ -55,7 +55,10 @@ export function rollStealth(entity: MaybeEntity, modeId: string, options: { adva
 export function rollPerception(observer: MaybeEntity, target: MaybeEntity) {
   const mode = modeOf(target?.stealth?.mode)
   const attribute = COUNTERPARTS[mode.attribute]!
-  const test = rollTest(observer, { attribute })
+  const test = rollTest(observer, {
+    attribute,
+    disadvantage: hasEffect(observer, 'under_concealment') && hasEffect(target, 'aura_concealment'),
+  })
   const total = test.roll + getAttributeBonus(observer, attribute) + test.modifier
   const score = target?.stealth?.score ?? 0
   return { ...test, attribute, total, score, noticed: score <= total }
