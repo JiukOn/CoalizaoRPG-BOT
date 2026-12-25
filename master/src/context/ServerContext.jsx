@@ -46,16 +46,43 @@ export function ServerProvider({ children }) {
   // Code we want to request on the next host_hello (used in relay mode to keep
   // the same code across reconnects, or after requestNewCode())
   const requestedCodeRef = useRef(null)
+  const hostTokenRef = useRef(null)
+  const sendRef = useRef(null)
+  const [authorized, setAuthorized] = useState(false)
+  const [authError, setAuthError] = useState('')
+  const [masterPassword, setMasterPasswordState] = useState(() => sessionStorage.getItem('vtp_masterPassword') || '')
+
+  const sayHello = useCallback((password) => {
+    const payload = {}
+    if (requestedCodeRef.current) payload.sessionCode = requestedCodeRef.current
+    if (hostTokenRef.current) payload.hostToken = hostTokenRef.current
+    if (password) payload.masterPassword = password
+    sendRef.current?.('host_hello', payload)
+  }, [])
 
   const handleMessage = useCallback((msg) => {
     switch (msg.type) {
       case 'host_welcome':
         setSessionCode(msg.sessionCode)
         if (Array.isArray(msg.ips)) setServerIps(msg.ips)
-        requestedCodeRef.current = msg.sessionCode  // remember so we can reuse on reconnect
+        requestedCodeRef.current = msg.sessionCode
+        hostTokenRef.current = msg.hostToken || null
+        setAuthorized(true)
+        setAuthError('')
+        break
+      case 'error':
+        if (msg.code === 'host_auth_failed') {
+          setAuthError(msg.message)
+        } else if (msg.code === 'room_taken') {
+          requestedCodeRef.current = null
+    hostTokenRef.current = null
+          hostTokenRef.current = null
+          sayHello()
+        }
         break
       case 'code_changed':
         setSessionCode(msg.sessionCode)
+        requestedCodeRef.current = msg.sessionCode
         break
       case 'player_joined':
         setPlayers(prev => {
@@ -92,28 +119,43 @@ export function ServerProvider({ children }) {
       default:
         break
     }
-  }, [])
+  }, [sayHello])
 
-  const { status, send, disconnect } = useWebSocket(wsUrl, handleMessage)
+  const { status: socketStatus, send, disconnect } = useWebSocket(wsUrl, handleMessage)
+  const isOpen = socketStatus === WS_STATUS.CONNECTED
+  const status = isOpen && !authorized
+    ? (authError ? WS_STATUS.ERROR : WS_STATUS.CONNECTING)
+    : socketStatus
 
-  // When connected, announce ourselves as host (with optional requested code for relay)
+  useEffect(() => { sendRef.current = send }, [send])
+
   const prevStatus = useRef(WS_STATUS.DISCONNECTED)
   useEffect(() => {
-    if (status === WS_STATUS.CONNECTED && prevStatus.current !== WS_STATUS.CONNECTED) {
-      const payload = {}
-      if (requestedCodeRef.current) {
-        payload.sessionCode = requestedCodeRef.current
-      }
-      send('host_hello', payload)
+    if (isOpen && prevStatus.current !== WS_STATUS.CONNECTED) {
+      sayHello(masterPassword)
     }
-    prevStatus.current = status
-  }, [status, send])
+    if (!isOpen && prevStatus.current === WS_STATUS.CONNECTED) {
+      queueMicrotask(() => {
+        setAuthorized(false)
+        setPlayers([])
+      })
+    }
+    prevStatus.current = socketStatus
+  }, [isOpen, socketStatus, sayHello, masterPassword])
+
+  const submitMasterPassword = useCallback((password) => {
+    sessionStorage.setItem('vtp_masterPassword', password)
+    setMasterPasswordState(password)
+    setAuthError('')
+    sayHello(password)
+  }, [sayHello])
 
   // ── Public API ─────────────────────────────────────────────────────────────────
 
   /** Connect to local server (Fase 7A) */
   const connect = useCallback((port = serverPort) => {
     requestedCodeRef.current = null
+    hostTokenRef.current = null
     const url = customServerUrl ? customServerUrl : `ws://localhost:${port}`
     setWsUrl(url)
     setPlayers([])
@@ -136,6 +178,7 @@ export function ServerProvider({ children }) {
     setPlayers([])
     setSessionCode('')
     requestedCodeRef.current = null
+    hostTokenRef.current = null
   }, [disconnect])
 
   /**
@@ -151,28 +194,27 @@ export function ServerProvider({ children }) {
 
   /**
    * Request a new session code.
-   * - Local mode: POST /api/new-code on the local server
+   * - Local mode: new_code_request to the local server
    * - Relay mode: generate code locally, update requestedCodeRef, and reconnect
    */
   const requestNewCode = useCallback(() => {
     if (relayMode) {
       const newCode = generateLocalCode()
       requestedCodeRef.current = newCode
+      hostTokenRef.current = null
       // Reconnect with new code by setting wsUrl to same value (triggers reconnect via disconnect)
       const currentUrl = wsUrl
       disconnect()
+      setWsUrl(null)
       setTimeout(() => {
         setPlayers([])
         setSessionCode('')
         setWsUrl(currentUrl)
       }, 300)
     } else {
-      fetch('/api/new-code', { method: 'POST' })
-        .then(r => r.json())
-        .then(({ sessionCode: code }) => setSessionCode(code))
-        .catch(() => {})
+      send('new_code_request')
     }
-  }, [relayMode, wsUrl, disconnect])
+  }, [relayMode, wsUrl, disconnect, send])
 
   return (
     <ServerContext.Provider value={{
@@ -183,6 +225,8 @@ export function ServerProvider({ children }) {
       serverIps,
       players,
       // Local mode
+      authError,
+      submitMasterPassword,
       serverPort,
       setServerPort,
       customServerUrl,

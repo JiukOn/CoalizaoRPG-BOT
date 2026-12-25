@@ -12,7 +12,7 @@
  */
 
 const STORAGE_KEY = 'vtt_sfx_prefs'
-const BASE_PATH = '/VTT-Coalizao/sfx/'
+const BASE_PATH = './sfx/'
 
 // Available sound effects and their file names
 const SFX_MANIFEST = {

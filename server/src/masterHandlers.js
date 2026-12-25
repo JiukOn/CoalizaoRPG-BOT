@@ -13,6 +13,9 @@
 
 import { log } from './serverLogger.js'
 import { validateMasterMessage } from '../../shared/schemas/wsMessages.js'
+import {
+  applyEntityChanges, viewGameState, viewMapState, viewTurnChange,
+} from '../../shared/utils/sessionRules.js'
 
 /**
  * @param {object}   ctx              Shared server context
@@ -45,29 +48,25 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
 
   switch (msg.type) {
 
-    // ── Host authenticates ──────────────────────────────────────────────────
-    case 'host_auth': {
-      const expectedPassword = ctx.masterPassword
-      if (expectedPassword && msg.masterPassword !== expectedPassword) {
-        log('warn', `[WS] Master auth failed from ${clientId}: invalid password`)
-        ws.send(JSON.stringify({ type: 'error', message: 'Senha do Mestre incorreta.' }))
+    case 'host_auth':
+    case 'host_hello': {
+      const denial = ctx.authorizeHost(client, msg.masterPassword)
+      if (denial) {
+        log('warn', `[WS] Master auth failed from ${clientId}`)
+        ws.send(JSON.stringify({ type: 'error', code: 'host_auth_failed', message: denial }))
         return true
       }
       client.role = 'host'
-      ctx.clients.set(clientId, client)
-      log('info', `[WS] Master authenticated successfully (client ${clientId})`)
+      ctx.restoreSessionCode(msg.sessionCode)
+      log('info', `[WS] Host connected (client ${clientId})`)
       const ips = ctx.getLocalIPs ? ctx.getLocalIPs().map(n => n.address) : []
-      ws.send(JSON.stringify({ type: 'host_welcome', sessionCode: ctx.sessionCode, isMaster: true, ips, port: ctx.port }))
+      ws.send(JSON.stringify({ type: 'host_welcome', sessionCode: ctx.getSessionCode(), isMaster: true, ips, port: ctx.port }))
       return true
     }
 
-    // ── Host identifies itself ──────────────────────────────────────────────
-    case 'host_hello': {
-      client.role = 'host'
-      ctx.clients.set(clientId, client)
-      log('info', '[WS] Host connected')
-      const ips = ctx.getLocalIPs ? ctx.getLocalIPs().map(n => n.address) : []
-      ws.send(JSON.stringify({ type: 'host_welcome', sessionCode: ctx.sessionCode, ips, port: ctx.port }))
+    case 'new_code_request': {
+      if (client.role !== 'host') return true
+      ctx.renewSessionCode()
       return true
     }
 
@@ -79,7 +78,7 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
         return true
       }
       ctx.setCachedGameState(msg.data)
-      ctx.broadcastToRole('player', { type: 'game_state', data: msg.data })
+      ctx.sendToPlayers(c => ({ type: 'game_state', data: viewGameState(msg.data, c.characterId) }))
       return true
     }
 
@@ -91,7 +90,7 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
         return true
       }
       ctx.setCachedMapState(msg.data)
-      ctx.broadcastToRole('player', { type: msg.type, data: msg.data })
+      ctx.broadcastToRole('player', { type: msg.type, data: viewMapState(msg.data) })
       return true
     }
 
@@ -102,13 +101,8 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
         ws.send(JSON.stringify({ type: 'error', message: 'Apenas o Mestre pode enviar este tipo de evento.' }))
         return true
       }
-      if (ctx.cachedGameState?.entityMap && msg.data?.id != null) {
-        const key = msg.data.id
-        if (ctx.cachedGameState.entityMap[key]) {
-          ctx.cachedGameState.entityMap[key] = { ...ctx.cachedGameState.entityMap[key], ...msg.data.changes }
-        }
-      }
-      ctx.broadcastToRole('player', { type: msg.type, data: msg.data })
+      const updated = applyEntityChanges(ctx.cachedGameState, msg.data.id, msg.data.changes)
+      if (updated) ctx.sendEntityChanges(updated, msg.data.changes)
       return true
     }
 
@@ -123,7 +117,7 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
         if (msg.data.round != null) ctx.cachedGameState.round = msg.data.round
         if (msg.data.currentIndex != null) ctx.cachedGameState.currentIndex = msg.data.currentIndex
       }
-      ctx.broadcastToRole('player', { type: msg.type, data: msg.data })
+      ctx.sendToPlayers(c => ({ type: msg.type, data: viewTurnChange(msg.data, c.characterId) }))
       return true
     }
 

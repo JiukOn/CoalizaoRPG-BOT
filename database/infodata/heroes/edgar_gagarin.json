@@ -71,9 +71,9 @@
     "Feet": "leather_shoes"
   },
   "abilities": {
-    "legacy": "mental_bairrier",
+    "legacy": "swap",
     "active": {
-      "1": "swap",
+      "1": "",
       "2": "",
       "3": "",
       "4": "",
@@ -81,7 +81,7 @@
       "6": ""
     },
     "passive": {
-      "1": "",
+      "1": "mental_barrier",
       "2": "",
       "3": "",
       "4": ""

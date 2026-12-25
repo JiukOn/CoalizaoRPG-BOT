@@ -1,0 +1,29 @@
+{
+  "id": "curious",
+  "name": {
+    "pt-br": "Curioso",
+    "en-us": "Curious"
+  },
+  "description": {
+    "pt-br": "Um registrador que não consegue largar uma boa história. Escreve o nome de quem conhece em seu livro, cria um vínculo e passa a sentir por onde a pessoa anda.",
+    "en-us": "A registrar who cannot let go of a good story. Writes the names of those they know in their book, creates a bond and starts to sense where the person is."
+  },
+  "multipliers": {
+    "vit": 1.5,
+    "dex": 1.5,
+    "crm": 1.5,
+    "frc": 1,
+    "int": 2.5,
+    "res": 1,
+    "pre": 2.5,
+    "enr": 0.5
+  },
+  "legacyAbilityId": "binding_tome",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "registrar"
+    ]
+  },
+  "isCustom": false
+}

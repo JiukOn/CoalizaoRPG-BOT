@@ -34,7 +34,11 @@ export default function BestiaryPage({ onSelectEntity, onEntityContextMenu }) {
     }
   }
 
-  useEffect(() => { loadCreatures() }, [])
+  useEffect(() => {
+    loadCreatures()
+    window.addEventListener('vtp:data_changed', loadCreatures)
+    return () => window.removeEventListener('vtp:data_changed', loadCreatures)
+  }, [])
 
   const sizes = useMemo(() => Array.from(new Set(creatures.map(c => c.size).filter(Boolean))).sort(), [creatures])
 

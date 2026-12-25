@@ -54,16 +54,16 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "vegetalizacao",
+      "1": "vegetalization",
       "2": "envenenamento_ricino",
-      "3": "distorcer_aparencia",
-      "4": "barreira_de_vinhas",
+      "3": "warp_appearance",
+      "4": "vine_barrier",
       "5": "",
       "6": ""
     },
     "passive": {
       "1": "regeneration",
-      "2": "fotossintese",
+      "2": "photosynthesis",
       "3": "",
       "4": ""
     },

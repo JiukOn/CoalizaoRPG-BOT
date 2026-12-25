@@ -2,16 +2,8 @@
 import { useState, useMemo } from 'react'
 import { Search, Zap } from 'lucide-react'
 import AbilityCard from './AbilityCard.jsx'
+import { ABILITY_GROUPS, getAbilityClassName, getAbilityGroup } from '@shared/utils/abilityCatalog.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
-
-const CAT_COLORS = {
-  legado: '#C084FC', ativa: '#F87171', passiva: '#4ADE80',
-  mito: '#FBBF24', unica: '#60A5FA', descendencia: '#FB923C',
-}
-const CAT_LABELS = {
-  legado: 'Legado', ativa: 'Ativas', passiva: 'Passivas',
-  mito: 'Mito', unica: 'Uso Único', descendencia: 'Descendência',
-}
 
 export default function AbilityList({ abilities = [], onSelect, onContextMenu }) {
   const { t } = useLanguage()
@@ -21,10 +13,10 @@ export default function AbilityList({ abilities = [], onSelect, onContextMenu })
   const categories = useMemo(() => {
     const counts = {}
     abilities.forEach(a => {
-      const k = (a.category || '').toLowerCase().replace(/\s/g, '')
+      const k = getAbilityGroup(a)
       counts[k] = (counts[k] || 0) + 1
     })
-    return [{ id: 'all', label: 'Todas', count: abilities.length }, ...Object.entries(counts).map(([id, count]) => ({ id, label: CAT_LABELS[id] || id, count }))]
+    return [{ id: 'all', label: 'Todas', count: abilities.length }, ...Object.entries(counts).map(([id, count]) => ({ id, label: ABILITY_GROUPS[id]?.label || id, count }))]
   }, [abilities])
 
   const filtered = useMemo(() => {
@@ -33,8 +25,8 @@ export default function AbilityList({ abilities = [], onSelect, onContextMenu })
       const matchSearch = !q ||
         t(a.name).toLowerCase().includes(q) ||
         t(a.description).toLowerCase().includes(q) ||
-        (a.classLink || '').toLowerCase().includes(q)
-      const catKey = (a.category || '').toLowerCase().replace(/\s/g, '')
+        getAbilityClassName(a).toLowerCase().includes(q)
+      const catKey = getAbilityGroup(a)
       const matchCat = activeCategory === 'all' || catKey === activeCategory
       return matchSearch && matchCat
     })
@@ -44,7 +36,7 @@ export default function AbilityList({ abilities = [], onSelect, onContextMenu })
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         {categories.map(cat => {
-          const color = CAT_COLORS[cat.id]
+          const color = ABILITY_GROUPS[cat.id]?.color
           const isActive = activeCategory === cat.id
           return (
             <button

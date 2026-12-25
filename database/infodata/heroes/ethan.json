@@ -73,7 +73,7 @@
   "abilities": {
     "legacy": "chord",
     "active": {
-      "1": "song_of_dawn",
+      "1": "dawn_song",
       "2": "molliatur",
       "3": "",
       "4": "",
@@ -104,7 +104,7 @@
     "2": "flute_cleaner",
     "3": "black_market_coin",
     "4": "teleport_scroll",
-    "5": "mara_almonds",
+    "5": "maira_almonds",
     "6": "moriu_feather",
     "7": "panguar_teeth",
     "8": "iron_dagger",

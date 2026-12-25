@@ -3,6 +3,7 @@
  */
 
 import os from 'os'
+import { randomInt } from 'node:crypto'
 
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no I, O, 0, 1 (confusing)
 
@@ -12,7 +13,7 @@ const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no I, O, 0, 1 (confusing)
 export function generateCode(length = 6) {
   let code = ''
   for (let i = 0; i < length; i++) {
-    code += CHARS[Math.floor(Math.random() * CHARS.length)]
+    code += CHARS[randomInt(CHARS.length)]
   }
   return code
 }

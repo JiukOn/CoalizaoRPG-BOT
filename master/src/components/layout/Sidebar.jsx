@@ -1,4 +1,5 @@
 /* Sidebar.jsx — Left panel with contextual entity lists */
+import { ABILITY_GROUPS, getAbilityGroup } from '@shared/utils/abilityCatalog.js'
 import { useState, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, User, Skull, Zap, Swords, Users, Search } from 'lucide-react'
 import { db } from '../../services/database.js'
@@ -96,7 +97,7 @@ export default function Sidebar({ isOpen, onToggle, activeTab, onSelectEntity })
                 {filtered.map((entity, idx) => {
                   const Icon = config.icon
                   const name = t(entity[config.nameField]) || t(entity.name) || 'Sem nome'
-                  const sub = t(entity[config.subField]) || ''
+                  const sub = (config.table === 'abilities' ? ABILITY_GROUPS[getAbilityGroup(entity)]?.label : t(entity[config.subField])) || ''
                   return (
                     <li
                       key={entity.id || idx}

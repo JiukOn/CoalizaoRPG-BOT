@@ -1,0 +1,29 @@
+{
+  "id": "soul_merger",
+  "name": {
+    "pt-br": "Anexador de Almas",
+    "en-us": "Soul Merger"
+  },
+  "description": {
+    "pt-br": "Um domador cujo laço com a criatura contratada foi além do contrato. Une a alma dela à sua e carrega para sempre parte de sua força.",
+    "en-us": "A tamer whose bond with the contracted creature went beyond the contract. Merges its soul with their own and carries part of its strength forever."
+  },
+  "multipliers": {
+    "vit": 2,
+    "dex": 1.5,
+    "crm": 2,
+    "frc": 1,
+    "int": 1.5,
+    "res": 1.5,
+    "pre": 2,
+    "enr": 0.5
+  },
+  "legacyAbilityId": "soul_fusion",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "tamer"
+    ]
+  },
+  "isCustom": false
+}

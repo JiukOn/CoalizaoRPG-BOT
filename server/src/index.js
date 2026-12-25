@@ -30,6 +30,8 @@ import { generateCode, getLocalIPs } from './sessionManager.js'
 import { initServerLogger, log } from './serverLogger.js'
 import { handleMasterMessage } from './masterHandlers.js'
 import { handlePlayerMessage } from './playerHandlers.js'
+import { isLocalAddress, isLocalRequest, requireLocal } from './localAccess.js'
+import { viewEntityChanges } from '../../shared/utils/sessionRules.js'
 import { initAutoSave, saveSnapshot } from './autoSave.js'
 
 // ── Paths ─────────────────────────────────────────────────────────────────────
@@ -94,31 +96,50 @@ let stateVersion    = 0     // Incremented on every state update
 
 // ── REST endpoints ────────────────────────────────────────────────────────────
 
-app.get('/api/status', (_req, res) => {
+app.get('/api/status', (req, res) => {
   const players = [...clients.values()]
     .filter(c => c.role === 'player')
     .map(c => ({ name: c.playerName, id: c.playerId }))
 
   res.json({
     online: true,
-    sessionCode,
+    ...(isLocalRequest(req) ? { sessionCode } : {}),
     playerCount: players.length,
     players,
     ips: getLocalIPs().map(n => n.address),
   })
 })
 
-app.post('/api/new-code', (_req, res) => {
+function restoreSessionCode(code) {
+  if (!/^[A-Z0-9]{6}$/.test(code || '') || code === sessionCode) return
+  if ([...clients.values()].some(c => c.role === 'player')) return
+  sessionCode = code
+  log('info', `[Server] Session code restored: ${sessionCode}`)
+}
+
+function renewSessionCode() {
   sessionCode = generateCode()
   broadcastToRole('host', { type: 'code_changed', sessionCode })
   log('info', `[Server] New session code generated: ${sessionCode}`)
+}
+
+app.post('/api/new-code', requireLocal, (_req, res) => {
+  renewSessionCode()
   res.json({ sessionCode })
 })
 
-app.post('/api/save-entity', async (req, res) => {
-  const { folder, id, data } = req.body
+const ALLOWED_FOLDERS = ['personalities', 'classes', 'effects', 'auras', 'species', 'tendencies', 'ambients', 'biomes', 'elements', 'locations', 'modifications', 'sessions', 'heroes', 'npcs', 'creatures', 'items', 'skills']
+
+app.post('/api/save-entity', requireLocal, async (req, res) => {
+  const { folder, id, data } = req.body || {}
   if (!folder || !id || !data) {
     return res.status(400).json({ error: 'Missing folder, id, or data' })
+  }
+  if (!ALLOWED_FOLDERS.includes(folder)) {
+    return res.status(400).json({ error: 'Invalid folder' })
+  }
+  if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,99}$/i.test(id)) {
+    return res.status(400).json({ error: 'Invalid id' })
   }
 
   // 1. Tentar gravação atômica segura via Python Engine
@@ -138,11 +159,6 @@ app.post('/api/save-entity', async (req, res) => {
   }
 
   // 2. Fallback local Node.js
-  const allowedFolders = ['personalities', 'classes', 'effects', 'auras', 'species', 'tendencies', 'ambients', 'biomes', 'elements', 'locations', 'modifications', 'sessions', 'heroes', 'npcs', 'creatures', 'items', 'skills']
-  if (!allowedFolders.includes(folder)) {
-    return res.status(400).json({ error: 'Invalid folder' })
-  }
-
   try {
     const dir = path.join(ROOT_DIR, 'database', 'infodata', folder)
     fs.mkdirSync(dir, { recursive: true })
@@ -184,6 +200,8 @@ app.post('/api/save-error-log', (req, res) => {
 
 // ── Python Intelligence Engine Proxy ──────────────────────────────────────────
 
+app.use('/api/engine/storage', requireLocal)
+
 app.all(/^\/api\/engine/, async (req, res) => {
   const targetPath = req.url.replace('/api/engine', '') || '/'
   const targetUrl = `${PYTHON_ENGINE_URL}${targetPath}`
@@ -212,9 +230,23 @@ app.all(/^\/api\/engine/, async (req, res) => {
 
 // ── WebSocket ─────────────────────────────────────────────────────────────────
 
-wss.on('connection', (ws) => {
+const heartbeat = setInterval(() => {
+  for (const { ws } of clients.values()) {
+    if (!ws.isAlive) {
+      ws.terminate()
+      continue
+    }
+    ws.isAlive = false
+    ws.ping()
+  }
+}, 30_000)
+wss.on('close', () => clearInterval(heartbeat))
+
+wss.on('connection', (ws, req) => {
   const clientId = randomUUID()
-  clients.set(clientId, { ws, role: 'unknown' })
+  ws.isAlive = true
+  ws.on('pong', () => { ws.isAlive = true })
+  clients.set(clientId, { ws, role: 'unknown', isLocal: isLocalAddress(req.socket.remoteAddress) })
   log('debug', `[WS] New connection: ${clientId}`)
 
   ws.on('message', (raw) => {
@@ -240,11 +272,35 @@ wss.on('connection', (ws) => {
   })
 })
 
+function authorizeHost(client, password) {
+  if (MASTER_PASSWORD) return password === MASTER_PASSWORD ? null : 'Senha do Mestre incorreta.'
+  if (client.isLocal) return null
+  return 'Para conectar o Mestre por outra máquina, inicie o servidor com MASTER_PASSWORD.'
+}
+
+function sendToPlayers(buildPayload, exceptId = null) {
+  for (const [cid, client] of clients.entries()) {
+    if (client.role !== 'player' || cid === exceptId || client.ws.readyState !== 1) continue
+    client.ws.send(JSON.stringify(buildPayload(client)))
+  }
+}
+
+function sendEntityChanges({ key, entity }, changes, exceptId = null) {
+  for (const [cid, client] of clients.entries()) {
+    if (client.role !== 'player' || cid === exceptId || client.ws.readyState !== 1) continue
+    const visible = viewEntityChanges(entity, changes, client.characterId)
+    if (Object.keys(visible).length === 0) continue
+    client.ws.send(JSON.stringify({ type: 'entity_update', data: { id: key, changes: visible } }))
+  }
+}
+
 // ── Shared context for handlers ───────────────────────────────────────────────
 
 function getHandlerContext() {
   return {
     sessionCode,
+    getSessionCode: () => sessionCode,
+    restoreSessionCode,
     clients,
     broadcastToRole,
     cachedGameState,
@@ -254,7 +310,10 @@ function getHandlerContext() {
     stateVersion,
     port: PORT,
     getLocalIPs,
-    masterPassword: MASTER_PASSWORD,
+    authorizeHost,
+    renewSessionCode,
+    sendToPlayers,
+    sendEntityChanges,
     getStateVersion: () => stateVersion,
     savesDir: SAVES_DIR,
     setCachedGameState: (data) => { cachedGameState = data; stateVersion++ },

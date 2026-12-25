@@ -1,0 +1,29 @@
+{
+  "id": "transmutator",
+  "name": {
+    "pt-br": "Transmutador",
+    "en-us": "Transmutator"
+  },
+  "description": {
+    "pt-br": "Um alquimista que levou a troca de materiais até a carne. Estuda corpos como quem estuda metais e une partes de seres diferentes em algo novo, sem volta.",
+    "en-us": "An alchemist who took the exchange of materials all the way to flesh. Studies bodies the way others study metals and joins parts of different beings into something new, with no way back."
+  },
+  "multipliers": {
+    "vit": 1.5,
+    "dex": 1,
+    "crm": 1.5,
+    "frc": 1,
+    "int": 2,
+    "res": 1.5,
+    "pre": 2,
+    "enr": 1.5
+  },
+  "legacyAbilityId": "unrestricted_incorporation",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "alchemist"
+    ]
+  },
+  "isCustom": false
+}

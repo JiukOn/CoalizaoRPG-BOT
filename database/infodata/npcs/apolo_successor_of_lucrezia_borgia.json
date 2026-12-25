@@ -54,15 +54,15 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "vaporizacao",
+      "1": "vaporization",
       "2": "curse_water",
       "3": "prey_habit",
       "4": "accelerate",
-      "5": "dobra_de_water",
+      "5": "water_fold",
       "6": ""
     },
     "passive": {
-      "1": "undefeated_courage",
+      "1": "invincible_courage",
       "2": "",
       "3": "",
       "4": ""

@@ -54,9 +54,9 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "corte_preciso",
-      "2": "contrato",
-      "3": "liderar",
+      "1": "precise_cut",
+      "2": "contract",
+      "3": "lead_skill",
       "4": "",
       "5": "",
       "6": ""

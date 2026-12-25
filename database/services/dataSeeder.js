@@ -5,6 +5,8 @@
    ============================================================ */
 
 import db from './database.js'
+import { adoptAbilitySlots, applyIdAliases, mergeSeed, toBaseline } from './seedMerge.js'
+import { ID_ALIASES } from './idAliases.js'
 import { BASE_CREATURES } from '@data/creatures/index.js'
 import { BASE_ABILITIES } from '@data/skills/index.js'
 import { BASE_ITEMS } from '@data/items/index.js'
@@ -18,7 +20,8 @@ import { BASE_SPECIES } from '@data/species/index.js'
 import { BASE_AURAS } from '@data/auras/index.js'
 
 const SEED_VERSION_KEY = 'vtp-seed-version'
-const CURRENT_SEED_VERSION = '12.0.0' // Bump: boss creature stats (15) + lancax creature + lancax species
+const SEED_BASELINE_KEY = 'vtp-seed-baseline'
+const CURRENT_SEED_VERSION = '12.2.0'
 
 /** Base sessions extracted from campaign reference documents */
 const BASE_SESSIONS = [
@@ -70,7 +73,7 @@ function mapHero(h) {
   const keys = ['VIT','DEX','CRM','FRC','INT','RES','PRE','ENR']
   keys.forEach(k => {
     attrs[k.toLowerCase()] = base[k] || 0
-    mults[k.toLowerCase()] = mult[k] || 1
+    mults[k.toLowerCase()] = mult[k] ?? 1
   })
   return {
     id:          h.id,
@@ -165,6 +168,44 @@ function mapNPC(n) {
   }
 }
 
+function loadBaselines() {
+  try {
+    return JSON.parse(localStorage.getItem(SEED_BASELINE_KEY)) || {}
+  } catch {
+    return {}
+  }
+}
+
+function repairZeroMultipliers(record, source) {
+  if (!record.multipliers || !source?.multipliers) return record
+  const multipliers = { ...record.multipliers }
+  for (const [key, value] of Object.entries(source.multipliers)) {
+    if (value === 0 && multipliers[key] === 1) multipliers[key] = 0
+  }
+  return { ...record, multipliers }
+}
+
+async function seedEditableTable(tableName, incoming, baselines, keepWithoutBaseline = false) {
+  const table = db[tableName]
+  const stored = await table.toArray()
+  const { put, remove } = mergeSeed({
+    existing: stored,
+    incoming,
+    baseline: baselines[tableName],
+    keepWithoutBaseline,
+  })
+  const replaced = new Set([...put.map(record => String(record.id)), ...remove.map(String)])
+  const kept = stored
+    .filter(record => !replaced.has(String(record.id)))
+    .map(record => applyIdAliases(record, ID_ALIASES))
+    .map(record => adoptAbilitySlots(record, incoming.find(item => String(item.id) === String(record.id))))
+    .map(record => (baselines[tableName]
+      ? record
+      : repairZeroMultipliers(record, incoming.find(item => String(item.id) === String(record.id)))))
+  await table.bulkDelete(remove)
+  await table.bulkPut([...kept, ...put])
+}
+
 /**
  * Seeds the database with all base Coalizão data.
  * Only runs if CURRENT_SEED_VERSION has changed or never seeded.
@@ -180,13 +221,17 @@ export async function seedDatabase() {
 
   console.log('[Seeder] Seeding database with base Coalizão data (v' + CURRENT_SEED_VERSION + ')...')
 
+  const baselines = loadBaselines()
+  const creatures = BASE_CREATURES.map(mapCreature)
+  const npcs = BASE_NPCS.map(mapNPC)
+  const heroes = BASE_HEROES.map(h => ({ ...mapHero(h), type: 'hero', campaignId: 'coalizao' }))
+
   try {
     await db.transaction('rw',
       [db.creatures, db.abilities, db.items, db.modifications, db.npcs, db.characters, db.sessionNotes, db.elements, db.domains, db.classes, db.species, db.auras, db.ambients],
       async () => {
         // Creatures
-        await db.creatures.where('isCustom').equals(0).delete()
-        await db.creatures.bulkPut(BASE_CREATURES.map(mapCreature))
+        await seedEditableTable('creatures', creatures, baselines)
         console.log(`[Seeder] ✓ ${BASE_CREATURES.length} criaturas`)
 
         // Abilities
@@ -207,8 +252,7 @@ export async function seedDatabase() {
         console.log(`[Seeder] ✓ ${BASE_MODIFICATIONS.length} modificações`)
 
         // NPCs
-        await db.npcs.where('isCustom').equals(0).delete()
-        await db.npcs.bulkPut(BASE_NPCS.map(mapNPC))
+        await seedEditableTable('npcs', npcs, baselines)
         console.log(`[Seeder] ✓ ${BASE_NPCS.length} NPCs`)
 
         // Elements
@@ -242,13 +286,7 @@ export async function seedDatabase() {
         console.log(`[Seeder] ✓ ${BASE_AURAS.length} auras`)
 
         // Heroes (as characters)
-        await db.characters.where('isCustom').equals(0).delete()
-        const heroesForDB = BASE_HEROES.map(h => ({
-          ...mapHero(h),
-          type: 'hero',
-          campaignId: 'coalizao',
-        }))
-        await db.characters.bulkPut(heroesForDB)
+        await seedEditableTable('characters', heroes, baselines, true)
         console.log(`[Seeder] ✓ ${BASE_HEROES.length} heróis`)
 
         // Sessions
@@ -260,6 +298,11 @@ export async function seedDatabase() {
       }
     )
 
+    localStorage.setItem(SEED_BASELINE_KEY, JSON.stringify({
+      creatures: toBaseline(creatures),
+      npcs: toBaseline(npcs),
+      characters: toBaseline(heroes),
+    }))
     localStorage.setItem(SEED_VERSION_KEY, CURRENT_SEED_VERSION)
     console.log('[Seeder] ✅ Database seeding complete!')
   } catch (err) {

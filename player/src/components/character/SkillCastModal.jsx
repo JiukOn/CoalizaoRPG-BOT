@@ -1,7 +1,7 @@
 /* SkillCastModal.jsx — Interactive skill casting modal for Coalizão RPG abilities */
 import { useState } from 'react'
 import { Sparkles, Zap, Flame, Send, X, Shield, Clock } from 'lucide-react'
-import { COALIZAO_SKILLS, castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
+import { castCoalizaoSkill, getCastableSkills } from '@shared/utils/coalizaoSkills.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 export default function SkillCastModal({
@@ -12,16 +12,17 @@ export default function SkillCastModal({
   addLog,
   wsSend,
 }) {
-  const [selectedSkillKey, setSelectedSkillKey] = useState('energy_blade')
+  const [selectedSkillKey, setSelectedSkillKey] = useState(null)
 
   if (!isOpen || !playerEntity) return null
 
   const currentEnr = playerEntity.enr ?? 0
-  const skill = COALIZAO_SKILLS[selectedSkillKey] || COALIZAO_SKILLS.energy_blade
+  const skills = getCastableSkills(playerEntity)
+  const skill = skills.find(s => s.id === selectedSkillKey) || skills[0]
 
   const handleCast = () => {
     sfx.init()
-    const res = castCoalizaoSkill(playerEntity, selectedSkillKey)
+    const res = castCoalizaoSkill(playerEntity, skill.id)
 
     if (res.success) {
       sfx.play('turn_alert')
@@ -100,8 +101,14 @@ export default function SkillCastModal({
           </button>
         </div>
 
+        {!skill && (
+          <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            Nenhuma habilidade ativável na sua ficha.
+          </p>
+        )}
+
         {/* Selected Skill Preview */}
-        <div style={{
+        {skill && <div style={{
           background: 'var(--bg-primary)',
           borderLeft: '4px solid #A855F7',
           borderTop: '1px solid var(--border-subtle)',
@@ -130,9 +137,9 @@ export default function SkillCastModal({
                 padding: '2px 6px',
                 borderRadius: 4,
               }}>
-                ⚡ Custo: {skill.enrCost} ENR
+                ⚡ Custo: {skill.otherCost || `${skill.enrCost} ENR`}
               </span>
-              <span style={{
+              {skill.turnsDuration > 0 && <span style={{
                 fontSize: '0.72rem',
                 color: 'var(--text-muted)',
                 background: 'var(--bg-secondary)',
@@ -140,29 +147,29 @@ export default function SkillCastModal({
                 borderRadius: 4,
               }}>
                 ⏱️ {skill.turnsDuration}t
-              </span>
+              </span>}
             </div>
           </div>
 
           <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.4, color: 'var(--text-secondary)' }}>
             {skill.desc}
           </p>
-        </div>
+        </div>}
 
         {/* Skill Selector List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 180, overflowY: 'auto' }}>
-          {Object.entries(COALIZAO_SKILLS).map(([k, s]) => (
+          {skills.map(s => (
             <button
-              key={k}
-              onClick={() => setSelectedSkillKey(k)}
+              key={s.id}
+              onClick={() => setSelectedSkillKey(s.id)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '8px 10px',
                 borderRadius: 6,
-                border: selectedSkillKey === k ? '1px solid #A855F7' : '1px solid var(--border-subtle)',
-                background: selectedSkillKey === k ? 'rgba(168, 85, 247, 0.1)' : 'var(--bg-primary)',
+                border: skill.id === s.id ? '1px solid #A855F7' : '1px solid var(--border-subtle)',
+                background: skill.id === s.id ? 'rgba(168, 85, 247, 0.1)' : 'var(--bg-primary)',
                 color: 'var(--text-primary)',
                 cursor: 'pointer',
                 fontSize: '0.8rem',
@@ -173,7 +180,7 @@ export default function SkillCastModal({
                 <span style={{ fontWeight: 600 }}>{s.name}</span>
               </div>
               <span style={{ fontSize: '0.72rem', color: currentEnr >= s.enrCost ? '#A855F7' : '#EF4444', fontWeight: 700 }}>
-                {s.enrCost} ENR
+                {s.otherCost || `${s.enrCost} ENR`}
               </span>
             </button>
           ))}
@@ -188,10 +195,10 @@ export default function SkillCastModal({
           <button
             className="btn btn-primary btn-sm"
             onClick={handleCast}
-            disabled={currentEnr < skill.enrCost}
+            disabled={!skill || currentEnr < skill.enrCost}
             style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#A855F7', borderColor: '#A855F7' }}
           >
-            <Zap size={14} /> Conjurar Habilidade (-{skill.enrCost} ENR)
+            <Zap size={14} /> Conjurar Habilidade{skill?.enrCost > 0 ? ` (-${skill.enrCost} ENR)` : ''}
           </button>
         </div>
       </div>

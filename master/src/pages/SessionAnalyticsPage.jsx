@@ -11,7 +11,6 @@ export default function SessionAnalyticsPage() {
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [exporting, setExporting] = useState(false)
   const [exportSuccess, setExportSuccess] = useState(false)
 
   const effectiveCode = sessionCode || 'OFFLINE'
@@ -39,33 +38,36 @@ export default function SessionAnalyticsPage() {
     return () => clearInterval(timer)
   }, [fetchStats])
 
-  const handleExportReport = async () => {
-    setExporting(true)
-    try {
-      const res = await fetch('/api/engine/campaign/analytics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          session_code: effectiveCode,
-          round_count: Math.max(1, Math.floor((stats?.total_combat_actions || 0) / 4) + 1),
-          total_damage_dealt: stats?.total_damage_dealt || 0,
-          total_damage_taken: Math.floor((stats?.total_damage_dealt || 0) * 0.4),
-          rolls: (stats?.history_logs || []).map(l => ({
-            author: l.attacker || 'Jogador',
-            dice_type: 'd20',
-            result: 15,
-          })),
-        }),
-      })
-      if (res.ok) {
-        setExportSuccess(true)
-        setTimeout(() => setExportSuccess(false), 3000)
-      }
-    } catch {
-      // Ignorar
-    } finally {
-      setExporting(false)
-    }
+  const handleExportReport = () => {
+    if (!stats) return
+    const lines = [
+      `# Relatório da Sessão ${effectiveCode}`,
+      '',
+      `Gerado em ${new Date().toLocaleString('pt-BR')}`,
+      '',
+      `- Ações de combate: ${stats.total_combat_actions}`,
+      `- Dano total: ${stats.total_damage_dealt}`,
+      `- Acertos críticos: ${stats.total_crits}`,
+      `- Rolagens de D20: ${stats.total_dice_rolls}`,
+      `- Média de D20: ${stats.total_dice_rolls ? stats.avg_d20 : 'sem rolagens'}`,
+      `- Maior dano: ${stats.top_damage_dealer}`,
+      `- Quem mais rolou: ${stats.top_roller}`,
+      '',
+      '## Últimas ações',
+      '',
+      '| Rodada | Atacante | Alvo | Dano |',
+      '| :---: | :--- | :--- | :---: |',
+      ...(stats.history_logs || []).map(l => `| ${l.round_number} | ${l.attacker} | ${l.target || ''} | ${l.damage_dealt} |`),
+      '',
+    ]
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `relatorio-${effectiveCode}.md`
+    link.click()
+    URL.revokeObjectURL(url)
+    setExportSuccess(true)
+    setTimeout(() => setExportSuccess(false), 3000)
   }
 
   return (
@@ -107,7 +109,7 @@ export default function SessionAnalyticsPage() {
           <button
             className="btn btn-primary btn-sm"
             onClick={handleExportReport}
-            disabled={exporting}
+            disabled={!stats}
             style={{ display: 'flex', alignItems: 'center', gap: 6 }}
           >
             <Download size={13} /> {exportSuccess ? 'Relatório Salvo!' : 'Exportar Relatório'}

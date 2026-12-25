@@ -52,12 +52,12 @@
     "Feet": "botas_de_hermes"
   },
   "abilities": {
-    "legacy": "corte_de_alma",
+    "legacy": "soul_cut",
     "active": {
-      "1": "esgrima_avancada",
-      "2": "aceleracao_divina",
-      "3": "oito_cortes",
-      "4": "liderar",
+      "1": "blade_skill",
+      "2": "divine_acceleration",
+      "3": "eight_cuts",
+      "4": "lead_skill",
       "5": "",
       "6": ""
     },

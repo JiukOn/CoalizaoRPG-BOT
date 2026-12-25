@@ -5,6 +5,7 @@ import AttributeDistributor from './AttributeDistributor'
 import { createBlankCharacter, ATTRIBUTES, getBonus, getTotalPointsForLevel } from '../../utils/characterUtils'
 import { BASE_PERSONALITIES } from '@data/personalities/index'
 import { BASE_AURAS } from '@data/auras/index'
+import { getAbilityName } from '@shared/utils/abilityCatalog.js'
 import { CLASS_DATA } from '@data/classes/index'
 import db from '../../services/database'
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
@@ -112,6 +113,7 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
       multipliers: cd ? { ...cd.multipliers } : { vit:1, dex:1, crm:1, frc:1, int:1, res:1, pre:1, enr:1 },
       skill1Id: cd?.legacyAbilityId || '',
       skill2Id: '',
+      ...(editCharacter ? {} : { abilities: { legacy: cd?.legacyAbilityId || '', active: {}, passive: {}, myth: '' } }),
       // Lock ENR for Não Classificado
       attributes: cd?.lockEnr
         ? { ...prev.attributes, enr: 0 }
@@ -547,9 +549,14 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
             <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>{getI18nText(classData.name)}</span>
-            {classData.legacyAbilityName && (
+            {classData.evolved_class?.isevolved && (
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                Evolui de {classData.evolved_class.class_base_id.map(id => getI18nText(CLASS_DATA.find(c => c.id === id)?.name)).join(', ')}
+              </span>
+            )}
+            {classData.legacyAbilityId && (
               <span style={{ fontSize: '0.72rem', background: 'var(--accent-subtle)', color: 'var(--accent-primary)', borderRadius: 4, padding: '2px 6px' }}>
-                Legado: {getI18nText(classData.legacyAbilityName)}
+                Legado: {getAbilityName(classData.legacyAbilityId)}
               </span>
             )}
             {isUnclassified && (
@@ -562,7 +569,7 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
           {/* Multiplier preview */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
             {ATTRIBUTES.map(attr => {
-              const mult = classData.multipliers[attr.key] || 1
+              const mult = classData.multipliers[attr.key] ?? 1
               const baseVal = character.attributes[attr.key] || 0
               const finalVal = Math.floor(baseVal * mult)
               const bonus = getBonus(finalVal)
@@ -600,9 +607,9 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
         <div className="form-group form-group-full" style={{ marginBottom: 12 }}>
           <label className="input-label">
             2ª Habilidade Inicial
-            {classData.legacyAbilityName && (
+            {classData.legacyAbilityId && (
               <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginLeft: 6 }}>
-                (1ª: {classData.legacyAbilityName} — automática)
+                (1ª: {getAbilityName(classData.legacyAbilityId)}, automática)
               </span>
             )}
           </label>
@@ -614,7 +621,7 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
             <option value="">Selecione uma habilidade...</option>
             {classData.selectableAbilities.map(id => (
               <option key={id} value={id}>
-                {id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                {getAbilityName(id)}
               </option>
             ))}
           </select>
@@ -728,7 +735,7 @@ function StepReview({ character, classData, totalPoints }) {
         <div className="review-attrs">
           {ATTRIBUTES.map(attr => {
             const base = character.attributes[attr.key] || 0
-            const mult = character.multipliers[attr.key] || 1
+            const mult = character.multipliers[attr.key] ?? 1
             const final_ = Math.floor(base * mult)
             const bonus = getBonus(final_)
             const isLocked = classData?.lockEnr && attr.key === 'enr'
@@ -751,11 +758,11 @@ function StepReview({ character, classData, totalPoints }) {
           <div className="review-section">
             <h4 className="card-title">Habilidades Iniciais</h4>
             <div className="review-grid">
-              <ReviewField label="Legado (auto)" value={classData.legacyAbilityName || '—'} />
+              <ReviewField label="Legado (auto)" value={getAbilityName(classData.legacyAbilityId) || '—'} />
               <ReviewField
                 label="2ª Habilidade"
                 value={character.skill2Id
-                  ? character.skill2Id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+                  ? getAbilityName(character.skill2Id)
                   : '—'}
               />
             </div>

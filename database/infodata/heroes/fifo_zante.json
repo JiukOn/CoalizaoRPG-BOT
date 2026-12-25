@@ -66,25 +66,25 @@
     "Back": "",
     "Right Hand": "twin_daggers_water",
     "Left Hand": "twin_daggers_fire",
-    "Hand Accessories": "cornara_glove",
+    "Hand Accessories": "cornaira_glove",
     "Legs": "inoue_leather_pants",
     "Feet": "crocohog_shoes"
   },
   "abilities": {
-    "legacy": "prey_habit",
+    "legacy": "synchrony",
     "active": {
       "1": "blade_skill",
-      "2": "best_moments",
-      "3": "heat_wave",
-      "4": "blood_pact",
-      "5": "elemental_resistance",
-      "6": "synchrony"
+      "2": "blood_pact",
+      "3": "accelerate",
+      "4": "",
+      "5": "",
+      "6": ""
     },
     "passive": {
-      "1": "accelerate",
-      "2": "",
-      "3": "",
-      "4": ""
+      "1": "prey_habit",
+      "2": "best_moments",
+      "3": "heat_wave",
+      "4": "elemental_resistance"
     },
     "myth": ""
   },

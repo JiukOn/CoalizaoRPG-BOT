@@ -21,8 +21,9 @@ export default function ServerPage() {
     status, sessionCode, players,
     serverPort, setServerPort, connect,
     relayMode, setRelayMode, relayUrl, setRelayUrl, connectViaRelay,
-    disconnect, requestNewCode,
+    disconnect, requestNewCode, authError, submitMasterPassword,
   } = useServer()
+  const [passwordInput, setPasswordInput] = useState('')
 
   const [portInput,   setPortInput]   = useState(String(serverPort))
   const [relayInput,  setRelayInput]  = useState(relayUrl || '')
@@ -54,9 +55,9 @@ export default function ServerPage() {
 
   const joinUrl = useMemo(() => {
     if (typeof window === 'undefined') return ''
-    const origin = window.location.origin
+    const playerPage = new URL('player.html', window.location.href.split('#')[0]).href
     const wsTarget = relayMode ? relayInput : `ws://${window.location.hostname}:${portInput}`
-    return `${origin}/player.html?code=${sessionCode || ''}&server=${encodeURIComponent(wsTarget)}`
+    return `${playerPage}?code=${sessionCode || ''}&server=${encodeURIComponent(wsTarget)}`
   }, [relayMode, relayInput, portInput, sessionCode])
 
   const qrSvg = useMemo(() => {
@@ -195,6 +196,26 @@ export default function ServerPage() {
               )}
             </div>
           </div>
+        )}
+
+        {authError && (
+          <form
+            onSubmit={e => { e.preventDefault(); submitMasterPassword(passwordInput) }}
+            style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap', marginTop: 14 }}
+          >
+            <div className="form-group" style={{ margin: 0, minWidth: 220 }}>
+              <label className="input-label" htmlFor="master-password">Senha do Mestre</label>
+              <input
+                id="master-password"
+                className="input"
+                type="password"
+                value={passwordInput}
+                onChange={e => setPasswordInput(e.target.value)}
+              />
+            </div>
+            <button className="btn btn-primary" type="submit">Entrar como Mestre</button>
+            <span role="alert" style={{ color: 'var(--color-danger)', fontSize: '0.82rem' }}>{authError}</span>
+          </form>
         )}
 
         {/* Instructions when disconnected */}

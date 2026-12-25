@@ -54,11 +54,11 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "rastejo_sombrio",
-      "2": "passos_silenciosos",
-      "3": "distorcer_aparencia",
+      "1": "shadow_crawl",
+      "2": "silent_steps",
+      "3": "warp_appearance",
       "4": "contract",
-      "5": "beserk",
+      "5": "berserk",
       "6": ""
     },
     "passive": {

@@ -52,7 +52,7 @@
     "Feet": "pavlova_shoes"
   },
   "abilities": {
-    "legacy": "evocair_energy",
+    "legacy": "evoke_energy",
     "active": {
       "1": "grand_pas",
       "2": "",

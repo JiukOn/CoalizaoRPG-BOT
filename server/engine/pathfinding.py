@@ -27,7 +27,7 @@ class RouteRequest(BaseModel):
     map_width: int = Field(default=3000)
     map_height: int = Field(default=3000)
     walls: List[WallSegment] = []
-    max_steps: int = Field(default=100)
+    max_steps: int = Field(default=100, ge=1, le=2000)
 
 class RouteResponse(BaseModel):
     path: List[Coordinate]
@@ -50,7 +50,7 @@ def _segments_intersect(ax: float, ay: float, bx: float, by: float,
         return False
     t = ((cx - ax) * d2y - (cy - ay) * d2x) / cross
     u = ((cx - ax) * d1y - (cy - ay) * d1x) / cross
-    return 0.001 < t < 0.999 and 0.001 < u < 0.999
+    return 0.001 < t < 0.999 and -1e-9 <= u <= 1 + 1e-9
 
 def _is_blocked(cx1: int, cy1: int, cx2: int, cy2: int, size: int, walls: List[WallSegment]) -> bool:
     # Centro da célula 1 para centro da célula 2
@@ -113,7 +113,7 @@ def find_route(req: RouteRequest) -> RouteResponse:
             ]
 
             # Converter para metros (1 célula = 1.5 metros no Coalizão RPG)
-            total_meters = len(path_cells) * 1.5
+            total_meters = (len(path_cells) - 1) * 1.5
 
             return RouteResponse(
                 path=path_coords,

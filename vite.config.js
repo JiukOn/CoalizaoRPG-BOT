@@ -12,7 +12,7 @@ export default defineConfig({
   test: {
     include: ['infra/tests/**/*.test.js'],
   },
-  base: process.env.NODE_ENV === 'production' ? '/VTT-Coalizao/' : '/',
+  base: './',
   resolve: {
     alias: {
       // @data → database/infodata (accessible from any module)
@@ -35,6 +35,7 @@ export default defineConfig({
       '/api': {
         target: process.env.VITE_API_TARGET || 'http://localhost:3001',
         changeOrigin: true,
+        xfwd: true,
       },
     },
   },

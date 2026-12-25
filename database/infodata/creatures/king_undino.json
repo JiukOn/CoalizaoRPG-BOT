@@ -26,7 +26,7 @@
   },
   "abilities": {
     "active": {
-      "1": "liderar",
+      "1": "lead_skill",
       "2": "fly",
       "3": "bite",
       "4": "accelerate"

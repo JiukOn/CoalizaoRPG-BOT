@@ -11,7 +11,9 @@ import { LanguageProvider } from './context/LanguageContext.jsx'
 import { initErrorLogger } from './utils/errorLogger.js'
 import PlayerLoginPage from './pages/PlayerLoginPage.jsx'
 import PlayerDashboard from './pages/PlayerDashboard.jsx'
+import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import '@shared/styles/index.css'
+import '@shared/styles/layout.css'
 
 // ── Initialize error capture before anything else ─────────────────────────────
 initErrorLogger()
@@ -40,6 +42,8 @@ function PlayerApp() {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <PlayerApp />
+    <ErrorBoundary>
+      <PlayerApp />
+    </ErrorBoundary>
   </StrictMode>
 )

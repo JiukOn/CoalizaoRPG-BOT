@@ -1,0 +1,38 @@
+{
+  "id": "reclusion",
+  "name": {
+    "pt-br": "Reclusão",
+    "en-us": "Reclusion"
+  },
+  "description": {
+    "pt-br": "Enquanto o usuário dorme sozinho, libera um número limitado de clones que agem por conta própria: exploram, ganham XP, sobem de nível e aprendem habilidades. Quando os clones morrem, o XP e algumas das habilidades que conquistaram voltam para o corpo principal. Cada clone surge com cópias exatas dos itens do corpo principal, mas essas cópias não podem ser trocadas, usadas nem dadas a ninguém. Itens novos encontrados pelo caminho podem ser usados normalmente.",
+    "en-us": "While the user sleeps alone, they release a limited number of clones that act on their own: they explore, gain XP, level up and learn skills. When the clones die, the XP and some of the skills they earned return to the main body. Each clone appears with exact copies of the main body's items, but these copies cannot be traded, used or given to anyone. New items found along the way can be used normally."
+  },
+  "category": "active",
+  "legacy": {
+    "islegacy": true,
+    "class_id": "recluse"
+  },
+  "myth": {
+    "ismyth": false,
+    "item_id": ""
+  },
+  "succession": {
+    "issuccession": false,
+    "npc_id": ""
+  },
+  "evolved": {
+    "isevolved": false,
+    "skill_id": ""
+  },
+  "single_use": false,
+  "cost": "",
+  "turns_duration": null,
+  "turns_cooldown": null,
+  "requirements": {},
+  "special_requirement": {
+    "pt-br": "Estar dormindo e sozinho",
+    "en-us": "Being asleep and alone"
+  },
+  "isCustom": false
+}

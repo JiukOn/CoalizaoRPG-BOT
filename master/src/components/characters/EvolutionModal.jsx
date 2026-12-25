@@ -100,12 +100,12 @@ export default function EvolutionModal({ character, onSave, onClose }) {
       if (selected === 'focused') {
         const pk = getPrimaryAttr(character)
         if (pk) {
-          updated.multipliers = { ...character.multipliers, [pk]: +(((character.multipliers?.[pk] || 1) + 0.2).toFixed(2)) }
+          updated.multipliers = { ...character.multipliers, [pk]: +(((character.multipliers?.[pk] ?? 1) + 0.2).toFixed(2)) }
         }
       } else if (selected === 'balanced') {
         const newMults = {}
         for (const attr of ATTRIBUTES) {
-          newMults[attr.key] = +(((character.multipliers?.[attr.key] || 1) + 0.05).toFixed(2))
+          newMults[attr.key] = +(((character.multipliers?.[attr.key] ?? 1) + 0.05).toFixed(2))
         }
         updated.multipliers = newMults
       } else if (selected === 'legacy') {
