@@ -36,7 +36,7 @@ Iniciativa: No início de um confronto, todos os envolvidos – personagens dos(
 
 Turno de Combate: No seu turno, você pode realizar uma Ação Principal (atacar, utilizar habilidades ativas, etc.), uma Ação Cognitiva (analisar algo, procurar alguém, utilizar passivas que exigem foco, etc.) e uma Ação de Movimento (seguindo as regras de Movimentação Curta descritas futuramente). Algumas habilidades podem conceder ações adicionais.
 
-Ataque: Para atacar, faça um Teste de Atributo. O atributo usado dependerá do tipo de ataque: FORÇA para ataques corpo a corpo (como socos ou lâminas perfurantes), PRECISÃO para ataques à distância (ou ataques precisos com lâminas cortantes), ou ENERGIA para ataques com habilidades energéticas. A dificuldade a ser superada é a Defesa do alvo.
+Ataque: Para atacar, faça um Teste de Atributo. O atributo usado dependerá do tipo de ataque: FORÇA para ataques corpo a corpo (como socos ou lâminas perfurantes), PRECISÃO para ataques à distância (ou ataques precisos com lâminas cortantes), ou ENERGIA para ataques com habilidades energéticas. A dificuldade a ser superada é a Defesa do alvo, que vem da FORÇA dele contra ataques físicos e da RESILIÊNCIA dele contra ataques energéticos. Ou seja: corpo a corpo é FRC do atacante contra FRC do alvo, à distância é PRE contra FRC, e energético é ENR contra RES.
 
 Dano: Se o ataque for bem-sucedido, role os dados de dano da sua arma ou habilidade, adicionando os bônus apropriados do seu atributo e outras fontes. Para ataques sem armas ou habilidades específicas, que só é possível no caso do ataque corpo a corpo desarmado, seu dano é 1d4 + bônus de Força / 2, arredondado para baixo (mínimo arredondamento é 0).
 
