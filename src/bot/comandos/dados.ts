@@ -74,10 +74,11 @@ export const rolarCmd: Comando = {
     }
     const r = rolar(expr);
     const motivo = i.options.getString('motivo');
-    const valores = r.valores.length > 1 ? cortar(`[${r.valores.join(', ')}]`, 1000) : '';
+    const mostraDados = r.valores.length > 1 || r.modificador !== 0;
+    const valores = mostraDados ? cortar(`[${r.valores.join(', ')}]`, 1000) : '';
     const mod = r.modificador ? ` ${sinal(r.modificador)}` : '';
     const e = embed(`🎲 Rolagem de ${r.expressao}`)
-      .setDescription(`${valores}${mod}${valores || mod ? ' = ' : ''}**${r.total}**`)
+      .setDescription(`${valores}${mod}${mostraDados ? ' = ' : ''}**${r.total}**`)
       .setFooter({ text: `Rolado por ${i.member.displayName}` });
     if (motivo) e.setAuthor({ name: cortar(motivo, 100) });
     await i.reply({ embeds: [e], ...(i.options.getBoolean('privado') ? EFEMERO : {}) });

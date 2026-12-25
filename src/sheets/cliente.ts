@@ -132,7 +132,10 @@ export class ClientePlanilha implements ApiPlanilha {
 
   async lerIntervalos(intervalos: readonly string[]): Promise<Grade[]> {
     if (intervalos.length === 0) return [];
-    const qs = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE' });
+    const qs = new URLSearchParams({
+      valueRenderOption: 'UNFORMATTED_VALUE',
+      dateTimeRenderOption: 'FORMATTED_STRING',
+    });
     for (const i of intervalos) qs.append('ranges', i);
     const data = await this.pedir<{ valueRanges?: { values?: Celula[][] }[] }>({
       url: `${this.base}/values:batchGet?${qs.toString()}`,
