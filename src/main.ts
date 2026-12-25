@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { ActivityType, Client, Events, GatewayIntentBits, type Guild } from 'discord.js';
 import { COMANDOS } from './bot/comandos/index.ts';
 import { criarRoteador } from './bot/roteador.ts';
-import { criarServicos } from './bot/servicos.ts';
+import { criarServicos, planilhaDoServidor } from './bot/servicos.ts';
 import { carregarEnv } from './config/env.ts';
 import { carregarCatalogo } from './core/catalogo.ts';
 import { criarLog } from './core/log.ts';
@@ -65,11 +65,24 @@ async function conferirServidor(guild: Guild): Promise<void> {
   await guild.leave();
 }
 
+async function aquecerPlanilhas(guildIds: readonly string[]): Promise<void> {
+  for (const id of guildIds) {
+    const planilha = planilhaDoServidor(id, dados.servidores.obter(id)?.planilhaId, env);
+    if (!planilha) continue;
+    try {
+      await servicos.fichasDaPlanilha(planilha).aquecer();
+    } catch (erro) {
+      log.warn('não consegui ler a planilha na partida', { guild: id, erro });
+    }
+  }
+}
+
 client.once(Events.ClientReady, (c) => {
   void (async () => {
     log.info('bot online', { usuario: c.user.tag, servidores: c.guilds.cache.size });
     c.user.setActivity('/ajuda', { type: ActivityType.Listening });
     for (const guild of c.guilds.cache.values()) await conferirServidor(guild);
+    await aquecerPlanilhas(c.guilds.cache.map((g) => g.id));
   })();
 });
 client.on(Events.GuildCreate, (guild) => {

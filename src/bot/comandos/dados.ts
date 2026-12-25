@@ -22,7 +22,7 @@ import {
 } from '../../core/testes.ts';
 import {
   EFEMERO,
-  adiar,
+  aguardar,
   personagemAtivo,
   responder,
   type Comando,
@@ -99,8 +99,7 @@ async function rolador(i: Interacao, s: Servicos, atributo: Atributo): Promise<R
   if (manual !== null)
     return { nome: i.member.displayName, bonus: manual, origem: 'bônus informado' };
   const v = personagemAtivo(i, s);
-  await adiar(i);
-  const ficha = await s.fichas(i.guildId).buscarFicha(v.aba);
+  const ficha = await aguardar(i, s.fichas(i.guildId).buscarFicha(v.aba));
   return {
     nome: ficha.apelido ?? ficha.nome ?? ficha.aba,
     bonus: ficha.atributos[atributo].bonus,

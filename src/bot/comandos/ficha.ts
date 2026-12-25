@@ -9,6 +9,7 @@ import {
 } from '../../sheets/layout.ts';
 import {
   adiar,
+  aguardar,
   exigirJogador,
   exigirMestre,
   filtrarNomes,
@@ -96,10 +97,13 @@ function sugerirCatalogo(i: Autocompletar, s: Servicos): Promise<void> {
 }
 
 async function ver(i: Interacao, s: Servicos): Promise<void> {
-  await adiar(i, i.options.getBoolean('privado') ?? false);
-  const aba = await resolverPersonagem(i, s, i.options.getString('personagem'), false);
-  const ficha = await s.fichas(i.guildId).buscarFicha(aba);
+  const privado = i.options.getBoolean('privado') ?? false;
+  const busca = resolverPersonagem(i, s, i.options.getString('personagem'), false).then((aba) =>
+    s.fichas(i.guildId).buscarFicha(aba),
+  );
+  const ficha = await aguardar(i, busca, privado);
   await responder(i, {
+    privado,
     embeds: [paginaFicha(ficha, 'resumo', s.catalogo)],
     components: botoesFicha(ficha.aba, 'resumo'),
   });
@@ -572,12 +576,13 @@ export const fichaCmd: Comando = {
           'Só quem abriu esta ficha pode trocar de página. Para ver por conta própria, use `/ficha ver`.',
         );
       }
-      await i.deferUpdate();
-      const ficha = await s.fichas(i.guildId).buscarFicha(alvo.aba);
-      await i.editReply({
+      const ficha = await aguardar(i, s.fichas(i.guildId).buscarFicha(alvo.aba));
+      const pagina = {
         embeds: [paginaFicha(ficha, alvo.pagina, s.catalogo)],
         components: botoesFicha(ficha.aba, alvo.pagina),
-      });
+      };
+      if (i.deferred) await i.editReply(pagina);
+      else await i.update(pagina);
     },
   },
 };

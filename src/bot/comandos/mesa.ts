@@ -15,6 +15,7 @@ import { chaveBusca } from '../../core/text.ts';
 import type { EstadoIniciativa } from '../../storage/registros.ts';
 import {
   adiar,
+  aguardar,
   exigirJogador,
   exigirMestre,
   personagemAtivo,
@@ -164,8 +165,7 @@ export const iniciativaCmd: Comando = {
       exigirJogador(i, s);
       const v = personagemAtivo(i, s);
       estadoOuErro(i, s); // falha rápido, antes de consultar a planilha
-      await adiar(i);
-      const ficha = await s.fichas(i.guildId).buscarFicha(v.aba);
+      const ficha = await aguardar(i, s.fichas(i.guildId).buscarFicha(v.aba));
       const nome = ficha.apelido ?? ficha.nome ?? ficha.aba;
       // Relê só agora: outros jogadores podem ter entrado enquanto a planilha respondia, e daqui
       // até salvar não há nenhum await, então ninguém é sobrescrito.
