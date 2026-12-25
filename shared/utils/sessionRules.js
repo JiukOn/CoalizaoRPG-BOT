@@ -2,6 +2,7 @@ import { getEntityKind } from '../../src/rules/entity.ts'
 import { toInventoryList } from './tableEntity.js'
 import { resolveAttack } from '../../src/rules/combat.ts'
 import { getCurrentHp } from '../../src/rules/attributes.ts'
+import { computeSight, isTokenVisible, litCellsOnMap } from '../../src/rules/vision.ts'
 import { clearNearDeathOnHeal, isUnconscious } from '../../src/rules/nearDeath.ts'
 
 const PUBLIC_FIELDS = [
@@ -90,28 +91,61 @@ export function viewEntity(entity, characterId) {
   }
 }
 
-export function viewGameState(gameState, characterId) {
+const HIDDEN_NAME = 'Oculto'
+
+export function visibleKeysFor(gameState, mapState, characterId) {
+  const entries = Object.entries(gameState?.entityMap || {})
+  if (!mapState?.fogEnabled) return new Set(entries.map(([key]) => key))
+  const entities = entries.map(([, entity]) => entity)
+  const hero = entities.find(entity => ownsEntity(characterId, entity))
+  const sight = computeSight(hero, mapState, litCellsOnMap(mapState, entities))
+  const revealed = new Set(mapState.revealedCells || [])
+  return new Set(entries
+    .filter(([, entity]) => getEntityKind(entity) === 'hero' || isTokenVisible(entity, mapState, sight, revealed))
+    .map(([key]) => key))
+}
+
+function viewOrder(order, characterId, gameState, visible) {
+  return order.map((entry, index) => {
+    const key = findEntityKey(gameState, entry.tableId ?? entry.id)
+    if (key != null && !visible.has(key)) return { id: `oculto-${index}`, name: HIDDEN_NAME }
+    return viewEntity(entry, characterId)
+  })
+}
+
+export function viewGameState(gameState, characterId, visible = visibleKeysFor(gameState, null, characterId)) {
   if (!gameState) return null
   const entityMap = {}
   for (const [key, entity] of Object.entries(gameState.entityMap || {})) {
-    entityMap[key] = viewEntity(entity, characterId)
+    if (visible.has(key)) entityMap[key] = viewEntity(entity, characterId)
   }
   return {
-    order: (gameState.order || []).map(e => viewEntity(e, characterId)),
+    order: viewOrder(gameState.order || [], characterId, gameState, visible),
     round: gameState.round || 1,
     currentIndex: gameState.currentIndex || 0,
     entityMap,
   }
 }
 
-export function viewTurnChange(data, characterId) {
+export function viewTurnChange(data, characterId, gameState, visible) {
   if (!data?.order) return data
-  return { ...data, order: data.order.map(e => viewEntity(e, characterId)) }
+  const order = viewOrder(data.order, characterId, gameState, visible)
+  const current = order[data.currentIndex ?? 0]
+  return { ...data, order, currentEntityName: current ? getEntityName(current) : '' }
+}
+
+function onlyRevealed(markers) {
+  return (markers || []).filter(marker => marker.revealed === true)
 }
 
 export function viewMapState(mapState) {
   if (!mapState) return null
-  return { ...mapState, markers: (mapState.markers || []).filter(m => m.revealed === true) }
+  return { ...mapState, markers: onlyRevealed(mapState.markers) }
+}
+
+export function viewMapPatch(patch) {
+  if (!('markers' in patch.fields)) return patch
+  return { ...patch, fields: { ...patch.fields, markers: onlyRevealed(patch.fields.markers) } }
 }
 
 export function viewEntityChanges(entity, changes, characterId) {

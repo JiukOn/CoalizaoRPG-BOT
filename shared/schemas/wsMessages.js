@@ -25,6 +25,15 @@ export const MapUpdateSchema = z.object({
   data: z.record(z.any()),
 });
 
+export const MapPatchSchema = z.object({
+  type: z.literal('map_patch'),
+  data: z.object({
+    fields: z.record(z.any()),
+    revealed: z.array(z.string()),
+    hidden: z.array(z.string()),
+  }),
+});
+
 export const EntityUpdateSchema = z.object({
   type: z.literal('entity_update'),
   data: z.object({
@@ -250,6 +259,7 @@ export const masterMessageSchema = z.discriminatedUnion('type', [
   NewCodeRequestSchema,
   GameStateUpdateSchema,
   MapUpdateSchema,
+  MapPatchSchema,
   EntityUpdateSchema,
   TurnChangeSchema,
   CombatEventSchema,

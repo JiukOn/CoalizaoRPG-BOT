@@ -3,8 +3,8 @@ import { getEntityInitials } from '@shared/utils/entityFormatting.js'
 import { getEntityKind } from '@rules/entity.ts'
 /* PlayerMap.jsx — Restricted map view for players with dynamic lighting, touch gestures, weather */
 import { useEffect, useRef, useState, useMemo } from 'react'
-import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '../../utils/visionUtils.js'
-import { calculateLightCells, mergeVisionWithLights, calculateRouteDistance } from '@shared/utils/lightingUtils.js'
+import { MAP_WIDTH, MAP_HEIGHT, cellAt, computeSight, isTokenVisible, litCellsOnMap } from '@rules/vision.ts'
+import { calculateRouteDistance } from '@shared/utils/lightingUtils.js'
 import { getAttributeBonus } from '@rules/attributes.ts'
 import { movementRange } from '@rules/movement.ts'
 import { getTouchDistance, isLongPress } from '@shared/utils/touchUtils.js'
@@ -124,32 +124,9 @@ export default function PlayerMap({
 
   const exploredCellsRef = useRef(new Set())
 
-  // Memoize my vision
-  const myVision = useMemo(() => {
-    if (!myEntity || !mapData?.gridConfig) return new Set()
-    return computeVisionCells(myEntity, mapData.gridConfig, mapData.wallSegments || [])
-  }, [myEntity, mapData])
-
-  // Dynamic light sources propagation
-  const lightCells = useMemo(() => {
-    if (!mapData?.gridConfig) return new Map()
-    const allLights = [...(mapData.lightSources || [])]
-    if (entityMap) {
-      Object.values(entityMap).forEach(en => {
-        if (en.lightRadius && en.lightRadius > 0) {
-          allLights.push({ x: en.mapX ?? 0, y: en.mapY ?? 0, radius: en.lightRadius, color: en.lightColor || '#dcb765' })
-        }
-      })
-    }
-    return calculateLightCells(allLights, mapData.wallSegments || [], mapData.gridConfig.size || 50)
-  }, [mapData, entityMap])
-
-  // Combined visible cells (natural vision + lit cells within LoS)
-  const effectiveVision = useMemo(() => {
-    if (!myVision) return new Set()
-    const heroPos = myEntity ? { x: myEntity.mapX ?? 0, y: myEntity.mapY ?? 0 } : null
-    return mergeVisionWithLights(myVision, lightCells, heroPos, mapData?.wallSegments || [], mapData?.gridConfig?.size || 50)
-  }, [myVision, lightCells, myEntity, mapData])
+  const lightCells = useMemo(() => litCellsOnMap(mapData, Object.values(entityMap || {})), [mapData, entityMap])
+  const effectiveVision = useMemo(() => computeSight(myEntity, mapData, lightCells), [myEntity, mapData, lightCells])
+  const revealedCells = useMemo(() => new Set(mapData?.revealedCells || []), [mapData?.revealedCells])
 
   // Track explored cells
   useEffect(() => {
@@ -232,8 +209,7 @@ export default function PlayerMap({
         if (isMe) return false
         const ex = en.mapX ?? 0
         const ey = en.mapY ?? 0
-        const cellKey = `${Math.floor(ex / size)},${Math.floor(ey / size)}`
-        const isVisible = !mapData?.fogEnabled || effectiveVision.has(cellKey) || mapData?.revealedCells?.includes(cellKey)
+        const isVisible = isTokenVisible(en, mapData, effectiveVision, revealedCells)
         return isVisible && Math.abs(mouseX - ex) <= size / 2 && Math.abs(mouseY - ey) <= size / 2
       })
 
@@ -399,8 +375,8 @@ export default function PlayerMap({
     walls.forEach(w => {
       const mx = (w.x1 + w.x2) / 2
       const my = (w.y1 + w.y2) / 2
-      const midKey = `${Math.floor(mx / size)},${Math.floor(my / size)}`
-      const isVisible = !mapData.fogEnabled || myVision.has(midKey) || mapData.revealedCells?.includes(midKey)
+      const midKey = cellAt(mx, my, mapData.gridConfig)
+      const isVisible = !mapData.fogEnabled || effectiveVision.has(midKey) || revealedCells.has(midKey)
       const isExplored = exploredCellsRef.current.has(midKey)
 
       if (isVisible || isExplored) {
@@ -453,18 +429,8 @@ export default function PlayerMap({
       const tx = e.mapX ?? 0
       const ty = e.mapY ?? 0
 
-      // Is token in my vision?
-      const cellKey = `${Math.floor(tx / size)},${Math.floor(ty / size)}`
       const isMe = (e.tableId && e.tableId === myEntity?.tableId) || (e.id && e.id === myEntity?.id)
-      
-      const isVisible = 
-        isMe || 
-        myVision.has(cellKey) || 
-        mapData?.fogEnabled === false
-
-      if (!isVisible) {
-        return // Hidden by fog
-      }
+      if (!isMe && !isTokenVisible(e, mapData, effectiveVision, revealedCells)) return
 
       ctx.save()
       ctx.translate(tx, ty)
@@ -645,7 +611,7 @@ export default function PlayerMap({
         for (let row = 0; row < Math.ceil(MAP_HEIGHT / size); row++) {
           const key = `${col},${row}`
           
-          const isClear = effectiveVision.has(key) || mapData.revealedCells?.includes(key)
+          const isClear = effectiveVision.has(key) || revealedCells.has(key)
           
           if (isClear) {
             continue // 0% fog (fully clear)
@@ -708,7 +674,7 @@ export default function PlayerMap({
     if (weather !== 'none') {
       drawWeatherParticles(ctx, weatherParticlesRef.current, weather)
     }
-  }, [mapData, entityMap, pan, zoom, myVision, effectiveVision, myEntity, canvasSize, mapImageReady, pings, renderTick, targetedEntityId, draggingEntity, dragStartPos, dragCurrentPos, weather])
+  }, [mapData, entityMap, pan, zoom, lightCells, effectiveVision, revealedCells, myEntity, canvasSize, mapImageReady, pings, renderTick, targetedEntityId, draggingEntity, dragStartPos, dragCurrentPos, weather])
 
   return (
     <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>
