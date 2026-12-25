@@ -41,6 +41,7 @@ import { resolveOpposedCheck } from '@shared/utils/opposedRolls.js'
 import { calculateLevelProgress } from '@rules/level.ts'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { EQUIPMENT_SLOTS, swapEquipment, findItemSlot, normalizeEquipment, resolveItem } from '@rules/equipment.ts'
+import { findLauncher, getLoaded, listProjectiles } from '@rules/projectiles.ts'
 import { calculateCover } from '@shared/utils/coverUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
@@ -985,9 +986,15 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
   const [defenderId, setDefenderId] = useState('')
   const [attackType, setAttackType] = useState('melee')
 
+  const launcher = attackType === 'ranged' ? findLauncher(myEntity, ITEMS_BY_ID) : null
+  const needsProjectile = launcher !== null && !getLoaded(myEntity)
+  const firstProjectile = needsProjectile ? listProjectiles(myEntity, ITEMS_BY_ID)[0] : null
+  const isEmpty = needsProjectile && !firstProjectile
+
   function handleResolve() {
-    if (!myEntity || !defenderId) return
+    if (!myEntity || !defenderId || isEmpty) return
     onClearResult()
+    if (needsProjectile) wsSend('token_move', { data: { id: myEntity.tableId || myEntity.id, changes: { projectile: firstProjectile } } })
     wsSend('attack_request', { data: { targetId: defenderId, attackType } })
   }
 
@@ -1022,6 +1029,8 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
         ))}
       </div>
 
+      {isEmpty && <p>{launcher.item.name} precisa de um projétil, e a mochila não tem nenhum.</p>}
+
       {onOpenSkills && (
         <button
           className="btn btn-secondary btn-sm"
@@ -1035,7 +1044,7 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
       <button
         className="btn btn-primary"
         onClick={handleResolve}
-        disabled={!myEntity || !defenderId}
+        disabled={!myEntity || !defenderId || isEmpty}
       >
         <ChevronRight size={14} /> Resolver Ataque
       </button>

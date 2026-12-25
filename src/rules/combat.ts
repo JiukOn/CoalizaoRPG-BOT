@@ -4,6 +4,7 @@ import { classifyD20, rollDice } from './dice.ts'
 import { hasEffect, rollTest } from './effects.ts'
 import type { Entity } from './entity.ts'
 import { findEquippedWeapon, parseDamageFormula } from './equipment.ts'
+import { getLoaded } from './projectiles.ts'
 import { getModificationBonuses } from './weaponModifications.ts'
 
 export { parseDamageFormula }
@@ -64,14 +65,17 @@ export function getDefense(entity: MaybeEntity, attackType = 'melee', extraBonus
     + (Number(extraBonus) || 0)
 }
 
-export function rollDamage(attacker: MaybeEntity, attackType: string, defense: number, formula = getWeaponDamage(attacker)) {
+export function rollDamage(attacker: MaybeEntity, attackType: string, defense: number, chosenFormula?: string) {
   const type = toAttackType(attackType)
+  const loaded = type === 'ranged' ? getLoaded(attacker) : null
+  const ownFormula = loaded?.damage ?? getWeaponDamage(attacker)
+  const formula = chosenFormula ?? ownFormula
   const { attackAttr } = ATTACK_TYPES[type]
   const weapon = parseDamageFormula(formula)
   const { count, faces, modifier } = weapon ?? { count: 1, faces: 4, modifier: 0 }
   const attributeBonus = getAttributeBonus(attacker, attackAttr)
-  const usesOwnWeapon = weapon && formula === getWeaponDamage(attacker)
-  const modificationBonus = usesOwnWeapon ? getModificationBonuses(getWeaponModifications(attacker), attackAttr).damage : 0
+  const usesOwnWeapon = weapon && formula === ownFormula
+  const modificationBonus = usesOwnWeapon ? getModificationBonuses(loaded?.modifications ?? getWeaponModifications(attacker), attackAttr).damage : 0
   const isUnarmed = !weapon && type === 'melee'
   const damageBonus = (isUnarmed ? Math.max(0, Math.floor(attributeBonus / 2)) : attributeBonus) + modificationBonus
   const damageRoll = rollDice(count, faces).reduce((sum, value) => sum + value, 0) + modifier

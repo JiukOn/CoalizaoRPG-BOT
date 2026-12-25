@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { Glyph } from '../icons/index.jsx'
+import { getAbilityUse } from '../../src/rules/abilityUses.ts'
 import { getCastableSkills, getPassiveSkills } from '../utils/coalizaoSkills.js'
 
 function getSummary(skill) {
   const cost = skill.enrCost > 0 ? `${skill.enrCost} de energia` : skill.otherCost && `Custo: ${skill.otherCost}`
   const duration = skill.turnsDuration > 0 && `Dura ${skill.turnsDuration} turnos`
-  return [cost, duration].filter(Boolean).join('. ')
+  const cooldown = skill.turnsCooldown > 0 && `Recarrega em ${skill.turnsCooldown} ${skill.turnsCooldown === 1 ? 'turno' : 'turnos'}`
+  return [cost, duration, cooldown, skill.singleUse && 'Uso único'].filter(Boolean).join('. ')
 }
 
-export default function SkillShelf({ entity, onUse, emptyText }) {
+export default function SkillShelf({ entity, onUse, onRelease, emptyText }) {
   const [openId, setOpenId] = useState(null)
   const [notice, setNotice] = useState('')
   const castable = getCastableSkills(entity)
@@ -18,6 +20,8 @@ export default function SkillShelf({ entity, onUse, emptyText }) {
 
   const renderSkill = (skill, usable) => {
     const expanded = openId === skill.id
+    const { cooldown, spent } = getAbilityUse(entity, skill.id)
+    const waiting = spent ? 'Já usada' : cooldown > 0 ? `Recarregando: ${cooldown}` : ''
     const affordable = (entity.enr ?? 0) >= skill.enrCost
     return (
       <li key={skill.id} className="skill">
@@ -32,13 +36,16 @@ export default function SkillShelf({ entity, onUse, emptyText }) {
         {usable && (
           <button
             className="btn btn-primary btn-sm"
-            disabled={!affordable}
-            title={affordable ? `Usar ${skill.name}` : 'Energia insuficiente'}
+            disabled={!affordable || waiting !== ''}
+            title={waiting || (affordable ? `Usar ${skill.name}` : 'Energia insuficiente')}
             aria-label={`Usar ${skill.name}`}
             onClick={() => setNotice(onUse(skill) || '')}
           >
-            Usar
+            {waiting || 'Usar'}
           </button>
+        )}
+        {usable && waiting && onRelease && (
+          <button className="btn btn-ghost btn-sm" onClick={() => onRelease(skill)} aria-label={`Liberar ${skill.name}`}>Liberar</button>
         )}
         {expanded && <p>{skill.desc || 'Esta habilidade ainda não tem descrição.'}</p>}
       </li>

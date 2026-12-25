@@ -1,3 +1,4 @@
+import { passCooldowns } from './abilityUses.ts'
 import { getAttributeBonus, getCurrentHp } from './attributes.ts'
 import { rollDice } from './dice.ts'
 import { effectName, getEffects } from './effects.ts'
@@ -182,6 +183,7 @@ export function startTurn(entity: Entity): TurnOutcome {
 
 export function endTurn(entity: Entity): TurnOutcome {
   const messages: string[] = []
+  const abilityUses = passCooldowns(entity)
   const effects = getEffects(entity).flatMap(effect => {
     if (effect.turnsRemaining == null) return [effect]
     const turnsRemaining = effect.turnsRemaining - 1
@@ -192,6 +194,7 @@ export function endTurn(entity: Entity): TurnOutcome {
   return {
     changes: {
       ...(getEffects(entity).length > 0 ? { effects } : {}),
+      ...(abilityUses ? { abilityUses } : {}),
       ...(entity.turnBlock ? { turnBlock: null } : {}),
     },
     messages,

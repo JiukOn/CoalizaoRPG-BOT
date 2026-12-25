@@ -5,6 +5,7 @@ import { getFinalAttribute } from '@rules/attributes.ts'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { canAct, isHelpless } from '@rules/effects.ts'
 import { wearAttackerWeapon, wearDefenderGear } from '@rules/durability.ts'
+import { getLoaded, isOutOfProjectiles, listProjectiles, spendProjectile } from '@rules/projectiles.ts'
 import { isUnconscious } from '@rules/nearDeath.ts'
 import { classifyD20 } from '@rules/dice.ts'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
@@ -91,7 +92,16 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
   const attacker = entities.find(e => String(e.tableId) === String(attackerId))
   const defender = entities.find(e => String(e.tableId) === String(defenderId))
   const canResolve = attackerId && defenderId && attackerId !== defenderId && !rolling && !isUnconscious(attacker) && canAct(attacker)
+    && !(attackType === 'ranged' && isOutOfProjectiles(attacker))
     && (!damageFormula.trim() || parseDamageFormula(damageFormula) !== null)
+
+  const projectiles = attackType === 'ranged' ? listProjectiles(attacker, ITEMS_BY_ID) : []
+
+  const chooseProjectile = (id) => {
+    const chosen = projectiles.find(option => option.id === id)
+    onUpdateEntity?.(attacker.tableId, { projectile: chosen ?? null })
+    reset()
+  }
 
   const reset = () => {
     setResult(null)
@@ -129,6 +139,11 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
 
       res.notes.forEach(note => onLogEntry?.(`${an}: ${note}.`))
       if (res.selfDamage > 0) onApplyDamage?.(attackerId, res.selfDamage)
+      const shot = attackType === 'ranged' ? spendProjectile(attacker) : null
+      if (shot) {
+        onUpdateEntity?.(attacker.tableId, shot.changes)
+        onLogEntry?.(`${an} ${shot.message}`)
+      }
       const worn = wearAttackerWeapon(attacker, res, ITEMS_BY_ID)
       if (worn) {
         onUpdateEntity?.(attacker.tableId, worn.changes)
@@ -246,7 +261,7 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
             className="input"
             value={damageFormula}
             onChange={e => { setDamageFormula(e.target.value); reset() }}
-            placeholder={getWeaponDamage(attacker) || '1d4'}
+            placeholder={(attackType === 'ranged' && getLoaded(attacker)?.damage) || getWeaponDamage(attacker) || '1d4'}
             style={{ width: '100%', fontSize: '0.82rem', padding: '3px 5px' }}
           />
         </label>
@@ -261,6 +276,16 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
           />
         </label>
       </div>
+
+      {projectiles.length > 0 && (
+        <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          Projétil
+          <select className="input select" value={attacker.projectile?.id ?? ''} onChange={e => chooseProjectile(e.target.value)} style={{ width: '100%' }}>
+            <option value="">Nenhum, usa a arma</option>
+            {projectiles.map(option => <option key={option.id} value={option.id}>{option.name} ({option.damage}), {option.quantity}</option>)}
+          </select>
+        </label>
+      )}
 
       {/* Resolve button */}
       <button

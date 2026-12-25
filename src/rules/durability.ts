@@ -3,6 +3,7 @@ import { rollDice } from './dice.ts'
 import type { Entity } from './entity.ts'
 import { EQUIPMENT_SLOTS, findEquippedWeapon, normalizeEquipment, replaceWorn, resolveItem } from './equipment.ts'
 import type { EquipmentSlot, Item, ItemsById, Wearer } from './equipment.ts'
+import { findLauncher } from './projectiles.ts'
 import { pickOne } from './random.ts'
 
 export interface WornItem {
@@ -55,7 +56,9 @@ export function repairItem(entity: Entity, worn: WornItem, itemsById: ItemsById)
 
 export function wearAttackerWeapon(attacker: Entity, { attackType, attackRoll }: Attack, itemsById: ItemsById) {
   if (attackRoll !== 1 || attackType === 'magic') return null
-  const slot = findEquippedWeapon(attacker.equipment, itemsById)?.slot
+  const launcher = attackType === 'ranged' && attacker.projectile ? findLauncher(attacker, itemsById) : null
+  if (attackType === 'ranged' && attacker.projectile && !launcher) return null
+  const slot = launcher?.slot ?? findEquippedWeapon(attacker.equipment, itemsById)?.slot
   const worn = getWornItems(attacker, itemsById).find(entry => entry.slot === slot)
   return worn ? wearItem(attacker, worn, itemsById) : null
 }

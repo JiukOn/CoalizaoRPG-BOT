@@ -4,6 +4,7 @@ import { resolveAttack } from '../../src/rules/combat.ts'
 import { getCurrentHp } from '../../src/rules/attributes.ts'
 import { computeSight, isTokenVisible, litCellsOnMap } from '../../src/rules/vision.ts'
 import { canAct, canMove } from '../../src/rules/effects.ts'
+import { isOutOfProjectiles } from '../../src/rules/projectiles.ts'
 import { isHidden } from '../../src/rules/stealth.ts'
 import { clearNearDeathOnHeal, isUnconscious } from '../../src/rules/nearDeath.ts'
 
@@ -22,6 +23,7 @@ const PLAYER_EDITABLE_FIELDS = new Set([
   'mapX', 'mapY', 'hp', 'maxHp', 'enr', 'maxEnr', 'xp', 'level', 'attributes',
   'equipment', 'weaponDamage', 'weaponModifications', 'inventory', 'credits', 'money',
   'conditions', 'effects', 'stealth', 'attributeLosses', 'tempModifiers',
+  'projectile', 'abilityUses',
 ])
 
 const SPENDABLE_POINTS = new Set(['stylePoint', 'creativityPoint'])
@@ -181,6 +183,7 @@ export function resolvePlayerAttack({ gameState, characterId, playerName, target
   const attacker = entities.find(e => ownsEntity(characterId, e))
   const target = gameState?.entityMap?.[findEntityKey(gameState, targetId)]
   if (!attacker || !target || isUnconscious(attacker) || !canAct(attacker)) return null
+  if (attackType === 'ranged' && isOutOfProjectiles(attacker)) return null
 
   const outcome = resolveAttack({ attacker, defender: target, attackType })
   const defender = getEntityName(target)

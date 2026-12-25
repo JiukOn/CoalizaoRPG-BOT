@@ -10,12 +10,15 @@ import { shortMovement } from '@rules/movement.ts'
 import { canAct as canEntityAct, canMove, getBlock, rollMovementDie, rollTest } from '@rules/effects.ts'
 import { STEALTH_MODES, VISIBLE, rollStealth } from '@rules/stealth.ts'
 import { wearAttackerWeapon } from '@rules/durability.ts'
-import { getWeaponAmmo, consumeWeaponAmmo, reloadWeaponAmmo } from '@shared/utils/ammoTracker.js'
+import { findLauncher, getLoaded, listProjectiles, spendProjectile } from '@rules/projectiles.ts'
+import { investigate } from '@rules/investigation.ts'
+import { getTendencyName, toTendencyList } from '@shared/utils/tendencies.js'
+import InvestigationTray from '@client/player/InvestigationTray.tsx'
 import { consumeItem, findCatalogItem, getConsumables } from '@shared/utils/consumables.js'
 import { getModificationBonuses } from '@rules/weaponModifications.ts'
 import { getWeaponModifications } from '@rules/combat.ts'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { changeEquipment, findEquippedWeapon } from '@rules/equipment.ts'
+import { findEquippedWeapon } from '@rules/equipment.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
@@ -36,6 +39,7 @@ export default function ActionBar({
 }) {
   const [shown, setShown] = useState(null)
   const [activeSubmenu, setActiveSubmenu] = useState(null) // 'attributes' | 'spells' | 'hp' | null
+  const [tendency, setTendency] = useState(null)
   const [rollMode, setRollMode] = useState('normal') // 'normal' | 'advantage' | 'disadvantage'
 
   if (!entity) return null
@@ -77,8 +81,11 @@ export default function ActionBar({
 
   const attrs = getFinalAttributes(entity)
   const equipped = findEquippedWeapon(entity.equipment, ITEMS_BY_ID)
-  const weaponAmmo = getWeaponAmmo(equipped?.weapon)
-  const ammo = weaponAmmo.isRanged ? weaponAmmo : null
+  const launcher = findLauncher(entity, ITEMS_BY_ID)
+  const projectiles = listProjectiles(entity, ITEMS_BY_ID)
+  const loaded = getLoaded(entity) ?? (launcher ? projectiles[0] ?? null : null)
+  const shooter = { ...entity, projectile: loaded }
+  const tendencies = toTendencyList(entity.tendencies)
 
   const updateMe = (changes) => wsSend?.('token_move', { data: { id: entity.tableId || entity.id, changes } })
 
@@ -92,12 +99,22 @@ export default function ActionBar({
     if (selfDamage > 0) updateMe({ hp: Math.max(0, hp - selfDamage) })
   }
 
-  const rollWithMode = (attribute, action) => rollTest(entity, {
-    attribute,
-    action,
-    advantage: rollMode === 'advantage',
-    disadvantage: rollMode === 'disadvantage',
-  })
+  const takeMode = () => {
+    setTendency(null)
+    return { advantage: rollMode === 'advantage' || tendency !== null, disadvantage: rollMode === 'disadvantage' }
+  }
+
+  const rollWithMode = (attribute, action) => rollTest(entity, { attribute, action, ...takeMode() })
+
+  const tendencyTag = tendency ? `, tendência ${getTendencyName(tendency)}` : ''
+
+  const testInvestigation = (id, attribute) => {
+    sfx.init()
+    sfx.play('dice_roll')
+    const result = investigate(entity, id, attribute, takeMode())
+    tellTable(`**${playerName}**${tendencyTag}. ${result.message}`)
+    applyTestEffects(result)
+  }
 
   const MODE_TAGS = { advantage: ' (Vantagem)', disadvantage: ' (Desvantagem)', normal: '' }
 
@@ -115,7 +132,7 @@ export default function ActionBar({
     const total = d20 + bonus
 
     const sign = bonus >= 0 ? `+${bonus}` : `${bonus}`
-    const resultText = `Teste de **${attrName}** (${attrKey.toUpperCase()})${modeTag}: [${results.join(', ')}] → [${d20}] ${sign} = **${total}** — *${classification.label}*`
+    const resultText = `Teste de **${attrName}** (${attrKey.toUpperCase()})${modeTag}${tendencyTag}: [${results.join(', ')}] → [${d20}] ${sign} = **${total}** — *${classification.label}*`
 
     const rollData = {
       rollerName: playerName,
@@ -190,26 +207,16 @@ export default function ActionBar({
   // ── Quick Melee / Ranged Attack ──────────────────────────────────────────
   const rollQuickAttack = (type = 'melee') => {
     const isMelee = type === 'melee'
-    const equippedWeapon = equipped?.weapon || null
+    const equippedWeapon = !isMelee && loaded ? { ...loaded, name: launcher ? `${launcher.item.name}, ${loaded.name}` : loaded.name } : equipped?.weapon || null
     const weaponName = equippedWeapon?.name || (isMelee ? 'Corpo a Corpo' : 'à Distância')
 
-    let currentEquipment = entity.equipment
-
-    // Ammo check for ranged weapons
-    if (!isMelee && ammo) {
-      const ammoStatus = getWeaponAmmo(equippedWeapon)
-      if (ammoStatus.current <= 0) {
-        sfx.init()
-        sfx.play('combat_miss')
-        addLog(`**Pente vazio!** ${weaponName} precisa ser recarregada.`)
-        return
-      }
-      const ammoRes = consumeWeaponAmmo(equippedWeapon, 1)
-      if (wsSend && ammoRes.updatedWeapon) {
-        const changes = changeEquipment(entity.equipment, equipped.slot, ammoRes.updatedWeapon, ITEMS_BY_ID)
-        currentEquipment = changes.equipment
-        wsSend('token_move', { data: { id: entity.tableId || entity.id, changes } })
-      }
+    if (!isMelee && launcher && !shooter.projectile) {
+      addLog(`**${launcher.item.name}** precisa de um projétil, e a mochila não tem nenhum.`)
+      return
+    }
+    if (!isMelee && launcher?.range && targetDistance > launcher.range) {
+      addLog(`**${launcher.item.name}** alcança ${launcher.range} m, e o alvo está mais longe.`)
+      return
     }
 
     sfx.init()
@@ -268,24 +275,16 @@ export default function ActionBar({
       }
     }
     applyTestEffects(test)
-    const worn = wearAttackerWeapon({ ...entity, equipment: currentEquipment }, { attackType: type, attackRoll: d20, hit: false }, ITEMS_BY_ID)
+    const shot = isMelee ? null : spendProjectile(shooter)
+    if (shot) {
+      updateMe({ ...shot.changes, projectile: loaded })
+      tellTable(`**${playerName}** ${shot.message}`)
+    }
+    const worn = wearAttackerWeapon(isMelee ? entity : shooter, { attackType: type, attackRoll: d20, hit: false }, ITEMS_BY_ID)
     if (worn) {
       updateMe(worn.changes)
       tellTable(`**${playerName}**: ${worn.message}`)
     }
-  }
-
-  // ── Tactical Reload ───────────────────────────────────────────────────────
-  const handleReload = () => {
-    if (!equipped) return
-    sfx.init()
-    sfx.play('turn_alert')
-    const res = reloadWeaponAmmo(equipped.weapon)
-    if (wsSend && res.updatedWeapon) {
-      const changes = changeEquipment(entity.equipment, equipped.slot, res.updatedWeapon, ITEMS_BY_ID)
-      wsSend('token_move', { data: { id: entity.tableId || entity.id, changes } })
-    }
-    addLog(res.message)
   }
 
   const { stealth } = entity
@@ -297,7 +296,7 @@ export default function ActionBar({
   const testStealth = (modeId) => {
     sfx.init()
     sfx.play('dice_roll')
-    const result = rollStealth(entity, modeId, { advantage: rollMode === 'advantage', disadvantage: rollMode === 'disadvantage' })
+    const result = rollStealth(entity, modeId, takeMode())
     updateMe({ stealth: result.stealth })
     tellTable(`**${playerName}**. ${result.message}`)
     applyTestEffects(result)
@@ -440,10 +439,34 @@ export default function ActionBar({
                 <div className="tray-grid">
                   <button className="rail-choice" onClick={rollMovement}><Glyph name="passos" /> Mover (1d4)</button>
                   <button className="rail-choice" onClick={() => rollPlain(4)}><Glyph name="d4" /> Rolar 1d4</button>
-                  {ammo && <button className="rail-choice" onClick={handleReload}><Glyph name="renovar" /> Recarregar ({ammo.current}/{ammo.capacity})</button>}
                   {onOpenCombat && <button className="rail-choice" onClick={() => { setActiveSubmenu(null); onOpenCombat() }}><Glyph name="alvo" /> <span>Ataque completo<small>O VTT rola a defesa</small></span></button>}
                   {onOpenHotbar && <button className="rail-choice" onClick={() => { setActiveSubmenu(null); onOpenHotbar() }}><Glyph name="comando" /> Atalhos (1 a 9)</button>}
                 </div>
+                {tendencies.length > 0 && (
+                  <>
+                    <h2 style={{ fontSize: '1.3rem' }}>Tendências</h2>
+                    <p>Se o teste combina com uma delas, marque antes de rolar para ter Vantagem.</p>
+                    <div className="segmented" role="group" aria-label="Tendência do próximo teste">
+                      {tendencies.map(id => (
+                        <button key={id} className={tendency === id ? 'is-on' : ''} aria-pressed={tendency === id} onClick={() => setTendency(tendency === id ? null : id)}>{getTendencyName(id)}</button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <h2 style={{ fontSize: '1.3rem' }}>Investigar</h2>
+                <InvestigationTray onInvestigate={testInvestigation} />
+                {projectiles.length > 0 && (
+                  <>
+                    <h2 style={{ fontSize: '1.3rem' }}>Projétil</h2>
+                    <div className="tray-grid">
+                      {projectiles.map(option => (
+                        <button key={option.id} className={`rail-choice ${loaded?.id === option.id ? 'is-on' : ''}`} aria-pressed={loaded?.id === option.id} onClick={() => updateMe({ projectile: entity.projectile?.id === option.id ? null : option })}>
+                          <Glyph name="distancia" /> <span>{option.name}<small>{option.damage}, {option.quantity} na mochila</small></span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
                 <h2 style={{ fontSize: '1.3rem' }}>{stealthTitle}</h2>
                 <div className="tray-grid">
                   {STEALTH_MODES.map(mode => (

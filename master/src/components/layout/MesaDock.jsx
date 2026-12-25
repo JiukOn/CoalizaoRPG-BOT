@@ -8,6 +8,8 @@ import ActionHotbar from '@shared/components/ActionHotbar.jsx'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
 import { getEntityKind } from '@rules/entity.ts'
+import { releaseAbility } from '@rules/abilityUses.ts'
+import { spendProjectile } from '@rules/projectiles.ts'
 import { wearAttackerWeapon, wearDefenderGear } from '@rules/durability.ts'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { withVitals } from '@shared/utils/vitals.js'
@@ -76,6 +78,11 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
     const defender = tableEntities.find(e => String(e.tableId) === String(attack.defenderId))
     if (!attacker || !defender) return
     if (attack.selfDamage > 0) handleApplyDamage(attacker.tableId, attack.selfDamage)
+    const shot = attack.attackType === 'ranged' ? spendProjectile(attacker) : null
+    if (shot) {
+      onUpdateTableEntity?.(attacker.tableId, shot.changes)
+      addLogEntry(`${getI18nText(attacker.name)} ${shot.message}`)
+    }
     const worn = [
       [attacker, wearAttackerWeapon(attacker, attack, ITEMS_BY_ID)],
       [defender, wearDefenderGear(defender, attack, ITEMS_BY_ID)],
@@ -138,7 +145,7 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
               <EntityMark entity={focused} size={46} />
               <span><strong>{getI18nText(focused.name)}</strong>{focused.enr} de {focused.maxEnr} de energia</span>
             </div>
-            <SkillShelf key={focusedTokenId} entity={focused} onUse={handleUseSkill} emptyText="Esta ficha ainda não tem habilidades." />
+            <SkillShelf key={focusedTokenId} entity={focused} onUse={handleUseSkill} onRelease={skill => onUpdateTableEntity?.(focused.tableId || focused.id, { abilityUses: releaseAbility(focused, skill.id) })} emptyText="Esta ficha ainda não tem habilidades." />
           </>
         ) : (
           <p className="text-muted">Clique em alguém no mapa, ou passe o turno, para ver as habilidades de quem está em cena.</p>

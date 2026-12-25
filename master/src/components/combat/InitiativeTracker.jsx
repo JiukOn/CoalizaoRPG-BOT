@@ -5,6 +5,7 @@ import { rollInitiative } from '@rules/combat.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { getFinalAttribute } from '@rules/attributes.ts'
 import { effectName, getBlock } from '@rules/effects.ts'
+import { finishCooldowns } from '@rules/abilityUses.ts'
 import { endTurn, startTurn } from '@rules/effectTurns.ts'
 import { passStealthTurn } from '@rules/stealth.ts'
 import StealthControls from '@client/master/StealthControls.tsx'
@@ -173,7 +174,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
   }
 
   const handleReset = () => {
-    entities.filter(e => e.turnBlock).forEach(e => onUpdateEntity?.(e.tableId || e.id, { turnBlock: null }))
+    entities.filter(e => e.turnBlock || e.abilityUses).forEach(e => onUpdateEntity?.(e.tableId || e.id, { turnBlock: null, abilityUses: finishCooldowns(e) }))
     setOrder([])
     setCurrentIndex(0)
     setRound(1)
