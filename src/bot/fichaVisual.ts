@@ -1,5 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, type EmbedBuilder } from 'discord.js';
 import { ATRIBUTOS, NOME_ATRIBUTO } from '../core/atributos.ts';
+import { limitesDe } from '../core/limites.ts';
 import type { Catalogo } from '../core/catalogo.ts';
 import type { Ficha, Personagem } from '../core/ficha.ts';
 import { NOME_SLOT } from '../sheets/layout.ts';
@@ -87,6 +88,15 @@ function atributos(e: EmbedBuilder, p: Personagem): void {
   });
   e.setDescription(linhas.join('\n'));
   e.setFooter({ text: 'O bônus é 1 a cada 5 pontos finais e é ele que entra nos testes.' });
+  const l = limitesDe(p);
+  e.addFields({
+    name: 'Limites',
+    value: [
+      `Carga: até **${l.cargaKg} kg**`,
+      `Movimento: até **${l.metrosPorTurno} m** por turno e **${l.quilometrosPorDia} km** por dia`,
+      `Alcance da aura: **${l.alcanceAura} m**`,
+    ].join('\n'),
+  });
 }
 
 function equipamento(e: EmbedBuilder, p: Personagem): void {

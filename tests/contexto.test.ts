@@ -54,6 +54,8 @@ describe('busca entende o jeito de perguntar', () => {
       'ataque corpo a corpo é força contra o quê?',
       '1d20 + FRC do atacante contra 1d20 + FRC do alvo',
     ],
+    ['como desvio de um ataque em área?', 'Teste de Movimentação Curta'],
+    ['quanto de dano o alvo reduz depois do acerto?', 'no máximo o bônus de FRC'],
     ['quem joga primeiro na briga?', '1d20 + DEX. Sempre'],
     ['o que acontece quando eu durmo?', 'O descanso não excederá 4 horas'],
     ['qual o dinheiro do jogo?', 'Ouris é a moeda'],

@@ -18,7 +18,7 @@ CARISMA (CRM): Aplicada no disfarce social e na capacidade de mentir com natural
 
 Mecânica Básica:
 
-Para realizar um Teste de Furtividade, role 1d20 e adicione o bônus do atributo que melhor se encaixe na sua tentativa.
+Para realizar um Teste de Furtividade, role 1d20 e adicione o bônus do atributo que melhor se encaixe na sua tentativa. O resultado é comparado com a Dificuldade dada pelo Mestre; se alguém puder ver parte do personagem, vale a disputa descrita em Percepção do Alvo.
 
 Modos de Furtividade:
 

@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import type { Ficha } from '../src/core/ficha.ts';
+import { limitesDe } from '../src/core/limites.ts';
 import { bonusDe, pontosAteNivel, valorFinal } from '../src/core/atributos.ts';
 import { classificarD20, classificarD4 } from '../src/core/classificacao.ts';
 import {
+  atacar,
   furtividade,
+  furtividadeContraDificuldade,
   investigar,
   nivelInvestigacao,
   ordenarIniciativa,
@@ -142,6 +146,61 @@ describe('furtividade', () => {
     const r = furtividade({ bonus: 0, bonusObservador: 15 }, rngFixo(20, 20));
     expect(r.sucesso).toBe(true);
     expect(r.falha).toBeNull();
+  });
+});
+
+describe('furtividade contra dificuldade', () => {
+  it('passa ao igualar a dificuldade', () => {
+    const r = furtividadeContraDificuldade({ bonus: 2, dificuldade: 12 }, rngFixo(10));
+    expect(r.sucesso).toBe(true);
+    expect(r.falha).toBeNull();
+  });
+
+  it.each([
+    [1, 'desastre'],
+    [5, 'ruim'],
+    [9, 'normal'],
+    [10, null],
+  ])('falha com dado natural %i é %s', (natural, falha) => {
+    const r = furtividadeContraDificuldade({ bonus: 0, dificuldade: 15 }, rngFixo(natural));
+    expect(r.sucesso).toBe(false);
+    expect(r.falha).toBe(falha);
+  });
+});
+
+describe('atacar', () => {
+  it('só acerta se o total do atacante for maior', () => {
+    expect(atacar({ bonus: 2, bonusAlvo: 2 }, rngFixo(10, 10)).acertou).toBe(false);
+    expect(atacar({ bonus: 3, bonusAlvo: 2 }, rngFixo(10, 10)).acertou).toBe(true);
+    expect(atacar({ bonus: 2, bonusAlvo: 2, modificador: 1 }, rngFixo(10, 10)).acertou).toBe(true);
+  });
+
+  it('20 natural acerta e 1 natural erra, seja qual for o total', () => {
+    expect(atacar({ bonus: 0, bonusAlvo: 30 }, rngFixo(20, 20)).acertou).toBe(true);
+    expect(atacar({ bonus: 30, bonusAlvo: 0 }, rngFixo(1, 1)).acertou).toBe(false);
+  });
+});
+
+describe('limites da ficha', () => {
+  const com = (FRC: number, DEX: number) =>
+    ({ FRC: { bonus: FRC }, DEX: { bonus: DEX } }) as unknown as Ficha['atributos'];
+
+  it('calcula carga, movimento e alcance da aura', () => {
+    expect(limitesDe({ atributos: com(3, 2), nivel: 5 })).toEqual({
+      cargaKg: 110,
+      metrosPorTurno: 8,
+      quilometrosPorDia: 2,
+      alcanceAura: 11,
+    });
+  });
+
+  it('sem bônus, mantém o mínimo do manual', () => {
+    expect(limitesDe({ atributos: com(0, 0), nivel: null })).toEqual({
+      cargaKg: 50,
+      metrosPorTurno: 4,
+      quilometrosPorDia: 1,
+      alcanceAura: 7,
+    });
   });
 });
 

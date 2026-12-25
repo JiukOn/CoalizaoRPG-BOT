@@ -22,7 +22,7 @@ features:
     details: As fichas continuam no Google Sheets. O bot lê e edita direto lá, e cada jogador vincula o próprio personagem.
   - icon: 🎲
     title: Dados e testes
-    details: Rolagens, testes de atributo, investigação, furtividade e iniciativa usando os números da sua ficha.
+    details: Rolagens, testes de atributo, investigação, furtividade, ataque e iniciativa usando os números da sua ficha.
   - icon: 🔮
     title: Oráculo
     details: Tire dúvidas de regras, mundo e evolução do personagem. Cada pessoa usa a própria chave de IA (Google, Claude ou Azure).

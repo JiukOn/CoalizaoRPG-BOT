@@ -14,11 +14,15 @@ import {
   DIFICULDADE_MIN,
   FALHAS_FURTIVIDADE,
   NIVEIS_INVESTIGACAO,
+  TIPOS_ATAQUE,
+  atacar,
   furtividade,
+  furtividadeContraDificuldade,
   investigar,
   testeAtributo,
   type AtributoFurtividade,
   type ResultadoTeste,
+  type TipoAtaque,
 } from '../../core/testes.ts';
 import {
   EFEMERO,
@@ -272,22 +276,63 @@ export const furtividadeCmd: Comando = {
       ATRIBUTOS_FURTIVIDADE,
       'Atributo usado para não ser notado',
       null,
-    ).addIntegerOption((o) =>
-      o
-        .setName('observador')
-        .setDescription('Bônus de quem observa no atributo que se opõe ao seu')
-        .setRequired(true)
-        .setMinValue(-50)
-        .setMaxValue(50),
-    ),
+    )
+      .addIntegerOption((o) =>
+        o
+          .setName('observador')
+          .setDescription('Bônus de quem observa no atributo que se opõe ao seu')
+          .setMinValue(-50)
+          .setMaxValue(50),
+      )
+      .addIntegerOption((o) =>
+        o
+          .setName('dificuldade')
+          .setDescription('Sem observador direto: a dificuldade que o mestre deu')
+          .setMinValue(DIFICULDADE_MIN)
+          .setMaxValue(DIFICULDADE_MAX),
+      ),
   ).toJSON(),
 
   async executar(i, s) {
     const atributo = lerAtributo(i) as AtributoFurtividade;
+    const observador = i.options.getInteger('observador');
+    const dificuldade = i.options.getInteger('dificuldade');
+    if ((observador === null) === (dificuldade === null)) {
+      throw new ErroUsuario(
+        'Preencha só um dos dois: `observador`, com o bônus de quem pode ver você, ou `dificuldade`, com o número que o mestre deu.',
+      );
+    }
     const quem = await rolador(i, s, atributo);
+    if (dificuldade !== null) {
+      const t = furtividadeContraDificuldade({
+        bonus: quem.bonus,
+        dificuldade,
+        modo: modo(i),
+        modificador: modificador(i),
+      });
+      const texto = [
+        linhaRolagem(t, quem),
+        '',
+        t.sucesso ? '🥷 **Você passa sem ser notado.**' : '👁️ **Você não conseguiu se esconder.**',
+      ];
+      if (t.falha) texto.push(`⚠️ ${FALHAS_FURTIVIDADE[t.falha]}`);
+      const nota = notaNatural(t);
+      if (nota) texto.push(nota);
+      await responder(i, {
+        embeds: [
+          embed(
+            `${t.sucesso ? '✅' : '❌'} Furtividade com ${NOME_ATRIBUTO[atributo]} · ${seguro(quem.nome)}`,
+            t.sucesso ? COR.sucesso : COR.falha,
+          )
+            .setDescription(texto.join('\n'))
+            .setFooter({ text: 'Em furtividade longa, repita o teste a cada 2 turnos.' }),
+        ],
+      });
+      return;
+    }
     const r = furtividade({
       bonus: quem.bonus,
-      bonusObservador: i.options.getInteger('observador', true),
+      bonusObservador: observador ?? 0,
       modo: modo(i),
       modificador: modificador(i),
     });
@@ -312,4 +357,76 @@ export const furtividadeCmd: Comando = {
   },
 };
 
-export const comandosDados = [rolarCmd, testeCmd, investigarCmd, furtividadeCmd];
+/* /atacar */
+
+export const atacarCmd: Comando = {
+  dados: opcoesExtras(
+    new SlashCommandBuilder()
+      .setName('atacar')
+      .setDescription('Ataca um alvo: os dois rolam 1d20 e o maior total vence')
+      .setContexts(InteractionContextType.Guild)
+      .addStringOption((o) =>
+        o
+          .setName('tipo')
+          .setDescription('Como é o ataque')
+          .setRequired(true)
+          .addChoices(
+            ...Object.entries(TIPOS_ATAQUE).map(([value, t]) => ({
+              name: `${t.nome} (${t.ataque} contra ${t.defesa})`,
+              value,
+            })),
+          ),
+      )
+      .addIntegerOption((o) =>
+        o
+          .setName('alvo')
+          .setDescription('Bônus do alvo em FRC (físico), RES (energético) ou DEX (esquiva)')
+          .setRequired(true)
+          .setMinValue(-50)
+          .setMaxValue(50),
+      )
+      .addBooleanOption((o) =>
+        o
+          .setName('esquiva')
+          .setDescription('O alvo tenta esquivar com Destreza em vez de defender'),
+      ),
+  ).toJSON(),
+
+  async executar(i, s) {
+    const tipo = TIPOS_ATAQUE[i.options.getString('tipo', true) as TipoAtaque];
+    const esquiva = i.options.getBoolean('esquiva') ?? false;
+    const defesa: Atributo = esquiva ? 'DEX' : tipo.defesa;
+    const quem = await rolador(i, s, tipo.ataque);
+    const mod = modificador(i);
+    const r = atacar({
+      bonus: quem.bonus,
+      bonusAlvo: i.options.getInteger('alvo', true),
+      modo: modo(i),
+      modificador: mod,
+    });
+    const errou = esquiva ? '💨 **O alvo esquivou.**' : '🛡️ **O alvo resistiu ao ataque.**';
+    const linhas = [
+      `**Você** (${NOME_ATRIBUTO[tipo.ataque]}): ${dadosD20(r.atacante)} ${sinal(quem.bonus)}${mod ? ` ${sinal(mod)}` : ''} = **${r.totalAtacante}**`,
+      `**Alvo** (${NOME_ATRIBUTO[defesa]}): ${dadosD20(r.alvo)} ${sinal(r.totalAlvo - r.alvo.natural)} = **${r.totalAlvo}**`,
+      '',
+      r.acertou ? '⚔️ **O ataque acertou.**' : errou,
+      linhaFaixa(r.faixa),
+    ];
+    if (r.faixa.classe === 'critico')
+      linhas.push('Se o golpe pegou numa vestimenta ou escudo, o item pode perder 1d4 de DP.');
+    if (r.faixa.classe === 'desastre')
+      linhas.push('O item usado no ataque se desgasta: role 1d4 e tire da durabilidade dele.');
+    const e = embed(
+      `${r.acertou ? '✅' : '❌'} ${tipo.nome} · ${seguro(quem.nome)}`,
+      r.acertou ? COR.sucesso : COR.falha,
+    ).setDescription(linhas.join('\n'));
+    if (r.acertou) {
+      e.setFooter({
+        text: `Agora role o dano da arma ou habilidade com /rolar. O alvo reduz até o bônus dele de ${NOME_ATRIBUTO[tipo.defesa]}.`,
+      });
+    }
+    await responder(i, { embeds: [e] });
+  },
+};
+
+export const comandosDados = [rolarCmd, testeCmd, investigarCmd, furtividadeCmd, atacarCmd];
