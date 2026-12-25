@@ -3,6 +3,7 @@ export const ID_ALIASES = {
     shield_of_vitality: 'vitality_shield',
     song_of_dawn: 'dawn_song',
     target_shot: 'aimed_shot',
+    total_reclusion: 'reclusion',
     tuning: 'attunement',
     undefeated_courage: 'invincible_courage',
     strength_de_bico: 'beak_strength',

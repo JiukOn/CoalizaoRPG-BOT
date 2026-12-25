@@ -71,10 +71,10 @@
     "Feet": "wolf_leather_shoes"
   },
   "abilities": {
-    "legacy": "",
+    "legacy": "reclusion",
     "active": {
-      "1": "total_reclusion",
-      "2": "fly",
+      "1": "fly",
+      "2": "",
       "3": "",
       "4": "",
       "5": "",
