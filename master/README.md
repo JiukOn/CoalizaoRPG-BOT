@@ -10,8 +10,7 @@ O módulo **MASTER** contém a aplicação completa do Mestre de Jogo, incluindo
 master/
 ├── src/
 │   ├── App.jsx                   # Raiz da aplicação do Mestre com abas e layout
-│   ├── pages/                    # 11 Páginas completas do Mestre
-│   │   ├── DashboardPage.jsx     # Mesa ativa, log de rolagens e Desfazer/Refazer (Undo/Redo)
+│   ├── pages/                    # 10 Páginas completas do Mestre
 │   │   ├── MapPage.jsx           # Mapa Tático 2D com Raycasting, névoa e tochas
 │   │   ├── CharactersPage.jsx    # Gerenciador e criador de Fichas de Heróis
 │   │   ├── NPCsPage.jsx          # Catálogo de NPCs por localidade
@@ -28,8 +27,7 @@ master/
 │   │   ├── campaign/             # Diário, Quests, Handouts, Cenas cinematográficas
 │   │   ├── entities/             # Fichas de monstros e gerador de NPCs
 │   │   └── layout/               # Header, Sidebar, MesaDock, DetailPanel
-│   ├── context/                  # CampaignContext, ServerContext
-│   └── access/                   # masterAuth.js, sessionGuard.jsx
+│   └── context/                  # CampaignContext, ServerContext
 └── package.json                  # Manifesto do módulo
 ```
 

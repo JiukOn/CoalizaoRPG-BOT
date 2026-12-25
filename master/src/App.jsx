@@ -25,7 +25,6 @@ import { logCombat, logDice } from './services/telemetry.js'
 import EntityForm from './components/entities/EntityForm.jsx'
 
 // Pages
-import DashboardPage    from './pages/DashboardPage.jsx'
 import MapPage          from './pages/MapPage.jsx'
 import CharactersPage   from './pages/CharactersPage.jsx'
 import NPCsPage         from './pages/NPCsPage.jsx'
@@ -327,8 +326,6 @@ function App() {
 
   const renderPage = () => {
     switch (activeTab) {
-      case 'mesa':
-        return <DashboardPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleTableContextMenu} tableEntities={tableEntities} setTableEntities={setTableEntities} onUpdateTableEntity={handleUpdateTableEntity} />
       case 'mapa':
         return <MapPage tableEntities={tableEntities} setTableEntities={setTableEntities} headerSlot={headerSlot} mapOnly={mapOnly} onOpenSheet={handleSelectEntity} onFocusToken={setFocusedTokenId} />
       case 'personagens':
@@ -350,7 +347,7 @@ function App() {
       case 'servidor':
         return <ServerPage />
       default:
-        return <DashboardPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleTableContextMenu} />
+        return null
     }
   }
 

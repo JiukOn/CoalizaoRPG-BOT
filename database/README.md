@@ -26,7 +26,6 @@ database/
 │   ├── database.js               # Schema Dexie.js do IndexedDB local
 │   ├── dataSeeder.js             # Populador do banco local a partir do acervo JSON
 │   └── idAliases.js              # Ids antigos que apontam para o item atual
-├── index.js                      # Barrel export de serviços de banco
 └── package.json                  # Manifesto do módulo
 ```
 

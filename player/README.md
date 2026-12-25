@@ -18,7 +18,6 @@ player/
 │   │   ├── hud/                  # ActionBar flutuante, Macros rápidas, VoiceStatusBar
 │   │   ├── map/                  # PlayerMap com Névoa em 3 Camadas, Shroud e LoS
 │   │   └── handouts/             # Visualizador de documentos e cenas do Mestre
-│   ├── access/                   # playerAuth.js, codeValidator.js, characterSelector.jsx
 │   └── memory/                   # Notas de sessão salvas localmente
 └── package.json                  # Manifesto do módulo
 ```

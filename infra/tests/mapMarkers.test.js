@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createMapMarker, filterVisibleMarkers, MARKER_TYPES } from '../../shared/utils/mapMarkers.js'
-import { createImpactEffect, updateImpactEffects } from '../../shared/utils/visualFxUtils.js'
 
-describe('Map Markers & Visual FX System', () => {
+describe('Map Markers', () => {
   describe('Map Markers', () => {
     it('creates a secret marker with custom fields', () => {
       const marker = createMapMarker({
@@ -35,25 +34,6 @@ describe('Map Markers & Visual FX System', () => {
 
       const masterView = filterVisibleMarkers(markers, true)
       expect(masterView.length).toBe(2)
-    })
-  })
-
-  describe('Visual FX Engine', () => {
-    it('creates crit impact particles', () => {
-      const fx = createImpactEffect(100, 100, 'crit')
-      expect(fx.id).toMatch(/^fx_/)
-      expect(fx.particles.length).toBeGreaterThan(0)
-      expect(fx.type).toBe('crit')
-    })
-
-    it('updates physics and removes expired effects', () => {
-      const fx = createImpactEffect(100, 100, 'spell')
-      const updated = updateImpactEffects([fx])
-      expect(updated.length).toBe(1)
-
-      // Expired effect
-      const expiredFx = { ...fx, startTime: Date.now() - 2000, duration: 1000 }
-      expect(updateImpactEffects([expiredFx])).toEqual([])
     })
   })
 })

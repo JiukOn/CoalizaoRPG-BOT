@@ -4,7 +4,6 @@ import {
   sellItemToMerchant,
   buildMerchantCatalogs,
 } from '../../shared/utils/merchantShop.js'
-import { exportRollsToCsv } from '../../shared/utils/diceAudit.js'
 
 describe('Merchant Shop & Economy System', () => {
   it('sells only priced and common items of the catalog', () => {
@@ -53,15 +52,5 @@ describe('Merchant Shop & Economy System', () => {
     expect(res.earnedCredits).toBe(30)
     expect(res.updatedPlayer.credits).toBe(80)
     expect(res.updatedPlayer.inventory.length).toBe(0)
-  })
-
-  it('exports roll history to valid CSV', () => {
-    const rolls = [
-      { id: '1', time: '22:00', playerName: 'Aurelio', diceType: '1d20+3', result: 18, modifier: 3, raw: [15], label: 'Bom' },
-    ]
-    const csv = exportRollsToCsv(rolls)
-    expect(csv).toContain('ID,Horário,Jogador')
-    expect(csv).toContain('"Aurelio"')
-    expect(csv).toContain('18')
   })
 })

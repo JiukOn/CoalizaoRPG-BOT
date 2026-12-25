@@ -10,12 +10,9 @@ O módulo **SHARED** é o núcleo compartilhado do **VTT Coalizão**, contendo f
 shared/
 ├── rules/                        # Regras canônicas oficiais da Coalizão
 │   ├── coalizaoAuras.js          # Auras oficiais e raio de efeito
-│   ├── elementalAffinities.js    # Matriz elemental e multiplicadores (+50% / -50%)
-│   ├── coalizaoSpecies.js        # Modificadores raciais de atributos
 │   ├── coalizaoSkills.js         # Lançador de habilidades e custo de ENR
 │   ├── coalizaoBiomes.js         # Modificadores ambientais e climáticos por bioma
 │   ├── coalizaoConditions.js     # Resolução de testes de condições (1d4, 1d20)
-│   └── coalizaoTendencies.js     # Bônus de aptidão por tendência
 ├── combat/                       # Fórmulas de combate e física do jogo
 │   ├── combatUtils.js            # Resolução de ataques corpo a corpo, à distância e magia
 │   ├── diceRoller.js             # Rolagem e classificação oficial de D20 e D4
@@ -24,10 +21,8 @@ shared/
 │   ├── stealthUtils.js           # Furtividade vs Percepção Passiva
 │   ├── ammoTracker.js            # Contador de munição e recargas
 │   ├── craftingWorkshop.js       # Modificações de armas e armaduras
-│   ├── energyShields.js          # Pontos de escudo (SP) e recarga progressiva
 │   ├── lingeringInjuries.js      # Sequelas de combate e traumas
 │   ├── initiativeDeck.js         # Baralho de iniciativa tática
-│   └── opportunityAttack.js      # Detecção de ataques de oportunidade
 ├── audio/                        # Sintetizadores procedurais Web Audio API
 │   ├── sfxPlayer.js              # Efeitos sonoros (dados, acertos, erros, alertas)
 │   └── ambientSynth.js           # Trilhas sonoras atmosféricas contínuas
@@ -40,11 +35,10 @@ shared/
 │   ├── manifest.json             # Manifesto PWA
 │   └── sw.js                     # Service Worker offline
 ├── components/                   # Componentes visuais compartilhados
-│   └── Modal, SearchBar, FilterBar, ConfirmDialog, RollCard, DiceThrowOverlay
+│   └── Modal, SearchBar, RollCard, DiceThrowOverlay
 ├── context/                      # Provedores de Tema e Idioma (pt-BR / en-US)
-├── hooks/                        # Hooks reaproveitáveis (useWebSocket, useUndoStack)
+├── hooks/                        # Hooks reaproveitáveis (useWebSocket)
 ├── styles/                       # Folhas de estilo CSS e tokens de design
-├── index.js                      # Barrel export de todo o módulo
 └── package.json                  # Manifesto do módulo
 ```
 
