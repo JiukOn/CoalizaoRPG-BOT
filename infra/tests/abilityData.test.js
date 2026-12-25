@@ -5,7 +5,7 @@ import { formatRequirements, getAbility, getAbilityGroup, getAbilityName, listAb
 import { adoptAbilitySlots } from '@services/seedMerge.js'
 
 const heroes = Object.values(import.meta.glob('../../database/infodata/heroes/*.json', { eager: true, import: 'default' }))
-const PENDING_HERO_SKILLS = ['nullification', 'total_reclusion']
+const PENDING_HERO_SKILLS = ['nullification']
 const numbers = text => (text.match(/\d+(?:d\d+)?/g) || []).sort()
 
 describe('ability data', () => {
@@ -25,6 +25,13 @@ describe('ability data', () => {
       if (!item.legacyAbilityId) continue
       expect(getAbilityGroup(getAbility(item.legacyAbilityId)), item.id).toBe('legacy')
     }
+    const classIds = CLASS_DATA.map(item => item.id)
+    for (const ability of BASE_ABILITIES) {
+      if (ability.legacy.islegacy) expect(classIds, ability.id).toContain(ability.legacy.class_id)
+    }
+    for (const item of CLASS_DATA) {
+      for (const baseId of item.evolved_class?.class_base_id || []) expect(classIds, item.id).toContain(baseId)
+    }
   })
 
   it('keeps every hero ability in the right slot', () => {
@@ -40,7 +47,7 @@ describe('ability data', () => {
 
   it('formats names and requirements', () => {
     expect(getAbilityName('dawn_song')).toBe('Canção da Aurora')
-    expect(getAbilityName('total_reclusion')).toBe('Total reclusion')
+    expect(getAbilityName('unknown_skill')).toBe('Unknown skill')
     expect(formatRequirements(getAbility('dawn_song'))).toBe('ENR 4, Instrumento Musical')
     expect(listAbilities({ legacy: 'chord', active: { 1: '' }, passive: { 1: 'luck' }, myth: '' }).map(a => a.group)).toEqual(['legacy', 'passive'])
     expect(listAbilities(['luck'])[0].group).toBe('passive')

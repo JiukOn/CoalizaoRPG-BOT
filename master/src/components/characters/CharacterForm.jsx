@@ -549,6 +549,11 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
             <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>{getI18nText(classData.name)}</span>
+            {classData.evolved_class?.isevolved && (
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                Evolui de {classData.evolved_class.class_base_id.map(id => getI18nText(CLASS_DATA.find(c => c.id === id)?.name)).join(', ')}
+              </span>
+            )}
             {classData.legacyAbilityId && (
               <span style={{ fontSize: '0.72rem', background: 'var(--accent-subtle)', color: 'var(--accent-primary)', borderRadius: 4, padding: '2px 6px' }}>
                 Legado: {getAbilityName(classData.legacyAbilityId)}

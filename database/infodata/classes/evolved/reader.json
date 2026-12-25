@@ -1,0 +1,29 @@
+{
+  "id": "reader",
+  "name": {
+    "pt-br": "Leitor",
+    "en-us": "Reader"
+  },
+  "description": {
+    "pt-br": "Um registrador que aprendeu a ler pessoas como lê páginas. Seu tomo revela intenções escondidas, mentiras e até pensamentos breves.",
+    "en-us": "A registrar who learned to read people the way they read pages. Their tome reveals hidden intentions, lies and even brief thoughts."
+  },
+  "multipliers": {
+    "vit": 1.5,
+    "dex": 1,
+    "crm": 2,
+    "frc": 1,
+    "int": 2.5,
+    "res": 1.5,
+    "pre": 2,
+    "enr": 0.5
+  },
+  "legacyAbilityId": "revealing_tome",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "registrar"
+    ]
+  },
+  "isCustom": false
+}
