@@ -11,6 +11,7 @@ import {
   adiar,
   aguardar,
   exigirJogador,
+  exigirAcessoFicha,
   exigirMestre,
   filtrarNomes,
   papel,
@@ -23,6 +24,7 @@ import {
 } from '../comando.ts';
 import { ErroUsuario } from '../erros.ts';
 import { botoesFicha, lerIdBotaoFicha, paginaFicha, PREFIXO_FICHA } from '../fichaVisual.ts';
+import { pedirPersonagem } from '../pedidos.ts';
 import type { Servicos } from '../servicos.ts';
 import { COR, cortar, embed, LIMITE, seguro } from '../visual.ts';
 
@@ -59,15 +61,11 @@ const NOME_COLUNA: Record<ColunaAtributoEditavel, string> = {
   menos: 'Valor a subtrair',
 };
 
-/** Sugestões de personagem: todas as abas para o mestre; para jogadores, as próprias primeiro. */
-export async function sugerirPersonagens(
-  i: Autocompletar,
-  s: Servicos,
-  soMeus: boolean,
-): Promise<void> {
+/** Sugestões de personagem: todas as abas para o mestre; para jogadores, só as próprias. */
+export async function sugerirPersonagens(i: Autocompletar, s: Servicos): Promise<void> {
   const termo = i.options.getFocused();
   const meus = s.dados.vinculos.personagens(i.guildId, i.user.id).map((v) => v.aba);
-  if (soMeus && papel(i, s) !== 'mestre') {
+  if (papel(i, s) !== 'mestre') {
     await responderOpcoes(i, filtrarNomes(meus, termo));
     return;
   }
@@ -98,8 +96,8 @@ function sugerirCatalogo(i: Autocompletar, s: Servicos): Promise<void> {
 
 async function ver(i: Interacao, s: Servicos): Promise<void> {
   exigirJogador(i, s);
-  const privado = i.options.getBoolean('privado') ?? false;
-  const busca = resolverPersonagem(i, s, i.options.getString('personagem'), false).then((aba) =>
+  const privado = i.options.getBoolean('privado') ?? true;
+  const busca = resolverPersonagem(i, s, i.options.getString('personagem')).then((aba) =>
     s.fichas(i.guildId).buscarFicha(aba),
   );
   const ficha = await aguardar(i, busca, privado);
@@ -117,7 +115,7 @@ async function editar(i: Interacao, s: Servicos): Promise<void> {
     throw new ErroUsuario('Esse campo não existe na ficha. Escolha um da lista.');
   }
   await adiar(i, true);
-  const aba = await resolverPersonagem(i, s, i.options.getString('personagem'), true);
+  const aba = await resolverPersonagem(i, s, i.options.getString('personagem'));
   const repo = s.fichas(i.guildId);
   const antes = await repo.buscarFicha(aba).catch(() => null);
   const valor = await repo.editarCampo(
@@ -167,7 +165,7 @@ function valorAtual(
 async function atributo(i: Interacao, s: Servicos): Promise<void> {
   exigirMestre(i, s);
   await adiar(i, true);
-  const aba = await resolverPersonagem(i, s, i.options.getString('personagem', true), false);
+  const aba = await resolverPersonagem(i, s, i.options.getString('personagem', true));
   const atr = i.options.getString('atributo', true) as Atributo;
   const coluna = i.options.getString('coluna', true) as ColunaAtributoEditavel;
   const valor = i.options.getInteger('valor', true);
@@ -282,9 +280,8 @@ async function criar(i: Interacao, s: Servicos): Promise<void> {
   let aviso =
     'Para entregar a ficha a um jogador, gere um código com `/vinculo codigo` ou ligue direto com `/vinculo aprovar`.';
   if (p !== 'mestre') {
-    s.dados.vinculos.solicitar(i.guildId, i.user.id, aba);
-    aviso =
-      'O pedido para ligar esta ficha à sua conta foi enviado ao mestre. Quando ele aprovar, o personagem aparece em `/personagem meus`.';
+    const avisado = await pedirPersonagem(i, s, aba);
+    aviso = `O pedido para ligar esta ficha à sua conta foi registrado${avisado ? ' e o mestre recebeu um aviso' : ''}. Quando ele aprovar, o personagem aparece em \`/personagem meus\`.`;
   }
   await responder(i, {
     embeds: [
@@ -344,6 +341,8 @@ export function descreverRegistro(r: {
       return `ligou ${jogador} a ${alvo}`;
     case 'vinculo.remover':
       return `desligou ${jogador} de ${alvo}`;
+    case 'mestre.teste':
+      return `pediu um teste de ${ehAtributo(comoTexto(d.atributo)) ? NOME_ATRIBUTO[comoTexto(d.atributo) as Atributo] : 'atributo'}`;
     case 'mestre.assumir':
       return `passou a jogar como ${alvo}`;
     case 'mestre.soltar':
@@ -359,7 +358,7 @@ async function historico(i: Interacao, s: Servicos): Promise<void> {
   exigirMestre(i, s);
   await adiar(i, true);
   const informado = i.options.getString('personagem');
-  const aba = informado ? await resolverPersonagem(i, s, informado, false) : undefined;
+  const aba = informado ? await resolverPersonagem(i, s, informado) : undefined;
   const registros = s.dados.auditoria.recentes(i.guildId, 15, aba);
   const linhas = registros.map(
     (r) => `<t:${Math.floor(r.criadoEm / 1000)}:R> <@${r.usuarioId}> ${descreverRegistro(r)}`,
@@ -385,7 +384,7 @@ export const fichaCmd: Comando = {
     .addSubcommand((sc) =>
       sc
         .setName('ver')
-        .setDescription('Mostra uma ficha; sem escolher, mostra a do seu personagem')
+        .setDescription('Mostra a sua ficha; o mestre pode abrir a de qualquer personagem')
         .addStringOption((o) =>
           o
             .setName('personagem')
@@ -393,7 +392,7 @@ export const fichaCmd: Comando = {
             .setAutocomplete(true),
         )
         .addBooleanOption((o) =>
-          o.setName('privado').setDescription('Mostra a ficha só para você'),
+          o.setName('privado').setDescription('Mostra a ficha só para você (padrão: sim)'),
         ),
     )
     .addSubcommand((sc) =>
@@ -561,8 +560,7 @@ export const fichaCmd: Comando = {
 
   async autocompletar(i, s) {
     const foco = i.options.getFocused(true).name;
-    if (foco === 'personagem')
-      return sugerirPersonagens(i, s, i.options.getSubcommand() === 'editar');
+    if (foco === 'personagem') return sugerirPersonagens(i, s);
     return sugerirCatalogo(i, s);
   },
 
@@ -578,6 +576,7 @@ export const fichaCmd: Comando = {
           'Só quem abriu esta ficha pode trocar de página. Para ver por conta própria, use `/ficha ver`.',
         );
       }
+      exigirAcessoFicha(i, s, alvo.aba);
       const ficha = await aguardar(i, s.fichas(i.guildId).buscarFicha(alvo.aba));
       const pagina = {
         embeds: [paginaFicha(ficha, alvo.pagina, s.catalogo)],

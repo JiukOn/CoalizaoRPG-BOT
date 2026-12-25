@@ -8,6 +8,7 @@ import {
   SlashCommandBuilder,
   TextInputBuilder,
   TextInputStyle,
+  type EmbedBuilder,
 } from 'discord.js';
 import { chaveBusca } from '../../core/text.ts';
 import { SENHA_MAX, SENHA_MIN } from '../../storage/acessos.ts';
@@ -25,9 +26,12 @@ import {
   type Botao,
   type Comando,
   type Formulario,
+  type Interacao,
 } from '../comando.ts';
 import { ErroUsuario } from '../erros.ts';
 import { caberNaMensagem, COR, embed, paginarLinhas, seguro } from '../visual.ts';
+import { avisarPessoa } from '../avisos.ts';
+import { pedirPersonagem } from '../pedidos.ts';
 import { sugerirPersonagens } from './ficha.ts';
 import type { Servicos } from '../servicos.ts';
 
@@ -469,11 +473,11 @@ export const personagemCmd: Comando = {
     await adiar(i, true);
     const aba = await s.fichas(i.guildId).encontrarAba(i.options.getString('personagem', true));
     if (!aba) throw new ErroUsuario(NAO_ACHEI);
-    const r = v.solicitar(i.guildId, i.user.id, aba);
-    const texto =
-      r.status === 'aprovado'
-        ? `**${seguro(aba)}** já está ligado à sua conta.`
-        : `Pedido enviado para **${seguro(aba)}**. O mestre aprova com \`/vinculo aprovar\`, e até lá o pedido aparece em \`/personagem meus\`.`;
+    const jaTem = v.ehDono(i.guildId, i.user.id, aba);
+    const avisado = jaTem ? false : await pedirPersonagem(i, s, aba);
+    const texto = jaTem
+      ? `**${seguro(aba)}** já está ligado à sua conta.`
+      : `Pedido registrado para **${seguro(aba)}**${avisado ? ', e o mestre recebeu um aviso' : ''}. Ele aprova com \`/vinculo aprovar\`, e até lá o pedido aparece em \`/personagem meus\`.`;
     await responder(i, {
       embeds: [embed('📨 Pedido de personagem', COR.principal).setDescription(texto)],
     });
@@ -491,13 +495,97 @@ export const personagemCmd: Comando = {
       await responderOpcoes(i, filtrarNomes(meus, termo));
       return;
     }
-    // Para pedir, sugere só abas com vaga.
     const termo = i.options.getFocused();
+    if (papel(i, s) !== 'mestre' && termo.trim().length < 3) {
+      await responderOpcoes(i, []);
+      return;
+    }
     const abas = await s.fichas(i.guildId).listarPersonagens();
     const livres = abas.filter((a) => s.dados.vinculos.temVaga(i.guildId, a));
     await responderOpcoes(i, filtrarNomes(livres, termo));
   },
 };
+
+async function aprovar(
+  i: Interacao | Botao,
+  s: Servicos,
+  jogadorId: string,
+  aba: string,
+): Promise<EmbedBuilder> {
+  s.dados.vinculos.aprovar(i.guildId, jogadorId, aba, i.user.id);
+  s.dados.auditoria.registrar({
+    guildId: i.guildId,
+    usuarioId: i.user.id,
+    acao: 'vinculo.aprovar',
+    alvo: aba,
+    detalhes: { jogador: jogadorId },
+  });
+  await avisarPessoa(i.guild, s, jogadorId, {
+    embeds: [
+      embed('🔗 Personagem aprovado', COR.sucesso).setDescription(
+        `O mestre ligou **${seguro(aba)}** à sua conta no servidor **${seguro(i.guild.name)}**. Veja a ficha com \`/ficha ver\`.`,
+      ),
+    ],
+  });
+  return embed('🔗 Jogador ligado à ficha', COR.sucesso).setDescription(
+    `<@${jogadorId}> agora joga com **${seguro(aba)}**.`,
+  );
+}
+
+async function desligar(
+  i: Interacao | Botao,
+  s: Servicos,
+  jogadorId: string,
+  aba: string,
+): Promise<EmbedBuilder> {
+  const pendente = s.dados.vinculos
+    .pendentes(i.guildId)
+    .some((x) => x.usuarioId === jogadorId && chaveBusca(x.aba) === chaveBusca(aba));
+  if (!s.dados.vinculos.remover(i.guildId, jogadorId, aba)) {
+    throw new ErroUsuario('Esse jogador não está ligado a essa ficha nem tem pedido para ela.');
+  }
+  s.dados.auditoria.registrar({
+    guildId: i.guildId,
+    usuarioId: i.user.id,
+    acao: 'vinculo.remover',
+    alvo: aba,
+    detalhes: { jogador: jogadorId },
+  });
+  await avisarPessoa(i.guild, s, jogadorId, {
+    embeds: [
+      embed(pendente ? 'Pedido recusado' : '✂️ Personagem desligado', COR.neutro).setDescription(
+        pendente
+          ? `O mestre recusou o seu pedido para jogar com **${seguro(aba)}** no servidor **${seguro(i.guild.name)}**.`
+          : `Sua conta não está mais ligada a **${seguro(aba)}** no servidor **${seguro(i.guild.name)}**.`,
+      ),
+    ],
+  });
+  return embed(pendente ? 'Pedido recusado' : '✂️ Jogador desligado', COR.neutro).setDescription(
+    pendente
+      ? `O pedido de <@${jogadorId}> para **${seguro(aba)}** foi recusado.`
+      : `<@${jogadorId}> não está mais ligado a **${seguro(aba)}**.`,
+  );
+}
+
+async function responderPedido(i: Botao, s: Servicos): Promise<void> {
+  exigirMestre(i, s);
+  const [, acao, jogadorId, ...resto] = i.customId.split(SEP);
+  const aba = resto.join(SEP);
+  if (!jogadorId || !aba || (acao !== 'aprovar' && acao !== 'recusar')) return;
+  await i.deferUpdate();
+  const pendente = s.dados.vinculos
+    .pendentes(i.guildId)
+    .some((x) => x.usuarioId === jogadorId && x.aba === aba);
+  if (!pendente) {
+    await i.editReply({ components: [] });
+    throw new ErroUsuario('Esse pedido já foi respondido ou cancelado.');
+  }
+  const resultado = await (acao === 'aprovar' ? aprovar : desligar)(i, s, jogadorId, aba);
+  await i.editReply({
+    embeds: [resultado.setFooter({ text: `Respondido por ${i.member.displayName}` })],
+    components: [],
+  });
+}
 
 export const vinculoCmd: Comando = {
   dados: new SlashCommandBuilder()
@@ -560,6 +648,7 @@ export const vinculoCmd: Comando = {
     )
     .toJSON(),
 
+  botoes: { prefixo: 'vinculo', executar: responderPedido },
   formularios: {
     prefixo: 'vinculo',
     async executar(i, s) {
@@ -675,43 +764,8 @@ export const vinculoCmd: Comando = {
         : undefined);
     if (!aba) throw new ErroUsuario(NAO_ACHEI);
 
-    if (sub === 'aprovar') {
-      v.aprovar(i.guildId, jogador.id, aba, i.user.id);
-      s.dados.auditoria.registrar({
-        guildId: i.guildId,
-        usuarioId: i.user.id,
-        acao: 'vinculo.aprovar',
-        alvo: aba,
-        detalhes: { jogador: jogador.id },
-      });
-      await responder(i, {
-        embeds: [
-          embed('🔗 Jogador ligado à ficha', COR.sucesso).setDescription(
-            `<@${jogador.id}> agora joga com **${seguro(aba)}**.`,
-          ),
-        ],
-      });
-      return;
-    }
-
-    // remover
-    const removido = v.remover(i.guildId, jogador.id, aba);
-    if (!removido)
-      throw new ErroUsuario('Esse jogador não está ligado a essa ficha nem tem pedido para ela.');
-    s.dados.auditoria.registrar({
-      guildId: i.guildId,
-      usuarioId: i.user.id,
-      acao: 'vinculo.remover',
-      alvo: aba,
-      detalhes: { jogador: jogador.id },
-    });
-    await responder(i, {
-      embeds: [
-        embed('✂️ Jogador desligado', COR.neutro).setDescription(
-          `<@${jogador.id}> não está mais ligado a **${seguro(aba)}**.`,
-        ),
-      ],
-    });
+    const acao = sub === 'aprovar' ? aprovar : desligar;
+    await responder(i, { embeds: [await acao(i, s, jogador.id, aba)] });
   },
 
   async autocompletar(i, s) {
@@ -721,82 +775,7 @@ export const vinculoCmd: Comando = {
       await responderOpcoes(i, filtrarNomes(ligadas, i.options.getFocused()));
       return;
     }
-    await sugerirPersonagens(i, s, false);
-  },
-};
-
-export const mestreCmd: Comando = {
-  dados: new SlashCommandBuilder()
-    .setName('mestre')
-    .setDescription('Só o mestre: joga por um tempo como um dos personagens')
-    .setContexts(InteractionContextType.Guild)
-    .addSubcommand((sc) =>
-      sc
-        .setName('assumir')
-        .setDescription('Testes, ficha e Oráculo passam a usar a ficha deste personagem')
-        .addStringOption((o) =>
-          o
-            .setName('personagem')
-            .setDescription('Ficha a assumir')
-            .setRequired(true)
-            .setAutocomplete(true),
-        )
-        .addIntegerOption((o) =>
-          o
-            .setName('horas')
-            .setDescription('Por quantas horas (se vazio, 2)')
-            .setMinValue(1)
-            .setMaxValue(12),
-        ),
-    )
-    .addSubcommand((sc) =>
-      sc.setName('soltar').setDescription('Para de jogar como o personagem e volta a ser o mestre'),
-    )
-    .toJSON(),
-
-  async executar(i, s) {
-    exigirMestre(i, s);
-    if (i.options.getSubcommand() === 'soltar') {
-      const antes = s.dados.assumidos.soltar(i.guildId, i.user.id);
-      if (antes) {
-        s.dados.auditoria.registrar({
-          guildId: i.guildId,
-          usuarioId: i.user.id,
-          acao: 'mestre.soltar',
-          alvo: antes.aba,
-        });
-      }
-      await responder(i, {
-        privado: true,
-        content: antes
-          ? `Você soltou **${seguro(antes.aba)}** e voltou a agir como mestre.`
-          : 'Você não estava jogando como nenhum personagem.',
-      });
-      return;
-    }
-    await adiar(i, true);
-    const aba = await s.fichas(i.guildId).encontrarAba(i.options.getString('personagem', true));
-    if (!aba) throw new ErroUsuario(NAO_ACHEI);
-    const horas = i.options.getInteger('horas') ?? 2;
-    const r = s.dados.assumidos.assumir(i.guildId, i.user.id, aba, horas * 60 * 60_000);
-    s.dados.auditoria.registrar({
-      guildId: i.guildId,
-      usuarioId: i.user.id,
-      acao: 'mestre.assumir',
-      alvo: aba,
-      detalhes: { horas },
-    });
-    await responder(i, {
-      embeds: [
-        embed(`🎭 Jogando como ${seguro(aba)}`, COR.principal).setDescription(
-          `Até <t:${Math.floor(r.ate / 1000)}:t>, \`/teste\`, \`/investigar\`, \`/furtividade\`, \`/atacar\`, \`/ficha ver\` e o Oráculo usam a ficha de **${seguro(aba)}**.\nO Oráculo responde como responderia ao jogador, sem o conteúdo secreto do mestre. Para voltar, use \`/mestre soltar\`.`,
-        ),
-      ],
-    });
-  },
-
-  async autocompletar(i, s) {
-    await sugerirPersonagens(i, s, false);
+    await sugerirPersonagens(i, s);
   },
 };
 

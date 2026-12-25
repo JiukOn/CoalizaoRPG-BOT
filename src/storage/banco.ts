@@ -142,6 +142,25 @@ export const MIGRACOES: readonly string[] = [
     atualizado_em  INTEGER NOT NULL
   ) STRICT;
   `,
+  `
+  ALTER TABLE servidores ADD COLUMN canal_avisos TEXT;
+
+  CREATE TABLE testes_pedidos (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id     TEXT NOT NULL,
+    atributo     TEXT NOT NULL,
+    dificuldade  INTEGER NOT NULL,
+    modo         TEXT NOT NULL,
+    motivo       TEXT,
+    alvo_id      TEXT,
+    criado_em    INTEGER NOT NULL
+  ) STRICT;
+  CREATE TABLE testes_rolados (
+    teste_id    INTEGER NOT NULL REFERENCES testes_pedidos (id) ON DELETE CASCADE,
+    usuario_id  TEXT NOT NULL,
+    PRIMARY KEY (teste_id, usuario_id)
+  ) STRICT;
+  `,
 ];
 
 export type Banco = DatabaseSync;

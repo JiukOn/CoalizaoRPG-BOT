@@ -21,6 +21,12 @@ O jeito mais simples é o **código de acesso**: gere com `/vinculo codigo`, pas
 - Cada ficha aceita até **2 contas** do Discord ao mesmo tempo; um jogador pode ter vários personagens.
 - Depois de 5 erros em 15 minutos, a conta fica bloqueada até a janela passar. Se um personagem receber 20 tentativas erradas em 1 hora (de qualquer conta), o login dele trava por uma hora e isso fica no registro (`vinculo.travado`).
 
+Quando alguém pede um personagem, o mestre recebe um aviso. Com `/configurar avisos` ele vai para um canal, com botões para aprovar ou recusar; sem canal, vai por mensagem privada ao dono do servidor. O jogador também é avisado da resposta.
+
+## Pedir um teste
+
+`/mestre teste` publica um botão **Rolar** no canal. A dificuldade é escrita num formulário e fica escondida dos jogadores. Cada um rola uma vez, com o próprio personagem, e você pode pedir a uma pessoa só, com vantagem ou desvantagem. O pedido vale por 2 dias.
+
 ## Agir como um personagem
 
 | Comando           | Para quê                                                                                           |
@@ -34,7 +40,7 @@ Enquanto você está com um personagem assumido, o Oráculo responde como respon
 
 | Comando            | Para quê                                                                        |
 | ------------------ | ------------------------------------------------------------------------------- |
-| `/ficha ver`       | Vê qualquer ficha, não só as próprias                                           |
+| `/ficha ver`       | Vê qualquer ficha (cada jogador só vê as próprias)                              |
 | `/ficha editar`    | Edita os campos de qualquer ficha, inclusive XP, nível, dinheiro, aura e classe |
 | `/ficha atributo`  | Muda o múltiplo, a base, o mais ou o menos de um atributo                       |
 | `/ficha historico` | Mostra quem mudou o quê e quando                                                |
@@ -58,6 +64,7 @@ Só quem pode gerenciar o servidor usa `/configurar`:
 | `/configurar ver`      | Mostra a configuração atual                                               |
 | `/configurar planilha` | Define a planilha de fichas                                               |
 | `/configurar cargos`   | Define os cargos de mestre e de jogador                                   |
+| `/configurar avisos`   | Canal dos avisos ao mestre                                                |
 | `/configurar oraculo`  | Restringe o Oráculo a um canal                                            |
 | `/ia`                  | Suas chaves de IA, modelo e provedor preferidos (cada pessoa tem as suas) |
 

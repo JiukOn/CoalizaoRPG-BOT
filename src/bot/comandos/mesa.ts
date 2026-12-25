@@ -23,6 +23,7 @@ import {
   type Comando,
   type Interacao,
 } from '../comando.ts';
+import { PERMISSOES_AVISO } from '../avisos.ts';
 import { ErroUsuario } from '../erros.ts';
 import {
   extrairPlanilhaId,
@@ -311,6 +312,19 @@ export const configurarCmd: Comando = {
             .addChannelTypes(ChannelType.GuildText),
         ),
     )
+    .addSubcommand((sc) =>
+      sc
+        .setName('avisos')
+        .setDescription(
+          'Canal dos avisos ao mestre (se vazio, vão por privado ao dono do servidor)',
+        )
+        .addChannelOption((o) =>
+          o
+            .setName('canal')
+            .setDescription('Canal que só o mestre vê')
+            .addChannelTypes(ChannelType.GuildText),
+        ),
+    )
     .toJSON(),
 
   async executar(i, s) {
@@ -389,6 +403,18 @@ export const configurarCmd: Comando = {
       registrar('config.oraculo', { canal: canal?.id ?? null });
     }
 
+    if (sub === 'avisos') {
+      const canal = i.options.getChannel('canal', false, [ChannelType.GuildText]);
+      const eu = i.guild.members.me;
+      if (canal && !(eu && canal.permissionsFor(eu).has(PERMISSOES_AVISO))) {
+        throw new ErroUsuario(
+          `Não consigo escrever em <#${canal.id}>. Nas permissões do canal, libere para o bot: ver canal, enviar mensagens e inserir links.`,
+        );
+      }
+      srv.alterar(i.guildId, { canalAvisos: canal?.id ?? null });
+      registrar('config.avisos', { canal: canal?.id ?? null });
+    }
+
     const c = srv.obter(i.guildId);
     const planilha = planilhaDoServidor(i.guildId, c?.planilhaId, s.env);
     await responder(i, {
@@ -414,6 +440,11 @@ export const configurarCmd: Comando = {
           {
             name: 'Canal do Oráculo',
             value: c?.canalOraculo ? `<#${c.canalOraculo}>` : 'Qualquer canal',
+            inline: true,
+          },
+          {
+            name: 'Avisos ao mestre',
+            value: c?.canalAvisos ? `<#${c.canalAvisos}>` : 'Por privado, ao dono do servidor',
             inline: true,
           },
           {

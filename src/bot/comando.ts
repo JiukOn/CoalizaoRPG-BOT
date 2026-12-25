@@ -90,23 +90,25 @@ export function personagemAtivo(
 
 /**
  * Resolve qual ficha um comando deve usar: a informada (para o mestre, qualquer uma; para o
- * jogador, só as dele quando `soDono`) ou o personagem ativo.
+ * jogador, só as dele) ou o personagem ativo.
  */
 export async function resolverPersonagem(
   i: Interacao | Botao,
   s: Servicos,
   informado: string | null,
-  soDono: boolean,
 ): Promise<string> {
   if (informado === null) return personagemAtivo(i, s).aba;
+  exigirAcessoFicha(i, s, informado);
   const aba = await s.fichas(i.guildId).encontrarAba(informado);
   if (!aba) throw new ErroUsuario(`Não encontrei a ficha "${informado}" na planilha.`);
-  if (soDono && papel(i, s) !== 'mestre') {
-    if (!s.dados.vinculos.ehDono(i.guildId, i.user.id, aba)) {
-      throw new ErroUsuario(`A ficha "${aba}" não está ligada à sua conta.`);
-    }
-  }
   return aba;
+}
+
+export function exigirAcessoFicha(i: Interacao | Botao, s: Servicos, aba: string): void {
+  if (papel(i, s) === 'mestre' || s.dados.vinculos.ehDono(i.guildId, i.user.id, aba)) return;
+  throw new ErroUsuario(
+    `Você só pode abrir as suas próprias fichas, e "${aba}" não está ligada à sua conta.`,
+  );
 }
 
 export function filtrarNomes(nomes: readonly string[], termo: string): string[] {

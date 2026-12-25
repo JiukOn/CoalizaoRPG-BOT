@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lerExpressao, rngPadrao, rolar, rolarD20 } from '../src/core/dados.ts';
+import { lerExpressao, lerSoma, rngPadrao, rolar, rolarD20, rolarSoma } from '../src/core/dados.ts';
 import { rngFixo } from './helpers.ts';
 
 describe('lerExpressao', () => {
@@ -49,4 +49,21 @@ describe('rolarD20', () => {
   it('desvantagem fica com o menor', () => {
     expect(rolarD20('desvantagem', rngFixo(4, 15)).natural).toBe(4);
   });
+});
+
+describe('soma de dados', () => {
+  it('rola vários grupos e soma o modificador', () => {
+    const soma = lerSoma('1d8 + 2d4 - 1d6 + 3 - 1');
+    if (!soma) throw new Error('não leu');
+    const r = rolarSoma(soma, rngFixo(8, 1, 4, 6));
+    expect(r.expressao).toBe('1d8+2d4-1d6+2');
+    expect(r.total).toBe(9);
+  });
+
+  it.each(['', '5', '1d8+', '1d8++2', '60d6+60d6', '1d8*2', '1d6+1001', 'd20 oi'])(
+    'rejeita %j',
+    (texto) => {
+      expect(lerSoma(texto)).toBeNull();
+    },
+  );
 });

@@ -4,7 +4,7 @@ import {
   type SlashCommandOptionsOnlyBuilder,
 } from 'discord.js';
 import { ATRIBUTOS, NOME_ATRIBUTO, type Atributo } from '../../core/atributos.ts';
-import { lerExpressao, rolar, type Modo } from '../../core/dados.ts';
+import { lerSoma, rolarSoma, type Modo } from '../../core/dados.ts';
 import {
   ATRIBUTOS_FURTIVIDADE,
   ATRIBUTOS_INVESTIGACAO,
@@ -36,7 +36,7 @@ import { ErroUsuario } from '../erros.ts';
 import type { Servicos } from '../servicos.ts';
 import { COR, cortar, dadosD20, embed, linhaFaixa, seguro, sinal } from '../visual.ts';
 
-const MODOS: { name: string; value: Modo }[] = [
+export const MODOS: { name: string; value: Modo }[] = [
   { name: 'Normal (um d20)', value: 'normal' },
   { name: 'Vantagem (rola 2d20 e fica com o maior)', value: 'vantagem' },
   { name: 'Desvantagem (rola 2d20 e fica com o menor)', value: 'desvantagem' },
@@ -50,14 +50,14 @@ const escolhasAtributo = (lista: readonly Atributo[]) =>
 export const rolarCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('rolar')
-    .setDescription('Rola qualquer combinação de dados, como d20, 3d6 ou 2d8+3')
+    .setDescription('Rola qualquer combinação de dados, como d20, 3d6 ou 1d8+1d4+2')
     .setContexts(InteractionContextType.Guild)
     .addStringOption((o) =>
       o
         .setName('dados')
-        .setDescription('O que rolar, como 1d20+2 ou 4d6')
+        .setDescription('O que rolar, como 1d20+2 ou 1d8+1d4+2')
         .setRequired(true)
-        .setMaxLength(20),
+        .setMaxLength(60),
     )
     .addStringOption((o) =>
       o
@@ -70,16 +70,20 @@ export const rolarCmd: Comando = {
 
   async executar(i) {
     const texto = i.options.getString('dados', true);
-    const expr = lerExpressao(texto);
+    const expr = lerSoma(texto);
     if (!expr) {
       throw new ErroUsuario(
-        'Não entendi essa rolagem. Escreva a quantidade de dados, a letra d e o número de lados, como `d20`, `3d6` ou `2d8+3`. O limite é de 100 dados com até 1000 lados cada.',
+        'Não entendi essa rolagem. Escreva a quantidade de dados, a letra d e o número de lados, como `d20`, `2d8+3` ou `1d8+1d4+2`. O limite é de 100 dados com até 1000 lados cada.',
       );
     }
-    const r = rolar(expr);
+    const r = rolarSoma(expr);
     const motivo = i.options.getString('motivo');
-    const mostraDados = r.valores.length > 1 || r.modificador !== 0;
-    const valores = mostraDados ? cortar(`[${r.valores.join(', ')}]`, 1000) : '';
+    const dados = r.grupos.reduce((n, g) => n + g.valores.length, 0);
+    const mostraDados = dados > 1 || r.modificador !== 0 || r.total < 0;
+    const listas = r.grupos.map(
+      (g, n) => `${g.sinal < 0 ? '−' : n ? '+' : ''}[${g.valores.join(', ')}]`,
+    );
+    const valores = mostraDados ? cortar(listas.join(' '), 1000) : '';
     const mod = r.modificador ? ` ${sinal(r.modificador)}` : '';
     const e = embed(`🎲 Rolagem de ${r.expressao}`)
       .setDescription(`${valores}${mod}${mostraDados ? ' = ' : ''}**${r.total}**`)

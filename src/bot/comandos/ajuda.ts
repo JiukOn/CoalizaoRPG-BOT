@@ -109,7 +109,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
           '`/teste`: atributo contra uma dificuldade.',
           '`/investigar`: busca de pistas com Inteligência, Precisão, Carisma ou Resiliência. Dificuldade 8 é fácil, 12 comum, 16 complexa e 18 ou mais é oculta. Dados baixos podem trazer complicações, mesmo quando você acha algo.',
           '`/furtividade`: você contra quem observa (campo `observador`) ou contra a dificuldade do mestre (campo `dificuldade`). Contra alguém, Destreza enfrenta Precisão, Carisma enfrenta Inteligência e Precisão enfrenta Destreza. É preciso **superar** o observador; empate favorece quem vigia.',
-          '`/rolar`: qualquer rolagem livre, como `3d6` ou `2d8+3`.',
+          '`/rolar`: qualquer rolagem livre, como `3d6`, `2d8+3` ou `1d8+1d4+2`.',
         ].join('\n'),
       },
       {
@@ -141,7 +141,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Ver e editar',
         valor: [
-          '`/ficha ver`: mostra a ficha com botões para Resumo, Atributos, Equipamento, Inventário e Habilidades.',
+          '`/ficha ver`: mostra a sua ficha com botões para Resumo, Atributos, Equipamento, Inventário e Habilidades. Só você vê; para mostrar à mesa, desligue o campo `privado`.',
           '`/ficha editar`: o jogador muda os campos pessoais (apelido, altura, aniversário, frase de efeito e história). Os outros campos são do mestre.',
           '`/guilda`: membros e inventário da guilda.',
         ].join('\n'),
@@ -345,10 +345,16 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Fichas',
         valor: [
+          '`/ficha ver`: o mestre abre qualquer ficha; cada jogador só vê as próprias.',
           '`/ficha editar`: o mestre pode mudar qualquer campo editável, em qualquer ficha.',
           '`/ficha atributo`: muda a tabela de atributos (múltiplo, base e ajustes). A planilha recalcula o valor final e o bônus.',
           '`/ficha historico`: as últimas mudanças feitas pelo bot, com quem fez cada uma.',
         ].join('\n'),
+      },
+      {
+        nome: 'Pedir um teste',
+        valor:
+          '`/mestre teste`: escolha o atributo e escreva a dificuldade, que fica escondida. O bot publica um botão e cada jogador rola uma vez, com o próprio personagem. Dá para pedir a uma pessoa só.',
       },
       {
         nome: 'Jogar como um personagem',
@@ -371,6 +377,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
           '`/configurar planilha`: cole o link da planilha de fichas. Antes, compartilhe a planilha como Editor com a conta de serviço que aparece em `/configurar ver`.',
           '`/configurar cargos`: define o cargo de mestre e o de jogador. Sem cargo de jogador, todos os membros podem jogar.',
           '`/configurar oraculo`: limita o Oráculo a um canal.',
+          '`/configurar avisos`: canal que recebe os pedidos de personagem, com botões para aprovar e recusar. Sem canal, o aviso vai por privado ao dono do servidor.',
         ].join('\n'),
       },
       {
