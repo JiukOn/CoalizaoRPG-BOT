@@ -1,5 +1,6 @@
 /* NPCSheet.jsx — Full NPC character sheet display (Phase 10) */
 import { User, Shield, Zap, Star, Package, Heart, Swords } from 'lucide-react'
+import { getAbilityName } from '@shared/utils/abilityCatalog.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const ATTR_KEYS = ['vit', 'dex', 'crm', 'frc', 'int', 'res', 'pre', 'enr']
@@ -15,7 +16,7 @@ function getBonus(value) {
 }
 
 export default function NPCSheet({ npc }) {
-  const { t } = useLanguage()
+  const { t, locale } = useLanguage()
 
   if (!npc) return null
 
@@ -140,7 +141,7 @@ export default function NPCSheet({ npc }) {
             {abilities.legacy && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                 <span className="badge badge-accent">Legado</span>
-                <span style={{ fontSize: '0.875rem' }}>{abilities.legacy}</span>
+                <span style={{ fontSize: '0.875rem' }}>{getAbilityName(abilities.legacy, locale)}</span>
               </div>
             )}
 
@@ -152,7 +153,7 @@ export default function NPCSheet({ npc }) {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
                   {Object.entries(abilities.active).map(([slot, name]) =>
                     name ? (
-                      <span key={slot} className="badge badge-warning">{name}</span>
+                      <span key={slot} className="badge badge-warning">{getAbilityName(name, locale)}</span>
                     ) : null
                   )}
                 </div>
@@ -167,7 +168,7 @@ export default function NPCSheet({ npc }) {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
                   {Object.entries(abilities.passive).map(([slot, name]) =>
                     name ? (
-                      <span key={slot} className="badge badge-info">{name}</span>
+                      <span key={slot} className="badge badge-info">{getAbilityName(name, locale)}</span>
                     ) : null
                   )}
                 </div>
@@ -177,7 +178,7 @@ export default function NPCSheet({ npc }) {
             {abilities.myth && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span className="badge" style={{ background: 'rgba(192,132,252,0.18)', color: '#C084FC', border: '1px solid rgba(192,132,252,0.3)' }}>Mito</span>
-                <span style={{ fontSize: '0.875rem' }}>{abilities.myth}</span>
+                <span style={{ fontSize: '0.875rem' }}>{getAbilityName(abilities.myth, locale)}</span>
               </div>
             )}
           </section>

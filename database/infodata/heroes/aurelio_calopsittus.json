@@ -71,17 +71,17 @@
     "Feet": ""
   },
   "abilities": {
-    "legacy": "shield_of_vitality",
+    "legacy": "vitality_shield",
     "active": {
-      "1": "luck",
-      "2": "fly",
+      "1": "fly",
+      "2": "",
       "3": "",
       "4": "",
       "5": "",
       "6": ""
     },
     "passive": {
-      "1": "",
+      "1": "luck",
       "2": "",
       "3": "",
       "4": ""

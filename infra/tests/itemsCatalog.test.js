@@ -37,6 +37,12 @@ describe('items catalog', () => {
     expect(missing).toEqual([])
   })
 
+  it('has every item linked to a myth ability', () => {
+    const linked = load('skills').map(({ data }) => data.myth?.item_id).filter(Boolean)
+    expect(linked.length).toBeGreaterThan(0)
+    expect(linked.filter(id => !byId.has(id))).toEqual([])
+  })
+
   it('points every alias to an existing item', () => {
     for (const [alias, id] of Object.entries(ID_ALIASES.items)) {
       expect(byId.has(id)).toBe(true)

@@ -1,19 +1,37 @@
 {
   "id": "resilient_concentration",
-  "name": { "pt-br": "Concentração Resilida", "en-us": "Resilient Concentration" },
+  "name": {
+    "pt-br": "Concentração Resilida",
+    "en-us": "Resilient Concentration"
+  },
   "description": {
-    "pt-br": "O usuário concentra sua força de vontade para neutralizar maldições e efeitos negativos por 1 turno. Teste de 1d20 + RES contra a Dificuldade do efeito (8, 14 ou 18). Sucesso remove temporariamente; Crítico pode remover permanentemente; Desastre fortalece o efeito. Custa 1 XP por uso. Recarrega em 3 turnos.",
-    "en-us": "The user concentrates their willpower to neutralize curses and negative effects for 1 turn. Test 1d20 + RES against the effect's Difficulty (8, 14, or 18). Success removes temporarily; Critical may remove permanently; Disaster strengthens the effect. Costs 1 XP per use. Recharges in 3 turns."
+    "pt-br": "O usuário concentra sua força de vontade para neutralizar maldições e efeitos negativos por 1 turno. Teste de 1d20 + RES contra a Dificuldade do efeito (8, 14 ou 18). Sucesso remove temporariamente; Crítico pode remover permanentemente; Desastre fortalece o efeito contra o usuário. Custa 1 XP por uso. Recarrega em 3 turnos. Não altera efeitos de itens, apenas corta o vínculo deles com o usuário.",
+    "en-us": "The user concentrates their willpower to neutralize curses and negative effects for 1 turn. Test 1d20 + RES against the effect's Difficulty (8, 14, or 18). Success removes temporarily; Critical may remove permanently; Disaster strengthens the effect against the user. Costs 1 XP per use. Recharges in 3 turns. Does not change item effects, only cuts their bond with the user."
   },
   "category": "active",
-  "legacy": { "islegacy": false, "class_id": "" },
-  "myth": { "ismyth": false, "item_id": "" },
-  "succession": { "issuccession": false, "npc_id": "" },
-  "evolved": { "isevolved": true, "skill_id": "mental_barrier" },
+  "legacy": {
+    "islegacy": false,
+    "class_id": ""
+  },
+  "myth": {
+    "ismyth": false,
+    "item_id": ""
+  },
+  "succession": {
+    "issuccession": false,
+    "npc_id": ""
+  },
+  "evolved": {
+    "isevolved": true,
+    "skill_id": "mental_barrier"
+  },
   "single_use": false,
   "cost": "1 XP",
-  "turns_duration": null,
+  "turns_duration": 1,
   "turns_cooldown": 3,
-  "requirements": { "INT": 6, "RES": 6 },
+  "requirements": {
+    "INT": 6,
+    "RES": 6
+  },
   "isCustom": false
 }

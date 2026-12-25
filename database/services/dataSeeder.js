@@ -5,7 +5,7 @@
    ============================================================ */
 
 import db from './database.js'
-import { applyIdAliases, mergeSeed, toBaseline } from './seedMerge.js'
+import { adoptAbilitySlots, applyIdAliases, mergeSeed, toBaseline } from './seedMerge.js'
 import { ID_ALIASES } from './idAliases.js'
 import { getMaxHp } from '../../shared/utils/attributeRules.js'
 import { BASE_CREATURES } from '@data/creatures/index.js'
@@ -213,7 +213,7 @@ async function seedEditableTable(tableName, incoming, baselines, keepWithoutBase
     .map(record => applyIdAliases(record, ID_ALIASES))
     .map(record => {
       const source = incoming.find(item => String(item.id) === String(record.id))
-      const filled = fillMissingModifiers(record, source)
+      const filled = fillMissingModifiers(adoptAbilitySlots(record, source), source)
       return baselines[tableName] ? filled : repairZeroMultipliers(filled, source)
     })
   await table.bulkDelete(remove)

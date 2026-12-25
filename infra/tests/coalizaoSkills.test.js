@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   COALIZAO_SKILLS,
   castCoalizaoSkill,
+  getCastableSkills,
 } from '../../shared/utils/coalizaoSkills.js'
 
 describe('Coalizão Canonical Skills System', () => {
@@ -25,10 +26,22 @@ describe('Coalizão Canonical Skills System', () => {
 
   it('rejects casting when ENR is insufficient', () => {
     const exhaustedHero = { name: 'Aurelio', enr: 0, effects: [] }
-    const res = castCoalizaoSkill(exhaustedHero, 'seismic_shockwave') // costs 2 ENR
+    const res = castCoalizaoSkill(exhaustedHero, 'energy_blade')
 
     expect(res.success).toBe(false)
     expect(res.message).toContain('Energia insuficiente')
     expect(exhaustedHero.enr).toBe(0)
+  })
+
+  it('only offers the skills on the hero sheet', () => {
+    const hero = { abilities: { legacy: 'chord', active: { 1: 'dawn_song', 2: '' }, passive: { 1: 'luck' }, myth: '' } }
+    expect(getCastableSkills(hero).map(skill => skill.id)).toEqual(['chord', 'dawn_song'])
+    expect(getCastableSkills({})).toEqual([])
+  })
+
+  it('does not charge energy that the rules do not ask for', () => {
+    expect(COALIZAO_SKILLS.seismic_shockwave.enrCost).toBe(0)
+    expect(COALIZAO_SKILLS.magic_reinforcement.enrCost).toBe(1)
+    expect(COALIZAO_SKILLS.blood_contract.otherCost).toBe('10 XP')
   })
 })

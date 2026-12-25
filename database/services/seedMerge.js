@@ -15,6 +15,22 @@ export function applyIdAliases(record, aliases) {
   return next
 }
 
+function abilityIds(abilities) {
+  if (!abilities || typeof abilities !== 'object' || Array.isArray(abilities)) return []
+  return [
+    abilities.legacy,
+    ...Object.values(abilities.active || {}),
+    ...Object.values(abilities.passive || {}),
+    abilities.myth,
+  ].filter(Boolean).sort()
+}
+
+export function adoptAbilitySlots(record, seed) {
+  const own = abilityIds(record.abilities)
+  if (!seed || !own.length || own.join() !== abilityIds(seed.abilities).join()) return record
+  return { ...record, abilities: seed.abilities }
+}
+
 function isUntouched(record, baseline) {
   return Object.entries(baseline).every(([key, value]) => JSON.stringify(record[key]) === JSON.stringify(value))
     && Object.keys(record).every(key => key in baseline)

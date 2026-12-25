@@ -1,5 +1,11 @@
 export const ID_ALIASES = {
   skills: {
+    shield_of_vitality: 'vitality_shield',
+    song_of_dawn: 'dawn_song',
+    target_shot: 'aimed_shot',
+    tuning: 'attunement',
+    undefeated_courage: 'invincible_courage',
+    strength_de_bico: 'beak_strength',
     abalo_sismico: 'seismic_shockwave',
     aceleracao_divina: 'divine_acceleration',
     agricultura_rapida: 'rapid_farming',
@@ -67,6 +73,7 @@ export const ID_ALIASES = {
     leather_pants: 'calca_de_leather',
     lovelace_secret: 'lovelace_sigil',
     mara_almonds: 'maira_almonds',
+    pavlova_slipper: 'pavlova_shoes',
     peitoral_de_iron: 'chestplate_de_iron',
     saw_knife: 'faca_de_serra',
     scarab: 'escairavelho',

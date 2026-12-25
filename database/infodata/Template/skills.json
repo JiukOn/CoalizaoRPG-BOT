@@ -30,5 +30,9 @@
   "turns_duration": null,
   "turns_cooldown": null,
   "requirements": {},
+  "special_requirement": {
+    "pt-br": "",
+    "en-us": ""
+  },
   "isCustom": false
 }

@@ -71,17 +71,17 @@
     "Feet": "wolf_leather_shoes"
   },
   "abilities": {
-    "legacy": "sales_area",
+    "legacy": "negotiate",
     "active": {
-      "1": "demonic_bite",
-      "2": "negotiate",
+      "1": "sales_area",
+      "2": "",
       "3": "",
       "4": "",
       "5": "",
       "6": ""
     },
     "passive": {
-      "1": "",
+      "1": "demonic_bite",
       "2": "",
       "3": "",
       "4": ""

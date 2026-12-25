@@ -1,19 +1,17 @@
 {
   "id": "pavlova_shoes",
   "name": {
-    "pt-br": "Sapatos Pavlova",
-    "en-us": "Pavlova Shoes"
+    "pt-br": "Sapatilha de Pavlova",
+    "en-us": "Pavlova's Slipper"
   },
   "category": "vestments",
   "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Sapatos elegantes de origem Pavlova. Concede +1 CRM.",
-    "en-us": "Elegant shoes of Pavlova origin. Grants +1 CRM."
+    "pt-br": "Um item Mito. Habilidade Mito: Grand Pas.",
+    "en-us": "A Myth item. Myth Ability: Grand Pas."
   },
-  "rarity": "especial",
-  "stats": {
-    "crm": 1
-  },
+  "rarity": "mito",
+  "stats": {},
   "damage": "",
   "defense": null,
   "range": null,

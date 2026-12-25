@@ -71,22 +71,22 @@
     "Feet": "sapato_da_thanatos"
   },
   "abilities": {
-    "legacy": "stealth_passive",
+    "legacy": "flow_manipulation",
     "active": {
-      "1": "flow_manipulation",
-      "2": "weapon_modification",
-      "3": "sharp_eyes",
-      "4": "killing_prey",
-      "5": "target_shot",
-      "6": "energy_bow"
+      "1": "aimed_shot",
+      "2": "energy_bow",
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": ""
     },
     "passive": {
-      "1": "abyss_gaze",
-      "2": "",
-      "3": "",
-      "4": ""
+      "1": "stealth_passive",
+      "2": "weapon_modification",
+      "3": "sharp_eyes",
+      "4": "killing_prey"
     },
-    "myth": ""
+    "myth": "abyss_gaze"
   },
   "history": {
     "pt-br": "Ficou 4 anos na Coreia e ser um atirador sempre foi algo interessante para ele. Jogava jogos de FPS, gostaria de servir o exército e se tornar um grande perito em armas.",
