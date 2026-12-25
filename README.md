@@ -88,7 +88,7 @@ O projeto inclui a ferramenta de linha de comando **`vtt`**, que unifica todas a
 | **`.\vtt init`** | `npm run vtt:init` | 🚀 **Prepara o Ambiente**: Cria diretórios, instala dependências (Node + Python) e valida o banco. |
 | **`.\vtt start`** | `npm run vtt:start` | ⚔️ **Inicia a Mesa Completa**: Sobe Node (:3001), Python (:8000), Vite (:5173) e abre o navegador. |
 | **`.\vtt log`** | `npm run vtt:log` | 📊 **Gera Métricas de Sessão**: Cria o relatório analítico em Markdown em `docs/session_reports/`. |
-| **`.\vtt test`** | `npm run vtt:test` | 🧪 **Executa Testes**: Roda Python unittest (12/12) + JavaScript Vitest (280/280) + ESLint. |
+| **`.\vtt test`** | `npm run vtt:test` | 🧪 **Executa Testes**: Roda Python unittest (12/12) + JavaScript Vitest (281/281) + ESLint. |
 | **`.\vtt backup`** | `npm run vtt:backup` | 💾 **Snapshot com 1 Clique**: Gera um arquivo `.vttpack` com checksum SHA-256 em `database/backups/`. |
 | **`.\vtt check`** | `npm run vtt:check` | 🔍 **Auditor Canônico**: Valida 100% dos 758 arquivos JSON de regras e dados. |
 | **`.\vtt status`** | `npm run vtt:status` | 📡 **Monitor de Saúde**: Verifica o status das portas de rede (3001, 8000, 5173). |
@@ -158,7 +158,7 @@ O repositório possui garantia rigorosa de integridade e cobertura de testes:
 | Suíte de Testes | Escopo | Resultado |
 | :--- | :--- | :---: |
 | **Python Unittest** (`infra/tests/test_python_engine.py`) | Storage, Geradores, Masmorras, SQLite WAL, Tunnel | ✅ **12/12 Testes (100%)** |
-| **JavaScript Vitest** (`infra/tests/*.test.js`) | Regras, Combate, Fichas, WebSocket, Pathfinding, Backups | ✅ **280/280 Testes (100%)** |
+| **JavaScript Vitest** (`infra/tests/*.test.js`) | Regras, Combate, Fichas, WebSocket, Pathfinding, Backups | ✅ **281/281 Testes (100%)** |
 | **Auditoria Canônica** (`infra/scripts/validate_db.py`) | Validação dos 758 arquivos JSON de regras e dados | ✅ **758/758 Arquivos (100%)** |
 | **ESLint** (`eslint .`) | Qualidade estática e regras de React | ✅ **0 Erros, 0 Avisos** |
 | **Compilação de Produção** (`vite build`) | Build dos clientes Mestre e Jogador | ✅ **Sucesso (~400ms)** |

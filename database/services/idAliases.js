@@ -54,4 +54,7 @@ export const ID_ALIASES = {
     mara_almonds: 'maira_almonds',
     undino_roasted_meat: 'roasted_undino_meat',
   },
+  classes: {
+    merchant: 'sales_person',
+  },
 }

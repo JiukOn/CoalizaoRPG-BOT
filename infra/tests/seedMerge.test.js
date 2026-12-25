@@ -27,6 +27,12 @@ describe('seedMerge', () => {
     expect(mergeSeed({ existing: [{ id: 1, isCustom: 1 }, { id: 'velho', isCustom: 0 }], incoming: [] }).remove).toEqual(['velho'])
   })
 
+  it('renames the class of kept heroes', () => {
+    const aliases = { skills: {}, items: {}, classes: { merchant: 'sales_person' } }
+    expect(applyIdAliases({ id: 'kalina', classId: 'merchant' }, aliases).classId).toBe('sales_person')
+    expect(applyIdAliases({ id: 'ana', classId: 'monk' }, aliases).classId).toBe('monk')
+  })
+
   it('renames ids inside nested structures only', () => {
     const aliases = { skills: { sorte: 'luck' }, items: { a: 'b' } }
     const record = { id: 'sorte', abilities: { active: { 1: 'sorte' } }, inventory: { 1: 'a' } }

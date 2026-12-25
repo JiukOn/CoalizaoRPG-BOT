@@ -11,6 +11,7 @@ export function applyIdAliases(record, aliases) {
   if (record.abilities) next.abilities = replace(record.abilities, aliases.skills)
   if (record.equipment) next.equipment = replace(record.equipment, aliases.items)
   if (record.inventory) next.inventory = replace(record.inventory, aliases.items)
+  if (record.classId) next.classId = replace(record.classId, aliases.classes || {})
   return next
 }
 
