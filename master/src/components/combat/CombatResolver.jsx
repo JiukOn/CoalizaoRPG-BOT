@@ -9,7 +9,7 @@ import { isUnconscious } from '@rules/nearDeath.ts'
 import { classifyD20 } from '@rules/dice.ts'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { useServer } from '../../context/ServerContext.jsx'
-import { logCombat } from '../../services/telemetry.js'
+import { recordAttack } from '@client/master/metrics/tableLog.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
@@ -135,7 +135,7 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
         onLogEntry?.(`${an}: ${worn.message}`)
       }
 
-      logCombat(sessionCode, {
+      recordAttack(sessionCode, {
         attacker: getI18nText(an),
         target: getI18nText(dn),
         attackType,

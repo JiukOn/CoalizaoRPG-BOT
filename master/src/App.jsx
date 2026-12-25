@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Header from './components/layout/Header.jsx'
-import Sidebar from './components/layout/Sidebar.jsx'
 import MainContent from './components/layout/MainContent.jsx'
 import MesaDock from './components/layout/MesaDock.jsx'
 import { usePanels } from '@shared/components/Panels.jsx'
@@ -21,21 +20,17 @@ import { getEntityKind, isSameRecord, KIND_TABLES } from '@rules/entity.ts'
 import { toTableEntity } from '@shared/utils/tableEntity.js'
 import { clearNearDeathOnHeal } from '@rules/nearDeath.ts'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
-import { logCombat, logDice } from './services/telemetry.js'
+import { recordAttack, recordDice } from '@client/master/metrics/tableLog.ts'
 import EntityForm from './components/entities/EntityForm.jsx'
 
 // Pages
 import MapPage          from './pages/MapPage.jsx'
-import CharactersPage   from './pages/CharactersPage.jsx'
-import NPCsPage         from './pages/NPCsPage.jsx'
-import BestiaryPage     from './pages/BestiaryPage.jsx'
-import AbilitiesPage    from './pages/AbilitiesPage.jsx'
-import ItemsPage        from './pages/ItemsPage.jsx'
-import CampaignPage     from './pages/CampaignPage.jsx'
-import ServerPage       from './pages/ServerPage.jsx'
-import DomainPage      from './pages/DomainPage.jsx'
+import { BestiaryPage, HeroesPage, NpcsPage } from '@client/master/catalog/BeingPages.tsx'
+import { AbilitiesPage, ItemsPage, PlacesPage } from '@client/master/catalog/ReferencePages.tsx'
+import CampaignPage from '@client/master/campaign/CampaignPage.tsx'
+import ServerPage from '@client/master/connection/ServerPage.tsx'
+import MetricsPage from '@client/master/metrics/MetricsPage.tsx'
 import TvDisplayPage    from './pages/TvDisplayPage.jsx'
-import SessionAnalyticsPage from './pages/SessionAnalyticsPage.jsx'
 
 const TABS = [
   { id: 'mapa',        label: 'Mapa',        icon: 'mapa' },
@@ -63,8 +58,6 @@ function App() {
   const { mapOnly, open: openPanel } = usePanels()
   const [headerSlot, setHeaderSlot] = useState(null)
   const [focusedTokenId, setFocusedTokenId] = useState(null)
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [detailPanelOpen, setDetailPanelOpen] = useState(false)
   const [selectedEntity, setSelectedEntity] = useState(null)
   const [contextMenu, setContextMenu] = useState(null)
   const [isTvMode, setIsTvMode] = useState(false)
@@ -91,9 +84,7 @@ function App() {
 
   const handleSelectEntity = (entity) => {
     setSelectedEntity(entity)
-    if (!entity) return
-    if (activeTab === 'mapa') openPanel('ficha')
-    else setDetailPanelOpen(true)
+    if (entity) openPanel('ficha')
   }
 
   const handleAddToTable = async (entity) => {
@@ -150,16 +141,13 @@ function App() {
     } else if (kind === 'npc' || kind === 'creature') {
       const stored = entity.id != null ? await db[KIND_TABLES[kind]].get(entity.id) : null
       setEditingEntity({ kind, entity: stored || entity })
-    } else {
-      // For other entities, select and open DetailPanel
-      handleSelectEntity(entity)
     }
   }
 
   const handleDeleteEntity = async (entity, kind) => {
     const tableName = KIND_TABLES[kind]
     if (!entity || !tableName || entity.id == null) return
-    if (!window.confirm(`Deletar "${getI18nText(entity.name)}"? Essa ação não pode ser desfeita.`)) return
+    if (!window.confirm(`Excluir "${getI18nText(entity.name)}"? Essa ação não pode ser desfeita.`)) return
     try {
       await db[tableName].delete(entity.id)
       if (KIND_TABLES[getEntityKind(entity)] === tableName) {
@@ -180,28 +168,11 @@ function App() {
     setContextMenu({
       position: { x: e.clientX, y: e.clientY },
       options: [
-        { label: 'Ver Detalhes / Ficha', action: () => handleSelectEntity(typed) },
         ...(isCatalog ? [] : [
           { label: 'Adicionar à Mesa', action: () => handleAddToTable(typed) },
           { label: 'Editar',           action: () => handleEditEntity(typed) },
         ]),
-        { label: 'Deletar', action: () => handleDeleteEntity(typed, kind), danger: true },
-      ],
-    })
-  }
-
-  const handleTableContextMenu = (e, entity) => {
-    e.preventDefault()
-    setContextMenu({
-      position: { x: e.clientX, y: e.clientY },
-      options: [
-        { label: 'Ver Detalhes / Ficha', action: () => handleSelectEntity(entity) },
-        { label: 'Editar',               action: () => handleEditEntity(entity) },
-        {
-          label: 'Remover da Mesa',
-          action: () => setTableEntities(prev => prev.filter(item => item.tableId !== entity.tableId)),
-          danger: true,
-        },
+        { label: 'Excluir', action: () => handleDeleteEntity(typed, kind), danger: true },
       ],
     })
   }
@@ -240,12 +211,12 @@ function App() {
   useEffect(() => {
     const onDice = (evt) => {
       const { data, from } = evt.detail || {}
-      if (data) logDice(sessionCode, { ...data, author: from || data.author || data.playerName })
+      if (data) recordDice(sessionCode, { ...data, author: from || data.author || data.playerName })
     }
     const onCombat = (evt) => {
       const { data } = evt.detail || {}
       if (!data?.attackType) return
-      logCombat(sessionCode, {
+      recordAttack(sessionCode, {
         ...data,
         round: combatStateRef.current.round,
         target: data.defender,
@@ -334,26 +305,33 @@ function App() {
 
   // ── Page renderer ──────────────────────────────────────────────────────────
 
+  const beingHandlers = (kind) => ({
+    onContextMenu: contextMenuFor(kind),
+    onAddToTable: handleAddToTable,
+    onEdit: handleEditEntity,
+    onDelete: entity => handleDeleteEntity(entity, kind),
+  })
+
   const renderPage = () => {
     switch (activeTab) {
       case 'mapa':
         return <MapPage tableEntities={tableEntities} setTableEntities={setTableEntities} headerSlot={headerSlot} mapOnly={mapOnly} onOpenSheet={handleSelectEntity} onFocusToken={setFocusedTokenId} />
       case 'personagens':
-        return <CharactersPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('hero')} />
+        return <HeroesPage {...beingHandlers('hero')} />
       case 'npcs':
-        return <NPCsPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('npc')} />
+        return <NpcsPage {...beingHandlers('npc')} />
       case 'bestiario':
-        return <BestiaryPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('creature')} />
+        return <BestiaryPage {...beingHandlers('creature')} />
       case 'habilidades':
-        return <AbilitiesPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('ability')} />
+        return <AbilitiesPage onContextMenu={contextMenuFor('ability')} onDelete={entity => handleDeleteEntity(entity, 'ability')} />
       case 'itens':
-        return <ItemsPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('item')} />
+        return <ItemsPage onContextMenu={contextMenuFor('item')} onDelete={entity => handleDeleteEntity(entity, 'item')} />
       case 'campanha':
-        return <CampaignPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleTableContextMenu} />
+        return <CampaignPage />
       case 'dominios':
-        return <DomainPage />
+        return <PlacesPage />
       case 'metricas':
-        return <SessionAnalyticsPage />
+        return <MetricsPage />
       case 'servidor':
         return <ServerPage />
       default:
@@ -381,20 +359,10 @@ function App() {
         onUpdateTableEntity={handleUpdateTableEntity}
       />}
       <div className="app-body">
-        {['personagens', 'npcs', 'bestiario', 'habilidades', 'itens'].includes(activeTab) && (
-          <Sidebar
-            isOpen={sidebarOpen}
-            onToggle={() => setSidebarOpen(!sidebarOpen)}
-            activeTab={activeTab}
-            onSelectEntity={handleSelectEntity}
-          />
-        )}
         <MainContent>
           <ErrorBoundary key={activeTab}>{renderPage()}</ErrorBoundary>
         </MainContent>
-        {(onMap || detailPanelOpen) && <DetailPanel
-          floating={onMap}
-          onClose={() => setDetailPanelOpen(false)}
+        {onMap && <DetailPanel
           entity={selectedEntity}
           onAddToTable={handleAddToTable}
           onLog={message => window.dispatchEvent(new CustomEvent('vtp:log', { detail: message }))}
@@ -423,7 +391,7 @@ function App() {
         <Modal
           isOpen={!!editingCharacter}
           onClose={() => setEditingCharacter(null)}
-          title={`Editar Personagem — ${getI18nText(editingCharacter.name) || 'Herói'}`}
+          title={`Editar ${getI18nText(editingCharacter.name) || 'herói'}`}
         >
           <CharacterForm
             campaignId={editingCharacter.campaignId || 'coalizao'}

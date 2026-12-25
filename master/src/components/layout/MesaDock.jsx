@@ -18,7 +18,7 @@ import CombatResolver from '../combat/CombatResolver.jsx'
 import MasterChatWidget from '../chat/MasterChatWidget.jsx'
 import { useServer } from '../../context/ServerContext.jsx'
 import { classifyD20, rollDie } from '@rules/dice.ts'
-import { logDice } from '../../services/telemetry.js'
+import { recordDice } from '@client/master/metrics/tableLog.ts'
 
 const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
@@ -54,7 +54,7 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
     const value = rollDie(20)
     const { label } = classifyD20(value)
     addLogEntry(`1D20: [${value}], ${label}`)
-    logDice(sessionCode, { author: 'Mestre', diceType: 'd20', raw: [value], modifier: 0 })
+    recordDice(sessionCode, { author: 'Mestre', diceType: 'd20', raw: [value], modifier: 0 })
     setLastRoll({ value, label })
     clearTimeout(rollTimer.current)
     rollTimer.current = setTimeout(() => setLastRoll(null), 4500)

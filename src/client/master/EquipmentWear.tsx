@@ -3,6 +3,7 @@ import { getWornItems, repairItem, wearItem } from '../../rules/durability.ts'
 import type { WornItem } from '../../rules/durability.ts'
 import type { Entity } from '../../rules/entity.ts'
 import type { ItemsById } from '../../rules/equipment.ts'
+import { Section } from './catalog/Sheet.tsx'
 
 interface Props {
   entity: Entity & { tableId: number; name: string | object }
@@ -17,13 +18,12 @@ export default function EquipmentWear({ entity, itemsById, onUpdate, onLog }: Pr
 
   function change(action: typeof wearItem, target: WornItem) {
     const { changes, message } = action(entity, target, itemsById)
-    onUpdate(entity.tableId, changes as Partial<Entity>)
+    onUpdate(entity.tableId, changes)
     onLog(`${getEntityName(entity.name)}: ${message}`)
   }
 
   return (
-    <section>
-      <h4 style={{ margin: '0 0 6px' }}>Durabilidade</h4>
+    <Section title="Durabilidade">
       {worn.map(entry => {
         const name = getEntityName(entry.item.name)
         return (
@@ -34,6 +34,6 @@ export default function EquipmentWear({ entity, itemsById, onUpdate, onLog }: Pr
           </div>
         )
       })}
-    </section>
+    </Section>
   )
 }

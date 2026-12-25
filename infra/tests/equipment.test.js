@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { changeEquipment, findEquippedWeapon, findItemSlot, normalizeEquipment } from '@rules/equipment.ts'
+import { changeEquipment, swapEquipment, findEquippedWeapon, findItemSlot, normalizeEquipment } from '@rules/equipment.ts'
 import { getWeaponDamage } from '@rules/combat.ts'
 import { filterPlayerChanges } from '../../shared/utils/sessionRules.js'
 
@@ -24,6 +24,24 @@ describe('equipamento', () => {
     const armed = changeEquipment({}, 'Right Hand', 'club', itemsById)
     expect(getWeaponDamage(armed)).toBe('1d4 + 1')
     expect(getWeaponDamage(changeEquipment(armed.equipment, 'Right Hand', null, itemsById))).toBe('')
+  })
+
+  it('troca o item, os atributos e a mochila juntos', () => {
+    const catalog = new Map([
+      ['ring', { id: 'ring', name: 'Anel', type: 'Vestimenta - Mãos / Acessório das Mãos', stats: { enr: 3 } }],
+      ['glove', { id: 'glove', name: 'Luva', type: 'Vestimenta - Mãos / Acessório das Mãos', stats: { vit: 1 } }],
+    ])
+    const glove = { id: 'glove', name: 'Luva', quantity: 2 }
+    const hero = {
+      classId: 'monk', attributes: { vit: 5, enr: 5 }, tempModifiers: { enr: 3 }, hp: 5, enr: 8,
+      equipment: { 'Hand Accessories': 'ring' }, inventory: [glove],
+    }
+    const changes = swapEquipment(hero, 'Hand Accessories', glove, catalog)
+    expect(changes).toMatchObject({ maxHp: 6, hp: 5, maxEnr: 5, enr: 5, tempModifiers: { vit: 1, enr: 0 } })
+    expect(changes.inventory).toMatchObject([{ id: 'glove', quantity: 1 }, { id: 'ring', quantity: 1 }])
+    const undressed = swapEquipment({ ...hero, ...changes }, 'Hand Accessories', null, catalog)
+    expect(undressed.tempModifiers).toMatchObject({ vit: 0, enr: 0 })
+    expect(undressed.inventory).toMatchObject([{ id: 'glove', quantity: 2 }, { id: 'ring' }])
   })
 
   it('encontra o espaço pelo tipo do item', () => {

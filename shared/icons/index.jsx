@@ -1,7 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import { GLYPHS } from './glyphs.js'
 
-export function Glyph({ name, size = 20, color, style, ...rest }) {
+export function Glyph(props) {
+  const { name, size = 20, color, style, ...rest } = props
   const [light, shade] = GLYPHS[name] || GLYPHS.caixa
   return (
     <svg

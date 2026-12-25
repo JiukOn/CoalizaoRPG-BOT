@@ -7,7 +7,8 @@ import { getWornItems, repairItem, wearAttackerWeapon, wearDefenderGear } from '
 import { canAct, canMove, rollMovementDie, rollTest, triggerMomentTest } from './effects.ts'
 import { calmMind, endTurn, startTurn } from './effectTurns.ts'
 import type { Entity } from './entity.ts'
-import type { Item } from './equipment.ts'
+import { swapEquipment } from './equipment.ts'
+import type { Item, Wearer } from './equipment.ts'
 import { isUnconscious } from './nearDeath.ts'
 import { passStealthTurn, rollPerception, rollStealth } from './stealth.ts'
 import { filterPlayerChanges, resolvePlayerAttack, visibleKeysFor } from '../../shared/utils/sessionRules.js'
@@ -174,18 +175,29 @@ describe('durabilidade', () => {
   const armed = hero({ equipment: { 'Right Hand': weapon.id, Chest: armor.id }, inventory: [{ id: weapon.id }] })
   const attack = (attackRoll: number) => ({ attackType: 'melee', attackRoll, hit: attackRoll === 20 }) as const
 
-  it('só o Desastre gasta a arma, e o desgaste fica na mochila', () => {
+  it('só o Desastre gasta a arma, e o desgaste vai junto para a mochila', () => {
     expect(wearAttackerWeapon(armed, attack(2), ITEMS)).toBeNull()
     dice([3, 4])
     const { changes } = wearAttackerWeapon(armed, attack(1), ITEMS)!
     const dp = Number(weapon.dpMax) - 3
     expect(getWornItems({ ...armed, ...changes }, ITEMS)[1]).toMatchObject({ dp })
-    expect(changes.inventory).toMatchObject([{ id: weapon.id, dp }])
+    const bag = swapEquipment({ ...armed, ...changes } as Wearer, 'Right Hand', null, ITEMS).inventory
+    expect(bag).toMatchObject([{ id: weapon.id }, { id: weapon.id, dp }])
   })
 
   it('só o Crítico gasta a proteção do alvo', () => {
     expect(wearDefenderGear(armed, attack(19), ITEMS)).toBeNull()
     expect(wearDefenderGear(armed, attack(20), ITEMS)!.message).toContain(getWornItems(armed, ITEMS)[0]!.item.name)
+  })
+
+  it('item quebrado perde os bônus, e o conserto devolve só uma vez', () => {
+    const boots = { id: 'x', name: 'Botas', stats: { dex: 2 }, dp: 1, dpMax: 5 }
+    const wearing = hero({ equipment: { Feet: boots }, tempModifiers: { dex: 2 } })
+    const items = new Map([[boots.id, boots]])
+    const broken = { ...wearing, ...wearDefenderGear(wearing, attack(20), items)!.changes }
+    expect(getFinalAttribute(broken, 'dex')).toBe(10)
+    const fixed = { ...broken, ...repairItem(broken, getWornItems(broken, items)[0]!, items).changes }
+    expect(getFinalAttribute(fixed, 'dex')).toBe(12)
   })
 
   it('arma quebrada para de dar dano, e o conserto devolve', () => {

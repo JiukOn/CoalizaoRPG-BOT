@@ -1,14 +1,9 @@
 import type { AttackType } from './combat.ts'
 import { rollDice } from './dice.ts'
 import type { Entity } from './entity.ts'
-import { EQUIPMENT_SLOTS, changeEquipment, findEquippedWeapon, normalizeEquipment, resolveItem } from './equipment.ts'
-import type { EquipmentSlot, Item, ItemsById } from './equipment.ts'
+import { EQUIPMENT_SLOTS, findEquippedWeapon, normalizeEquipment, replaceWorn, resolveItem } from './equipment.ts'
+import type { EquipmentSlot, Item, ItemsById, Wearer } from './equipment.ts'
 import { pickOne } from './random.ts'
-
-interface InventoryItem {
-  id?: string
-  [key: string]: unknown
-}
 
 export interface WornItem {
   slot: EquipmentSlot
@@ -37,13 +32,7 @@ export function getWornItems(entity: Entity, itemsById: ItemsById): WornItem[] {
 }
 
 function setDurability(entity: Entity, { slot, item, dpMax }: WornItem, dp: number, itemsById: ItemsById) {
-  const inventory = Array.isArray(entity.inventory) ? entity.inventory as InventoryItem[] : null
-  return {
-    ...changeEquipment(entity.equipment, slot, { ...item, dp, dpMax }, itemsById),
-    ...(inventory?.some(entry => entry.id === item.id)
-      ? { inventory: inventory.map(entry => (entry.id === item.id ? { ...entry, dp, dpMax } : entry)) }
-      : {}),
-  }
+  return replaceWorn(entity as Wearer, slot, { ...item, dp, dpMax }, itemsById)
 }
 
 export function wearItem(entity: Entity, worn: WornItem, itemsById: ItemsById) {
