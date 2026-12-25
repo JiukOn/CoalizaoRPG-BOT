@@ -2,25 +2,16 @@ import { describe, it, expect } from 'vitest'
 import {
   calculateMaxWeight,
   calculateTotalWeight,
-  getEncumbranceStatus,
-  calculateEquippedBonuses
+  getEncumbranceStatus
 } from '../../shared/utils/inventoryUtils.js'
 
 describe('Inventory & Encumbrance Calculations', () => {
   describe('calculateMaxWeight', () => {
-    it('calculates max weight from force (FRC * 5)', () => {
-      expect(calculateMaxWeight(14)).toBe(70)
-      expect(calculateMaxWeight(20)).toBe(100)
-    })
-
-    it('enforces minimum 30 kg for low force', () => {
-      expect(calculateMaxWeight(4)).toBe(30)
-      expect(calculateMaxWeight(0)).toBe(30)
-    })
-
-    it('handles undefined or invalid force gracefully', () => {
+    it('is 50 kg plus 20 kg per FRC bonus', () => {
+      expect(calculateMaxWeight(0)).toBe(50)
+      expect(calculateMaxWeight(14)).toBe(90)
+      expect(calculateMaxWeight(20)).toBe(130)
       expect(calculateMaxWeight(undefined)).toBe(50)
-      expect(calculateMaxWeight(null)).toBe(50)
     })
   })
 
@@ -57,24 +48,6 @@ describe('Inventory & Encumbrance Calculations', () => {
       const status = getEncumbranceStatus(110, 100)
       expect(status.status).toBe('overburdened')
       expect(status.movementPenalty).toBe(2)
-    })
-  })
-
-  describe('calculateEquippedBonuses', () => {
-    it('calculates unarmored AC based on DEX bonus', () => {
-      const result = calculateEquippedBonuses({}, 3)
-      expect(result.totalAc).toBe(13)
-    })
-
-    it('calculates AC with armor and shield', () => {
-      const equipment = {
-        armor: { name: 'Colete Balístico', ac: 14, dexCap: 2 },
-        offHand: { name: 'Escudo de Energia', type: 'shield', shieldBonus: 2 },
-      }
-      const result = calculateEquippedBonuses(equipment, 3)
-      // 14 + min(3, 2) + 2 = 14 + 2 + 2 = 18
-      expect(result.totalAc).toBe(18)
-      expect(result.shieldBonus).toBe(2)
     })
   })
 })

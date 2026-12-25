@@ -1,4 +1,6 @@
 /* ActionBar.jsx — Floating quick-action bar for player screen */
+import { getNearDeath } from '@shared/utils/nearDeath.js'
+import { getFinalAttributes, getMaxEnr, getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState } from 'react'
 import {
   Swords, Zap, Heart, Dices, ChevronUp, ChevronDown,
@@ -29,15 +31,27 @@ export default function ActionBar({
 
   if (!entity) return null
 
+  const nearDeath = getNearDeath(entity)
+  if (nearDeath) {
+    return (
+      <div role="status" style={{ position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 100, padding: '12px 18px', borderRadius: 10, background: 'var(--bg-secondary)', border: '1px solid #F87171', color: '#F87171', fontWeight: 700, textAlign: 'center' }}>
+        💀 Quase Morte: turno {nearDeath.turns} de {nearDeath.limit}
+        <div style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--text-secondary)' }}>
+          Você está inconsciente e não pode agir.
+        </div>
+      </div>
+    )
+  }
+
   const hp = entity.hp ?? 0
-  const maxHp = entity.maxHp ?? entity.vitMax ?? (entity.attributes?.vit ? entity.attributes.vit * 2 : 20)
+  const maxHp = getMaxHp(entity)
   const hpPercent = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0
 
   const enr = entity.enr ?? 0
-  const maxEnr = entity.maxEnr ?? (entity.attributes?.enr ? entity.attributes.enr * 2 : 20)
+  const maxEnr = getMaxEnr(entity)
   const enrPercent = maxEnr > 0 ? Math.max(0, Math.min(100, (enr / maxEnr) * 100)) : 0
 
-  const attrs = entity.attributes || {}
+  const attrs = getFinalAttributes(entity)
 
   // ── Quick Roll Attribute ───────────────────────────────────────────────────
   const rollAttribute = (attrKey, attrName) => {

@@ -540,7 +540,7 @@ function handleMessage(clientId, ws, msg) {
         safeSend(ws, { type: 'error', code: 'not_owner', message: 'Você só pode alterar o seu personagem.' })
         return
       }
-      const changes = filterPlayerChanges(msg.data.changes ?? { mapX: msg.data.x, mapY: msg.data.y })
+      const changes = filterPlayerChanges(msg.data.changes ?? { mapX: msg.data.x, mapY: msg.data.y }, entity)
       if (Object.keys(changes).length === 0) return
 
       const updated = applyEntityChanges(room.cachedGameState, key, changes)
@@ -566,7 +566,7 @@ function handleMessage(clientId, ws, msg) {
         ...msg.data,
       })
       if (!result) {
-        safeSend(ws, { type: 'error', code: 'invalid_attack', message: 'Ataque inválido: confira seu personagem e o alvo.' })
+        safeSend(ws, { type: 'error', code: 'invalid_attack', message: 'Ataque inválido: confira o alvo e se o seu personagem está consciente.' })
         return
       }
       const event = { type: 'combat_event', data: result, from: player.playerName, playerId: player.playerId }
@@ -580,7 +580,7 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       const player = room?.players.get(clientId)
       if (!player) return
-      const result = applyPlayerDamage({ gameState: room.cachedGameState, playerName: player.playerName, ...msg.data })
+      const result = applyPlayerDamage({ gameState: room.cachedGameState, characterId: player.characterId, playerName: player.playerName, ...msg.data })
       if (!result) return
       const entity = room.cachedGameState.entityMap[result.key]
       safeSend(room.host?.ws, {

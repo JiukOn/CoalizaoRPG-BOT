@@ -1,4 +1,5 @@
 /* BottomBar.jsx — Modern LitRPG Floating HUD Dock (Dice, Initiative, Combat, Chat, Log) */
+import { getCurrentHp } from '@shared/utils/attributeRules.js'
 import { useState } from 'react'
 import { Dices, ScrollText, Zap, Swords, MessageSquare, X, ChevronUp, ChevronDown } from 'lucide-react'
 import DiceRollerWidget from '../widgets/DiceRollerWidget.jsx'
@@ -30,7 +31,7 @@ export default function BottomBar({ tableEntities = [], onUpdateTableEntity }) {
       String(e.tableId) === String(defenderId) || String(e.id) === String(defenderId)
     )
     if (!entity || !onUpdateTableEntity) return
-    const currentHp = entity.hp ?? entity.vitMax ?? entity.attributes?.vit ?? entity.vit ?? 0
+    const currentHp = getCurrentHp(entity)
     const newHp = Math.max(0, currentHp - damage)
     onUpdateTableEntity(entity.tableId || entity.id, { hp: newHp })
     addLogEntry(`🩸 ${getI18nText(entity.name)}: HP ${currentHp} → ${newHp} (−${damage})`)

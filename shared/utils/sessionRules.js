@@ -1,7 +1,8 @@
 import { getEntityKind } from './entityKind.js'
 import { toInventoryList } from './tableEntity.js'
-import { resolveMeleeAttack, resolveRangedAttack, resolveMagicAttack } from './combatUtils.js'
-import { rollDice } from './diceRoller.js'
+import { resolveAttack } from './combatUtils.js'
+import { getCurrentHp } from './attributeRules.js'
+import { clearNearDeathOnHeal, isUnconscious } from './nearDeath.js'
 
 const PUBLIC_FIELDS = [
   'id', 'tableId', 'entityType', 'type', 'size',
@@ -12,15 +13,13 @@ const PUBLIC_FIELDS = [
   'initiative', 'initiativeRoll', 'initiativeBonus', 'initiativeTotal',
 ]
 
-const PUBLIC_HERO_FIELDS = ['hp', 'maxHp', 'level', 'classId']
+const PUBLIC_HERO_FIELDS = ['hp', 'maxHp', 'level', 'classId', 'nearDeath']
 
 const PLAYER_EDITABLE_FIELDS = new Set([
   'mapX', 'mapY', 'hp', 'maxHp', 'enr', 'maxEnr', 'xp', 'level', 'attributes',
-  'equipment', 'inventory', 'credits', 'money', 'ac',
+  'equipment', 'inventory', 'credits', 'money',
   'conditions', 'effects', 'stealth', 'heroicPoints',
 ])
-
-const ATTACK_LABELS = { melee: 'Corpo a Corpo', ranged: 'Distância', magic: 'Mágico' }
 
 export function getEntityName(entity) {
   const name = entity?.name
@@ -125,66 +124,42 @@ export function viewEntityChanges(entity, changes, characterId) {
 export function applyEntityChanges(gameState, id, changes) {
   const key = findEntityKey(gameState, id)
   if (key == null) return null
-  const entity = { ...gameState.entityMap[key], ...changes }
+  const entity = { ...gameState.entityMap[key], ...clearNearDeathOnHeal(changes) }
   gameState.entityMap[key] = entity
   return { key, entity }
 }
 
-export function filterPlayerChanges(changes) {
+export function filterPlayerChanges(changes, entity) {
+  const immobile = isUnconscious(entity)
   return Object.fromEntries(
-    Object.entries(changes || {}).filter(([key]) => PLAYER_EDITABLE_FIELDS.has(key))
+    Object.entries(changes || {}).filter(([key]) =>
+      PLAYER_EDITABLE_FIELDS.has(key) && !(immobile && (key === 'mapX' || key === 'mapY')))
   )
-}
-
-function getAttribute(entity, key) {
-  return parseInt(entity?.attributes?.[key] ?? entity?.[key] ?? 0, 10) || 0
 }
 
 export function resolvePlayerAttack({ gameState, characterId, playerName, targetId, attackType }) {
   const entities = Object.values(gameState?.entityMap || {})
   const attacker = entities.find(e => ownsEntity(characterId, e))
   const target = gameState?.entityMap?.[findEntityKey(gameState, targetId)]
-  if (!attacker || !target) return null
+  if (!attacker || !target || isUnconscious(attacker)) return null
 
-  const attr = key => getAttribute(attacker, key)
-  const defense = key => getAttribute(target, key)
-  let outcome
-  if (attackType === 'ranged') outcome = resolveRangedAttack(attr('pre'), defense('dex'))
-  else if (attackType === 'magic') outcome = resolveMagicAttack(attr('pre'), attr('enr'), defense('res'))
-  else outcome = resolveMeleeAttack(attr('frc'), defense('frc'))
-
-  const typeLabel = ATTACK_LABELS[attackType] || ATTACK_LABELS.melee
+  const outcome = resolveAttack({ attacker, defender: target, attackType })
   const defender = getEntityName(target)
-  const damage = outcome.hit ? rollDice(1, 4)[0] : 0
-  const totals = outcome.formed === false
-    ? `formação ${outcome.formationTotal} < 12`
-    : `${outcome.attackTotal} vs ${outcome.defendTotal}`
+  const totals = `${outcome.attackTotal} vs Defesa ${outcome.defense}`
   const summary = outcome.hit
-    ? `${playerName} acertou ${defender} [${typeLabel}]: ${totals}, 🗡️${damage}`
-    : `${playerName} errou ${defender} [${typeLabel}]: ${totals}`
+    ? `${playerName} acertou ${defender} [${outcome.typeLabel}]: ${totals}, 🗡️${outcome.damage}`
+    : `${playerName} errou ${defender} [${outcome.typeLabel}]: ${totals}`
 
-  return {
-    summary,
-    attacker: playerName,
-    defender,
-    attackType: ATTACK_LABELS[attackType] ? attackType : 'melee',
-    typeLabel,
-    hit: outcome.hit,
-    formed: outcome.formed,
-    formationTotal: outcome.formationTotal,
-    attackRoll: outcome.attackRoll,
-    attackTotal: outcome.attackTotal,
-    defendTotal: outcome.defendTotal,
-    damage,
-  }
+  return { ...outcome, summary, attacker: playerName, defender }
 }
 
-export function applyPlayerDamage({ gameState, playerName, targetId, amount }) {
+export function applyPlayerDamage({ gameState, characterId, playerName, targetId, amount }) {
   const key = findEntityKey(gameState, targetId)
   const target = gameState?.entityMap?.[key]
   if (!target) return null
-  const current = Number(target.hp ?? target.vitMax ?? target.attributes?.vit ?? target.vit ?? 0) || 0
-  const hp = Math.max(0, current - amount)
+  const attacker = Object.values(gameState.entityMap).find(e => ownsEntity(characterId, e))
+  if (isUnconscious(attacker)) return null
+  const hp = Math.max(0, getCurrentHp(target) - amount)
   applyEntityChanges(gameState, key, { hp })
   return { key, changes: { hp }, text: `💥 ${playerName} causou ${amount} de dano a ${getEntityName(target)}` }
 }

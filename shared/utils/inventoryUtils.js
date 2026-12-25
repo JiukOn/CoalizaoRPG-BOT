@@ -1,14 +1,9 @@
 /* inventoryUtils.js — Encumbrance, capacity, and equipment calculations for Coalizao system */
 
-/**
- * Calculates max weight carrying capacity based on Force (FRC) attribute
- * Formula: Force * 5 kg (minimum 30 kg)
- * @param {number} frc Force attribute value (default: 10)
- * @returns {number} Max weight in kg
- */
-export function calculateMaxWeight(frc = 10) {
-  const force = typeof frc === 'number' && !isNaN(frc) ? frc : 10
-  return Math.max(30, Math.round(force * 5))
+import { calculateAttributeBonus } from './attributeRules.js'
+
+export function calculateMaxWeight(frc = 0) {
+  return 50 + 20 * Math.max(0, calculateAttributeBonus(frc))
 }
 
 /**
@@ -57,36 +52,5 @@ export function getEncumbranceStatus(currentWeight = 0, maxWeight = 50) {
       color: '#EF4444',
       movementPenalty: 2,
     }
-  }
-}
-
-/**
- * Calculates calculated AC and weapon stats from equipped gear
- * @param {object} equipment Equipped items keyed by slot { mainHand, offHand, armor, accessory }
- * @param {number} baseDexBonus Character Dexterity bonus
- * @returns {{ totalAc: number, armorAc: number, shieldBonus: number, mainWeapon: object|null }}
- */
-export function calculateEquippedBonuses(equipment = {}, baseDexBonus = 0) {
-  let armorAc = 10 + (baseDexBonus || 0)
-  let shieldBonus = 0
-
-  if (equipment.armor) {
-    const baseArmor = equipment.armor.ac ?? equipment.armor.armorValue ?? 12
-    armorAc = baseArmor + (equipment.armor.dexCap != null ? Math.min(baseDexBonus, equipment.armor.dexCap) : baseDexBonus)
-  }
-
-  if (equipment.offHand && (equipment.offHand.type === 'shield' || equipment.offHand.shieldBonus)) {
-    shieldBonus = equipment.offHand.shieldBonus ?? equipment.offHand.acBonus ?? 2
-  }
-
-  const accessoryAc = equipment.accessory?.acBonus ?? 0
-
-  const totalAc = Math.max(10, armorAc + shieldBonus + accessoryAc)
-
-  return {
-    totalAc,
-    armorAc,
-    shieldBonus,
-    mainWeapon: equipment.mainHand || null,
   }
 }

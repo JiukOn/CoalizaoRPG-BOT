@@ -1,4 +1,6 @@
 import { getEntityKind } from './entityKind.js'
+import { getCurrentHp, getMaxEnr, getMaxHp } from './attributeRules.js'
+import { parseDamageFormula } from './combatUtils.js'
 import { getEntityName, getI18nText } from './entityFormatting.js'
 
 const TYPE_BY_CATEGORY = { weapons: 'weapon', shields: 'shield', consumables: 'consumable' }
@@ -32,6 +34,12 @@ export function toInventoryList(inventory, itemsById = new Map()) {
   return [...list.values()]
 }
 
+function findWeaponDamage(equipment, itemsById) {
+  const damages = [equipment?.['Right Hand'], equipment?.['Left Hand']]
+    .map(id => itemsById?.get(id)?.damage)
+  return damages.find(parseDamageFormula) || ''
+}
+
 export function toTableEntity(entity, itemsById) {
   if (!entity) return entity
   const next = { ...entity }
@@ -39,6 +47,14 @@ export function toTableEntity(entity, itemsById) {
   if (entity.surname && typeof entity.surname === 'object') next.surname = getI18nText(entity.surname)
   if (getEntityKind(entity) === 'hero' && !Array.isArray(entity.inventory)) {
     next.inventory = toInventoryList(entity.inventory, itemsById)
+  }
+  if (getEntityKind(entity) === 'hero' && entity.attributes) {
+    next.maxHp = getMaxHp(entity)
+    next.hp = getCurrentHp(entity)
+    next.maxEnr = getMaxEnr(entity)
+    next.enr = entity.enr ?? next.maxEnr
+    const weaponDamage = findWeaponDamage(entity.equipment, itemsById)
+    if (weaponDamage) next.weaponDamage = weaponDamage
   }
   return next
 }

@@ -25,6 +25,7 @@ const SIZE_MULTIPLIERS = {
   colossal: 2,
 }
 
+import { getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState, useEffect, useRef } from 'react'
 import { CONDITIONS, CONDITION_ICONS } from '../../utils/conditionUtils.js'
 import { getEntityName, getEntityInitials } from '@shared/utils/entityFormatting.js'
@@ -51,7 +52,7 @@ export default function Token({
   const fontSize = Math.round(tokenSize * 0.38)
 
   const hp = entity.hp ?? null
-  const maxHp = entity.maxHp ?? entity.vitMax ?? hp
+  const maxHp = getMaxHp(entity) || hp
   const hpPercent = (hp != null && maxHp != null && maxHp > 0) ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : null
   const hpColor = hpPercent === null ? null
     : hpPercent > 60 ? '#4ADE80'

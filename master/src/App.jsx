@@ -18,6 +18,7 @@ import { WS_STATUS } from './hooks/useWebSocket.js'
 import { db } from '@services/database.js'
 import { getEntityKind, isSameRecord, KIND_TABLES } from '@shared/utils/entityKind.js'
 import { toTableEntity } from '@shared/utils/tableEntity.js'
+import { clearNearDeathOnHeal } from '@shared/utils/nearDeath.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { logCombat, logDice } from './services/telemetry.js'
 import EntityForm from './components/entities/EntityForm.jsx'
@@ -95,7 +96,8 @@ function App() {
     setTableEntities(prev => [...prev, { ...prepared, tableId: Date.now() + Math.random() }])
   }
 
-  const handleUpdateTableEntity = useCallback((id, updates) => {
+  const handleUpdateTableEntity = useCallback((id, changes) => {
+    const updates = clearNearDeathOnHeal(changes)
     let matchedCharId = null
     setTableEntities(prev => prev.map(e => {
       if (e.tableId === id || e.id === id) {

@@ -1,4 +1,5 @@
 /* DetailPanel.jsx — Right panel showing selected entity details */
+import { getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState, useEffect } from 'react'
 import { X, Heart, Shield, Zap, Swords, User, Eye, Activity, ScrollText } from 'lucide-react'
 import EffectManager from '../effects/EffectManager.jsx'
@@ -155,7 +156,7 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
                         <div className="detail-info-row">
                           <span className="stat-label">HP</span>
                           <span style={{ fontSize: '0.85rem', color: 'var(--color-success)' }}>
-                            {entity.hp ?? '?'} / {entity.maxHp ?? entity.vitMax ?? '?'}
+                            {entity.hp ?? '?'} / {getMaxHp(entity)}
                           </span>
                         </div>
                       )}

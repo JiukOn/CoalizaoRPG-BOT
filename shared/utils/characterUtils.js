@@ -113,14 +113,14 @@ export function createBlankCharacter(campaignId) {
       vit: 0, dex: 0, crm: 0, frc: 0,
       int: 0, res: 0, pre: 0, enr: 0,
     },
-    // 8 equipment slots (v4.0 — follows official character sheet)
     equipment: {
-      cabeca: null,     // Cabeça
+      cabeca: null,
+      rosto: null,
       pescoco: null,    // Pescoço
       corpo: null,      // Corpo
       maoDireita: null, // Mão Dta (arma principal / escudo)
       maoEsquerda: null,// Mão Esq (arma secundária / escudo / tocha)
-      cintura: null,    // Cintura
+      acessoriosMaos: null,
       pernas: null,     // Pernas
       pes: null,        // Pés
     },
