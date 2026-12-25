@@ -33,15 +33,15 @@ Atributos, XP, nível, dinheiro, itens novos e os demais campos são do mestre: 
 
 ## 3. Role os dados
 
-| Comando              | Para quê                                                                   |
-| -------------------- | -------------------------------------------------------------------------- |
-| `/rolar`             | Rolagem livre, como `2d6+3` ou `1d8+1d4+2`                                 |
-| `/teste`             | Teste de atributo com o seu bônus, contra a dificuldade que o mestre pedir |
-| `/investigar`        | Teste de investigação, com o nível de informação obtido                    |
-| `/furtividade`       | Teste de furtividade contra quem observa ou contra uma dificuldade         |
-| `/atacar`            | Ataque contra um alvo: os dois rolam 1d20 e o maior total vence            |
-| `/descansar`         | Rola o descanso e diz o que o personagem recupera                          |
-| `/iniciativa entrar` | Entra na ordem de combate (d20 + DEX)                                      |
+| Comando              | Para quê                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `/rolar`             | Rolagem livre, como `2d6+3` ou `1d8+1d4+2`                                                                        |
+| `/teste`             | Teste de atributo com o seu bônus, contra a dificuldade que o mestre pedir                                        |
+| `/investigar`        | Teste de investigação, com o nível de informação obtido                                                           |
+| `/furtividade`       | Teste de furtividade contra quem observa ou contra uma dificuldade                                                |
+| `/atacar`            | Ataque contra um alvo: os dois rolam 1d20 e o maior total vence. Em `combatente`, escolha quem está na iniciativa |
+| `/descansar`         | Rola o descanso e diz o que o personagem recupera                                                                 |
+| `/iniciativa entrar` | Entra na ordem de combate (d20 + DEX)                                                                             |
 
 Quando o mestre pede um teste com `/mestre teste`, aparece um botão **Rolar** no canal: clique, e o bot usa a sua ficha.
 

@@ -37,6 +37,7 @@ import {
 } from '../comando.ts';
 import { ErroUsuario } from '../erros.ts';
 import type { Servicos } from '../servicos.ts';
+import { combateDoCanal, combatenteOuErro, sugerirCombatentes } from '../combate.ts';
 import { COR, cortar, dadosD20, embed, linhaFaixa, seguro, sinal } from '../visual.ts';
 
 export const MODOS: { name: string; value: Modo }[] = [
@@ -388,9 +389,14 @@ export const atacarCmd: Comando = {
         o
           .setName('alvo')
           .setDescription('Bônus do alvo em FRC (físico), RES (energético) ou DEX (esquiva)')
-          .setRequired(true)
           .setMinValue(-50)
           .setMaxValue(50),
+      )
+      .addStringOption((o) =>
+        o
+          .setName('combatente')
+          .setDescription('Alvo que está na iniciativa; o bot usa o bônus dele sem mostrar')
+          .setAutocomplete(true),
       )
       .addBooleanOption((o) =>
         o
@@ -403,18 +409,40 @@ export const atacarCmd: Comando = {
     const tipo = TIPOS_ATAQUE[i.options.getString('tipo', true) as TipoAtaque];
     const esquiva = i.options.getBoolean('esquiva') ?? false;
     const defesa: Atributo = esquiva ? 'DEX' : tipo.defesa;
+    const informado = i.options.getInteger('alvo');
+    const nomeAlvo = i.options.getString('combatente');
+    if ((informado === null) === (nomeAlvo === null)) {
+      throw new ErroUsuario(
+        'Preencha só um: `combatente`, para um alvo que está na iniciativa, ou `alvo`, com o bônus dele.',
+      );
+    }
+    let bonusAlvo = informado ?? 0;
+    let alvo = 'Alvo';
+    if (nomeAlvo !== null) {
+      const achado = combatenteOuErro(combateDoCanal(i, s), nomeAlvo);
+      const bonus = achado.defesas?.[defesa];
+      if (bonus === undefined) {
+        throw new ErroUsuario(
+          `O bônus de ${NOME_ATRIBUTO[defesa]} de ${achado.nome} não está na iniciativa. Peça o número ao mestre e use o campo \`alvo\`.`,
+        );
+      }
+      bonusAlvo = bonus;
+      alvo = seguro(achado.nome);
+    }
     const quem = await rolador(i, s, tipo.ataque);
     const mod = modificador(i);
     const r = atacar({
       bonus: quem.bonus,
-      bonusAlvo: i.options.getInteger('alvo', true),
+      bonusAlvo,
       modo: modo(i),
       modificador: mod,
     });
     const errou = esquiva ? '💨 **O alvo esquivou.**' : '🛡️ **O alvo resistiu ao ataque.**';
     const linhas = [
       `**Você** (${NOME_ATRIBUTO[tipo.ataque]}): ${dadosD20(r.atacante)} ${sinal(quem.bonus)}${mod ? ` ${sinal(mod)}` : ''} = **${r.totalAtacante}**`,
-      `**Alvo** (${NOME_ATRIBUTO[defesa]}): ${dadosD20(r.alvo)} ${sinal(r.totalAlvo - r.alvo.natural)} = **${r.totalAlvo}**`,
+      nomeAlvo === null
+        ? `**Alvo** (${NOME_ATRIBUTO[defesa]}): ${dadosD20(r.alvo)} ${sinal(bonusAlvo)} = **${r.totalAlvo}**`
+        : `**${alvo}** (${NOME_ATRIBUTO[defesa]}): **${r.totalAlvo}**`,
       '',
       r.acertou ? '⚔️ **O ataque acertou.**' : errou,
       linhaFaixa(r.faixa),
@@ -429,11 +457,16 @@ export const atacarCmd: Comando = {
     ).setDescription(linhas.join('\n'));
     if (r.acertou) {
       e.setFooter({
-        text: `Agora role o dano da arma ou habilidade com /rolar. O alvo reduz até o bônus dele de ${NOME_ATRIBUTO[tipo.defesa]}.`,
+        text:
+          nomeAlvo === null
+            ? `Agora role o dano da arma ou habilidade com /rolar. O alvo reduz até o bônus dele de ${NOME_ATRIBUTO[tipo.defesa]}.`
+            : 'Agora role o dano da arma ou habilidade com /rolar. O mestre anota com /iniciativa dano.',
       });
     }
     await responder(i, { embeds: [e] });
   },
+
+  autocompletar: sugerirCombatentes,
 };
 
 export const descansarCmd: Comando = {

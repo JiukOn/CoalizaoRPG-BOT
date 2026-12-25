@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CRIACOES_POR_DIA, motivoCriacaoBloqueada } from '../src/bot/comandos/ficha.ts';
-import { estaNaIniciativa } from '../src/bot/comandos/mesa.ts';
+import { estaNaIniciativa } from '../src/bot/comandos/iniciativa.ts';
 import { acessoOraculo } from '../src/bot/comandos/oraculo.ts';
 import { ehServidorPrincipal, motivoPlanilhaRecusada } from '../src/bot/servicos.ts';
 import { abrirArmazenamento } from '../src/storage/index.ts';

@@ -177,7 +177,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
         nome: 'Para os jogadores',
         valor: [
           '`/iniciativa entrar`: rola a iniciativa do seu personagem e entra na ordem.',
-          '`/iniciativa ver`: mostra a ordem e de quem é a vez (marcado com ▶️).',
+          '`/iniciativa ver`: mostra a ordem, os efeitos ativos e de quem é a vez (marcado com ▶️). Quando chega a sua, o bot chama você.',
         ].join('\n'),
       },
       {
@@ -185,9 +185,13 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
         valor: [
           '`/iniciativa iniciar`: abre o combate, já com os inimigos se quiser.',
           '`/iniciativa adicionar`: coloca mais participantes.',
-          '`/iniciativa proximo`: passa a vez; ao fim da ordem, começa uma nova rodada.',
+          '`/iniciativa inimigo`: coloca um inimigo com defesa e vida que só você vê.',
+          '`/iniciativa dano` e `/iniciativa cura`: anotam o dano, já descontando a defesa.',
+          '`/iniciativa efeito`: põe um efeito e conta os turnos até ele acabar.',
+          '`/iniciativa ver` com `detalhes`: a vida e a defesa dos inimigos, só para você.',
+          '`/iniciativa proximo`: passa a vez e chama o próximo; ao fim da ordem, começa uma nova rodada.',
           '`/iniciativa remover`: tira alguém da ordem.',
-          '`/iniciativa encerrar`: termina o combate.',
+          '`/iniciativa encerrar`: termina e resume como cada um saiu. As fichas não mudam.',
         ].join('\n'),
       },
       {
@@ -203,7 +207,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Ataque e esquiva',
         valor: [
-          '`/atacar`: você e o alvo rolam 1d20 mais o bônus, e o ataque acerta se o seu total for maior.',
+          '`/atacar`: você e o alvo rolam 1d20 mais o bônus, e o ataque acerta se o seu total for maior. No campo `combatente`, escolha um alvo da iniciativa e o bônus dele fica escondido.',
           '**Corpo a corpo:** Força contra Força.',
           '**À distância, ou lâmina cortante com precisão:** Precisão contra Força.',
           '**Habilidade energética:** Energia contra Resiliência.',

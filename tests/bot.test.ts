@@ -12,7 +12,7 @@ import { lerParticipantes, proximoTurno } from '../src/core/iniciativa.ts';
 import { criarLog } from '../src/core/log.ts';
 import { COMANDOS } from '../src/bot/comandos/index.ts';
 import { acharItem, CATEGORIAS } from '../src/bot/comandos/catalogo.ts';
-import { textoIniciativa } from '../src/bot/comandos/mesa.ts';
+import { textoIniciativa } from '../src/bot/comandos/iniciativa.ts';
 import { ErroUsuario, mensagemDeErro } from '../src/bot/erros.ts';
 import {
   botoesFicha,

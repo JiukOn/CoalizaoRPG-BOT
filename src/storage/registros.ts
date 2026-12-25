@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { ATRIBUTOS } from '../core/atributos.ts';
+import type { Combate } from '../core/combate.ts';
 import type { Banco } from './banco.ts';
 
 // ---------------------------------------------------------------------------
@@ -10,11 +12,15 @@ const participanteSchema = z.object({
   bonus: z.number(),
   rolagem: z.number(),
   resultado: z.number(),
+  usuarioId: z.string().optional(),
+  inimigo: z.boolean().optional(),
+  defesas: z.partialRecord(z.enum(ATRIBUTOS), z.number()).optional(),
+  vida: z.number().optional(),
+  dano: z.number().optional(),
+  efeitos: z.array(z.object({ nome: z.string(), turnos: z.number().nullable() })).optional(),
 });
 
-export interface EstadoIniciativa {
-  participantes: z.infer<typeof participanteSchema>[];
-  turno: number;
+export interface EstadoIniciativa extends Combate {
   atualizadoEm: number;
 }
 
@@ -31,25 +37,38 @@ export class Iniciativas {
   obter(guildId: string, canalId: string): EstadoIniciativa | undefined {
     const l = this.db
       .prepare(
-        'SELECT dados, turno, atualizado_em FROM iniciativas WHERE guild_id = ? AND canal_id = ?',
+        'SELECT dados, turno, rodada, atualizado_em FROM iniciativas WHERE guild_id = ? AND canal_id = ?',
       )
-      .get(guildId, canalId) as { dados: string; turno: number; atualizado_em: number } | undefined;
+      .get(guildId, canalId) as
+      { dados: string; turno: number; rodada: number; atualizado_em: number } | undefined;
     if (!l) return undefined;
     return {
       participantes: z.array(participanteSchema).parse(JSON.parse(l.dados)),
       turno: l.turno,
+      rodada: l.rodada,
       atualizadoEm: l.atualizado_em,
     };
   }
 
-  salvar(guildId: string, canalId: string, estado: Omit<EstadoIniciativa, 'atualizadoEm'>): void {
+  salvar(
+    guildId: string,
+    canalId: string,
+    estado: Omit<Combate, 'rodada'> & { rodada?: number },
+  ): void {
     this.db
       .prepare(
-        `INSERT INTO iniciativas (guild_id, canal_id, dados, turno, atualizado_em) VALUES (?, ?, ?, ?, ?)
+        `INSERT INTO iniciativas (guild_id, canal_id, dados, turno, rodada, atualizado_em) VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT (guild_id, canal_id)
-         DO UPDATE SET dados = excluded.dados, turno = excluded.turno, atualizado_em = excluded.atualizado_em`,
+         DO UPDATE SET dados = excluded.dados, turno = excluded.turno, rodada = excluded.rodada, atualizado_em = excluded.atualizado_em`,
       )
-      .run(guildId, canalId, JSON.stringify(estado.participantes), estado.turno, this.agora());
+      .run(
+        guildId,
+        canalId,
+        JSON.stringify(estado.participantes),
+        estado.turno,
+        estado.rodada ?? 1,
+        this.agora(),
+      );
   }
 
   encerrar(guildId: string, canalId: string): boolean {
