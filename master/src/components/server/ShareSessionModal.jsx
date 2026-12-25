@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { Copy, Check, Smartphone, Globe, Wifi } from 'lucide-react'
+import { Copy, Check, Smartphone, Globe, Wifi } from '@shared/icons/index.jsx'
 import { generateQRCodeSvg } from '@shared/utils/qrCodeGenerator.js'
 import { copyToClipboard } from '@shared/utils/clipboard.js'
 
@@ -82,7 +82,7 @@ export default function ShareSessionModal({ onClose, sessionCode, serverUrl, ser
               width: '100%'
             }}
           >
-            <div className="stat-label" style={{ marginBottom: 2, fontSize: '0.75rem' }}>Código da Sessão</div>
+            <div className="stat-label" style={{ marginBottom: 2, fontSize: '0.82rem' }}>Código da Sessão</div>
             <div className="stat-value" style={{ fontSize: '1.8rem', letterSpacing: '2px', color: 'var(--accent-primary)' }}>
               {sessionCode || 'OFFLINE'}
             </div>
@@ -132,7 +132,7 @@ export default function ShareSessionModal({ onClose, sessionCode, serverUrl, ser
               background: 'var(--bg-tertiary)',
               color: 'var(--text-primary)',
               fontFamily: 'var(--font-mono)',
-              fontSize: '0.78rem'
+              fontSize: '0.82rem'
             }} 
           />
           <button className="btn btn-primary" onClick={handleCopy} disabled={!sessionCode}>
@@ -144,8 +144,8 @@ export default function ShareSessionModal({ onClose, sessionCode, serverUrl, ser
         {/* Public IP / Cloud Assist Badge if available */}
         {tunnelData?.public_ip && (
           <div style={{
-            marginBottom: 'var(--space-md)', padding: '6px 10px', borderRadius: 6,
-            background: 'var(--bg-tertiary)', fontSize: '0.75rem', color: 'var(--text-secondary)',
+            marginBottom: 'var(--space-md)', padding: '6px 10px', borderRadius: 2,
+            background: 'var(--bg-tertiary)', fontSize: '0.82rem', color: 'var(--text-secondary)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
           }}>
             <Globe size={13} style={{ color: 'var(--accent-primary)' }} />
@@ -154,7 +154,7 @@ export default function ShareSessionModal({ onClose, sessionCode, serverUrl, ser
         )}
 
         <div className="flex items-center gap-sm text-muted" style={{ fontSize: '0.82rem', justifyContent: 'center' }}>
-          <Wifi size={14} style={{ color: '#10B981' }} />
+          <Wifi size={14} style={{ color: '#9bbf74' }} />
           <Smartphone size={15} style={{ color: 'var(--accent-primary)' }} />
           <span>No celular no Wi-Fi: aponte a câmera para o QR Code.</span>
         </div>

@@ -3,9 +3,10 @@ import {
   Heart, Shield, Zap, Swords, Star, Sparkles, Eye,
   Crown, Shirt, Hand, Footprints, CircleDot, Package,
   Clock, ToggleLeft, ToggleRight
-} from 'lucide-react'
+} from '@shared/icons/index.jsx'
 import { ATTRIBUTES, getBonus } from '../../utils/characterUtils'
 import { BASE_AURAS, AURA_RULES } from '@data/auras/index'
+import { getClassName, getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 
 const EQUIP_SLOTS = [
@@ -45,8 +46,8 @@ export default function CharacterSheet({ character, onUpdate }) {
         <div className="cs-identity">
           <h2 className="cs-name">{getI18nText(character.name)} {getI18nText(character.surname)}</h2>
           <div className="cs-meta">
-            {character.classId && <span className="badge badge-accent">{getI18nText(character.classId)}</span>}
-            {character.species && <span className="badge badge-info">{getI18nText(character.species)}</span>}
+            {character.classId && <span className="badge badge-accent">{getClassName(character.classId)}</span>}
+            {character.species && <span className="badge badge-info">{getSpeciesName(character.species)}</span>}
             <span className="badge badge-warning">Nível {character.level}</span>
           </div>
           <div className="cs-xp-bar">
@@ -60,7 +61,7 @@ export default function CharacterSheet({ character, onUpdate }) {
 
       {/* ── NPC / Creature Specials ────────────────────── */}
       {character.type === 'npc' && (
-        <section className="cs-section bg-soft-info" style={{ borderRadius: '8px', padding: '10px' }}>
+        <section className="cs-section bg-soft-info" style={{ borderRadius: 2, padding: '10px' }}>
           <h3 className="cs-section-title"><Star size={16} /> Detalhes do NPC</h3>
           <div className="cs-npc-details">
             <div className="cs-detail-box">
@@ -74,7 +75,7 @@ export default function CharacterSheet({ character, onUpdate }) {
       )}
 
       {character.type === 'creature' && (
-        <section className="cs-section bg-soft-accent" style={{ borderRadius: '8px', padding: '10px' }}>
+        <section className="cs-section bg-soft-accent" style={{ borderRadius: 2, padding: '10px' }}>
           <h3 className="cs-section-title"><Zap size={16} /> Dados da Criatura</h3>
           <div className="cs-creature-meta">
             <div className="badge badge-warning">Núcleo: {character.core} (+{
@@ -244,7 +245,7 @@ export default function CharacterSheet({ character, onUpdate }) {
                 <p className="text-muted" style={{ fontSize: '0.85rem' }}>{getI18nText(auraData.description)}</p>
                 <div className="cs-aura-meta">
                   <span className="badge badge-accent">{getI18nText(auraData.effect)}</span>
-                  <span className="text-muted" style={{ fontSize: '0.75rem' }}>
+                  <span className="text-muted" style={{ fontSize: '0.82rem' }}>
                     Alcance: {6 + character.level}m | Duração: {AURA_RULES.duration}
                   </span>
                 </div>

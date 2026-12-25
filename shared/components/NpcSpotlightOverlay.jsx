@@ -1,6 +1,6 @@
 /* NpcSpotlightOverlay.jsx — Cinematic visual novel style dialogue overlay for Master & Players */
 import { useEffect, useState } from 'react'
-import { X, MessageSquareQuote } from 'lucide-react'
+import { X, MessageSquareQuote } from '@shared/icons/index.jsx'
 
 export default function NpcSpotlightOverlay({ dialogue, onDismiss }) {
   const [dismissedKey, setDismissedKey] = useState(null)
@@ -18,11 +18,11 @@ export default function NpcSpotlightOverlay({ dialogue, onDismiss }) {
   if (!dialogue || (key && dismissedKey === key)) return null
 
   const emotionGlow = {
-    neutral: '#3B82F6',
-    friendly: '#10B981',
-    angry: '#EF4444',
-    mysterious: '#A855F7',
-  }[dialogue.emotion || 'neutral'] || '#3B82F6'
+    neutral: '#7cc2ab',
+    friendly: '#9bbf74',
+    angry: '#e4573d',
+    mysterious: '#b98ba6',
+  }[dialogue.emotion || 'neutral'] || '#7cc2ab'
 
   return (
     <div style={{
@@ -39,7 +39,7 @@ export default function NpcSpotlightOverlay({ dialogue, onDismiss }) {
       <div style={{
         background: 'rgba(18, 18, 26, 0.95)',
         border: `1.5px solid ${emotionGlow}`,
-        borderRadius: 16,
+        borderRadius: 2,
         padding: '16px 20px',
         boxShadow: `0 12px 40px rgba(0, 0, 0, 0.8), 0 0 20px ${emotionGlow}44`,
         backdropFilter: 'blur(12px)',
@@ -98,10 +98,10 @@ export default function NpcSpotlightOverlay({ dialogue, onDismiss }) {
             </span>
             {dialogue.speakerRole && (
               <span style={{
-                fontSize: '0.72rem',
+                fontSize: '0.82rem',
                 background: 'rgba(255, 255, 255, 0.08)',
                 padding: '2px 8px',
-                borderRadius: 10,
+                borderRadius: 2,
                 color: 'var(--text-muted)',
               }}>
                 {dialogue.speakerRole}

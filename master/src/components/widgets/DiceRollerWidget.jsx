@@ -4,7 +4,7 @@ import { rollDie, classifyD20, classifyD4 } from '../../utils/diceRoller.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { useServer } from '../../context/ServerContext.jsx'
 import { logDice } from '../../services/telemetry.js'
-import { Dices, Sparkles, RotateCcw } from 'lucide-react'
+import { Dices, Sparkles, RotateCcw } from '@shared/icons/index.jsx'
 
 const ATTR_SHORTCUTS = [
   { label: 'FRC', value: 0 },
@@ -46,7 +46,7 @@ export default function DiceRollerWidget({ onLogEntry }) {
       ]
       const chosenResult = classifyFn(chosen)
       const total = chosen + activeMod
-      const entry = `🎲 ${diceType.toUpperCase()} (${advantage === 'advantage' ? 'Vantagem' : 'Desvantagem'}): [${r1}, ${r2}] → ${chosen}${activeMod ? ` + ${activeMod} = ${total}` : ''} — ${chosenResult.label}`
+      const entry = `${diceType.toUpperCase()} (${advantage === 'advantage' ? 'Vantagem' : 'Desvantagem'}): [${r1}, ${r2}] → ${chosen}${activeMod ? ` + ${activeMod} = ${total}` : ''} — ${chosenResult.label}`
       onLogEntry?.(entry)
     } else {
       let rolledValues = []
@@ -60,7 +60,7 @@ export default function DiceRollerWidget({ onLogEntry }) {
       const total = totalSum + activeMod
       const valuesStr = rolledValues.join(', ')
       const classesParsed = rolls.map(r => r.label)
-      const entry = `🎲 ${diceCount}${diceType.toUpperCase()}: [${valuesStr}]${activeMod ? ` + ${activeMod} = ${total}` : (diceCount > 1 ? ` = ${total}` : '')} — ${classesParsed.join(', ')}`
+      const entry = `${diceCount}${diceType.toUpperCase()}: [${valuesStr}]${activeMod ? ` + ${activeMod} = ${total}` : (diceCount > 1 ? ` = ${total}` : '')} — ${classesParsed.join(', ')}`
       onLogEntry?.(entry)
     }
 
@@ -86,101 +86,65 @@ export default function DiceRollerWidget({ onLogEntry }) {
   const clearHistory = () => setResults([])
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', maxWidth: '900px', margin: '0 auto', padding: '8px 16px', gap: 10 }}>
-      {/* Controls Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, background: 'var(--bg-tertiary)', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-        {/* Dice Selector */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button
-            className={`btn btn-sm ${diceType === 'd20' ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setDiceType('d20')}
-            style={{ fontWeight: 700, padding: '4px 12px' }}
-          >
-            D20 (Testes)
-          </button>
-          <button
-            className={`btn btn-sm ${diceType === 'd4' ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => setDiceType('d4')}
-            style={{ fontWeight: 700, padding: '4px 12px' }}
-          >
-            D4 (Dano/Efeitos)
-          </button>
-        </div>
-
-        {/* Quantity & Modifier */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Quantidade:</span>
-            <input
-              type="number"
-              min="1"
-              max="20"
-              value={diceCount}
-              onChange={e => setDiceCount(Math.max(1, Math.min(20, parseInt(e.target.value) || 1)))}
-              className="input"
-              style={{ width: 50, textAlign: 'center', fontSize: '0.85rem', padding: '2px 4px' }}
-            />
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Bônus / Mod:</span>
-            <input
-              type="number"
-              value={modifier}
-              onChange={e => setModifier(parseInt(e.target.value) || 0)}
-              className="input"
-              style={{ width: 54, textAlign: 'center', fontSize: '0.85rem', padding: '2px 4px' }}
-            />
-          </div>
-
-          {diceType === 'd20' && diceCount === 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Modo:</span>
-              <select
-                className="input select"
-                value={advantage}
-                onChange={e => setAdvantage(e.target.value)}
-                style={{ fontSize: '0.78rem', padding: '2px 6px' }}
-              >
-                <option value="none">Normal (1d20)</option>
-                <option value="advantage">Vantagem (2d20 Maior)</option>
-                <option value="disadvantage">Desvantagem (2d20 Menor)</option>
-              </select>
-            </div>
-          )}
-        </div>
-
-        {/* Roll Action Button */}
-        <button
-          className="btn btn-primary btn-sm"
-          onClick={() => roll()}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 18px', fontWeight: 700, fontSize: '0.85rem', boxShadow: '0 0 12px rgba(56, 189, 248, 0.4)' }}
-        >
-          <Dices size={16} /> ROLAR DADO
-        </button>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', gap: 12 }}>
+      <div className="segmented">
+        <button className={diceType === 'd20' ? 'is-on' : ''} aria-pressed={diceType === 'd20'} onClick={() => setDiceType('d20')}>D20, testes</button>
+        <button className={diceType === 'd4' ? 'is-on' : ''} aria-pressed={diceType === 'd4'} onClick={() => setDiceType('d4')}>D4, dano e efeitos</button>
       </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <label className="dice-field">
+          Quantidade
+          <input
+            type="number"
+            min="1"
+            max="20"
+            value={diceCount}
+            onChange={e => setDiceCount(Math.max(1, Math.min(20, parseInt(e.target.value) || 1)))}
+            className="input"
+          />
+        </label>
+        <label className="dice-field">
+          Bônus
+          <input
+            type="number"
+            value={modifier}
+            onChange={e => setModifier(parseInt(e.target.value) || 0)}
+            className="input"
+          />
+        </label>
+      </div>
+      {diceType === 'd20' && diceCount === 1 && (
+        <div className="segmented">
+          {[['disadvantage', 'Desvantagem'], ['none', 'Normal'], ['advantage', 'Vantagem']].map(([id, label]) => (
+            <button key={id} className={advantage === id ? 'is-on' : ''} aria-pressed={advantage === id} onClick={() => setAdvantage(id)}>{label}</button>
+          ))}
+        </div>
+      )}
+      <button className="btn btn-primary" onClick={() => roll()}>
+        <Dices size={20} /> Rolar
+      </button>
 
       {/* Results History */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: 'var(--bg-secondary)', borderRadius: 8, border: '1px solid var(--border-subtle)', padding: 10 }}>
+      <div style={{ flex: 1, minHeight: 120, display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, paddingBottom: 4, borderBottom: '1px solid var(--border-subtle)' }}>
-          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}>
-            <Sparkles size={13} color="var(--accent-primary)" /> Resultados Recentes
+          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}>
+            Últimas rolagens
           </span>
           {results.length > 0 && (
             <button
               className="btn btn-ghost btn-sm"
               onClick={clearHistory}
-              style={{ fontSize: '0.7rem', padding: '2px 6px', height: 20, display: 'flex', alignItems: 'center', gap: 4 }}
+              style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 4 }}
             >
-              <RotateCcw size={11} /> Limpar
+              <RotateCcw size={16} /> Limpar
             </button>
           )}
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, overflowX: 'auto', overflowY: 'hidden', display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start', gap: 8 }}>
           {results.length === 0 ? (
-            <div style={{ flex: 1, textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem', padding: '12px 0' }}>
-              Selecione o dado e clique em <strong>ROLAR DADO</strong> para iniciar os testes.
+            <div style={{ flex: 1, textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.82rem', padding: '12px 0' }}>
+              Nenhuma rolagem ainda.
             </div>
           ) : (
             results.map(r => (
@@ -190,7 +154,7 @@ export default function DiceRollerWidget({ onLogEntry }) {
                 style={{
                   minWidth: 80,
                   padding: '8px 12px',
-                  borderRadius: 8,
+                  borderRadius: 2,
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
@@ -203,7 +167,7 @@ export default function DiceRollerWidget({ onLogEntry }) {
                 <span className="dice-result-value" style={{ fontSize: '1.2rem', fontWeight: 800 }}>
                   {r.value}{r.modifier ? <span style={{ fontSize: '0.7em', opacity: 0.75 }}>+{r.modifier}</span> : ''}
                 </span>
-                <span className="dice-result-label" style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', marginTop: 2 }}>
+                <span className="dice-result-label" style={{ fontSize: '0.82rem', fontWeight: 700, marginTop: 2 }}>
                   {r.label}
                 </span>
               </div>

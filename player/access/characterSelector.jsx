@@ -44,7 +44,7 @@ export default function CharacterSelector({ characters = [], onSelect, onCancel 
               onClick={() => setSelected(char)}
               style={{
                 padding: '12px 20px',
-                borderRadius: 8,
+                borderRadius: 2,
                 border: selected?.id === char.id
                   ? '2px solid var(--accent-primary)'
                   : '2px solid var(--border-subtle)',
@@ -58,7 +58,7 @@ export default function CharacterSelector({ characters = [], onSelect, onCancel 
               }}
             >
               <span style={{ fontWeight: 600 }}>{char.name}</span>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                 Lv {char.level} · {char.classId}
               </span>
             </button>

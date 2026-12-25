@@ -1,6 +1,6 @@
 /* EffectManager.jsx — Apply/remove effects and conditions from the Coalizão system */
 import { useState, useMemo, useCallback } from 'react'
-import { Plus, X, Clock } from 'lucide-react'
+import { Plus, X, Clock } from '@shared/icons/index.jsx'
 import { BASE_EFFECTS } from '@data/effects/index.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
@@ -14,12 +14,12 @@ const CAT_LABELS = {
 }
 
 const CAT_COLORS = {
-  psicologicosAtivos:  '#C084FC',
-  psicologicosPassivos:'#8B5CF6',
-  doencas:             '#F87171',
-  condicoes:           '#FBBF24',
+  psicologicosAtivos:  '#b98ba6',
+  psicologicosPassivos:'#b98ba6',
+  doencas:             '#e4573d',
+  condicoes:           '#dcb765',
   maldicoes:           '#FB923C',
-  efeitosUnicos:       '#60A5FA',
+  efeitosUnicos:       '#7cc2ab',
 }
 
 export default function EffectManager({ activeEffects = [], onApplyEffect, onRemoveEffect }) {
@@ -46,7 +46,7 @@ export default function EffectManager({ activeEffects = [], onApplyEffect, onRem
       {/* Active effects */}
       {activeEffects.length > 0 && (
         <div>
-          <h4 style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8 }}>Efeitos Ativos</h4>
+          <h4 style={{ fontSize: '0.82rem', color: 'var(--text-muted)', letterSpacing: '0.5px', marginBottom: 8 }}>Efeitos Ativos</h4>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {activeEffects.map((eff, idx) => (
               <div
@@ -54,13 +54,13 @@ export default function EffectManager({ activeEffects = [], onApplyEffect, onRem
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6,
                   background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-                  borderRadius: 6, padding: '4px 8px', fontSize: '0.78rem',
+                  borderRadius: 2, padding: '4px 8px', fontSize: '0.82rem',
                 }}
               >
                 <Clock size={11} style={{ color: 'var(--color-warning)' }} />
                 <span style={{ color: 'var(--text-primary)' }}>{t(eff.name)}</span>
                 {eff.turnsRemaining != null && (
-                  <span style={{ color: 'var(--color-warning)', fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}>{eff.turnsRemaining}t</span>
+                  <span style={{ color: 'var(--color-warning)', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>{eff.turnsRemaining}t</span>
                 )}
                 <button
                   onClick={() => onRemoveEffect?.(idx)}
@@ -115,7 +115,7 @@ export default function EffectManager({ activeEffects = [], onApplyEffect, onRem
                 padding: '8px 12px',
                 background: alreadyActive ? `${color}10` : 'var(--bg-secondary)',
                 border: `1px solid ${alreadyActive ? color : 'var(--border-subtle)'}`,
-                borderRadius: 6,
+                borderRadius: 2,
               }}
             >
               <div style={{ flex: 1 }}>
@@ -123,12 +123,12 @@ export default function EffectManager({ activeEffects = [], onApplyEffect, onRem
                   {t(effect.name)}
                 </div>
                 {effect.description && (
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2, lineHeight: 1.3 }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2, lineHeight: 1.3 }}>
                     {t(effect.description)}
                   </div>
                 )}
                 {effect.removalTest && (
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 3 }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 3 }}>
                     Remoção: {effect.removalTest}
                   </div>
                 )}
@@ -138,7 +138,7 @@ export default function EffectManager({ activeEffects = [], onApplyEffect, onRem
                   className={`btn btn-sm ${alreadyActive ? 'btn-secondary' : 'btn-primary'}`}
                   onClick={() => alreadyActive ? null : handleApply(effect)}
                   disabled={alreadyActive}
-                  style={{ flexShrink: 0, fontSize: '0.72rem' }}
+                  style={{ flexShrink: 0, fontSize: '0.82rem' }}
                 >
                   {alreadyActive ? 'Ativo' : <><Plus size={10} /> Aplicar</>}
                 </button>

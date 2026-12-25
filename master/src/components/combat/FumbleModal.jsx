@@ -1,6 +1,6 @@
 /* FumbleModal.jsx — Master modal for drawing dramatic fumble complications on Natural 1 */
 import { useState } from 'react'
-import { AlertTriangle, Shuffle, Send, X, ShieldAlert, Sparkles, Skull } from 'lucide-react'
+import { AlertTriangle, Shuffle, Send, X, ShieldAlert, Sparkles, Skull } from '@shared/icons/index.jsx'
 import { drawRandomFumble, FUMBLE_COMPLICATIONS } from '@shared/utils/fumbleTables.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -24,7 +24,7 @@ export default function FumbleModal({
     sfx.init()
     sfx.play('turn_alert')
     const targetName = fumbledEntity?.name || 'O combatente'
-    const chatMsg = `💀 **FALHA CRÍTICA (Nat 1) — ${targetName}**: **${currentFumble.title}**!\n> *${currentFumble.desc}*`
+    const chatMsg = `**FALHA CRÍTICA (Nat 1) — ${targetName}**: **${currentFumble.title}**!\n> *${currentFumble.desc}*`
     onBroadcastFumble?.(chatMsg)
     onClose()
   }
@@ -33,7 +33,7 @@ export default function FumbleModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -44,24 +44,24 @@ export default function FumbleModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 480,
         padding: '20px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(239, 68, 68, 0.15)',
-              color: '#EF4444',
+              background: 'rgba(228, 87, 61, 0.15)',
+              color: '#e4573d',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -72,7 +72,7 @@ export default function FumbleModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Complicação de Falha Crítica
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Incidente dramático para rolagens de 1 Natural
               </span>
             </div>
@@ -88,7 +88,7 @@ export default function FumbleModal({
           <div style={{
             background: 'var(--bg-primary)',
             border: `1px solid ${currentFumble.color}44`,
-            borderRadius: 10,
+            borderRadius: 2,
             padding: '16px 18px',
             display: 'flex',
             flexDirection: 'column',
@@ -99,10 +99,10 @@ export default function FumbleModal({
                 {currentFumble.title}
               </span>
               <span style={{
-                fontSize: '0.7rem',
+                fontSize: '0.82rem',
                 fontWeight: 700,
                 padding: '2px 8px',
-                borderRadius: 6,
+                borderRadius: 2,
                 background: `${currentFumble.color}20`,
                 color: currentFumble.color,
                 border: `1px solid ${currentFumble.color}44`,
@@ -130,7 +130,7 @@ export default function FumbleModal({
           <button
             className="btn btn-primary btn-sm"
             onClick={handleBroadcast}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#DC2626', border: 'none' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#e4573d', border: 'none' }}
           >
             <Send size={14} /> Aplicar no Chat
           </button>

@@ -69,7 +69,7 @@ export function parseChatMessage(text, sender = 'Jogador') {
     const total = sum + bonus
 
     const bonusStr = bonus !== 0 ? (bonus > 0 ? `+${bonus}` : `${bonus}`) : ''
-    const formattedText = `🎲 **${sender}** rolou **${count}d${sides}${bonusStr}**: [${rawRolls.join(', ')}]${bonusStr} = **${total}**`
+    const formattedText = `**${sender}** rolou **${count}d${sides}${bonusStr}**: [${rawRolls.join(', ')}]${bonusStr} = **${total}**`
 
     return {
       isCommand: true,
@@ -108,14 +108,14 @@ export function parseChatMessage(text, sender = 'Jogador') {
         sender,
         isWhisper: true,
       },
-      formattedText: `🤫 *(Sussurro para ${target})*: ${whisperMsg}`,
+      formattedText: `*(Sussurro para ${target})*: ${whisperMsg}`,
     }
   }
 
   // ── /help ──────────────────────────────────────────────────────────────────
   if (command === 'help' || command === 'ajuda') {
     const helpText = [
-      '📖 **Comandos de Barra Disponíveis**:',
+      '**Comandos de Barra Disponíveis**:',
       '• `/r 1d20+3` ou `/roll 1d4` — Rola dados do sistema Coalizão',
       '• `/w [Nome] [Mensagem]` — Envia um sussurro privado',
       '• `/clear` — Limpa o histórico de mensagens local',
@@ -137,7 +137,7 @@ export function parseChatMessage(text, sender = 'Jogador') {
       isCommand: true,
       type: 'clear',
       data: {},
-      formattedText: '🧹 Histórico de log limpo.',
+      formattedText: 'Histórico de log limpo.',
     }
   }
 
@@ -147,7 +147,7 @@ export function parseChatMessage(text, sender = 'Jogador') {
       isCommand: true,
       type: 'ping',
       data: {},
-      formattedText: '🏓 Pong! Medindo latência...',
+      formattedText: 'Pong! Medindo latência...',
     }
   }
 

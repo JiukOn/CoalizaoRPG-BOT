@@ -1,6 +1,6 @@
 /* Sidebar.jsx — Left panel with contextual entity lists */
 import { useState, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, User, Skull, Zap, Swords, Users, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, User, Skull, Zap, Swords, Users, Search } from '@shared/icons/index.jsx'
 import { db } from '../../services/database.js'
 import { useCampaign } from '../../context/CampaignContext.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
@@ -76,7 +76,7 @@ export default function Sidebar({ isOpen, onToggle, activeTab, onSelectEntity })
                   placeholder="Filtrar..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  style={{ paddingLeft: 26, fontSize: '0.8rem', padding: '5px 8px 5px 26px', width: '100%' }}
+                  style={{ paddingLeft: 26, fontSize: '0.82rem', padding: '5px 8px 5px 26px', width: '100%' }}
                 />
               </div>
             </div>
@@ -84,13 +84,13 @@ export default function Sidebar({ isOpen, onToggle, activeTab, onSelectEntity })
 
           <div className="sidebar-content">
             {!config ? (
-              <p className="text-muted" style={{ padding: '12px', fontSize: '0.8rem', textAlign: 'center' }}>
+              <p className="text-muted" style={{ padding: '12px', fontSize: '0.82rem', textAlign: 'center' }}>
                 {ui('selecione_aba')}
               </p>
             ) : loading ? (
-              <p className="text-muted" style={{ padding: '12px', fontSize: '0.8rem', textAlign: 'center' }}>{ui('carregando')}</p>
+              <p className="text-muted" style={{ padding: '12px', fontSize: '0.82rem', textAlign: 'center' }}>{ui('carregando')}</p>
             ) : filtered.length === 0 ? (
-              <p className="text-muted" style={{ padding: '12px', fontSize: '0.8rem', textAlign: 'center' }}>{ui('nenhum_encontrado')}</p>
+              <p className="text-muted" style={{ padding: '12px', fontSize: '0.82rem', textAlign: 'center' }}>{ui('nenhum_encontrado')}</p>
             ) : (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {filtered.map((entity, idx) => {
@@ -106,7 +106,7 @@ export default function Sidebar({ isOpen, onToggle, activeTab, onSelectEntity })
                         alignItems: 'center',
                         gap: 8,
                         padding: '7px 10px',
-                        borderRadius: 4,
+                        borderRadius: 2,
                         cursor: 'pointer',
                         fontSize: '0.82rem',
                         transition: 'background var(--transition-fast)',
@@ -120,7 +120,7 @@ export default function Sidebar({ isOpen, onToggle, activeTab, onSelectEntity })
                           {name}
                         </div>
                         {sub && (
-                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {sub}
                           </div>
                         )}

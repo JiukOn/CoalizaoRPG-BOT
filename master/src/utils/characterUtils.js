@@ -131,7 +131,7 @@ export function createBlankCharacter(campaignId) {
     stylePoint: false,
     creativityPoint: false,
     tokenImage: null,
-    tokenColor: '#9B59E8',
+    tokenColor: '#b98ba6',
     tokenIcon: 'user',
     notes: '',
     evolution: null, // 'ascendente' | 'transcendente' | 'descendente'

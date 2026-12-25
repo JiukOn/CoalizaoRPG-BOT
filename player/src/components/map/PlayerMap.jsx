@@ -1,11 +1,26 @@
+import { Glyph, drawGlyph } from '@shared/icons/index.jsx'
+import { getEntityInitials } from '@shared/utils/entityFormatting.js'
+import { getEntityKind } from '@shared/utils/entityKind.js'
 /* PlayerMap.jsx — Restricted map view for players with dynamic lighting, touch gestures, weather and speaking aura */
 import { useEffect, useRef, useState, useMemo } from 'react'
-import { MapPin, Crosshair, ZoomIn, ZoomOut } from 'lucide-react'
 import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '../../utils/visionUtils.js'
 import { calculateLightCells, mergeVisionWithLights, calculateRouteDistance } from '@shared/utils/lightingUtils.js'
 import { calculateMaxMovement } from '@shared/utils/aoeTargeting.js'
 import { getTouchDistance, isLongPress } from '@shared/utils/touchUtils.js'
 import { createWeatherSystem, updateWeatherParticles, drawWeatherParticles } from '@shared/utils/weatherEffects.js'
+
+const TOKEN_SHAPES = {
+  hero: [[0, -1], [0.87, -0.5], [0.87, 0.5], [0, 1], [-0.87, 0.5], [-0.87, -0.5]],
+  npc: [[-0.5, -0.82], [0.82, -0.82], [0.82, 0.5], [0.5, 0.82], [-0.82, 0.82], [-0.82, -0.5]],
+  creature: [[0, -1], [1, 0], [0, 1], [-1, 0]],
+}
+const TOKEN_COLORS = { hero: '#7cc2ab', npc: '#dcb765', creature: '#e4573d' }
+
+function traceShape(ctx, points, radius) {
+  ctx.beginPath()
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x * radius, y * radius) : ctx.moveTo(x * radius, y * radius)))
+  ctx.closePath()
+}
 
 export default function PlayerMap({
   mapData,
@@ -40,7 +55,15 @@ export default function PlayerMap({
 
   const [renderTick, setRenderTick] = useState(0)
 
-  // Weather particles system
+  const centeredRef = useRef(false)
+  const heroX = myEntity?.mapX
+  const heroY = myEntity?.mapY
+  useEffect(() => {
+    if (centeredRef.current || !mapData || heroX == null || heroY == null) return
+    centeredRef.current = true
+    queueMicrotask(() => setPan({ x: canvasSize.w / 2 - heroX, y: canvasSize.h / 2 - heroY }))
+  }, [mapData, heroX, heroY, canvasSize.w, canvasSize.h])
+
   const weatherParticlesRef = useRef([])
 
   useEffect(() => {
@@ -114,7 +137,7 @@ export default function PlayerMap({
     if (entityMap) {
       Object.values(entityMap).forEach(en => {
         if (en.lightRadius && en.lightRadius > 0) {
-          allLights.push({ x: en.mapX ?? 0, y: en.mapY ?? 0, radius: en.lightRadius, color: en.lightColor || '#FBBF24' })
+          allLights.push({ x: en.mapX ?? 0, y: en.mapY ?? 0, radius: en.lightRadius, color: en.lightColor || '#dcb765' })
         }
       })
     }
@@ -178,7 +201,7 @@ export default function PlayerMap({
       const rect = canvasRef.current.getBoundingClientRect()
       const mouseX = (e.clientX - rect.left - pan.x) / zoom
       const mouseY = (e.clientY - rect.top - pan.y) / zoom
-      const pingData = { x: mouseX, y: mouseY, color: '#3B82F6', author: playerName || 'Jogador' }
+      const pingData = { x: mouseX, y: mouseY, color: '#7cc2ab', author: playerName || 'Jogador' }
       wsSend('map_ping', { data: pingData })
       return
     }
@@ -271,7 +294,7 @@ export default function PlayerMap({
   const handleTouchEnd = () => {
     if (touchStartTimeRef.current && touchStartPosRef.current) {
       if (isLongPress(touchStartTimeRef.current, Date.now(), 500)) {
-        const pingData = { x: touchStartPosRef.current.x, y: touchStartPosRef.current.y, color: '#10B981', author: playerName || 'Jogador' }
+        const pingData = { x: touchStartPosRef.current.x, y: touchStartPosRef.current.y, color: '#9bbf74', author: playerName || 'Jogador' }
         wsSend('map_ping', { data: pingData })
       }
     }
@@ -311,13 +334,14 @@ export default function PlayerMap({
     const cw = canvasSize.w
     const ch = canvasSize.h
 
-    ctx.clearRect(0, 0, cw, ch)
+    ctx.fillStyle = '#2b2126'
+    ctx.fillRect(0, 0, cw, ch)
 
     if (!mapData) {
-      ctx.fillStyle = '#111'
+      ctx.fillStyle = '#2b2126'
       ctx.fillRect(0, 0, cw, ch)
-      ctx.fillStyle = '#fff'
-      ctx.font = '20px sans-serif'
+      ctx.fillStyle = '#efe6d4'
+      ctx.font = '600 30px "Grenze Gotisch", serif'
       ctx.textAlign = 'center'
       ctx.fillText('Aguardando mapa...', cw / 2, ch / 2)
       return
@@ -331,14 +355,14 @@ export default function PlayerMap({
     if (mapImageRef.current) {
       ctx.drawImage(mapImageRef.current, 0, 0)
     } else {
-      ctx.fillStyle = 'var(--bg-secondary)'
+      ctx.fillStyle = '#3a2d34'
       ctx.fillRect(0, 0, MAP_WIDTH, MAP_HEIGHT)
     }
 
     // 2. Draw Grid
     const { size, offsetX, offsetY, show: gridEnabled } = mapData.gridConfig
     if (gridEnabled) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.15)'
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'
       ctx.lineWidth = 1 / zoom
       ctx.beginPath()
       for (let x = offsetX; x <= MAP_WIDTH; x += size) {
@@ -386,8 +410,8 @@ export default function PlayerMap({
         ctx.lineTo(w.x2, w.y2)
 
         if (w.isDoor) {
-          const doorColors = { open: '#4ADE80', closed: '#CD853F', locked: '#EF4444' }
-          const color = isVisible ? (doorColors[w.doorState] || '#CD853F') : '#78716C'
+          const doorColors = { open: '#9bbf74', closed: '#CD853F', locked: '#e4573d' }
+          const color = isVisible ? (doorColors[w.doorState] || '#CD853F') : '#c0b0a6'
           ctx.strokeStyle = color
           ctx.lineWidth   = (w.width || 4) / zoom
           ctx.lineCap     = 'round'
@@ -405,18 +429,14 @@ export default function PlayerMap({
           if (isVisible) {
             ctx.shadowBlur = 0
             ctx.globalAlpha = 1
-            const icon = w.doorState === 'open' ? '🚪' : w.doorState === 'locked' ? '🔒' : '🚪'
-            ctx.font = `${14 / zoom}px serif`
-            ctx.textAlign = 'center'
-            ctx.textBaseline = 'middle'
-            ctx.fillText(icon, mx, my)
+            drawGlyph(ctx, w.doorState === 'locked' ? 'cadeado' : 'porta', mx, my, 18 / zoom, '#efe6d4')
           }
         } else {
-          ctx.strokeStyle = isVisible ? (w.color || '#FBBF24') : '#78716C'
+          ctx.strokeStyle = isVisible ? (w.color || '#dcb765') : '#c0b0a6'
           ctx.lineWidth   = (w.width || 3) / zoom
           ctx.lineCap     = 'round'
           if (isVisible) {
-            ctx.shadowColor = w.color || '#FBBF24'
+            ctx.shadowColor = w.color || '#dcb765'
             ctx.shadowBlur  = 4
           }
           ctx.stroke()
@@ -449,33 +469,30 @@ export default function PlayerMap({
       ctx.save()
       ctx.translate(tx, ty)
 
-      // Background
-      ctx.beginPath()
-      ctx.arc(0, 0, size / 2 - 2, 0, Math.PI * 2)
-      ctx.fillStyle = isMe ? 'var(--accent-primary)' : '#444'
+      const kind = TOKEN_SHAPES[getEntityKind(e)] ? getEntityKind(e) : 'npc'
+      const shape = TOKEN_SHAPES[kind]
+      const radius = size / 2
+      traceShape(ctx, shape, radius)
+      ctx.fillStyle = isMe ? '#efe6d4' : TOKEN_COLORS[kind]
       ctx.fill()
-      
-      // Border
-      ctx.lineWidth = isMe ? 4 / zoom : 2 / zoom
-      ctx.strokeStyle = isMe ? '#fff' : '#222'
-      ctx.stroke()
+      traceShape(ctx, shape, radius * (isMe ? 0.82 : 0.88))
+      ctx.fillStyle = '#32262d'
+      ctx.fill()
 
-      // Avatar (just letter for now)
-      ctx.fillStyle = '#fff'
-      ctx.font = `bold ${size / 2.5}px sans-serif`
+      ctx.fillStyle = '#efe6d4'
+      ctx.font = `600 ${size * 0.52}px "Grenze Gotisch", serif`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      const nameStr = typeof e.name === 'string' ? e.name : (e.name?.pt || e.name?.en || '?')
-      ctx.fillText((nameStr || '?')[0]?.toUpperCase() || '?', 0, 0)
+      ctx.fillText(getEntityInitials(e.name), 0, size * 0.03)
 
       // Speaking Voice Aura
       if (speakingPlayerNames.includes(e.name)) {
         ctx.save()
         ctx.beginPath()
         ctx.arc(0, 0, size / 2 + 5 / zoom, 0, Math.PI * 2)
-        ctx.strokeStyle = '#10B981'
+        ctx.strokeStyle = '#9bbf74'
         ctx.lineWidth = 3 / zoom
-        ctx.shadowColor = '#10B981'
+        ctx.shadowColor = '#9bbf74'
         ctx.shadowBlur = 12
         ctx.stroke()
         ctx.restore()
@@ -485,10 +502,10 @@ export default function PlayerMap({
       const conditions = e.conditions || []
       if (conditions.length > 0) {
         const condColors = {
-          bleeding: '#EF4444', poisoned: '#10B981', burning: '#F59E0B',
-          frozen: '#06B6D4', stunned: '#FBBF24', blessed: '#A78BFA',
-          invisible: '#94A3B8', frightened: '#7C3AED', prone: '#78716C',
-          concentrating: '#3B82F6', shielded: '#60A5FA', exhausted: '#9CA3AF',
+          bleeding: '#e4573d', poisoned: '#9bbf74', burning: '#dcb765',
+          frozen: '#7cc2ab', stunned: '#dcb765', blessed: '#b98ba6',
+          invisible: '#c0b0a6', frightened: '#b98ba6', prone: '#c0b0a6',
+          concentrating: '#7cc2ab', shielded: '#7cc2ab', exhausted: '#c0b0a6',
         }
         conditions.forEach((condId, idx) => {
           const color = condColors[condId] || '#FFFFFF'
@@ -522,7 +539,7 @@ export default function PlayerMap({
       const distMeters = distSquares * 1.5
 
       // Color code by range: <= 1.5m (melee: green), <= 15m (short: yellow), > 15m (long: red)
-      const rangeColor = distMeters <= 1.5 ? '#4ADE80' : distMeters <= 15 ? '#FBBF24' : '#F87171'
+      const rangeColor = distMeters <= 1.5 ? '#9bbf74' : distMeters <= 15 ? '#dcb765' : '#e4573d'
 
       // Tactical Line
       ctx.save()
@@ -541,10 +558,10 @@ export default function PlayerMap({
       ctx.save()
       const mx = (sx + tx) / 2
       const my = (sy + ty) / 2
-      const badgeText = `🎯 ${distMeters.toFixed(1)}m`
+      const badgeText = `${distMeters.toFixed(1)}m`
       ctx.font = `bold ${12 / zoom}px sans-serif`
       const textW = ctx.measureText(badgeText).width
-      ctx.fillStyle = 'rgba(0,0,0,0.85)'
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.85)'
       ctx.strokeStyle = rangeColor
       ctx.lineWidth = 1.5 / zoom
       ctx.beginPath()
@@ -560,9 +577,9 @@ export default function PlayerMap({
       // Target Crosshair
       ctx.save()
       ctx.translate(tx, ty)
-      ctx.strokeStyle = '#EF4444'
+      ctx.strokeStyle = '#e4573d'
       ctx.lineWidth = 2 / zoom
-      ctx.shadowColor = '#EF4444'
+      ctx.shadowColor = '#e4573d'
       ctx.shadowBlur = 8
       // Outer ring
       ctx.beginPath()
@@ -592,10 +609,10 @@ export default function PlayerMap({
       const { distanceMeters, formatted } = calculateRouteDistance(startX, startY, endX, endY, 1.5)
       const maxMove = calculateMaxMovement(myEntity)
       const routeColor = distanceMeters <= maxMove.normalMeters
-        ? '#10B981' // Green (Normal)
+        ? '#9bbf74' // Green (Normal)
         : distanceMeters <= maxMove.runMeters
-        ? '#FBBF24' // Yellow (Dash / Run)
-        : '#EF4444' // Red (Exceeded)
+        ? '#dcb765' // Yellow (Dash / Run)
+        : '#e4573d' // Red (Exceeded)
 
       ctx.save()
       // Dashed route line
@@ -618,10 +635,10 @@ export default function PlayerMap({
       // Route Distance Badge
       const mx = (startX + endX) / 2
       const my = (startY + endY) / 2
-      const badgeText = `👣 ${formatted}`
+      const badgeText = `${formatted}`
       ctx.font = `bold ${12 / zoom}px sans-serif`
       const textW = ctx.measureText(badgeText).width
-      ctx.fillStyle = 'rgba(0,0,0,0.85)'
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.85)'
       ctx.strokeStyle = routeColor
       ctx.lineWidth = 1.5 / zoom
       ctx.beginPath()
@@ -647,11 +664,11 @@ export default function PlayerMap({
             continue // 0% fog (fully clear)
           } else if (exploredCellsRef.current.has(key)) {
             // Shroud fog
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)'
+            ctx.fillStyle = 'rgba(24, 15, 20, 0.55)'
             ctx.fillRect(col * size + offsetX, row * size + offsetY, size, size)
           } else {
             // Total Darkness
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.96)'
+            ctx.fillStyle = '#1d1419'
             ctx.fillRect(col * size + offsetX, row * size + offsetY, size, size)
           }
         }
@@ -672,28 +689,28 @@ export default function PlayerMap({
       // Center dot
       ctx.beginPath()
       ctx.arc(ping.x, ping.y, 4, 0, Math.PI * 2)
-      ctx.fillStyle = ping.color || '#3B82F6'
+      ctx.fillStyle = ping.color || '#7cc2ab'
       ctx.fill()
       // Ring
       ctx.beginPath()
       ctx.arc(ping.x, ping.y, ringSize, 0, Math.PI * 2)
-      ctx.strokeStyle = ping.color || '#3B82F6'
+      ctx.strokeStyle = ping.color || '#7cc2ab'
       ctx.lineWidth = 2 / zoom
       ctx.stroke()
       // Outer ring
       ctx.beginPath()
       ctx.arc(ping.x, ping.y, ringSize * 1.5, 0, Math.PI * 2)
-      ctx.strokeStyle = ping.color || '#3B82F6'
+      ctx.strokeStyle = ping.color || '#7cc2ab'
       ctx.lineWidth = 1.5 / zoom
       ctx.globalAlpha = opacity * 0.4
       ctx.stroke()
       // Author text
       if (opacity > 0.3 && ping.author) {
         ctx.globalAlpha = opacity
-        ctx.fillStyle = ping.color || '#3B82F6'
+        ctx.fillStyle = ping.color || '#7cc2ab'
         ctx.font = `bold ${12 / zoom}px sans-serif`
         ctx.textAlign = 'center'
-        ctx.fillText(`📍 ${ping.author}`, ping.x, ping.y + ringSize * 1.5 + 14 / zoom)
+        ctx.fillText(`${ping.author}`, ping.x, ping.y + ringSize * 1.5 + 14 / zoom)
       }
       ctx.restore()
     })
@@ -707,7 +724,7 @@ export default function PlayerMap({
   }, [mapData, entityMap, pan, zoom, myVision, effectiveVision, myEntity, canvasSize, mapImageReady, pings, renderTick, targetedEntityId, draggingEntity, dragStartPos, dragCurrentPos, speakingPlayerNames, weather])
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: 'calc(100vh - 120px)', position: 'relative', overflow: 'hidden' }}>
+    <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>
       <canvas
         ref={canvasRef}
         width={canvasSize.w}
@@ -721,64 +738,38 @@ export default function PlayerMap({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       />
-      {/* Player Map Action Overlays */}
-      <div style={{
-        position: 'absolute', bottom: 20, right: 20,
-        display: 'flex', alignItems: 'center', gap: 6,
-        background: 'rgba(20, 20, 26, 0.85)', backdropFilter: 'blur(8px)',
-        padding: '4px 8px', borderRadius: 8, border: '1px solid var(--border-subtle)',
-      }}>
-        {/* Quick Ping Tool */}
+      <div className="plate map-tools">
         <button
-          className="btn btn-secondary btn-sm"
-          title="Laser Ping (ou use o botão do meio do mouse)"
+          className="btn btn-ghost btn-icon"
+          title="Chamar atenção para o meu lugar"
+          aria-label="Chamar atenção para o meu lugar"
           onClick={() => {
             if (!myEntity) return
             const tx = myEntity.mapX ?? (MAP_WIDTH / 2)
             const ty = myEntity.mapY ?? (MAP_HEIGHT / 2)
-            wsSend('map_ping', { data: { x: tx, y: ty, color: '#3B82F6', author: playerName || 'Jogador' } })
+            wsSend('map_ping', { data: { x: tx, y: ty, color: '#7cc2ab', author: playerName || 'Jogador' } })
           }}
-          style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', padding: '4px 8px' }}
         >
-          <MapPin size={13} style={{ color: '#3B82F6' }} /> Ping
+          <Glyph name="marcador" />
         </button>
-
-        {/* Recenter on Token */}
         <button
-          className="btn btn-ghost btn-sm"
-          title="Centralizar câmera no meu personagem"
+          className="btn btn-ghost btn-icon"
+          title="Centralizar no meu herói"
+          aria-label="Centralizar no meu herói"
           onClick={() => {
             if (!myEntity || !canvasSize.w) return
             const tx = myEntity.mapX ?? (MAP_WIDTH / 2)
             const ty = myEntity.mapY ?? (MAP_HEIGHT / 2)
             setPan({ x: canvasSize.w / 2 - tx * zoom, y: canvasSize.h / 2 - ty * zoom })
           }}
-          style={{ padding: '4px 6px' }}
         >
-          <Crosshair size={13} />
+          <Glyph name="alvo" />
         </button>
-
-        <div style={{ width: 1, height: 16, background: 'var(--border-subtle)', margin: '0 2px' }} />
-
-        {/* Zoom Controls */}
-        <button
-          className="btn btn-ghost btn-sm"
-          onClick={() => setZoom(z => Math.max(0.2, z * 0.8))}
-          title="Reduzir zoom"
-          style={{ padding: '4px 6px' }}
-        >
-          <ZoomOut size={13} />
+        <button className="btn btn-ghost btn-icon" onClick={() => setZoom(z => Math.min(4, z * 1.2))} title="Aproximar" aria-label="Aproximar">
+          <Glyph name="mais" size={16} />
         </button>
-        <span style={{ fontSize: '0.72rem', fontFamily: 'var(--font-mono)', minWidth: 32, textAlign: 'center', color: 'var(--text-muted)' }}>
-          {Math.round(zoom * 100)}%
-        </span>
-        <button
-          className="btn btn-ghost btn-sm"
-          onClick={() => setZoom(z => Math.min(4, z * 1.2))}
-          title="Aumentar zoom"
-          style={{ padding: '4px 6px' }}
-        >
-          <ZoomIn size={13} />
+        <button className="btn btn-ghost btn-icon" onClick={() => setZoom(z => Math.max(0.2, z * 0.8))} title="Afastar" aria-label="Afastar">
+          <Glyph name="min" size={16} />
         </button>
       </div>
     </div>

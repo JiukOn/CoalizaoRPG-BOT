@@ -1,6 +1,6 @@
 /* JournalModal.jsx — Campaign chronicle journal and world lore timeline modal */
 import { useState } from 'react'
-import { BookOpen, Calendar, Plus, Trash2, Tag, X, FileText, Sparkles, Clock, Compass } from 'lucide-react'
+import { BookOpen, Calendar, Plus, Trash2, Tag, X, FileText, Sparkles, Clock, Compass } from '@shared/icons/index.jsx'
 import { createJournalEntry, createTimelineEvent } from '@shared/utils/journalUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -89,7 +89,7 @@ export default function JournalModal({ isOpen, onClose }) {
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -100,7 +100,7 @@ export default function JournalModal({ isOpen, onClose }) {
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 580,
         maxHeight: '90vh',
@@ -108,18 +108,18 @@ export default function JournalModal({ isOpen, onClose }) {
         display: 'flex',
         flexDirection: 'column',
         gap: 14,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
         overflow: 'hidden',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(168, 85, 247, 0.15)',
-              color: '#A855F7',
+              background: 'rgba(185, 139, 166, 0.15)',
+              color: '#b98ba6',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -130,7 +130,7 @@ export default function JournalModal({ isOpen, onClose }) {
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Diário de Campanha & Linha do Tempo
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Crônicas, memórias e eventos históricos da Coalizão
               </span>
             </div>
@@ -163,7 +163,7 @@ export default function JournalModal({ isOpen, onClose }) {
         <div style={{
           background: 'var(--bg-primary)',
           border: '1px solid var(--border-subtle)',
-          borderRadius: 8,
+          borderRadius: 2,
           padding: 12,
           display: 'flex',
           flexDirection: 'column',
@@ -221,7 +221,7 @@ export default function JournalModal({ isOpen, onClose }) {
                   style={{
                     background: 'var(--bg-primary)',
                     border: '1px solid var(--border-subtle)',
-                    borderRadius: 8,
+                    borderRadius: 2,
                     padding: '10px 12px',
                     display: 'flex',
                     flexDirection: 'column',
@@ -233,18 +233,18 @@ export default function JournalModal({ isOpen, onClose }) {
                       {entry.title}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                        📅 {entry.inGameDate}
+                      <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                        {entry.inGameDate}
                       </span>
                       <button
                         onClick={() => handleDeleteJournalEntry(entry.id)}
-                        style={{ background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', padding: 2 }}
+                        style={{ background: 'none', border: 'none', color: '#e4573d', cursor: 'pointer', padding: 2 }}
                       >
                         <Trash2 size={13} />
                       </button>
                     </div>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.4, color: 'var(--text-secondary)' }}>
+                  <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.4, color: 'var(--text-secondary)' }}>
                     {entry.content}
                   </p>
                 </div>
@@ -261,7 +261,7 @@ export default function JournalModal({ isOpen, onClose }) {
                   key={event.id}
                   style={{
                     background: 'var(--bg-primary)',
-                    borderLeft: '3px solid #A855F7',
+                    borderLeft: '3px solid #b98ba6',
                     borderRadius: '0 8px 8px 0',
                     padding: '10px 12px',
                     display: 'flex',
@@ -271,7 +271,7 @@ export default function JournalModal({ isOpen, onClose }) {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#A855F7', fontFamily: 'var(--font-mono)' }}>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#b98ba6', fontFamily: 'var(--font-mono)' }}>
                         [{event.yearOrDate}]
                       </span>
                       <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
@@ -280,12 +280,12 @@ export default function JournalModal({ isOpen, onClose }) {
                     </div>
                     <button
                       onClick={() => handleDeleteTimelineEvent(event.id)}
-                      style={{ background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', padding: 2 }}
+                      style={{ background: 'none', border: 'none', color: '#e4573d', cursor: 'pointer', padding: 2 }}
                     >
                       <Trash2 size={13} />
                     </button>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     {event.description}
                   </p>
                 </div>

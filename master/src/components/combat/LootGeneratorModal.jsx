@@ -1,6 +1,6 @@
 /* LootGeneratorModal.jsx — Master modal to generate and distribute post-combat loot */
 import { useState } from 'react'
-import { Coins, Sparkles, X, RefreshCw, Send, Package } from 'lucide-react'
+import { Coins, Sparkles, X, RefreshCw, Send, Package } from '@shared/icons/index.jsx'
 import { generateLoot } from '@shared/utils/encounterUtils.js'
 
 export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMessage }) {
@@ -17,7 +17,7 @@ export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMes
   const handleDistribute = () => {
     if (!currentLoot) return
     const itemsText = currentLoot.items.map(it => `• ${it.name} (${it.rarity})`).join('\n')
-    const chatMsg = `💎 **Pilhagem de Batalha Conquistada!**\n💰 **${currentLoot.gold} $** (Moedas)\n⚡ **+${currentLoot.enrCells} Células de Energia**\n📦 **Itens Coletados:**\n${itemsText}`
+    const chatMsg = `**Pilhagem de Batalha Conquistada!**\n**${currentLoot.gold} $** (Moedas)\n**+${currentLoot.enrCells} Células de Energia**\n**Itens Coletados:**\n${itemsText}`
 
     onBroadcastChatMessage?.(chatMsg)
     onClose()
@@ -27,7 +27,7 @@ export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMes
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.7)',
+      background: 'rgba(0, 0, 0, 0.7)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -38,24 +38,24 @@ export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMes
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 12,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 480,
         padding: '18px 22px',
         display: 'flex',
         flexDirection: 'column',
         gap: 14,
-        boxShadow: '0 16px 40px rgba(0,0,0,0.6)',
+        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ background: '#F59E0B20', color: '#F59E0B', width: 32, height: 32, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ background: '#dcb76520', color: '#dcb765', width: 32, height: 32, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Coins size={18} />
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Gerador de Pilhagem & Tesouros</h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Espólios e recompensas pós-combate</span>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Espólios e recompensas pós-combate</span>
             </div>
           </div>
 
@@ -65,9 +65,9 @@ export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMes
         </div>
 
         {/* Controls */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, background: 'var(--bg-primary)', padding: 12, borderRadius: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, background: 'var(--bg-primary)', padding: 12, borderRadius: 2 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <label style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)' }}>Inimigos Derrotados</label>
+            <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)' }}>Inimigos Derrotados</label>
             <input
               type="number"
               min="1"
@@ -79,7 +79,7 @@ export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMes
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <label style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)' }}>Nível de Perigo</label>
+            <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)' }}>Nível de Perigo</label>
             <select
               className="input"
               value={threatTier}
@@ -95,31 +95,31 @@ export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMes
 
         {/* Loot Display */}
         {currentLoot && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--bg-primary)', padding: 14, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--bg-primary)', padding: 14, borderRadius: 2, border: '1px solid var(--border-subtle)' }}>
             <div style={{ display: 'flex', gap: 12 }}>
-              <div style={{ flex: 1, background: '#F59E0B15', border: '1px solid #F59E0B44', borderRadius: 6, padding: '8px 10px', textAlign: 'center' }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block' }}>Moedas ($)</span>
-                <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#F59E0B', fontFamily: 'var(--font-mono)' }}>
+              <div style={{ flex: 1, background: '#dcb76515', border: '1px solid #dcb76544', borderRadius: 2, padding: '8px 10px', textAlign: 'center' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'block' }}>Moedas ($)</span>
+                <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#dcb765', fontFamily: 'var(--font-mono)' }}>
                   +{currentLoot.gold} $
                 </span>
               </div>
 
-              <div style={{ flex: 1, background: '#38BDF815', border: '1px solid #38BDF844', borderRadius: 6, padding: '8px 10px', textAlign: 'center' }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', display: 'block' }}>Células de ENR</span>
-                <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#38BDF8', fontFamily: 'var(--font-mono)' }}>
-                  +{currentLoot.enrCells} ⚡
+              <div style={{ flex: 1, background: '#7cc2ab15', border: '1px solid #7cc2ab44', borderRadius: 2, padding: '8px 10px', textAlign: 'center' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'block' }}>Células de ENR</span>
+                <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#7cc2ab', fontFamily: 'var(--font-mono)' }}>
+                  +{currentLoot.enrCells} ENR
                 </span>
               </div>
             </div>
 
             {/* Items */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Itens & Consumíveis</span>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>Itens & Consumíveis</span>
               {currentLoot.items.map((it, idx) => (
-                <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', padding: '4px 6px', background: 'var(--bg-secondary)', borderRadius: 4 }}>
+                <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', padding: '4px 6px', background: 'var(--bg-secondary)', borderRadius: 2 }}>
                   <Package size={13} style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />
                   <span style={{ flex: 1, color: 'var(--text-primary)' }}>{it.name}</span>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', background: 'var(--bg-primary)', padding: '1px 5px', borderRadius: 3 }}>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', background: 'var(--bg-primary)', padding: '1px 5px', borderRadius: 2 }}>
                     {it.rarity}
                   </span>
                 </div>

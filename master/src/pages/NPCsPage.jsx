@@ -1,6 +1,6 @@
 /* NPCsPage.jsx — NPC database page */
 import { useState, useEffect, useMemo } from 'react'
-import { Users, Plus } from 'lucide-react'
+import { Users, Plus } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import EntityForm from '../components/entities/EntityForm.jsx'
@@ -11,7 +11,7 @@ const TYPE_COLORS = {
   Neutro:       'var(--text-muted)',
   Hostil:       'var(--color-danger)',
   Comerciante:  'var(--color-warning)',
-  Nobre:        '#C084FC',
+  Nobre:        '#b98ba6',
   Guarda:       'var(--accent-primary)',
   Outro:        'var(--text-secondary)',
 }
@@ -121,8 +121,8 @@ export default function NPCsPage({ onSelectEntity, onEntityContextMenu }) {
                 </h3>
                 {npc.type && (
                   <span style={{
-                    fontSize: '0.7rem', fontWeight: 600, padding: '2px 6px',
-                    borderRadius: 4, border: `1px solid ${TYPE_COLORS[npc.type] || 'var(--border-subtle)'}`,
+                    fontSize: '0.82rem', fontWeight: 600, padding: '2px 6px',
+                    borderRadius: 2, border: `1px solid ${TYPE_COLORS[npc.type] || 'var(--border-subtle)'}`,
                     color: TYPE_COLORS[npc.type] || 'var(--text-secondary)', flexShrink: 0,
                   }}>
                     {npc.type}
@@ -131,7 +131,7 @@ export default function NPCsPage({ onSelectEntity, onEntityContextMenu }) {
               </div>
 
               {npc.location && (
-                <p style={{ fontSize: '0.75rem', color: 'var(--accent-primary)', marginBottom: 6 }}>
+                <p style={{ fontSize: '0.82rem', color: 'var(--accent-primary)', marginBottom: 6 }}>
                   {npc.location}
                 </p>
               )}
@@ -139,7 +139,7 @@ export default function NPCsPage({ onSelectEntity, onEntityContextMenu }) {
               {npc.personality && (
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 6 }}>
                   <span style={{
-                    fontSize: '0.65rem', padding: '1px 5px', borderRadius: 3,
+                    fontSize: '0.82rem', padding: '1px 5px', borderRadius: 2,
                     background: 'var(--accent-subtle)', color: 'var(--accent-primary)',
                   }}>{npc.personality}</span>
                 </div>
@@ -147,7 +147,7 @@ export default function NPCsPage({ onSelectEntity, onEntityContextMenu }) {
 
               {(t(npc.description) || t(npc.possibleBenefit) || t(npc.possibleHarm)) && (
                 <p style={{
-                  fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4,
+                  fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.4,
                   display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
                 }}>
                   {t(npc.description)}
@@ -155,7 +155,7 @@ export default function NPCsPage({ onSelectEntity, onEntityContextMenu }) {
               )}
 
               {(t(npc.possibleBenefit) || t(npc.possibleHarm)) && (
-                <div style={{ marginTop: 6, fontSize: '0.72rem' }}>
+                <div style={{ marginTop: 6, fontSize: '0.82rem' }}>
                   {t(npc.possibleBenefit) && (
                     <div style={{ color: 'var(--color-success)' }}>+ {t(npc.possibleBenefit)}</div>
                   )}

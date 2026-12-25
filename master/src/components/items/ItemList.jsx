@@ -1,6 +1,6 @@
 /* ItemList.jsx — Filterable item catalog with category tabs */
 import { useState, useMemo } from 'react'
-import { Search, Swords } from 'lucide-react'
+import { Search, Swords } from '@shared/icons/index.jsx'
 import ItemCard from './ItemCard.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 

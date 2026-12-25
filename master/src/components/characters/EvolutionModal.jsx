@@ -1,6 +1,6 @@
 /* EvolutionModal.jsx — Level 5 Class Evolution & Level 10 TransEvolution wizard (5.15) */
 import { useState } from 'react'
-import { Sparkles, Star, Crown, ArrowUp, Zap, Shield } from 'lucide-react'
+import { Sparkles, Star, Crown, ArrowUp, Zap, Shield } from '@shared/icons/index.jsx'
 import { ATTRIBUTES } from '../../utils/characterUtils'
 
 // ── Evolution paths (Level 5) ─────────────────────────────────────────────────
@@ -146,7 +146,7 @@ export default function EvolutionModal({ character, onSave, onClose }) {
           <span className="badge badge-info">Soma base: {attrSum}</span>
           {isLevel10 && (
             <span className={`badge ${canTransEvo ? 'badge-success' : 'badge-danger'}`}>
-              {canTransEvo ? '✓ Elegível' : '✗ Soma < 43'}
+              {canTransEvo ? 'Elegível' : 'Soma < 43'}
             </span>
           )}
         </div>
@@ -173,7 +173,7 @@ export default function EvolutionModal({ character, onSave, onClose }) {
                 display: 'flex', alignItems: 'flex-start', gap: 12,
                 background: isSelected ? 'var(--accent-subtle)' : 'var(--bg-tertiary)',
                 border: `2px solid ${isSelected ? path.color : 'var(--border-subtle)'}`,
-                borderRadius: 8, padding: '10px 12px', cursor: isLocked ? 'not-allowed' : 'pointer',
+                borderRadius: 2, padding: '10px 12px', cursor: isLocked ? 'not-allowed' : 'pointer',
                 textAlign: 'left', opacity: isLocked ? 0.5 : 1,
                 transition: 'border-color 0.15s, background 0.15s',
               }}
@@ -183,12 +183,12 @@ export default function EvolutionModal({ character, onSave, onClose }) {
                 <div style={{ fontWeight: 700, fontSize: '0.9rem', color: isSelected ? path.color : 'var(--text-primary)' }}>
                   {path.name}
                 </div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 3 }}>{path.desc}</div>
-                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 5, fontStyle: 'italic' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 3 }}>{path.desc}</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 5, fontStyle: 'italic' }}>
                   Efeito: {path.effect}
                 </div>
                 {path.req && (
-                  <div style={{ fontSize: '0.72rem', color: 'var(--color-warning)', marginTop: 3 }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--color-warning)', marginTop: 3 }}>
                     Requisito: {path.req}
                   </div>
                 )}

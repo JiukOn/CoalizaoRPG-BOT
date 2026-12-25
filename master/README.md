@@ -27,7 +27,7 @@ master/
 │   │   ├── map/                  # Canvas 2D, Toolbar, Biomas, Clima, Marcadores, Tokens
 │   │   ├── campaign/             # Diário, Quests, Handouts, Cenas cinematográficas
 │   │   ├── entities/             # Fichas de monstros e gerador de NPCs
-│   │   └── layout/               # Header, Sidebar, BottomBar, DetailPanel
+│   │   └── layout/               # Header, Sidebar, MesaDock, DetailPanel
 │   ├── context/                  # CampaignContext, ServerContext
 │   └── access/                   # masterAuth.js, sessionGuard.jsx
 └── package.json                  # Manifesto do módulo

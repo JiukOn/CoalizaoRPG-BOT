@@ -1,6 +1,6 @@
 /* MasterChatWidget.jsx — Master Chat & Communications console with whisper and dice support */
 import { useState, useEffect, useRef } from 'react'
-import { Send, MessageSquare, Trash2 } from 'lucide-react'
+import { Send, Trash2 } from '@shared/icons/index.jsx'
 import { useServer } from '../../context/ServerContext.jsx'
 import { parseChatDiceCommand, formatDiceResult } from '@shared/utils/chatParser.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
@@ -54,7 +54,7 @@ export default function MasterChatWidget() {
         setMessages(prev => [...prev, {
           id: Date.now() + Math.random(),
           sender: msg.from || msg.data?.playerName || msg.data?.author || 'Jogador',
-          text: `🎲 Rolou ${msg.data?.diceType || 'd20'}: ${msg.data?.result || '?'}${msg.data?.advantage ? ' (vantagem)' : ''}`,
+          text: `Rolou ${msg.data?.diceType || 'd20'}: ${msg.data?.result || '?'}${msg.data?.advantage ? ' (vantagem)' : ''}`,
           time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
           type: 'roll',
           result: msg.data?.result,
@@ -83,7 +83,7 @@ export default function MasterChatWidget() {
       const rollMsg = {
         id: Date.now() + Math.random(),
         sender: 'Mestre',
-        text: `🎲 ${formatted.fullText}`,
+        text: `${formatted.fullText}`,
         time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
         type: 'roll',
       }
@@ -91,7 +91,7 @@ export default function MasterChatWidget() {
       if (serverOnline) {
         broadcast('chat_message', {
           sender: 'Mestre',
-          text: `🎲 ${formatted.fullText}`,
+          text: `${formatted.fullText}`,
           timestamp: new Date().toISOString(),
         })
       }
@@ -136,68 +136,38 @@ export default function MasterChatWidget() {
   }
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      height: '100%',
-      background: 'var(--bg-secondary)',
-      borderRadius: 8,
-      border: '1px solid var(--border-subtle)',
-      overflow: 'hidden',
-    }}>
-      {/* Header */}
-      <div style={{
-        padding: '6px 10px',
-        background: 'var(--bg-tertiary)',
-        borderBottom: '1px solid var(--border-subtle)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        fontSize: '0.78rem',
-        fontWeight: 700,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <MessageSquare size={13} color="var(--accent-primary)" />
-          <span>Chat & Comunicações</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {/* Target selector */}
-          <select
-            className="input select"
-            style={{ fontSize: '0.7rem', padding: '2px 6px', height: 22 }}
-            value={whisperTarget}
-            onChange={e => setWhisperTarget(e.target.value)}
-          >
-            <option value="all">📢 Todos (Público)</option>
-            {players.map(p => (
-              <option key={p.name} value={p.name}>🤫 Sussurrar para {p.name}</option>
-            ))}
-          </select>
-          <button
-            className="btn btn-ghost btn-icon"
-            style={{ width: 20, height: 20 }}
-            onClick={() => setMessages([])}
-            title="Limpar mensagens"
-          >
-            <Trash2 size={11} />
-          </button>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <select
+          className="input select"
+          style={{ flex: 1 }}
+          aria-label="Para quem"
+          value={whisperTarget}
+          onChange={e => setWhisperTarget(e.target.value)}
+        >
+          <option value="all">Para todos</option>
+          {players.map(p => (
+            <option key={p.name} value={p.name}>Sussurrar para {p.name}</option>
+          ))}
+        </select>
+        <button className="btn btn-ghost btn-icon" onClick={() => setMessages([])} title="Limpar mensagens" aria-label="Limpar mensagens">
+          <Trash2 size={18} />
+        </button>
       </div>
 
       {/* Messages list */}
       <div style={{
         flex: 1,
         overflowY: 'auto',
-        padding: 8,
         display: 'flex',
         flexDirection: 'column',
         gap: 6,
-        fontSize: '0.78rem',
+        fontSize: '0.95rem',
       }}>
         {messages.length === 0 ? (
-          <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0', fontSize: '0.75rem' }}>
-            Nenhuma mensagem enviada ou recebida ainda.<br />
-            Digite abaixo ou use <code>/r 1d20+bonus</code> para rolagens no chat.
+          <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '20px 0', fontSize: '0.82rem' }}>
+            Ninguém falou nada ainda.<br />
+            Escreva abaixo ou role com <code>/r 1d20+2</code>.
           </div>
         ) : (
           messages.map(m => (
@@ -205,21 +175,21 @@ export default function MasterChatWidget() {
               key={m.id}
               style={{
                 padding: '4px 8px',
-                borderRadius: 6,
-                background: m.isWhisper ? 'rgba(168, 85, 247, 0.12)' : m.type === 'roll' ? 'rgba(251, 191, 36, 0.1)' : 'var(--bg-tertiary)',
-                borderLeft: `3px solid ${m.isWhisper ? '#A855F7' : m.type === 'roll' ? '#FBBF24' : m.sender === 'Mestre' ? 'var(--accent-primary)' : '#38BDF8'}`,
+                borderRadius: 2,
+                background: m.isWhisper ? 'rgba(185, 139, 166, 0.12)' : m.type === 'roll' ? 'rgba(220, 183, 101, 0.1)' : 'var(--bg-tertiary)',
+                borderLeft: `3px solid ${m.isWhisper ? '#b98ba6' : m.type === 'roll' ? '#dcb765' : m.sender === 'Mestre' ? 'var(--accent-primary)' : '#7cc2ab'}`,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
                 <span style={{
                   fontWeight: 700,
-                  fontSize: '0.72rem',
-                  color: m.sender === 'Mestre' ? 'var(--accent-primary)' : '#38BDF8',
+                  fontSize: '0.82rem',
+                  color: m.sender === 'Mestre' ? 'var(--accent-primary)' : '#7cc2ab',
                 }}>
-                  {m.isWhisper && '🤫 '}{m.sender}
-                  {m.target && <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}> → {m.target}</span>}
+                  {m.sender}
+                  {m.target && <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}> para {m.target}</span>}
                 </span>
-                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{m.time}</span>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{m.time}</span>
               </div>
               <div style={{ color: 'var(--text-primary)', wordBreak: 'break-word' }}>
                 {m.text}
@@ -231,17 +201,17 @@ export default function MasterChatWidget() {
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSend} style={{ display: 'flex', padding: 6, gap: 4, background: 'var(--bg-tertiary)', borderTop: '1px solid var(--border-subtle)' }}>
+      <form onSubmit={handleSend} style={{ display: 'flex', gap: 6 }}>
         <input
           type="text"
           className="input"
-          style={{ flex: 1, fontSize: '0.75rem', height: 26, padding: '2px 8px' }}
-          placeholder={whisperTarget === 'all' ? 'Mensagem pública ou /r 1d20...' : `Sussurrar para ${whisperTarget}...`}
+          style={{ flex: 1, minWidth: 0 }}
+          placeholder={whisperTarget === 'all' ? 'Escreva ou role com /r 1d20' : `Sussurrar para ${whisperTarget}...`}
           value={inputText}
           onChange={e => setInputText(e.target.value)}
         />
-        <button type="submit" className="btn btn-primary" style={{ padding: '0 8px', height: 26 }} title="Enviar">
-          <Send size={12} />
+        <button type="submit" className="btn btn-primary btn-icon" title="Enviar" aria-label="Enviar">
+          <Send size={18} />
         </button>
       </form>
     </div>

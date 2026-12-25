@@ -3,7 +3,7 @@ import { useState, useMemo } from 'react'
 import {
   Skull, Sparkles, Shield, Heart, Zap, Swords,
   Save, Dices, Plus, CheckCircle2, ChevronRight
-} from 'lucide-react'
+} from '@shared/icons/index.jsx'
 import {
   ARCHETYPES,
   calculateCreatureBaseStats,
@@ -88,12 +88,12 @@ export default function CreatureForgeModal({
     onClose()
   }
 
-  const threatColor = nd <= 1 ? '#10B981' : nd <= 4 ? '#F59E0B' : nd <= 8 ? '#EF4444' : '#9B59E8'
+  const threatColor = nd <= 1 ? '#9bbf74' : nd <= 4 ? '#dcb765' : nd <= 8 ? '#e4573d' : '#b98ba6'
 
   return (
     <div
       style={{
-        position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)',
+        position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.75)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 350,
         backdropFilter: 'blur(4px)',
       }}
@@ -102,9 +102,9 @@ export default function CreatureForgeModal({
       <div
         style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 12, padding: 24, width: 620, maxWidth: '94vw', maxHeight: '90vh',
+          borderRadius: 2, padding: 24, width: 620, maxWidth: '94vw', maxHeight: '90vh',
           display: 'flex', flexDirection: 'column', gap: 16, overflowY: 'auto',
-          boxShadow: '0 16px 48px rgba(0,0,0,0.6)',
+          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.6)',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -112,16 +112,16 @@ export default function CreatureForgeModal({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(239, 68, 68, 0.15)',
-              padding: 8, borderRadius: 8, color: '#EF4444',
+              background: 'rgba(228, 87, 61, 0.15)',
+              padding: 8, borderRadius: 2, color: '#e4573d',
             }}>
               <Skull size={22} />
             </div>
             <div>
               <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                🧙‍♂️ Forja de Criaturas & Monstros (Creature Forge)
+                Forja de Criaturas & Monstros (Creature Forge)
               </h3>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Crie e balanceie ameaças para o sistema Coalizão com 1 clique
               </span>
             </div>
@@ -164,15 +164,15 @@ export default function CreatureForgeModal({
         {/* Challenge Rating (ND) Slider */}
         <div style={{
           background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 8, padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 8,
+          borderRadius: 2, padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 8,
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)' }}>
               Nível de Desafio (ND)
             </span>
             <div style={{
-              background: threatColor, color: '#fff', padding: '2px 8px', borderRadius: 4,
-              fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.5px',
+              background: threatColor, color: '#fff', padding: '2px 8px', borderRadius: 2,
+              fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.5px',
             }}>
               ND {nd} · {stats.xp} XP
             </div>
@@ -186,7 +186,7 @@ export default function CreatureForgeModal({
             onChange={e => setNd(parseFloat(e.target.value))}
             style={{ width: '100%', accentColor: threatColor }}
           />
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             <span>ND 1/4 (Iniciante)</span>
             <span>ND 5 (Veterano)</span>
             <span>ND 10 (Lendário)</span>
@@ -203,7 +203,7 @@ export default function CreatureForgeModal({
                 key={arch.id}
                 onClick={() => setArchetype(arch.id)}
                 className={`btn btn-sm ${archetype === arch.id ? 'btn-primary' : 'btn-secondary'}`}
-                style={{ fontSize: '0.72rem', padding: '6px 4px', textAlign: 'center' }}
+                style={{ fontSize: '0.82rem', padding: '6px 4px', textAlign: 'center' }}
               >
                 {arch.name}
               </button>
@@ -214,28 +214,28 @@ export default function CreatureForgeModal({
         {/* Balanced Stats Display */}
         <div style={{
           background: 'var(--bg-primary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 8, padding: 14, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10,
+          borderRadius: 2, padding: 14, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10,
         }}>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#EF4444', fontSize: '0.75rem', fontWeight: 600 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#e4573d', fontSize: '0.82rem', fontWeight: 600 }}>
               <Heart size={13} /> PV
             </div>
             <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>{stats.hp}</div>
           </div>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#3B82F6', fontSize: '0.75rem', fontWeight: 600 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#7cc2ab', fontSize: '0.82rem', fontWeight: 600 }}>
               <Zap size={13} /> PE
             </div>
             <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>{stats.energy}</div>
           </div>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#10B981', fontSize: '0.75rem', fontWeight: 600 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#9bbf74', fontSize: '0.82rem', fontWeight: 600 }}>
               <Shield size={13} /> Defesa
             </div>
             <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>{stats.defense}</div>
           </div>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#F59E0B', fontSize: '0.75rem', fontWeight: 600 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#dcb765', fontSize: '0.82rem', fontWeight: 600 }}>
               <Swords size={13} /> Ataque
             </div>
             <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
@@ -251,10 +251,10 @@ export default function CreatureForgeModal({
               key={attr}
               style={{
                 background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)',
-                borderRadius: 6, padding: '4px 2px',
+                borderRadius: 2, padding: '4px 2px',
               }}
             >
-              <div style={{ fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700 }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 700 }}>
                 {attr}
               </div>
               <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>
@@ -277,8 +277,8 @@ export default function CreatureForgeModal({
 
         {savedSuccess && (
           <div style={{
-            padding: '6px 12px', borderRadius: 6, fontSize: '0.78rem',
-            background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', border: '1px solid #10B981',
+            padding: '6px 12px', borderRadius: 2, fontSize: '0.82rem',
+            background: 'rgba(155, 191, 116, 0.15)', color: '#9bbf74', border: '1px solid #9bbf74',
             display: 'flex', alignItems: 'center', gap: 6,
           }}>
             <CheckCircle2 size={14} />

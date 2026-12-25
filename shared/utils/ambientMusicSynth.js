@@ -10,10 +10,10 @@
 
 export const MUSIC_MOODS = {
   off: { id: 'off', label: 'Silêncio', desc: 'Música desligada' },
-  exploration: { id: 'exploration', label: '🌲 Exploração', desc: 'Drones atmosféricos e mistério' },
-  combat: { id: 'combat', label: '⚔️ Combate', desc: 'Pulsos rítmicos e tensão de batalha' },
-  tavern: { id: 'tavern', label: '🏰 Taverna / Santuário', desc: 'Acordes harmônicos e calmaria' },
-  boss: { id: 'boss', label: '⚡ Clímax / Chefe', desc: 'Graves pesados e ritmo acelerado' },
+  exploration: { id: 'exploration', label: 'Exploração', desc: 'Drones atmosféricos e mistério' },
+  combat: { id: 'combat', label: 'Combate', desc: 'Pulsos rítmicos e tensão de batalha' },
+  tavern: { id: 'tavern', label: 'Taverna / Santuário', desc: 'Acordes harmônicos e calmaria' },
+  boss: { id: 'boss', label: 'Clímax / Chefe', desc: 'Graves pesados e ritmo acelerado' },
 }
 
 class DynamicAmbientMusic {

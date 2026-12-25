@@ -6,10 +6,10 @@ export const MERCHANT_CATALOGS = {
     name: 'Arsenal do Sindicato',
     desc: 'Armas de fogo, lâminas reforçadas e munições militares.',
     items: [
-      { id: 'item_knife', name: 'Faca Tática de Titânio', type: 'melee', damage: '1d6', cost: 45, weight: 1, icon: '🔪' },
-      { id: 'item_pistol', name: 'Pistola Pesada .45', type: 'ranged', damage: '1d8', cost: 120, weight: 2, ammoCapacity: 12, icon: '🔫' },
-      { id: 'item_rifle', name: 'Rifle de Assalto Cinético', type: 'ranged', damage: '1d10', cost: 280, weight: 4, ammoCapacity: 30, icon: '⚡' },
-      { id: 'item_ammo', name: 'Cartuchos de Munição (x20)', type: 'ammo', cost: 25, weight: 0.5, icon: '📦' },
+      { id: 'item_knife', name: 'Faca Tática de Titânio', type: 'melee', damage: '1d6', cost: 45, weight: 1, icon: 'corpo' },
+      { id: 'item_pistol', name: 'Pistola Pesada .45', type: 'ranged', damage: '1d8', cost: 120, weight: 2, ammoCapacity: 12, icon: 'distancia' },
+      { id: 'item_rifle', name: 'Rifle de Assalto Cinético', type: 'ranged', damage: '1d10', cost: 280, weight: 4, ammoCapacity: 30, icon: 'raio' },
+      { id: 'item_ammo', name: 'Cartuchos de Munição (x20)', type: 'ammo', cost: 25, weight: 0.5, icon: 'caixa' },
     ],
   },
   apothecary: {
@@ -17,9 +17,9 @@ export const MERCHANT_CATALOGS = {
     name: 'Boticário Bioquímico',
     desc: 'Estimulantes neurais, curativos rápidos e antídotos.',
     items: [
-      { id: 'item_medkit', name: 'Kit Médico de Campo', type: 'consumable', healHp: 10, cost: 60, weight: 1, icon: '🩹' },
-      { id: 'item_stim', name: 'Estimulante de Adrenalina', type: 'consumable', healEnr: 8, cost: 50, weight: 0.5, icon: '🧪' },
-      { id: 'item_antidote', name: 'Soro Universal Anticontaminação', type: 'consumable', cost: 40, weight: 0.5, icon: '💉' },
+      { id: 'item_medkit', name: 'Kit Médico de Campo', type: 'consumable', healHp: 10, cost: 60, weight: 1, icon: 'coracao' },
+      { id: 'item_stim', name: 'Estimulante de Adrenalina', type: 'consumable', healEnr: 8, cost: 50, weight: 0.5, icon: 'frasco' },
+      { id: 'item_antidote', name: 'Soro Universal Anticontaminação', type: 'consumable', cost: 40, weight: 0.5, icon: 'frasco' },
     ],
   },
 }
@@ -60,7 +60,7 @@ export function buyItemFromMerchant(playerEntity, item) {
   return {
     updatedPlayer,
     success: true,
-    message: `🛒 Compra realizada: **${item.name}** por ${cost} Cr$!`,
+    message: `Compra realizada: **${item.name}** por ${cost} Cr$!`,
   }
 }
 
@@ -99,6 +99,6 @@ export function sellItemToMerchant(playerEntity, itemIndex, sellRate = 0.5) {
     updatedPlayer,
     success: true,
     earnedCredits,
-    message: `💰 Venda concluída: **${soldItem.name}** vendido por +${earnedCredits} Cr$!`,
+    message: `Venda concluída: **${soldItem.name}** vendido por +${earnedCredits} Cr$!`,
   }
 }

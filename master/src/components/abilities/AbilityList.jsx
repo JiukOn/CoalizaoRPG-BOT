@@ -1,12 +1,12 @@
 /* AbilityList.jsx — Filterable list of abilities with category tabs */
 import { useState, useMemo } from 'react'
-import { Search, Zap } from 'lucide-react'
+import { Search, Zap } from '@shared/icons/index.jsx'
 import AbilityCard from './AbilityCard.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const CAT_COLORS = {
-  legado: '#C084FC', ativa: '#F87171', passiva: '#4ADE80',
-  mito: '#FBBF24', unica: '#60A5FA', descendencia: '#FB923C',
+  legado: '#b98ba6', ativa: '#e4573d', passiva: '#9bbf74',
+  mito: '#dcb765', unica: '#7cc2ab', descendencia: '#FB923C',
 }
 const CAT_LABELS = {
   legado: 'Legado', ativa: 'Ativas', passiva: 'Passivas',

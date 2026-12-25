@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { Scroll, Eye, Plus, Trash2, X, Send, Sparkles, Image as ImageIcon } from 'lucide-react'
+import { Scroll, Eye, Plus, Trash2, X, Send, Sparkles, Image as ImageIcon } from '@shared/icons/index.jsx'
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
 import { generateUUID } from '@shared/utils/uuid.js'
 
 const HANDOUT_TYPES = [
-  { id: 'letter',   name: '📜 Carta / Pergaminho', bg: '#2C2018', border: '#8B5A2B', font: 'serif' },
-  { id: 'doc',      name: '📄 Documento Oficial',  bg: '#1E293B', border: '#475569', font: 'sans-serif' },
-  { id: 'clue',     name: '🔍 Pista Misteriosa',    bg: '#18181B', border: '#7C3AED', font: 'monospace' },
-  { id: 'artifact', name: '✨ Ilustração de Item',  bg: '#0F172A', border: '#38BDF8', font: 'sans-serif' },
+  { id: 'letter',   name: 'Carta / Pergaminho', bg: '#2C2018', border: '#8B5A2B', font: 'serif' },
+  { id: 'doc',      name: 'Documento Oficial',  bg: '#32262d', border: '#475569', font: 'sans-serif' },
+  { id: 'clue',     name: 'Pista Misteriosa',    bg: '#32262d', border: '#b98ba6', font: 'monospace' },
+  { id: 'artifact', name: 'Ilustração de Item',  bg: '#241a20', border: '#7cc2ab', font: 'sans-serif' },
 ]
 
 export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHandouts, onRevealToPlayers }) {
@@ -78,7 +78,7 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(6px)',
       display: 'flex',
       alignItems: 'center',
@@ -88,13 +88,13 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 12,
+        borderRadius: 2,
         width: '94%',
         maxWidth: 880,
         height: '82vh',
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: '0 16px 40px rgba(0,0,0,0.6)',
+        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',
         overflow: 'hidden',
       }}>
         {/* Header */}
@@ -125,15 +125,15 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
             background: 'var(--bg-primary)',
           }}>
             <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)' }}>Lista de Documentos</span>
-              <button className="btn btn-sm btn-primary" onClick={handleCreate} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', padding: '2px 8px' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)' }}>Lista de Documentos</span>
+              <button className="btn btn-sm btn-primary" onClick={handleCreate} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', padding: '2px 8px' }}>
                 <Plus size={12} /> Novo
               </button>
             </div>
 
             <div style={{ flex: 1, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
               {handouts.length === 0 ? (
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center', padding: 20 }}>Nenhum documento criado.</span>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center', padding: 20 }}>Nenhum documento criado.</span>
               ) : (
                 handouts.map(h => {
                   const isSel = h.id === selectedId
@@ -143,7 +143,7 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
                       onClick={() => { setSelectedId(h.id); setEditing(null) }}
                       style={{
                         padding: '8px 10px',
-                        borderRadius: 6,
+                        borderRadius: 2,
                         background: isSel ? 'var(--accent-subtle)' : 'transparent',
                         border: isSel ? '1px solid var(--accent-primary)' : '1px solid transparent',
                         cursor: 'pointer',
@@ -156,7 +156,7 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
                         <span style={{ fontSize: '0.82rem', fontWeight: isSel ? 700 : 500, color: isSel ? 'var(--accent-primary)' : 'var(--text-primary)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                           {h.title}
                         </span>
-                        <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                           {h.author || 'Sem autor'}
                         </span>
                       </div>
@@ -204,12 +204,12 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6,
-                      background: revealedSuccess ? '#10B981' : undefined,
-                      borderColor: revealedSuccess ? '#10B981' : undefined,
+                      background: revealedSuccess ? '#9bbf74' : undefined,
+                      borderColor: revealedSuccess ? '#9bbf74' : undefined,
                     }}
                   >
                     <Send size={13} />
-                    {revealedSuccess ? '✓ Revelado aos Jogadores!' : 'Revelar aos Jogadores'}
+                    {revealedSuccess ? 'Revelado aos Jogadores!' : 'Revelar aos Jogadores'}
                   </button>
                 </div>
 
@@ -257,7 +257,7 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
                         <input type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageUpload} />
                       </label>
                       {editing.image && (
-                        <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ ...editing, image: null })} style={{ color: '#EF4444' }}>
+                        <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ ...editing, image: null })} style={{ color: '#e4573d' }}>
                           Remover Imagem
                         </button>
                       )}
@@ -267,17 +267,17 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
                   /* Stylized Cinematic Preview */
                   <div style={{
                     flex: 1,
-                    background: current.type === 'letter' ? '#271D15' : current.type === 'clue' ? '#18181B' : '#1E293B',
-                    border: `2px solid ${current.type === 'letter' ? '#8B5A2B' : current.type === 'clue' ? '#7C3AED' : '#475569'}`,
-                    borderRadius: 10,
+                    background: current.type === 'letter' ? '#271D15' : current.type === 'clue' ? '#32262d' : '#32262d',
+                    border: `2px solid ${current.type === 'letter' ? '#8B5A2B' : current.type === 'clue' ? '#b98ba6' : '#475569'}`,
+                    borderRadius: 2,
                     padding: 24,
-                    boxShadow: 'inset 0 0 20px rgba(0,0,0,0.6)',
+                    boxShadow: 'inset 0 0 20px rgba(0, 0, 0, 0.6)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 14,
                     overflowY: 'auto',
                   }}>
-                    <div style={{ borderBottom: '1px solid rgba(255,255,255,0.15)', paddingBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <div style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.15)', paddingBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                       <h2 style={{
                         margin: 0,
                         fontSize: '1.4rem',
@@ -287,7 +287,7 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
                         {current.title}
                       </h2>
                       {current.author && (
-                        <span style={{ fontSize: '0.8rem', fontStyle: 'italic', color: 'rgba(255,255,255,0.6)' }}>
+                        <span style={{ fontSize: '0.82rem', fontStyle: 'italic', color: 'rgba(255, 255, 255, 0.6)' }}>
                           Por: {current.author}
                         </span>
                       )}
@@ -298,7 +298,7 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
                         <img
                           src={current.image}
                           alt={current.title}
-                          style={{ maxWidth: '100%', maxHeight: 220, borderRadius: 6, border: '1px solid rgba(255,255,255,0.2)' }}
+                          style={{ maxWidth: '100%', maxHeight: 220, borderRadius: 2, border: '1px solid rgba(255, 255, 255, 0.2)' }}
                         />
                       </div>
                     )}

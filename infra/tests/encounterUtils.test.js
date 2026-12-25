@@ -28,7 +28,7 @@ describe('Encounter Threat & Loot Generator', () => {
       ]
       const threat = calculateEncounterThreat(heroes, enemies)
       expect(threat.difficulty).toBe('deadly')
-      expect(threat.color).toBe('#EF4444')
+      expect(threat.color).toBe('#e4573d')
     })
   })
 

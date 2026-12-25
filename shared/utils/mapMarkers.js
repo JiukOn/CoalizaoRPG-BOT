@@ -1,11 +1,11 @@
 /* mapMarkers.js — Master secret notes and pin markers for tactical maps */
 
 export const MARKER_TYPES = {
-  trap:    { id: 'trap',    label: 'Armadilha',  icon: '⚠️', color: '#EF4444', defaultTitle: 'Armadilha Oculta' },
-  secret:  { id: 'secret',  label: 'Segredo',    icon: '🔍', color: '#38BDF8', defaultTitle: 'Passagem Secreta' },
-  loot:    { id: 'loot',    label: 'Tesouro',    icon: '💎', color: '#F59E0B', defaultTitle: 'Cofre / Espólios' },
-  monster: { id: 'monster', label: 'Emboscada',  icon: '👾', color: '#A855F7', defaultTitle: 'Inimigo Oculto' },
-  note:    { id: 'note',    label: 'Nota de Sala', icon: '📝', color: '#10B981', defaultTitle: 'Descrição Narrativa' },
+  trap:    { id: 'trap',    label: 'Armadilha',  icon: 'alerta', color: '#e4573d', defaultTitle: 'Armadilha Oculta' },
+  secret:  { id: 'secret',  label: 'Segredo',    icon: 'buscar', color: '#7cc2ab', defaultTitle: 'Passagem Secreta' },
+  loot:    { id: 'loot',    label: 'Tesouro',    icon: 'caixa', color: '#dcb765', defaultTitle: 'Cofre / Espólios' },
+  monster: { id: 'monster', label: 'Emboscada',  icon: 'bestiario', color: '#b98ba6', defaultTitle: 'Inimigo Oculto' },
+  note:    { id: 'note',    label: 'Nota de Sala', icon: 'documento', color: '#9bbf74', defaultTitle: 'Descrição Narrativa' },
 }
 
 /**

@@ -1,5 +1,5 @@
 /* PlayerHandoutOverlay.jsx — Fullscreen cinematic handout viewer for players */
-import { X, Sparkles } from 'lucide-react'
+import { X, Sparkles } from '@shared/icons/index.jsx'
 
 export default function PlayerHandoutOverlay({ handout, onClose }) {
   if (!handout) return null
@@ -11,7 +11,7 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.85)',
+      background: 'rgba(0, 0, 0, 0.85)',
       backdropFilter: 'blur(8px)',
       display: 'flex',
       alignItems: 'center',
@@ -27,9 +27,9 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
       `}</style>
 
       <div style={{
-        background: isLetter ? '#281E16' : isClue ? '#18181B' : '#1E293B',
-        border: `3px solid ${isLetter ? '#8B5A2B' : isClue ? '#7C3AED' : '#475569'}`,
-        borderRadius: 12,
+        background: isLetter ? '#281E16' : isClue ? '#32262d' : '#32262d',
+        border: `3px solid ${isLetter ? '#8B5A2B' : isClue ? '#b98ba6' : '#475569'}`,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 640,
         maxHeight: '90vh',
@@ -37,7 +37,7 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.8), inset 0 0 30px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 30px rgba(0, 0, 0, 0.7)',
         animation: 'handoutPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         overflowY: 'auto',
       }}>
@@ -46,11 +46,11 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
           display: 'flex',
           alignItems: 'flex-start',
           justifyContent: 'space-between',
-          borderBottom: `1px solid ${isLetter ? '#5C3C1E' : 'rgba(255,255,255,0.15)'}`,
+          borderBottom: `1px solid ${isLetter ? '#5C3C1E' : 'rgba(255, 255, 255, 0.15)'}`,
           paddingBottom: 12,
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--accent-primary)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--accent-primary)', fontSize: '0.82rem', fontWeight: 700 }}>
               <Sparkles size={13} />
               <span>Documento Revelado pelo Mestre</span>
             </div>
@@ -59,7 +59,7 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
               fontSize: '1.6rem',
               fontFamily: isLetter ? 'serif' : 'var(--font-heading)',
               color: isLetter ? '#F2DEBA' : '#FFF',
-              textShadow: isLetter ? '0 1px 2px rgba(0,0,0,0.8)' : 'none',
+              textShadow: isLetter ? '0 1px 2px rgba(0, 0, 0, 0.8)' : 'none',
             }}>
               {handout.title}
             </h2>
@@ -73,8 +73,8 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
           <button
             onClick={onClose}
             style={{
-              background: 'rgba(0,0,0,0.4)',
-              border: '1px solid rgba(255,255,255,0.2)',
+              background: 'rgba(0, 0, 0, 0.4)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
               borderRadius: '50%',
               width: 32,
               height: 32,
@@ -98,9 +98,9 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
               style={{
                 maxWidth: '100%',
                 maxHeight: 280,
-                borderRadius: 8,
-                border: '2px solid rgba(255,255,255,0.15)',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
+                borderRadius: 2,
+                border: '2px solid rgba(255, 255, 255, 0.15)',
+                boxShadow: '0 4px 16px rgba(0, 0, 0, 0.5)',
               }}
             />
           </div>

@@ -1,5 +1,5 @@
 /* Modal.jsx — Reusable modal dialog with backdrop */
-import { X } from 'lucide-react'
+import { X } from '@shared/icons/index.jsx'
 
 export default function Modal({ isOpen, onClose, title, children }) {
   if (!isOpen) return null

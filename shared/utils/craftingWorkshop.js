@@ -7,7 +7,7 @@ export const WEAPON_ATTACHMENTS = {
     type: 'sight',
     attackBonus: 1,
     cost: 75,
-    icon: '🔭',
+    icon: 'alvo',
     desc: '+1 bônus em rolagens de ataque com armas de tiro.',
   },
   extended_barrel: {
@@ -16,7 +16,7 @@ export const WEAPON_ATTACHMENTS = {
     type: 'barrel',
     rangeBonus: 6,
     cost: 90,
-    icon: '📏',
+    icon: 'medir',
     desc: '+6 metros de alcance efetivo.',
   },
   suppressor: {
@@ -25,7 +25,7 @@ export const WEAPON_ATTACHMENTS = {
     type: 'muzzle',
     silent: true,
     cost: 110,
-    icon: '🔇',
+    icon: 'mudo',
     desc: 'O primeiro disparo em modo furtivo não revela a posição do atirador.',
   },
   extended_mag: {
@@ -34,7 +34,7 @@ export const WEAPON_ATTACHMENTS = {
     type: 'magazine',
     capacityBonus: 6,
     cost: 65,
-    icon: '🔋',
+    icon: 'raio',
     desc: '+6 tiros na capacidade máxima do pente/bateria.',
   },
 }
@@ -75,7 +75,7 @@ export function installWeaponAttachment(weapon, attachmentId) {
   return {
     updatedWeapon,
     success: true,
-    message: `🔧 Módulo **${attachment.name}** instalado com sucesso em **${weapon.name}**!`,
+    message: `Módulo **${attachment.name}** instalado com sucesso em **${weapon.name}**!`,
   }
 }
 
@@ -108,6 +108,6 @@ export function removeWeaponAttachment(weapon, attachmentId) {
   return {
     updatedWeapon,
     success: true,
-    message: `🔩 Módulo removido de **${weapon.name}**.`,
+    message: `Módulo removido de **${weapon.name}**.`,
   }
 }

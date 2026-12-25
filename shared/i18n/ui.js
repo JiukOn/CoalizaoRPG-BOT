@@ -136,11 +136,11 @@ export const UI_STRINGS = {
     vantagem: 'Vantagem',
     desvantagem: 'Desvantagem',
     historico: 'Histórico',
-    critico: 'CRÍTICO!',
+    critico: 'Crítico!',
     bom: 'Bom',
     normal: 'Normal',
     ruim: 'Ruim',
-    desastre: 'DESASTRE!',
+    desastre: 'Desastre!',
 
     // ── Effects ───────────────────────────────────────────────
     efeitos: 'Efeitos',

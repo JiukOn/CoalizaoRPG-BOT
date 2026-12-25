@@ -16,7 +16,7 @@ export function resolveOvercharge(d20Roll, d6Roll = null) {
       isOverheated: true,
       extraDamage: 0,
       enrDamageToUser: 2,
-      message: '💥 **SUPERAQUECIMENTO!** A bobina de plasma falhou (d20 <= 3): você sofreu 2 de dano de ENR e a arma precisa resfriar por 1 rodada!',
+      message: '**SUPERAQUECIMENTO!** A bobina de plasma falhou (d20 <= 3): você sofreu 2 de dano de ENR e a arma precisa resfriar por 1 rodada!',
     }
   }
 
@@ -24,6 +24,6 @@ export function resolveOvercharge(d20Roll, d6Roll = null) {
     isOverheated: false,
     extraDamage,
     enrDamageToUser: 0,
-    message: `⚡ **Sobrecarga Estável!** (+${extraDamage} de dano de Plasma extra).`,
+    message: `**Sobrecarga Estável!** (+${extraDamage} de dano de Plasma extra).`,
   }
 }

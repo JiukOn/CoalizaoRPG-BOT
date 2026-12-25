@@ -31,11 +31,11 @@ export function rollDice(count, faces) {
  * @returns {{ label: string, type: string }}
  */
 export function classifyD20(value) {
-  if (value === 20) return { label: 'CRÍTICO!', type: 'critical' }
+  if (value === 20) return { label: 'Crítico!', type: 'critical' }
   if (value >= 13) return { label: 'Bom', type: 'good' }
   if (value >= 10) return { label: 'Normal', type: 'neutral' }
   if (value >= 2) return { label: 'Ruim', type: 'bad' }
-  return { label: 'DESASTRE!', type: 'disaster' }
+  return { label: 'Desastre!', type: 'disaster' }
 }
 
 /**

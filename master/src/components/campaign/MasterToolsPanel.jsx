@@ -4,15 +4,15 @@
  * Seção 5.13: Descanso e Recuperação
  */
 import { useState } from 'react'
-import { Search, Eye, Moon, ChevronDown, ChevronRight, Dices } from 'lucide-react'
+import { Search, Eye, Moon, ChevronDown, ChevronRight, Dices } from '@shared/icons/index.jsx'
 
 // ── Coalizão result classification ────────────────────────────────────────────
 function classifyRoll(total) {
-  if (total >= 20) return { label: 'Crítico',  color: '#4ADE80', emoji: '🌟' }
-  if (total >= 13) return { label: 'Bom',      color: '#86EFAC', emoji: '✅' }
-  if (total >= 10) return { label: 'Normal',   color: '#FBBF24', emoji: '🟡' }
-  if (total >= 2)  return { label: 'Ruim',     color: '#F87171', emoji: '⚠️' }
-  return               { label: 'Desastre',  color: '#EF4444', emoji: '💀' }
+  if (total >= 20) return { label: 'Crítico',  color: '#9bbf74' }
+  if (total >= 13) return { label: 'Bom',      color: '#9bbf74' }
+  if (total >= 10) return { label: 'Normal',   color: '#dcb765' }
+  if (total >= 2)  return { label: 'Ruim',     color: '#e4573d' }
+  return               { label: 'Desastre',  color: '#e4573d' }
 }
 
 function rollD20() { return Math.floor(Math.random() * 20) + 1 }
@@ -47,8 +47,7 @@ function getRestResult(roll, entity) {
   if (roll === 1) {
     return {
       label: 'Desastre',
-      color: '#EF4444',
-      emoji: '💀',
+      color: '#e4573d',
       desc: 'Noite terrível. Perde 1 HP adicional, nenhuma recuperação.',
       hpDelta: -1,
       removeEffect: false,
@@ -57,8 +56,7 @@ function getRestResult(roll, entity) {
   if (roll <= 9) {
     return {
       label: 'Ruim',
-      color: '#F87171',
-      emoji: '⚠️',
+      color: '#e4573d',
       desc: 'Descanso agitado. Recupera 1 HP.',
       hpDelta: 1,
       removeEffect: false,
@@ -68,8 +66,7 @@ function getRestResult(roll, entity) {
     const recover = Math.max(1, Math.round((maxHp - curHp) * 0.25))
     return {
       label: 'Normal',
-      color: '#FBBF24',
-      emoji: '🟡',
+      color: '#dcb765',
       desc: `Descanso adequado. Recupera ${recover} HP.`,
       hpDelta: recover,
       removeEffect: false,
@@ -79,8 +76,7 @@ function getRestResult(roll, entity) {
     const recover = Math.max(1, Math.round((maxHp - curHp) * 0.5))
     return {
       label: 'Bom',
-      color: '#86EFAC',
-      emoji: '✅',
+      color: '#9bbf74',
       desc: `Bom descanso. Recupera ${recover} HP e pode tentar remover 1 efeito psicológico.`,
       hpDelta: recover,
       removeEffect: true,
@@ -88,8 +84,7 @@ function getRestResult(roll, entity) {
   }
   return {
     label: 'Crítico',
-    color: '#4ADE80',
-    emoji: '🌟',
+    color: '#9bbf74',
     desc: 'Descanso perfeito! HP totalmente restaurado. Remove 1 efeito ativo.',
     hpDelta: maxHp - curHp,
     removeEffect: true,
@@ -139,19 +134,19 @@ function InvestigationPanel() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* Tab switch */}
-      <div style={{ display: 'flex', background: 'var(--bg-tertiary)', borderRadius: 8, padding: 3, gap: 3 }}>
+      <div style={{ display: 'flex', background: 'var(--bg-tertiary)', borderRadius: 2, padding: 3, gap: 3 }}>
         {[
-          { id: 'investigacao', label: '🔍 Investigação' },
-          { id: 'furtividade',  label: '👁️ Furtividade' },
+          { id: 'investigacao', label: 'Investigação' },
+          { id: 'furtividade',  label: 'Furtividade' },
         ].map(t => (
           <button
             key={t.id}
             onClick={() => { setTab(t.id); setResult(null) }}
             style={{
-              flex: 1, padding: '6px 0', fontSize: '0.8rem', fontWeight: tab === t.id ? 700 : 400,
+              flex: 1, padding: '6px 0', fontSize: '0.82rem', fontWeight: tab === t.id ? 700 : 400,
               background: tab === t.id ? 'var(--accent-primary)' : 'transparent',
-              color: tab === t.id ? '#fff' : 'var(--text-muted)',
-              border: 'none', borderRadius: 6, cursor: 'pointer',
+              color: tab === t.id ? 'var(--on-accent)' : 'var(--text-muted)',
+              border: 'none', borderRadius: 2, cursor: 'pointer',
             }}
           >
             {t.label}
@@ -170,19 +165,19 @@ function InvestigationPanel() {
                   key={t.id}
                   onClick={() => setInvType(t.id)}
                   style={{
-                    padding: '7px 8px', fontSize: '0.75rem', textAlign: 'left',
+                    padding: '7px 8px', fontSize: '0.82rem', textAlign: 'left',
                     background: invType === t.id ? 'var(--accent-subtle)' : 'var(--bg-tertiary)',
                     border: `1px solid ${invType === t.id ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
-                    borderRadius: 6, cursor: 'pointer', color: invType === t.id ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                    borderRadius: 2, cursor: 'pointer', color: invType === t.id ? 'var(--accent-primary)' : 'var(--text-secondary)',
                   }}
                 >
                   <div style={{ fontWeight: 600 }}>{t.label}</div>
-                  <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{t.attr}</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{t.attr}</div>
                 </button>
               ))}
             </div>
             {invType && (
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', padding: '4px 8px', background: 'var(--bg-tertiary)', borderRadius: 5 }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', padding: '4px 8px', background: 'var(--bg-tertiary)', borderRadius: 2 }}>
                 {INVESTIGATION_TYPES.find(t => t.id === invType)?.desc}
               </div>
             )}
@@ -217,15 +212,15 @@ function InvestigationPanel() {
                   key={m.id}
                   onClick={() => setStlMode(m.id)}
                   style={{
-                    padding: '7px 10px', fontSize: '0.78rem', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                    padding: '7px 10px', fontSize: '0.82rem', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                     background: stlMode === m.id ? 'var(--accent-subtle)' : 'var(--bg-tertiary)',
                     border: `1px solid ${stlMode === m.id ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
-                    borderRadius: 6, cursor: 'pointer',
+                    borderRadius: 2, cursor: 'pointer',
                     color: stlMode === m.id ? 'var(--accent-primary)' : 'var(--text-secondary)',
                   }}
                 >
                   <span style={{ fontWeight: 600 }}>{m.label}</span>
-                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{m.attr}</span>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{m.attr}</span>
                 </button>
               ))}
             </div>
@@ -251,42 +246,42 @@ function InvestigationPanel() {
       {/* Result box */}
       {result && (
         <div style={{
-          padding: '12px 14px', borderRadius: 8,
+          padding: '12px 14px', borderRadius: 2,
           background: 'var(--bg-tertiary)',
-          border: `1px solid ${result.success ? '#4ADE8040' : '#F8717140'}`,
+          border: `1px solid ${result.success ? '#9bbf7440' : '#e4573d40'}`,
         }}>
           {result.type === 'investigation' ? (
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <span style={{ fontWeight: 700, fontSize: '0.9rem', color: result.classification.color }}>
-                  {result.classification.emoji} {result.classification.label}
+                  {result.classification.label}
                 </span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                   D20({result.d20}) + {result.bonus} = <strong style={{ color: 'var(--text-primary)' }}>{result.total}</strong>
                 </span>
               </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                 {result.typeLabel} · CD {result.difficulty}
               </div>
-              <div style={{ marginTop: 6, fontSize: '0.82rem', fontWeight: 600, color: result.success ? '#4ADE80' : '#F87171' }}>
-                {result.success ? '✔ Sucesso' : '✘ Falhou'}
+              <div style={{ marginTop: 6, fontSize: '0.82rem', fontWeight: 600, color: result.success ? '#9bbf74' : '#e4573d' }}>
+                {result.success ? 'Sucesso' : 'Falhou'}
               </div>
             </>
           ) : (
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <span style={{ fontWeight: 700, fontSize: '0.9rem', color: result.success ? '#4ADE80' : '#F87171' }}>
-                  {result.success ? '✔ Furtividade bem-sucedida' : '✘ Detectado!'}
+                <span style={{ fontWeight: 700, fontSize: '0.9rem', color: result.success ? '#9bbf74' : '#e4573d' }}>
+                  {result.success ? 'Furtividade bem-sucedida' : 'Detectado!'}
                 </span>
               </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: 4 }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: 4 }}>
                 {result.modeLabel}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   Atacante: D20({result.d20att}) + bônus = <strong style={{ color: 'var(--text-primary)' }}>{result.attTotal}</strong>
                 </div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   Defensor: D20({result.d20def}) + bônus = <strong style={{ color: 'var(--text-primary)' }}>{result.defTotal}</strong>
                 </div>
               </div>
@@ -346,7 +341,7 @@ function RestPanel({ tableEntities = [], onUpdateTableEntity }) {
             <div key={entity.tableId} style={{
               display: 'flex', alignItems: 'center', gap: 10,
               padding: '8px 12px', background: 'var(--bg-tertiary)',
-              border: '1px solid var(--border-subtle)', borderRadius: 8,
+              border: '1px solid var(--border-subtle)', borderRadius: 2,
             }}>
               <div style={{
                 width: 30, height: 30, borderRadius: '50%',
@@ -358,7 +353,7 @@ function RestPanel({ tableEntities = [], onUpdateTableEntity }) {
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: '0.85rem' }} className="line-clamp-1">{entity.name}</div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   HP: {entity.hp ?? '?'} / {entity.maxHp ?? entity.vitMax ?? '?'}
                 </div>
               </div>
@@ -377,22 +372,22 @@ function RestPanel({ tableEntities = [], onUpdateTableEntity }) {
       {/* Rest log */}
       {restLog.length > 0 && (
         <div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 6 }}>
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', letterSpacing: '0.5px', marginBottom: 6 }}>
             Log de Descanso
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 200, overflowY: 'auto' }}>
             {restLog.map(entry => (
               <div key={entry.id} style={{
-                padding: '6px 10px', borderRadius: 6, fontSize: '0.78rem',
+                padding: '6px 10px', borderRadius: 2, fontSize: '0.82rem',
                 background: 'var(--bg-tertiary)', border: `1px solid ${entry.color}22`,
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
                   <span style={{ fontWeight: 600 }}>{entry.name}</span>
                   <span style={{ color: entry.color, fontFamily: 'var(--font-mono)' }}>
-                    {entry.emoji} {entry.label} (D20: {entry.roll})
+                    {entry.label} (D20: {entry.roll})
                   </span>
                 </div>
-                <div style={{ color: 'var(--text-secondary)', fontSize: '0.73rem' }}>{entry.desc}</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>{entry.desc}</div>
               </div>
             ))}
           </div>
@@ -431,8 +426,8 @@ export default function MasterToolsPanel({ tableEntities = [], onUpdateTableEnti
           {/* Tab selector */}
           <div style={{ display: 'flex', gap: 6, marginBottom: 14, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 10 }}>
             {[
-              { id: 'investigacao', label: '🔍 Investigação / Furtividade', icon: Search },
-              { id: 'descanso',     label: '🌙 Descanso / Recuperação',    icon: Moon },
+              { id: 'investigacao', label: 'Investigação / Furtividade', icon: Search },
+              { id: 'descanso',     label: 'Descanso / Recuperação',    icon: Moon },
             ].map(t => (
               <button
                 key={t.id}

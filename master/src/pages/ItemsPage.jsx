@@ -1,6 +1,6 @@
 /* ItemsPage.jsx — Items and weapons database page */
 import { useState, useEffect } from 'react'
-import { Swords } from 'lucide-react'
+import { Swords } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import ItemList from '../components/items/ItemList.jsx'

@@ -1,6 +1,6 @@
 /* SkillCastModal.jsx — Interactive skill casting modal for Coalizão RPG abilities */
 import { useState } from 'react'
-import { Sparkles, Zap, Flame, Send, X, Shield, Clock } from 'lucide-react'
+import { Sparkles, Zap, Flame, Send, X, Shield, Clock, Glyph } from '@shared/icons/index.jsx'
 import { COALIZAO_SKILLS, castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -50,7 +50,7 @@ export default function SkillCastModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -61,24 +61,24 @@ export default function SkillCastModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 520,
         padding: '20px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 14,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(168, 85, 247, 0.15)',
-              color: '#A855F7',
+              background: 'rgba(185, 139, 166, 0.15)',
+              color: '#b98ba6',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -89,8 +89,8 @@ export default function SkillCastModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Habilidades & Técnicas da Coalizão
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                Energia disponível: <b style={{ color: '#A855F7' }}>{currentEnr} ENR</b>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                Energia disponível: <b style={{ color: '#b98ba6' }}>{currentEnr} ENR</b>
               </span>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function SkillCastModal({
         {/* Selected Skill Preview */}
         <div style={{
           background: 'var(--bg-primary)',
-          borderLeft: '4px solid #A855F7',
+          borderLeft: '4px solid #b98ba6',
           borderTop: '1px solid var(--border-subtle)',
           borderRight: '1px solid var(--border-subtle)',
           borderBottom: '1px solid var(--border-subtle)',
@@ -115,7 +115,7 @@ export default function SkillCastModal({
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '1.3rem' }}>{skill.icon}</span>
+              <Glyph name={skill.icon} size={22} />
               <span style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {skill.name}
               </span>
@@ -123,28 +123,28 @@ export default function SkillCastModal({
 
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               <span style={{
-                fontSize: '0.72rem',
+                fontSize: '0.82rem',
                 fontWeight: 700,
-                color: '#A855F7',
-                background: 'rgba(168, 85, 247, 0.15)',
+                color: '#b98ba6',
+                background: 'rgba(185, 139, 166, 0.15)',
                 padding: '2px 6px',
-                borderRadius: 4,
+                borderRadius: 2,
               }}>
-                ⚡ Custo: {skill.enrCost} ENR
+                Custo: {skill.enrCost} ENR
               </span>
               <span style={{
-                fontSize: '0.72rem',
+                fontSize: '0.82rem',
                 color: 'var(--text-muted)',
                 background: 'var(--bg-secondary)',
                 padding: '2px 6px',
-                borderRadius: 4,
+                borderRadius: 2,
               }}>
-                ⏱️ {skill.turnsDuration}t
+                {skill.turnsDuration}t
               </span>
             </div>
           </div>
 
-          <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.4, color: 'var(--text-secondary)' }}>
+          <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.4, color: 'var(--text-secondary)' }}>
             {skill.desc}
           </p>
         </div>
@@ -160,19 +160,19 @@ export default function SkillCastModal({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '8px 10px',
-                borderRadius: 6,
-                border: selectedSkillKey === k ? '1px solid #A855F7' : '1px solid var(--border-subtle)',
-                background: selectedSkillKey === k ? 'rgba(168, 85, 247, 0.1)' : 'var(--bg-primary)',
+                borderRadius: 2,
+                border: selectedSkillKey === k ? '1px solid #b98ba6' : '1px solid var(--border-subtle)',
+                background: selectedSkillKey === k ? 'rgba(185, 139, 166, 0.1)' : 'var(--bg-primary)',
                 color: 'var(--text-primary)',
                 cursor: 'pointer',
-                fontSize: '0.8rem',
+                fontSize: '0.82rem',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span>{s.icon}</span>
+                <Glyph name={s.icon} size={22} />
                 <span style={{ fontWeight: 600 }}>{s.name}</span>
               </div>
-              <span style={{ fontSize: '0.72rem', color: currentEnr >= s.enrCost ? '#A855F7' : '#EF4444', fontWeight: 700 }}>
+              <span style={{ fontSize: '0.82rem', color: currentEnr >= s.enrCost ? '#b98ba6' : '#e4573d', fontWeight: 700 }}>
                 {s.enrCost} ENR
               </span>
             </button>
@@ -189,7 +189,7 @@ export default function SkillCastModal({
             className="btn btn-primary btn-sm"
             onClick={handleCast}
             disabled={currentEnr < skill.enrCost}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#A855F7', borderColor: '#A855F7' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#b98ba6', borderColor: '#b98ba6' }}
           >
             <Zap size={14} /> Conjurar Habilidade (-{skill.enrCost} ENR)
           </button>

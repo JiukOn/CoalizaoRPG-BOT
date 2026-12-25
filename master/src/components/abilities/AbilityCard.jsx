@@ -1,13 +1,13 @@
 /* AbilityCard.jsx — Ability display card with full details */
-import { Clock, Zap, Star, BookOpen } from 'lucide-react'
+import { Clock, Zap, Star, BookOpen } from '@shared/icons/index.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const CAT_COLORS = {
-  legado:      '#C084FC',
-  ativa:       '#F87171',
-  passiva:     '#4ADE80',
-  mito:        '#FBBF24',
-  unica:       '#60A5FA',
+  legado:      '#b98ba6',
+  ativa:       '#e4573d',
+  passiva:     '#9bbf74',
+  mito:        '#dcb765',
+  unica:       '#7cc2ab',
   descendencia:'#FB923C',
 }
 
@@ -41,14 +41,14 @@ export default function AbilityCard({ ability, onSelect, onContextMenu }) {
             {catKey === 'legado' ? (t(ability.classLink) || t(ability.class) || catLabel) : catLabel}
           </div>
         </div>
-        <span className="badge" style={{ background: `${color}18`, color, fontSize: '0.7rem', flexShrink: 0 }}>
+        <span className="badge" style={{ background: `${color}18`, color, fontSize: '0.82rem', flexShrink: 0 }}>
           {catLabel}
         </span>
       </div>
 
       {desc && (
         <p style={{
-          fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.4, marginTop: 6,
+          fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.4, marginTop: 6,
           display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
         }}>
           {desc}

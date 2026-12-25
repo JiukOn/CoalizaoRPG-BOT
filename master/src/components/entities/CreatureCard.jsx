@@ -1,5 +1,5 @@
 /* CreatureCard.jsx — Card view for a creature in the bestiary */
-import { Skull } from 'lucide-react'
+import { Skull } from '@shared/icons/index.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const SIZE_COLORS = {
@@ -8,18 +8,18 @@ const SIZE_COLORS = {
   medium:    'var(--color-warning)',
   large:     'var(--color-danger)',
   colossal:  'var(--color-critical)',
-  world:     '#C084FC',
+  world:     '#b98ba6',
 }
 
 const ELEMENT_COLORS = {
   fire:      '#FF6B35',
-  water:     '#60A5FA',
-  ice:       '#93C5FD',
-  lightning: '#FBBF24',
-  wood:      '#4ADE80',
-  earth:     '#D97706',
+  water:     '#7cc2ab',
+  ice:       '#7cc2ab',
+  lightning: '#dcb765',
+  wood:      '#9bbf74',
+  earth:     '#dcb765',
   stone:     '#A0826D',
-  shadow:    '#C084FC',
+  shadow:    '#b98ba6',
   light:     '#FDE68A',
   air:       '#67E8F9',
   void:      '#8888A0',
@@ -42,7 +42,7 @@ export default function CreatureCard({ creature, onSelect, onContextMenu }) {
       style={{ cursor: 'pointer' }}
     >
       <div className="entity-card-header">
-        <div className="entity-avatar" style={{ background: 'rgba(248,113,113,0.12)', color: '#F87171', fontSize: '1.2rem' }}>
+        <div className="entity-avatar" style={{ background: 'rgba(228, 87, 61, 0.12)', color: '#e4573d', fontSize: '1.2rem' }}>
           {creature.imagePath ? (
             <img
               src={`/src/assets/criaturas/${creature.imagePath}`}
@@ -82,7 +82,7 @@ export default function CreatureCard({ creature, onSelect, onContextMenu }) {
 
       {t(creature.description) && (
         <p style={{
-          fontSize: '0.78rem',
+          fontSize: '0.82rem',
           color: 'var(--text-secondary)',
           lineHeight: 1.4,
           marginTop: 6,

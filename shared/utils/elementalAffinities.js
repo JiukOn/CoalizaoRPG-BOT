@@ -4,58 +4,58 @@ export const COALIZAO_ELEMENTS = {
   fire: {
     id: 'fire',
     name: 'Fogo',
-    icon: '🔥',
+    icon: 'fogo',
     weakAgainst: 'water',
     strongAgainst: ['wood', 'ice'],
-    color: '#EF4444',
+    color: '#e4573d',
   },
   water: {
     id: 'water',
     name: 'Água',
-    icon: '💧',
+    icon: 'agua',
     weakAgainst: 'lightning',
     strongAgainst: ['fire'],
-    color: '#3B82F6',
+    color: '#7cc2ab',
   },
   lightning: {
     id: 'lightning',
     name: 'Raio',
-    icon: '⚡',
+    icon: 'raio',
     weakAgainst: 'earth',
     strongAgainst: ['water'],
-    color: '#F59E0B',
+    color: '#dcb765',
   },
   earth: {
     id: 'earth',
     name: 'Terra',
-    icon: '🌍',
+    icon: 'terra',
     weakAgainst: 'wood',
     strongAgainst: ['lightning'],
-    color: '#D97706',
+    color: '#dcb765',
   },
   wood: {
     id: 'wood',
     name: 'Madeira',
-    icon: '🌿',
+    icon: 'madeira',
     weakAgainst: 'fire',
     strongAgainst: ['earth'],
-    color: '#10B981',
+    color: '#9bbf74',
   },
   ice: {
     id: 'ice',
     name: 'Gelo',
-    icon: '❄️',
+    icon: 'gelo',
     weakAgainst: 'fire',
     strongAgainst: ['wood'],
-    color: '#38BDF8',
+    color: '#7cc2ab',
   },
   void: {
     id: 'void',
     name: 'Vazio',
-    icon: '🌌',
+    icon: 'vazio',
     weakAgainst: null,
     strongAgainst: [],
-    color: '#8B5CF6',
+    color: '#b98ba6',
   },
 }
 
@@ -82,7 +82,7 @@ export function calculateElementalDamageMultiplier(attackElement, targetAffinity
     return {
       multiplier: 1.5,
       effectiveness: 'super_effective',
-      message: `💥 **Super Efetivo!** (${atk.icon} ${atk.name} vs ${def.icon} ${def.name}: +50% de dano).`,
+      message: `**Super Efetivo!** (${atk.name} vs ${def.name}: +50% de dano).`,
     }
   }
 
@@ -91,7 +91,7 @@ export function calculateElementalDamageMultiplier(attackElement, targetAffinity
     return {
       multiplier: 0.5,
       effectiveness: 'not_effective',
-      message: `🛡️ **Pouco Efetivo!** (${atk.icon} ${atk.name} vs ${def.icon} ${def.name}: -50% de dano).`,
+      message: `**Pouco Efetivo!** (${atk.name} vs ${def.name}: -50% de dano).`,
     }
   }
 

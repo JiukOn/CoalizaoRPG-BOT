@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
-import { Download, Upload, Settings, Wifi, Volume2, VolumeX, QrCode, Radio, Scroll, Target, Image as ImageIcon, Tv, MessageSquareQuote, BarChart3, BookOpen, Layers, Activity, Trees, ShieldAlert, Sparkles, ChevronDown } from 'lucide-react'
+import { Glyph } from '@shared/icons/index.jsx'
+import { usePanels } from '@shared/components/Panels.jsx'
 import { sfx } from '@shared/utils/sfxPlayer.js'
-import '../../styles/layout.css'
 import ShareSessionModal from '../server/ShareSessionModal.jsx'
 import AmbientSoundModal from '../audio/AmbientSoundModal.jsx'
 import HandoutModal from '../campaign/HandoutModal.jsx'
@@ -23,7 +23,7 @@ import { createCampaignPackage, downloadCampaignPackage, validateCampaignPackage
 import { dynamicMusic, MUSIC_MOODS } from '@shared/utils/ambientMusicSynth.js'
 import SettingsModal from '@shared/components/SettingsModal.jsx'
 
-export default function Header({ tabs, activeTab, onTabChange, serverOnline = false, onToggleTvMode, onOpenGenerator }) {
+export default function Header({ tabs, activeTab, onTabChange, serverOnline = false, onToggleTvMode, onOpenGenerator, onSlotReady }) {
   const { t } = useLanguage()
   const [isMuted, setIsMuted] = useState(sfx.isMuted())
   const [shareModalOpen, setShareModalOpen] = useState(false)
@@ -43,8 +43,15 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
   const [spotlightModalOpen, setSpotlightModalOpen] = useState(false)
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   const [dynamicMusicMood, setDynamicMusicMood] = useState('off')
-  const [narrativeDropdownOpen, setNarrativeDropdownOpen] = useState(false)
-  const [tacticsDropdownOpen, setTacticsDropdownOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { setMapOnly } = usePanels()
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
 
   const [handouts, setHandouts] = useState(() => {
     try {
@@ -122,6 +129,64 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
     reader.readAsText(file)
   }
 
+  const handleMoodChange = (mood) => {
+    setDynamicMusicMood(mood)
+    dynamicMusic.setMood(mood)
+    if (serverOnline && broadcast) {
+      broadcast('ambient_music_change', { mood })
+    }
+  }
+
+  const currentTab = tabs.find(tab => tab.id === activeTab)
+
+  const menuGroups = [
+    {
+      title: 'Narrativa',
+      items: [
+        { label: 'Documentos e pistas', icon: 'pergaminho', run: () => setHandoutModalOpen(true) },
+        { label: 'Quadro de missões', icon: 'alvo', run: () => setQuestModalOpen(true) },
+        { label: 'Cenas ilustradas', icon: 'imagem', run: () => setSceneModalOpen(true) },
+        { label: 'Fala de NPC', icon: 'conversa', run: () => setSpotlightModalOpen(true) },
+        { label: 'Rumores de taverna', icon: 'caneca', run: () => setRumorsModalOpen(true) },
+        { label: 'Diário de campanha', icon: 'campanha', run: () => setJournalModalOpen(true) },
+        { label: 'Resumo da sessão', icon: 'metricas', run: () => setRecapModalOpen(true) },
+      ],
+    },
+    {
+      title: 'Tática',
+      items: [
+        { label: 'Baralho de iniciativa', icon: 'camadas', run: () => setInitDeckModalOpen(true) },
+        { label: 'Sequelas de combate', icon: 'sangue', run: () => setInjuryModalOpen(true) },
+        { label: 'Auras', icon: 'magia', run: () => setAuraModalOpen(true) },
+        { label: 'Biomas e clima', icon: 'madeira', run: () => setBiomeModalOpen(true) },
+        { label: 'Condições e efeitos', icon: 'ficha', run: () => setConditionModalOpen(true) },
+        ...(onOpenGenerator ? [{ label: 'Gerar NPC ou criatura', icon: 'bestiario', run: onOpenGenerator }] : []),
+      ],
+    },
+    {
+      title: 'Som',
+      items: [
+        { label: currentAmbientTheme !== 'none' ? 'Ambiência (tocando)' : 'Ambiência', icon: 'sinal', run: () => setAmbientModalOpen(true) },
+        { label: isMuted ? 'Ligar efeitos sonoros' : 'Silenciar efeitos sonoros', icon: isMuted ? 'mudo' : 'som', run: handleMuteToggle, stay: true },
+      ],
+    },
+    {
+      title: 'Sessão',
+      items: [
+        ...(onToggleTvMode ? [{ label: 'Modo telão', icon: 'telao', run: onToggleTvMode }] : []),
+        { label: 'Importar campanha', icon: 'subir', importFile: true },
+        { label: 'Exportar campanha', icon: 'baixar', run: handleExportCampaign },
+        { label: 'Configurações', icon: 'ajustes', run: () => setSettingsModalOpen(true) },
+      ],
+    },
+  ]
+
+  const runMenuItem = (item) => {
+    if (item.importFile) fileInputRef.current?.click()
+    else item.run()
+    if (!item.stay) setMenuOpen(false)
+  }
+
   return (
     <>
       <input
@@ -132,296 +197,94 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
         style={{ display: 'none' }}
       />
       <header className="header">
-        <div className="header-logo">
-          ⚔️ VTT Coalizao
-          {serverOnline && (
-            <span title="Servidor online" style={{
-              display: 'inline-flex', alignItems: 'center', gap: 3,
-              marginLeft: 8, fontSize: '0.65rem', fontFamily: 'var(--font-body)',
-              color: 'var(--color-success)', fontWeight: 600,
-            }}>
-              <Wifi size={10} /> Online
-            </span>
-          )}
+        <div className="plate">
+          <button
+            className="btn btn-ghost btn-icon"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Abrir menu"
+            aria-expanded={menuOpen}
+            title="Menu"
+          >
+            <Glyph name="menu" size={24} />
+          </button>
+          <span className="header-title">{t(currentTab?.label) || 'Mapa'}</span>
+          <div className="header-slot" ref={onSlotReady} />
         </div>
 
-        <nav className="header-tabs">
-          {tabs.map(tab => (
-            <button
-              key={tab.id}
-              className={`header-tab ${activeTab === tab.id ? 'active' : ''}`}
-              onClick={() => onTabChange(tab.id)}
-            >
-              {t(tab.label)}
-            </button>
-          ))}
-        </nav>
+        <span className="header-spacer" />
 
-        <div className="header-actions">
-          {/* Quick NPC Generator */}
-          {onOpenGenerator && (
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={onOpenGenerator}
-              title="Gerador Rápido de NPC & Criaturas da Coalizão"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-                height: 28,
-                fontSize: '0.75rem',
-                border: '1px solid var(--accent-primary)',
-                background: 'rgba(56, 189, 248, 0.12)',
-                color: 'var(--accent-primary)',
-                fontWeight: 600,
-              }}
-            >
-              <Sparkles size={14} />
-              <span>Gerador Rápido</span>
-            </button>
-          )}
-
-          {/* Quick Access: Share / QR Code */}
-          <button 
-            className="btn btn-ghost btn-icon" 
-            title="Compartilhar Sessão / QR Code" 
-            aria-label="Compartilhar Sessão / QR Code"
+        <div className="plate">
+          <button
+            className="btn btn-ghost icon-text"
             onClick={() => setShareModalOpen(true)}
+            title="Compartilhar o código e o QR da sessão"
+            aria-label="Convidar jogadores"
           >
-            <QrCode size={17} />
+            <Glyph name={serverOnline ? 'rede' : 'semRede'} size={20} color={serverOnline ? 'var(--hero)' : 'var(--color-danger)'} />
+            <span className="label">Convidar</span>
           </button>
-
-          {/* Narrative & Storytelling Tools Dropdown */}
-          <div style={{ position: 'relative' }}>
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={() => { setNarrativeDropdownOpen(v => !v); setTacticsDropdownOpen(false) }}
-              title="Ferramentas Narrativas, Missões e Cenários"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, height: 28, fontSize: '0.75rem' }}
-            >
-              <Scroll size={14} color="#38BDF8" />
-              <span>Narrativa</span>
-              <ChevronDown size={12} />
-            </button>
-
-            {narrativeDropdownOpen && (
-              <div
-                style={{
-                  position: 'absolute', top: 'calc(100% + 4px)', left: 0,
-                  background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-                  borderRadius: 8, padding: 6, width: 220, zIndex: 1000,
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
-                  display: 'flex', flexDirection: 'column', gap: 4,
-                }}
-              >
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setHandoutModalOpen(true); setNarrativeDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <Scroll size={14} color="#38BDF8" /> Documentos & Pistas
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setQuestModalOpen(true); setNarrativeDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <Target size={14} color="#F59E0B" /> Quadro de Missões
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setSceneModalOpen(true); setNarrativeDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <ImageIcon size={14} color="#10B981" /> Cenas Cinematográficas
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setSpotlightModalOpen(true); setNarrativeDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <MessageSquareQuote size={14} color="#C084FC" /> Diálogo de NPC (Spotlight)
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setRumorsModalOpen(true); setNarrativeDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <MessageSquareQuote size={14} color="#38BDF8" /> Rumores de Taverna
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setJournalModalOpen(true); setNarrativeDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <BookOpen size={14} color="#A855F7" /> Diário de Campanha
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setRecapModalOpen(true); setNarrativeDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <BarChart3 size={14} color="#10B981" /> Resumo da Sessão
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Tactical & Rules Dropdown */}
-          <div style={{ position: 'relative' }}>
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={() => { setTacticsDropdownOpen(v => !v); setNarrativeDropdownOpen(false) }}
-              title="Ferramentas Táticas, Auras e Condições"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, height: 28, fontSize: '0.75rem' }}
-            >
-              <Layers size={14} color="#F59E0B" />
-              <span>Tática</span>
-              <ChevronDown size={12} />
-            </button>
-
-            {tacticsDropdownOpen && (
-              <div
-                style={{
-                  position: 'absolute', top: 'calc(100% + 4px)', left: 0,
-                  background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-                  borderRadius: 8, padding: 6, width: 220, zIndex: 1000,
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
-                  display: 'flex', flexDirection: 'column', gap: 4,
-                }}
-              >
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setInitDeckModalOpen(true); setTacticsDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <Layers size={14} color="#F59E0B" /> Baralho de Iniciativa
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setInjuryModalOpen(true); setTacticsDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <Activity size={14} color="#EF4444" /> Sequelas de Combate
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setAuraModalOpen(true); setTacticsDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <Sparkles size={14} color="#38BDF8" /> Auras da Coalizão
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setBiomeModalOpen(true); setTacticsDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <Trees size={14} color="#10B981" /> Biomas & Clima
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => { setConditionModalOpen(true); setTacticsDropdownOpen(false) }}
-                  style={{ justifyContent: 'flex-start', gap: 8, fontSize: '0.75rem', height: 28 }}
-                >
-                  <ShieldAlert size={14} color="#DC2626" /> Condições & Efeitos
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* TV Mode */}
-          {onToggleTvMode && (
-            <button
-              className="btn btn-ghost btn-icon"
-              onClick={onToggleTvMode}
-              title="Modo Telão / TV Tabletop"
-              aria-label="Modo Telão"
-            >
-              <Tv size={17} />
+          {activeTab === 'mapa' && (
+            <button className="btn btn-ghost icon-text" onClick={() => setMapOnly(true)} aria-label="Mostrar só o mapa">
+              <Glyph name="ampliar" size={20} />
+              <span className="label">Só o mapa</span>
             </button>
           )}
-
-          {/* Import / Export Package */}
-          <button
-            className="btn btn-ghost btn-icon"
-            onClick={() => fileInputRef.current?.click()}
-            title="Importar Pacote de Campanha (.coalizao)"
-            aria-label="Importar Campanha"
-          >
-            <Upload size={17} />
-          </button>
-          <button
-            className="btn btn-ghost btn-icon"
-            onClick={handleExportCampaign}
-            title="Exportar Pacote de Campanha (.coalizao)"
-            aria-label="Exportar Campanha"
-          >
-            <Download size={17} />
-          </button>
-
-          {/* Ambient Audio & Music */}
-          <button
-            className={`btn btn-ghost btn-icon ${currentAmbientTheme !== 'none' ? 'active' : ''}`}
-            onClick={() => setAmbientModalOpen(true)}
-            title="Trilha Sonora & Ambiência da Sessão"
-            aria-label="Trilha Sonora & Ambiência da Sessão"
-            style={{ color: currentAmbientTheme !== 'none' ? 'var(--accent-primary)' : 'inherit' }}
-          >
-            <Radio size={17} />
-          </button>
-
-          {/* Dynamic Adaptive Music Mood Selector */}
-          <select
-            className="input select"
-            value={dynamicMusicMood}
-            onChange={e => {
-              const newMood = e.target.value
-              setDynamicMusicMood(newMood)
-              dynamicMusic.setMood(newMood)
-              if (serverOnline && broadcast) {
-                broadcast('ambient_music_change', { mood: newMood })
-              }
-            }}
-            title="Música Ambiente Adaptativa Procedural"
-            style={{
-              height: 28,
-              fontSize: '0.72rem',
-              padding: '2px 4px',
-              background: dynamicMusicMood !== 'off' ? 'rgba(155, 89, 232, 0.2)' : 'var(--bg-tertiary)',
-              borderColor: dynamicMusicMood !== 'off' ? 'var(--accent-primary)' : 'var(--border-subtle)',
-              color: dynamicMusicMood !== 'off' ? 'var(--accent-primary)' : 'var(--text-secondary)',
-              fontWeight: 600,
-            }}
-          >
-            {Object.values(MUSIC_MOODS).map(m => (
-              <option key={m.id} value={m.id}>
-                {m.label || m.name}
-              </option>
-            ))}
-          </select>
-
-          {/* SFX Mute Button */}
-          <button
-            className="btn btn-ghost btn-icon"
-            onClick={handleMuteToggle}
-            title={isMuted ? 'Ativar Efeitos Sonoros' : 'Silenciar Efeitos Sonoros'}
-            aria-label="Controle de Áudio"
-            style={{ color: isMuted ? 'var(--color-danger)' : 'inherit' }}
-          >
-            {isMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-          </button>
-
-          {/* General Settings */}
-          <button
-            className="btn btn-ghost btn-icon"
-            onClick={() => setSettingsModalOpen(true)}
-            title="Configurações Gerais (Tema, Cores, Idioma, Áudio)"
-            aria-label="Configurações Gerais"
-          >
-            <Settings size={17} />
-          </button>
         </div>
       </header>
+
+      {menuOpen && (
+        <div className="drawer-shade" onClick={() => setMenuOpen(false)}>
+          <nav className="drawer" aria-label="Menu principal" onClick={e => e.stopPropagation()}>
+            <div className="drawer-head">
+              <h2>Coalizão</h2>
+              <button className="btn btn-ghost btn-icon" onClick={() => setMenuOpen(false)} aria-label="Fechar menu" autoFocus>
+                <Glyph name="fechar" size={20} />
+              </button>
+            </div>
+
+            <div className="drawer-pages">
+              {tabs.map(tab => (
+                <button
+                  key={tab.id}
+                  className={`drawer-tile ${activeTab === tab.id ? 'active' : ''}`}
+                  aria-current={activeTab === tab.id ? 'page' : undefined}
+                  onClick={() => { onTabChange(tab.id); setMenuOpen(false) }}
+                >
+                  <Glyph name={tab.icon} size={22} />
+                  {t(tab.label)}
+                </button>
+              ))}
+            </div>
+
+            {menuGroups.map(group => (
+              <details key={group.title}>
+                <summary>{group.title}<Glyph name="abaixo" size={16} /></summary>
+                {group.items.map(item => (
+                  <button key={item.label} className="drawer-item" onClick={() => runMenuItem(item)}>
+                    <Glyph name={item.icon} size={20} />
+                    {item.label}
+                  </button>
+                ))}
+                {group.title === 'Som' && (
+                  <label className="drawer-field input-label">
+                    Clima da música
+                    <select
+                      className="input select"
+                      value={dynamicMusicMood}
+                      onChange={e => handleMoodChange(e.target.value)}
+                      style={{ marginLeft: 12 }}
+                    >
+                      {Object.values(MUSIC_MOODS).map(m => (
+                        <option key={m.id} value={m.id}>{m.label || m.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </details>
+            ))}
+          </nav>
+        </div>
+      )}
 
       {settingsModalOpen && (
         <SettingsModal

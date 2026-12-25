@@ -4,7 +4,7 @@ export const COALIZAO_BIOMES = {
   ash_forest: {
     id: 'ash_forest',
     name: 'Floresta de Cinzas (Ash Forest)',
-    icon: '🌋',
+    icon: 'terra',
     weather: 'embers',
     color: '#F97316',
     visionLimitMeters: 8,
@@ -13,15 +13,15 @@ export const COALIZAO_BIOMES = {
   deep_purple_forest: {
     id: 'deep_purple_forest',
     name: 'Floresta Roxa Profunda (Deep Purple)',
-    icon: '🟣',
+    icon: 'vazio',
     weather: 'acid_rain',
-    color: '#A855F7',
+    color: '#b98ba6',
     desc: 'Miasma tóxico e chuva ácida constante. Criaturas devem resistir a efeitos de envenenamento e corrosão.',
   },
   desert: {
     id: 'desert',
     name: 'Deserto Tórrido da Coalizão',
-    icon: '☀️',
+    icon: 'sol',
     weather: 'none',
     color: '#EAB308',
     desc: 'Calor escaldante e dunas instáveis. Movimentação rápida consome 1 ponto adicional de Energia (ENR).',
@@ -29,9 +29,9 @@ export const COALIZAO_BIOMES = {
   blue_stone_forest: {
     id: 'blue_stone_forest',
     name: 'Floresta das Pedras Azuis (Blue Stone)',
-    icon: '💎',
+    icon: 'caixa',
     weather: 'fog',
-    color: '#06B6D4',
+    color: '#7cc2ab',
     desc: 'Cristais azulados que ressoam com energia pura. Habilidades mágicas e de energia recebem +1 de dano.',
   },
 }

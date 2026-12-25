@@ -4,7 +4,7 @@ import {
   Map, Users, Skull, Zap, Swords, BookOpen,
   Dices, Shield, Heart, Star, Trophy, Compass,
   Undo2, Redo2, Sparkles
-} from 'lucide-react'
+} from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import BASE_EFFECTS from '@data/effects/index.js'
 import MasterToolsPanel from '../components/campaign/MasterToolsPanel.jsx'
@@ -14,22 +14,22 @@ import { useUndoStack, useUndoKeyboard } from '@shared/hooks/useUndoStack.js'
 import { generateUUID } from '@shared/utils/uuid.js'
 
 const QUICK_STATS = [
-  { icon: Users, label: 'Heroes', color: '#4ADE80', table: 'characters' },
-  { icon: Skull, label: 'Creatures', color: '#F87171', table: 'creatures' },
-  { icon: Zap, label: 'Abilities', color: '#FBBF24', table: 'abilities' },
-  { icon: Swords, label: 'Items', color: '#60A5FA', table: 'items' },
-  { icon: Shield, label: 'NPCs', color: '#C084FC', table: 'npcs' },
-  { icon: Map, label: 'Maps', color: '#34D399', table: 'maps' },
+  { icon: Users, label: 'Heroes', color: '#9bbf74', table: 'characters' },
+  { icon: Skull, label: 'Creatures', color: '#e4573d', table: 'creatures' },
+  { icon: Zap, label: 'Abilities', color: '#dcb765', table: 'abilities' },
+  { icon: Swords, label: 'Items', color: '#7cc2ab', table: 'items' },
+  { icon: Shield, label: 'NPCs', color: '#b98ba6', table: 'npcs' },
+  { icon: Map, label: 'Maps', color: '#9bbf74', table: 'maps' },
 ]
 
 const TIPS = [
-  '💡 Use Ctrl+D for a quick D20 roll.',
-  '💡 Right-click a token for quick options.',
-  '💡 Export your campaign frequently as a backup.',
-  '💡 The Coalizao system only uses D20 and D4.',
-  '💡 Tendencies grant an Advantage die in related checks.',
-  '💡 Activate a character\'s Aura by clicking the aura icon on their sheet.',
-  '💡 Attribute bonus is +1 for every 5 final points.',
+  'Use Ctrl+D for a quick D20 roll.',
+  'Right-click a token for quick options.',
+  'Export your campaign frequently as a backup.',
+  'The Coalizao system only uses D20 and D4.',
+  'Tendencies grant an Advantage die in related checks.',
+  'Activate a character\'s Aura by clicking the aura icon on their sheet.',
+  'Attribute bonus is +1 for every 5 final points.',
 ]
 
 export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tableEntities = [], setTableEntities, onUpdateTableEntity }) {
@@ -137,7 +137,7 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
       {/* Welcome banner */}
       <div className="dashboard-banner">
         <div className="dashboard-banner-content">
-          <h1 className="dashboard-title">⚔️ VTT Coalizao</h1>
+          <h1 className="dashboard-title">VTT Coalizao</h1>
           <p className="dashboard-subtitle">Virtual Tabletop for the Coalizao RPG System</p>
           <div className="dashboard-tip">{TIPS[tipIndex]}</div>
         </div>
@@ -200,7 +200,7 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
 
       {/* Table Entities (Initiative Tracker / Active Combatants) */}
       {tableEntities.length > 0 && (
-        <div className="dashboard-section" style={{ border: '1px solid var(--border-color)', padding: 'var(--space-md)', borderRadius: '8px', background: 'var(--bg-secondary)' }}>
+        <div className="dashboard-section" style={{ border: '1px solid var(--border-color)', padding: 'var(--space-md)', borderRadius: 2, background: 'var(--bg-secondary)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 className="dashboard-section-title" style={{ margin: 0 }}>Combat Table (Initiative Tracker)</h3>
             <div style={{ display: 'flex', gap: '8px' }}>
@@ -234,16 +234,16 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
                     {!entity.avatar && (entity.name ? entity.name[0] : '?')}
                   </div>
                   <div style={{ fontSize: '0.9rem', fontWeight: 'bold' }} className="line-clamp-1">{entity.name}</div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{entity.type || entity.class || entity.category}</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{entity.type || entity.class || entity.category}</div>
                 </div>
                 
                 {/* Tracker Inputs */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '4px' }}>
-                  <label style={{ fontSize: '0.7rem', display: 'flex', flexDirection: 'column' }}>
+                  <label style={{ fontSize: '0.82rem', display: 'flex', flexDirection: 'column' }}>
                     <span style={{ color: 'var(--text-secondary)' }}>INIC</span>
                     <input 
                       className="input" 
-                      style={{ padding: '2px 4px', fontSize: '0.8rem', height: '24px' }}
+                      style={{ padding: '2px 4px', fontSize: '0.82rem', height: '24px' }}
                       type="number" 
                       value={entity.initiative || ''} 
                       onChange={(e) => {
@@ -256,11 +256,11 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
                       }} 
                     />
                   </label>
-                  <label style={{ fontSize: '0.7rem', display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ color: '#ef4444' }}>HP</span>
+                  <label style={{ fontSize: '0.82rem', display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ color: '#e4573d' }}>HP</span>
                     <input 
                       className="input" 
-                      style={{ padding: '2px 4px', fontSize: '0.8rem', height: '24px', borderColor: '#ef444455' }}
+                      style={{ padding: '2px 4px', fontSize: '0.82rem', height: '24px', borderColor: '#e4573d55' }}
                       type="text" 
                       value={entity.hp || ''} 
                       onChange={(e) => {
@@ -273,11 +273,11 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
                       }} 
                     />
                   </label>
-                  <label style={{ fontSize: '0.7rem', display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ color: '#3b82f6' }}>DP</span>
+                  <label style={{ fontSize: '0.82rem', display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ color: '#7cc2ab' }}>DP</span>
                     <input 
                       className="input" 
-                      style={{ padding: '2px 4px', fontSize: '0.8rem', height: '24px', borderColor: '#3b82f655' }}
+                      style={{ padding: '2px 4px', fontSize: '0.82rem', height: '24px', borderColor: '#7cc2ab55' }}
                       type="text" 
                       value={entity.dp || ''} 
                       onChange={(e) => {
@@ -290,11 +290,11 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
                       }} 
                     />
                   </label>
-                  <label style={{ fontSize: '0.7rem', display: 'flex', flexDirection: 'column' }}>
+                  <label style={{ fontSize: '0.82rem', display: 'flex', flexDirection: 'column' }}>
                     <span style={{ color: '#eab308' }}>AURA</span>
                     <input 
                       className="input" 
-                      style={{ padding: '2px 4px', fontSize: '0.8rem', height: '24px', borderColor: '#eab30855' }}
+                      style={{ padding: '2px 4px', fontSize: '0.82rem', height: '24px', borderColor: '#eab30855' }}
                       type="text" 
                       value={entity.aura || ''} 
                       onChange={(e) => {
@@ -312,32 +312,32 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
                 {/* Effects System */}
                 <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                   {entity.effects?.map((eff, idx) => (
-                    <div key={idx} style={{ display: 'flex', alignItems: 'center', background: 'var(--bg-tertiary)', borderRadius: '4px', fontSize: '0.65rem', padding: '2px 4px', border: '1px solid var(--border-subtle)', width: '100%', justifyContent: 'space-between' }}>
+                    <div key={idx} style={{ display: 'flex', alignItems: 'center', background: 'var(--bg-tertiary)', borderRadius: 2, fontSize: '0.82rem', padding: '2px 4px', border: '1px solid var(--border-subtle)', width: '100%', justifyContent: 'space-between' }}>
                       <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }} className="line-clamp-1">{t(eff.name)}</span>
                       <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
                         <button className="btn btn-ghost" style={{ padding: 0, width: 14, height: 14, minHeight: 0 }} onClick={() => updateEffectDuration(entity.tableId, idx, -1)}>-</button>
                         <span style={{ fontFamily: 'var(--font-mono)', minWidth: 10, textAlign: 'center' }}>{eff.duration}</span>
                         <button className="btn btn-ghost" style={{ padding: 0, width: 14, height: 14, minHeight: 0 }} onClick={() => updateEffectDuration(entity.tableId, idx, 1)}>+</button>
-                        <button className="btn btn-ghost" style={{ padding: 0, width: 14, height: 14, minHeight: 0, marginLeft: '4px', color: '#ef4444' }} onClick={() => removeEffect(entity.tableId, idx)}>✕</button>
+                        <button className="btn btn-ghost" style={{ padding: 0, width: 14, height: 14, minHeight: 0, marginLeft: '4px', color: '#e4573d' }} onClick={() => removeEffect(entity.tableId, idx)} aria-label="Remover efeito"><X size={12} /></button>
                       </div>
                     </div>
                   ))}
                 </div>
 
                 {addingEffectTo === entity.tableId ? (
-                  <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--bg-tertiary)', padding: '6px', borderRadius: '4px', border: '1px solid var(--border-subtle)' }}>
-                    <select className="input" style={{ fontSize: '0.7rem', padding: '2px 4px', height: '24px' }} value={effectSelectValue} onChange={e => setEffectSelectValue(e.target.value)}>
+                  <div style={{ marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '4px', background: 'var(--bg-tertiary)', padding: '6px', borderRadius: 2, border: '1px solid var(--border-subtle)' }}>
+                    <select className="input" style={{ fontSize: '0.82rem', padding: '2px 4px', height: '24px' }} value={effectSelectValue} onChange={e => setEffectSelectValue(e.target.value)}>
                       <option value="">Selecione...</option>
                       {allEffects.map(e => <option key={e.id} value={e.id}>{t(e.name)}</option>)}
                     </select>
                     <div style={{ display: 'flex', gap: '4px' }}>
-                      <input className="input" type="number" style={{ width: '40px', fontSize: '0.7rem', padding: '2px', height: '24px' }} value={effectDurationValue} onChange={e => setEffectDurationValue(e.target.value)} title="Duração (Turnos)" />
-                      <button className="btn btn-primary" style={{ flex: 1, padding: '2px', fontSize: '0.7rem', height: '24px', minHeight: 0 }} onClick={() => handleAddEffect(entity.tableId)}>Add</button>
-                      <button className="btn btn-ghost" style={{ flex: 1, padding: '2px', fontSize: '0.7rem', height: '24px', minHeight: 0 }} onClick={() => setAddingEffectTo(null)}>Cancelar</button>
+                      <input className="input" type="number" style={{ width: '40px', fontSize: '0.82rem', padding: '2px', height: '24px' }} value={effectDurationValue} onChange={e => setEffectDurationValue(e.target.value)} title="Duração (Turnos)" />
+                      <button className="btn btn-primary" style={{ flex: 1, padding: '2px', fontSize: '0.82rem', height: '24px', minHeight: 0 }} onClick={() => handleAddEffect(entity.tableId)}>Add</button>
+                      <button className="btn btn-ghost" style={{ flex: 1, padding: '2px', fontSize: '0.82rem', height: '24px', minHeight: 0 }} onClick={() => setAddingEffectTo(null)}>Cancelar</button>
                     </div>
                   </div>
                 ) : (
-                  <button className="btn btn-ghost btn-sm" style={{ width: '100%', fontSize: '0.7rem', marginTop: '4px', padding: '2px', minHeight: '24px' }} onClick={() => setAddingEffectTo(entity.tableId)}>
+                  <button className="btn btn-ghost btn-sm" style={{ width: '100%', fontSize: '0.82rem', marginTop: '4px', padding: '2px', minHeight: '24px' }} onClick={() => setAddingEffectTo(entity.tableId)}>
                     + Efeito
                   </button>
                 )}
@@ -355,7 +355,7 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
         <h3 className="dashboard-section-title">Sistema Coalizão — Referência Rápida</h3>
         <div className="dashboard-reference-grid">
           <div className="reference-card">
-            <h4>🎲 Dados</h4>
+            <h4>Dados</h4>
             <p>Apenas <strong>D20</strong> (testes) e <strong>D4</strong> (efeitos/dano).</p>
             <div className="reference-table">
               <div className="ref-row ref-critical">20: Crítico</div>
@@ -366,7 +366,7 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
             </div>
           </div>
           <div className="reference-card">
-            <h4>⚔️ Combate</h4>
+            <h4>Combate</h4>
             <p>Turno: <strong>Ação Principal</strong> + <strong>Cognitiva</strong> + <strong>Movimento</strong>.</p>
             <ul className="reference-list">
               <li>Corpo a corpo: 1d20 + FRC</li>
@@ -376,7 +376,7 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
             </ul>
           </div>
           <div className="reference-card">
-            <h4>📊 Atributos</h4>
+            <h4>Atributos</h4>
             <p>8 atributos, bônus = <strong>⌊valor/5⌋</strong>.</p>
             <div className="attribute-chips">
               <span className="attr-chip">VIT</span>

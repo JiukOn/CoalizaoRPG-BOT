@@ -1,6 +1,6 @@
 /* RumorsModal.jsx — Master tool to generate tavern rumors, urban gossip and adventure hooks */
 import { useState } from 'react'
-import { MessageSquareQuote, Shuffle, Send, X, ShieldAlert, Award, Compass } from 'lucide-react'
+import { MessageSquareQuote, Shuffle, Send, X, ShieldAlert, Award, Compass } from '@shared/icons/index.jsx'
 import { generateRandomRumor, RUMOR_CATEGORIES } from '@shared/utils/tavernRumors.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -19,22 +19,22 @@ export default function RumorsModal({ isOpen, onClose, onBroadcastMessage }) {
   const handleSendToChat = (isSecret = false) => {
     sfx.init()
     sfx.play('turn_alert')
-    const chatText = `📜 **Boato de Taverna**: "${currentRumor.text}"`
+    const chatText = `**Boato de Taverna**: "${currentRumor.text}"`
     onBroadcastMessage?.(chatText, isSecret)
     onClose()
   }
 
   const veracityColors = {
-    'Verdadeiro': '#10B981',
-    'Exagerado': '#F59E0B',
-    'Falso/Emboscada': '#EF4444',
+    'Verdadeiro': '#9bbf74',
+    'Exagerado': '#dcb765',
+    'Falso/Emboscada': '#e4573d',
   }
 
   return (
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -45,24 +45,24 @@ export default function RumorsModal({ isOpen, onClose, onBroadcastMessage }) {
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 480,
         padding: '20px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(56, 189, 248, 0.15)',
-              color: '#38BDF8',
+              background: 'rgba(124, 194, 171, 0.15)',
+              color: '#7cc2ab',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -73,7 +73,7 @@ export default function RumorsModal({ isOpen, onClose, onBroadcastMessage }) {
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Rumores de Taverna & Ganchos
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Boatos procedurais para enriquecer o roleplay
               </span>
             </div>
@@ -106,7 +106,7 @@ export default function RumorsModal({ isOpen, onClose, onBroadcastMessage }) {
           <div style={{
             background: 'var(--bg-primary)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: 10,
+            borderRadius: 2,
             padding: '16px 18px',
             display: 'flex',
             flexDirection: 'column',
@@ -125,22 +125,22 @@ export default function RumorsModal({ isOpen, onClose, onBroadcastMessage }) {
             {/* Meta tags (Veracity & Hook) */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 6, borderTop: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Veracidade (Só Mestre):</span>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Veracidade (Só Mestre):</span>
                 <span style={{
-                  fontSize: '0.72rem',
+                  fontSize: '0.82rem',
                   fontWeight: 700,
                   padding: '2px 8px',
-                  borderRadius: 6,
-                  background: `${veracityColors[currentRumor.veracity] || '#38BDF8'}20`,
-                  color: veracityColors[currentRumor.veracity] || '#38BDF8',
-                  border: `1px solid ${veracityColors[currentRumor.veracity] || '#38BDF8'}44`,
+                  borderRadius: 2,
+                  background: `${veracityColors[currentRumor.veracity] || '#7cc2ab'}20`,
+                  color: veracityColors[currentRumor.veracity] || '#7cc2ab',
+                  border: `1px solid ${veracityColors[currentRumor.veracity] || '#7cc2ab'}44`,
                 }}>
                   {currentRumor.veracity}
                 </span>
               </div>
 
               <div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Compass size={12} /> Gancho de Aventura:
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -149,10 +149,10 @@ export default function RumorsModal({ isOpen, onClose, onBroadcastMessage }) {
               </div>
 
               <div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Award size={12} /> Recompensa Sugerida:
                 </div>
-                <div style={{ fontSize: '0.82rem', color: '#F59E0B', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.82rem', color: '#dcb765', fontWeight: 600 }}>
                   {currentRumor.rewardEstimate}
                 </div>
               </div>

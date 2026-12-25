@@ -1,6 +1,6 @@
 /* CombatAssistant.jsx — Facilitates attack rolls between entities */
 import { useState } from 'react'
-import { Swords, Target, Crosshair, Sparkles } from 'lucide-react'
+import { Swords, Target, Crosshair, Sparkles } from '@shared/icons/index.jsx'
 import { resolveMeleeAttack, resolveRangedAttack, resolveMagicAttack, resolveDodge } from '../../utils/combatUtils.js'
 import { getBonus } from '../../utils/characterUtils.js'
 import { rollDice } from '../../utils/diceRoller.js'
@@ -14,7 +14,7 @@ export default function CombatAssistant({ entities = [], onLogEntry }) {
 
   const handleResolve = () => {
     if (!attackerId || !defenderId) {
-      onLogEntry?.('⚠️ Selecione um atacante e um alvo no Assistente de Combate.')
+      onLogEntry?.('Selecione um atacante e um alvo no Assistente de Combate.')
       return
     }
 
@@ -47,21 +47,21 @@ export default function CombatAssistant({ entities = [], onLogEntry }) {
         result = resolveMeleeAttack(atkFRC, defFRC)
       }
       hit = result.hit
-      onLogEntry?.(`⚔️ ${atk.name} ➔ ${def.name} [C. a C.]: Atk ${result.attackTotal} vs Def ${result.defendTotal}. ${hit ? '💥 ACERTOU' : '🛡️ DEFENDEU'}`)
+      onLogEntry?.(`${atk.name} → ${def.name} [C. a C.]: Atk ${result.attackTotal} vs Def ${result.defendTotal}. ${hit ? 'ACERTOU' : 'DEFENDEU'}`)
     } 
     else if (attackType === 'ranged') {
       result = resolveRangedAttack(atkPRE, defDEX)
       hit = result.hit
-      onLogEntry?.(`🏹 ${atk.name} ➔ ${def.name} [Distância]: Atk ${result.attackTotal} vs Def ${result.defendTotal}. ${hit ? '💥 ACERTOU' : '🛡️ DEFENDEU'}`)
+      onLogEntry?.(`${atk.name} → ${def.name} [Distância]: Atk ${result.attackTotal} vs Def ${result.defendTotal}. ${hit ? 'ACERTOU' : 'DEFENDEU'}`)
     } 
     else if (attackType === 'magic') {
       result = resolveMagicAttack(atkPRE, atkENR, defRES)
       if (!result.formed) {
-        onLogEntry?.(`✨ ${atk.name} ➔ ${def.name} [Mágico]: Formação (PRE) ${result.formationTotal} ➔ 💨 DISSIPOU!`)
+        onLogEntry?.(`${atk.name} → ${def.name} [Mágico]: Formação (PRE) ${result.formationTotal} → DISSIPOU!`)
         hit = false
       } else {
         hit = result.hit
-        onLogEntry?.(`✨ ${atk.name} ➔ ${def.name} [Mágico]: Atk ${result.attackTotal} vs Def ${result.defendTotal}. ${hit ? '💥 ACERTOU' : '🛡️ DEFENDEU'}`)
+        onLogEntry?.(`${atk.name} → ${def.name} [Mágico]: Atk ${result.attackTotal} vs Def ${result.defendTotal}. ${hit ? 'ACERTOU' : 'DEFENDEU'}`)
       }
     }
 
@@ -79,7 +79,7 @@ export default function CombatAssistant({ entities = [], onLogEntry }) {
     }
 
     const totalDmg = damageRoll + bonus
-    onLogEntry?.(`🩸 ${lastResult.attacker.name} causou [ ${totalDmg} ] de dano em ${lastResult.defender.name} (1d4: ${damageRoll} ${bonus > 0 ? `+ ${bonus}` : ''})`)
+    onLogEntry?.(`${lastResult.attacker.name} causou [ ${totalDmg} ] de dano em ${lastResult.defender.name} (1d4: ${damageRoll} ${bonus > 0 ? `+ ${bonus}` : ''})`)
     
     // Clear last result after rolling damage so they don't click endlessly
     setLastResult(null)
@@ -90,15 +90,15 @@ export default function CombatAssistant({ entities = [], onLogEntry }) {
       
       <div style={{ display: 'flex', gap: '8px' }}>
         <div style={{ flex: 1 }}>
-          <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>ATACANTE</label>
-          <select className="input" style={{ width: '100%', fontSize: '0.8rem', padding: '4px' }} value={attackerId} onChange={e => setAttackerId(e.target.value)}>
+          <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>ATACANTE</label>
+          <select className="input" style={{ width: '100%', fontSize: '0.82rem', padding: '4px' }} value={attackerId} onChange={e => setAttackerId(e.target.value)}>
             <option value="">Selecione...</option>
             {entities.map(e => <option key={e.tableId} value={e.tableId}>{e.name}</option>)}
           </select>
         </div>
         <div style={{ flex: 1 }}>
-          <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>ALVO</label>
-          <select className="input" style={{ width: '100%', fontSize: '0.8rem', padding: '4px' }} value={defenderId} onChange={e => setDefenderId(e.target.value)}>
+          <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>ALVO</label>
+          <select className="input" style={{ width: '100%', fontSize: '0.82rem', padding: '4px' }} value={defenderId} onChange={e => setDefenderId(e.target.value)}>
             <option value="">Selecione...</option>
             {entities.map(e => <option key={e.tableId} value={e.tableId}>{e.name}</option>)}
           </select>
@@ -107,8 +107,8 @@ export default function CombatAssistant({ entities = [], onLogEntry }) {
 
       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
         <div style={{ flex: 1 }}>
-          <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>TIPO DE ATAQUE</label>
-          <select className="input" style={{ width: '100%', fontSize: '0.8rem', padding: '4px' }} value={attackType} onChange={e => setAttackType(e.target.value)}>
+          <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>TIPO DE ATAQUE</label>
+          <select className="input" style={{ width: '100%', fontSize: '0.82rem', padding: '4px' }} value={attackType} onChange={e => setAttackType(e.target.value)}>
             <option value="melee">Corpo a Corpo</option>
             <option value="ranged">À Distância</option>
             <option value="magic">Poder Mágico</option>
@@ -122,7 +122,7 @@ export default function CombatAssistant({ entities = [], onLogEntry }) {
             onChange={e => setIsEvasion(e.target.checked)} 
             disabled={attackType !== 'melee'}
           />
-          <label htmlFor="evasion" style={{ fontSize: '0.75rem', cursor: 'pointer', color: attackType !== 'melee' ? 'var(--text-muted)' : 'inherit' }}>Esquiva?</label>
+          <label htmlFor="evasion" style={{ fontSize: '0.82rem', cursor: 'pointer', color: attackType !== 'melee' ? 'var(--text-muted)' : 'inherit' }}>Esquiva?</label>
         </div>
       </div>
 
@@ -131,17 +131,17 @@ export default function CombatAssistant({ entities = [], onLogEntry }) {
       </button>
 
       {lastResult?.hit && (
-        <div style={{ marginTop: '8px', padding: '8px', background: 'var(--bg-tertiary)', borderRadius: '6px', border: '1px solid var(--color-success)', textAlign: 'center' }}>
-          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--color-success)', marginBottom: '6px' }}>💥 ATAQUE ACERTOU!</div>
+        <div style={{ marginTop: '8px', padding: '8px', background: 'var(--bg-tertiary)', borderRadius: 2, border: '1px solid var(--color-success)', textAlign: 'center' }}>
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--color-success)', marginBottom: '6px' }}>ATAQUE ACERTOU!</div>
           <button className="btn btn-secondary" style={{ width: '100%', borderColor: 'var(--color-danger)', color: 'var(--color-danger)' }} onClick={handleRollDamage}>
-            🩸 Rolar Dano (1d4)
+            Rolar Dano (1d4)
           </button>
         </div>
       )}
 
       {lastResult && !lastResult.hit && (
-        <div style={{ marginTop: '8px', padding: '8px', background: 'var(--bg-tertiary)', borderRadius: '6px', border: '1px solid var(--border-subtle)', textAlign: 'center' }}>
-          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)' }}>🛡️ ATAQUE FALHOU</div>
+        <div style={{ marginTop: '8px', padding: '8px', background: 'var(--bg-tertiary)', borderRadius: 2, border: '1px solid var(--border-subtle)', textAlign: 'center' }}>
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>ATAQUE FALHOU</div>
         </div>
       )}
 

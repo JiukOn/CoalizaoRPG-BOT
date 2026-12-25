@@ -18,7 +18,7 @@ export function calculateLightCells(lightSources = [], walls = [], cellSize = 50
   for (const src of lightSources) {
     if (!src || src.x == null || src.y == null) continue
     const radius = Math.max(1, src.radius || 4)
-    const color = src.color || '#FBBF24'
+    const color = src.color || '#dcb765'
     const intensity = src.intensity != null ? src.intensity : 1.0
 
     const centerCol = Math.floor(src.x / cellSize)

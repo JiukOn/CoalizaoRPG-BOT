@@ -2,18 +2,18 @@
 import { useState } from 'react'
 import {
   Settings, Moon, Sun, Globe, Volume2, VolumeX,
-  Palette, Layout, X, RefreshCw
-} from 'lucide-react'
+  Palette, X, RefreshCw
+} from '@shared/icons/index.jsx'
 import { useTheme } from '../context/ThemeContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 const ACCENT_PRESETS = [
-  { id: 'amber',   name: 'Âmbar Dourado (Padrão)', color: '#F59E0B', light: '#D97706', glow: 'rgba(245, 158, 11, 0.4)' },
-  { id: 'cyan',    name: 'Ciano Arcano',          color: '#38BDF8', light: '#0284C7', glow: 'rgba(56, 189, 248, 0.4)' },
-  { id: 'crimson', name: 'Carmesim de Sangue',     color: '#EF4444', light: '#DC2626', glow: 'rgba(239, 68, 68, 0.4)' },
-  { id: 'emerald', name: 'Esmeralda Élfica',       color: '#10B981', light: '#059669', glow: 'rgba(16, 185, 129, 0.4)' },
-  { id: 'violet',  name: 'Violeta Astral',         color: '#A855F7', light: '#7C3AED', glow: 'rgba(168, 85, 247, 0.4)' },
+  { id: 'amber',   name: 'Latão',     color: '#dcb765', glow: 'rgba(220, 183, 101, 0.3)' },
+  { id: 'cyan',    name: 'Verdete',   color: '#7cc2ab', glow: 'rgba(124, 194, 171, 0.3)' },
+  { id: 'crimson', name: 'Vermelhão', color: '#e4573d', glow: 'rgba(228, 87, 61, 0.3)' },
+  { id: 'emerald', name: 'Musgo',     color: '#9bbf74', glow: 'rgba(155, 191, 116, 0.3)' },
+  { id: 'violet',  name: 'Malva',     color: '#b98ba6', glow: 'rgba(185, 139, 166, 0.3)' },
 ]
 
 export default function SettingsModal({ isOpen, onClose }) {
@@ -27,9 +27,6 @@ export default function SettingsModal({ isOpen, onClose }) {
     return Math.round((sfx.getVolume ? sfx.getVolume() : 0.8) * 100)
   })
   const [isMuted, setIsMuted] = useState(() => sfx.isMuted())
-  const [hotbarVisible, setHotbarVisible] = useState(() => {
-    return localStorage.getItem('vtt_hotbar_visible') !== 'false'
-  })
 
   // Apply accent color to document root
   const applyAccent = (accentId) => {
@@ -58,24 +55,12 @@ export default function SettingsModal({ isOpen, onClose }) {
     if (!next && sfx.play) sfx.play('notification')
   }
 
-  const handleToggleHotbar = () => {
-    const next = !hotbarVisible
-    setHotbarVisible(next)
-    localStorage.setItem('vtt_hotbar_visible', String(next))
-    window.dispatchEvent(new CustomEvent('vtt:hotbar_toggle', { detail: next }))
-  }
-
-  const handleResetHotbarPos = () => {
-    localStorage.removeItem('vtt_hotbar_pos')
-    window.location.reload()
-  }
-
   if (!isOpen) return null
 
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 10000,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       backdropFilter: 'blur(6px)',
     }} onClick={onClose}>
@@ -84,12 +69,12 @@ export default function SettingsModal({ isOpen, onClose }) {
         style={{
           background: 'var(--bg-secondary)',
           border: '1px solid var(--border-subtle)',
-          borderRadius: 14,
+          borderRadius: 2,
           width: '100%',
           maxWidth: 520,
           maxHeight: '85vh',
           overflowY: 'auto',
-          boxShadow: '0 12px 36px rgba(0,0,0,0.6)',
+          boxShadow: '0 12px 36px rgba(0, 0, 0, 0.6)',
           display: 'flex',
           flexDirection: 'column',
         }}
@@ -126,14 +111,14 @@ export default function SettingsModal({ isOpen, onClose }) {
                 onClick={() => { if (theme !== 'dark') toggleTheme() }}
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px' }}
               >
-                <Moon size={16} /> Modo Escuro (LitRPG)
+                <Moon size={16} /> Escuro
               </button>
               <button
                 className={`btn ${theme === 'light' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => { if (theme !== 'light') toggleTheme() }}
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px' }}
               >
-                <Sun size={16} /> Modo Claro (Pergaminho)
+                <Sun size={16} /> Claro
               </button>
             </div>
           </div>
@@ -141,7 +126,7 @@ export default function SettingsModal({ isOpen, onClose }) {
           {/* Section 2: Accent Color Palette */}
           <div>
             <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: 8, fontWeight: 600 }}>
-              🎨 Cor de Destaque do HUD:
+              Cor de Destaque do HUD:
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: 8 }}>
               {ACCENT_PRESETS.map(preset => (
@@ -154,7 +139,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                     alignItems: 'center',
                     gap: 6,
                     padding: '8px 4px',
-                    borderRadius: 8,
+                    borderRadius: 2,
                     border: selectedAccent === preset.id ? `2px solid ${preset.color}` : '1px solid var(--border-subtle)',
                     background: selectedAccent === preset.id ? `${preset.color}22` : 'var(--bg-tertiary)',
                     cursor: 'pointer',
@@ -162,7 +147,7 @@ export default function SettingsModal({ isOpen, onClose }) {
                   }}
                 >
                   <div style={{ width: 22, height: 22, borderRadius: '50%', background: preset.color, boxShadow: `0 0 8px ${preset.glow}` }} />
-                  <span style={{ fontSize: '0.68rem', color: 'var(--text-primary)', textAlign: 'center', fontWeight: 600 }}>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-primary)', textAlign: 'center', fontWeight: 600 }}>
                     {preset.name.split(' ')[0]}
                   </span>
                 </button>
@@ -181,14 +166,14 @@ export default function SettingsModal({ isOpen, onClose }) {
                 onClick={() => setLocale('pt-br')}
                 style={{ padding: '8px 12px', fontSize: '0.82rem' }}
               >
-                🇧🇷 Português (Brasil)
+                Português (Brasil)
               </button>
               <button
                 className={`btn ${locale === 'en-us' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setLocale('en-us')}
                 style={{ padding: '8px 12px', fontSize: '0.82rem' }}
               >
-                🇺🇸 English (US)
+                English (US)
               </button>
             </div>
           </div>
@@ -198,7 +183,7 @@ export default function SettingsModal({ isOpen, onClose }) {
             <h4 style={{ margin: '0 0 10px', fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Volume2 size={15} color="var(--accent-primary)" /> Áudio & Efeitos Sonoros (SFX)
             </h4>
-            <div style={{ background: 'var(--bg-tertiary)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+            <div style={{ background: 'var(--bg-tertiary)', padding: 12, borderRadius: 2, border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-primary)', fontWeight: 600 }}>Volume Geral: {volume}%</span>
                 <button
@@ -219,32 +204,11 @@ export default function SettingsModal({ isOpen, onClose }) {
             </div>
           </div>
 
-          {/* Section 5: HUD & Interface Preferences */}
-          <div>
-            <h4 style={{ margin: '0 0 10px', fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Layout size={15} color="var(--accent-primary)" /> Barra de Atalhos (Hotbar) & HUD
-            </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: 'var(--bg-tertiary)', padding: 12, borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)' }}>Barra de Ações Rápidas (1-9)</div>
-                  <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Exibe a barra flutuante de macros na tela</div>
-                </div>
-                <button
-                  className={`btn btn-sm ${hotbarVisible ? 'btn-primary' : 'btn-secondary'}`}
-                  onClick={handleToggleHotbar}
-                >
-                  {hotbarVisible ? 'Visível' : 'Oculta'}
-                </button>
-              </div>
-
-              <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Posição da Barra na Tela</span>
-                <button className="btn btn-ghost btn-sm" onClick={handleResetHotbarPos} style={{ fontSize: '0.72rem' }}>
-                  <RefreshCw size={11} /> Redefinir Posição
-                </button>
-              </div>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <span>Painéis fora do lugar?</span>
+            <button className="btn btn-secondary btn-sm" onClick={() => window.dispatchEvent(new CustomEvent('vtt:reset_panels'))}>
+              <RefreshCw size={14} /> Arrumar a mesa
+            </button>
           </div>
 
         </div>

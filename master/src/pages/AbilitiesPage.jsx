@@ -1,6 +1,6 @@
 /* AbilitiesPage.jsx — Abilities database page */
 import { useState, useEffect } from 'react'
-import { Zap } from 'lucide-react'
+import { Zap } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import AbilityList from '../components/abilities/AbilityList.jsx'

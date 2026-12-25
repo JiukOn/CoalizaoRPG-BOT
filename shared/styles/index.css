@@ -1,20 +1,17 @@
-/* ============================================================
-   VTP COALIZÃO — Design System & Global Styles
-   Theme: LitRPG / Solo Leveling / SAO + Medieval Fantasy System
-   ============================================================ */
+@import '@fontsource/grenze-gotisch/500.css';
+@import '@fontsource/grenze-gotisch/600.css';
+@import '@fontsource/alegreya-sans/400.css';
+@import '@fontsource/alegreya-sans/500.css';
+@import '@fontsource/alegreya-sans/700.css';
+@import '@fontsource/alegreya-sans/800.css';
 
-/* ── Google Fonts ─────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
-
-/* ── CSS Custom Properties (Design Tokens) ───────────────── */
 :root {
-  /* Typography */
-  --font-ui: 'Inter', system-ui, sans-serif;
-  --font-heading: 'Cinzel', 'Times New Roman', serif;
-  --font-title: 'Rajdhani', 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --font-ui: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
+  --font-body: var(--font-ui);
+  --font-mono: var(--font-ui);
+  --font-heading: 'Grenze Gotisch', 'Palatino Linotype', serif;
+  --font-title: var(--font-heading);
 
-  /* Spacing Scale */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
@@ -22,130 +19,127 @@
   --space-xl: 32px;
   --space-2xl: 48px;
 
-  /* Border Radius — Sharp LitRPG Cyber-Fantasy aesthetic */
-  --radius-xs: 3px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-full: 9999px;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-full: 0;
 
-  /* Transitions */
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --cut: 10px;
+  --facet: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --hexagon: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+  --diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 
-  /* Shadows & Neon LitRPG Glows */
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
-  --shadow-hud: 0 0 15px rgba(56, 189, 248, 0.25), inset 0 0 10px rgba(56, 189, 248, 0.05);
+  --transition-fast: 120ms ease-out;
+  --transition-base: 200ms ease-out;
+  --transition-slow: 320ms ease-out;
 
-  /* Layout */
-  --header-height: 56px;
-  --sidebar-width: 280px;
-  --detail-panel-width: 320px;
-  --bottom-bar-height: 220px;
+  --shadow-sm: none;
+  --shadow-md: 0 6px 18px rgba(18, 10, 14, 0.35);
+  --shadow-lg: 0 14px 36px rgba(18, 10, 14, 0.5);
+  --shadow-hud: none;
+  --shadow-glow: none;
 
-  /* Z-Index Scale */
+  --header-height: 52px;
+  --sidebar-width: 290px;
+  --dock-height: 60px;
+
   --z-base: 1;
   --z-sidebar: 10;
-  --z-header: 20;
-  --z-modal-backdrop: 30;
-  --z-modal: 40;
-  --z-tooltip: 50;
-  --z-toast: 60;
+  --z-panel: 60;
+  --z-header: 80;
+  --z-drawer: 90;
+  --z-modal-backdrop: 1000;
+  --z-modal: 1010;
+  --z-tooltip: 1100;
+  --z-toast: 1200;
 }
 
-/* ── Dark Theme (Default — Solo Leveling System / SAO HUD) ────────────────── */
 [data-theme="dark"], :root {
-  --bg-primary: #0A0A10;
-  --bg-secondary: #12121D;
-  --bg-tertiary: #1A1A28;
-  --bg-hover: #242438;
-  --border-subtle: #2A2B42;
-  --border-focus: #38BDF8;
+  --bg-primary: #1a1217;
+  --bg-secondary: #241a20;
+  --bg-tertiary: #32262d;
+  --bg-hover: #443640;
+  --border-subtle: #443640;
+  --border-color: var(--border-subtle);
+  --border-focus: #dcb765;
 
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-primary: #efe6d4;
+  --text-secondary: #d5c8bb;
+  --text-muted: #c0b0a6;
 
-  /* Radiant Blue/Amber System Accent */
-  --accent-primary: #38BDF8;
-  --accent-hover: #60A5FA;
-  --accent-active: #0284C7;
-  --accent-glow: rgba(56, 189, 248, 0.35);
-  --accent-subtle: rgba(56, 189, 248, 0.12);
+  --action: #efe6d4;
+  --on-action: #241a20;
+  --accent-primary: #dcb765;
+  --accent-hover: #ebcd86;
+  --accent-active: #c39c48;
+  --accent-glow: rgba(220, 183, 101, 0.3);
+  --accent-subtle: rgba(220, 183, 101, 0.14);
+  --accent-primary-subtle: var(--accent-subtle);
+  --on-accent: #241a20;
 
-  /* HP, ENR, and Status Colors */
-  --hp-bar-start: #DC2626;
-  --hp-bar-end: #EF4444;
-  --enr-bar-start: #2563EB;
-  --enr-bar-end: #38BDF8;
-  --xp-bar-start: #D97706;
-  --xp-bar-end: #FBBF24;
+  --hero: #7cc2ab;
+  --enemy: #e4573d;
 
-  --color-success: #10B981;
-  --color-danger: #EF4444;
-  --color-warning: #F59E0B;
-  --color-info: #38BDF8;
+  --hp-bar-start: #e4573d;
+  --hp-bar-end: #e4573d;
+  --enr-bar-start: #7cc2ab;
+  --enr-bar-end: #7cc2ab;
+  --xp-bar-start: #dcb765;
+  --xp-bar-end: #dcb765;
 
-  --color-critical: #10B981;
-  --color-disaster: #EF4444;
-  --color-good: #86EFAC;
-  --color-bad: #FCA5A5;
-  --color-neutral: #FBBF24;
+  --color-success: #9bbf74;
+  --color-danger: #f0755d;
+  --color-warning: #dcb765;
+  --color-info: #7cc2ab;
+  --color-critical: #9bbf74;
+  --color-disaster: #f0755d;
+  --color-good: #b9d29b;
+  --color-bad: #f0a08e;
+  --color-neutral: #dcb765;
 
-  --scrollbar-thumb: #2D2E47;
-  --scrollbar-track: #10101A;
-
-  --shadow-glow: 0 0 16px rgba(56, 189, 248, 0.25);
+  --scrollbar-thumb: #5a4954;
+  --scrollbar-track: transparent;
 }
 
-/* ── Light Theme (Parchment & Mythic Scroll) ─────────────────── */
 [data-theme="light"] {
-  --bg-primary: #F8F6F0;
-  --bg-secondary: #FFFFFF;
-  --bg-tertiary: #EFECE4;
-  --bg-hover: #E5E0D5;
-  --border-subtle: #D8D2C5;
-  --border-focus: #B45309;
+  --bg-primary: #ddd0b9;
+  --bg-secondary: #efe6d4;
+  --bg-tertiary: #e3d7c0;
+  --bg-hover: #d3c4a9;
+  --border-subtle: #c7b799;
+  --border-focus: #7d5a12;
 
-  --text-primary: #1C1917;
-  --text-secondary: #57534E;
-  --text-muted: #78716C;
+  --text-primary: #241a20;
+  --text-secondary: #46363e;
+  --text-muted: #63515a;
 
-  --accent-primary: #D97706;
-  --accent-hover: #F59E0B;
-  --accent-active: #B45309;
-  --accent-glow: rgba(217, 119, 6, 0.25);
-  --accent-subtle: rgba(217, 119, 6, 0.1);
+  --action: #3a2932;
+  --on-action: #efe6d4;
+  --accent-primary: #7d5a12;
+  --accent-hover: #64470c;
+  --accent-active: #573d08;
+  --accent-glow: rgba(125, 90, 18, 0.25);
+  --accent-subtle: rgba(125, 90, 18, 0.13);
+  --on-accent: #efe6d4;
 
-  --hp-bar-start: #DC2626;
-  --hp-bar-end: #EF4444;
-  --enr-bar-start: #2563EB;
-  --enr-bar-end: #38BDF8;
-  --xp-bar-start: #D97706;
-  --xp-bar-end: #FBBF24;
+  --hero: #23705a;
+  --enemy: #a93420;
 
-  --color-success: #059669;
-  --color-danger: #DC2626;
-  --color-warning: #D97706;
-  --color-info: #0284C7;
+  --color-success: #4a6b26;
+  --color-danger: #a93420;
+  --color-warning: #7d5a12;
+  --color-info: #23705a;
+  --color-critical: #4a6b26;
+  --color-disaster: #a93420;
+  --color-good: #4a6b26;
+  --color-bad: #a93420;
+  --color-neutral: #7d5a12;
 
-  --color-critical: #059669;
-  --color-disaster: #DC2626;
-  --color-good: #16A34A;
-  --color-bad: #DC2626;
-  --color-neutral: #D97706;
-
-  --scrollbar-thumb: #C8C0B2;
-  --scrollbar-track: #EFECE4;
-
-  --shadow-glow: 0 0 16px rgba(217, 119, 6, 0.2);
+  --scrollbar-thumb: #b5a384;
 }
 
-/* ── Global Reset & Base Styles ──────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -157,63 +151,56 @@ html, body, #root {
   height: 100%;
   overflow: hidden;
   font-family: var(--font-ui);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 17px;
+  line-height: 1.4;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--text-primary);
   background-color: var(--bg-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── Scrollbars ──────────────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: var(--radius-full);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-primary);
+button, input, select, textarea {
+  font-family: inherit;
+  font-variant-numeric: inherit;
 }
 
-/* ── System HUD Overlay Card Effects ─────────────────────── */
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+::selection {
+  background: var(--accent-primary);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
 .system-window {
   background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 0 1px rgba(255, 255, 255, 0.1);
   position: relative;
   overflow: hidden;
 }
 
-.system-window::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
-  opacity: 0.8;
-}
-
-/* ── Utility Classes ─────────────────────────────────────── */
 .divider {
   height: 1px;
   background: var(--border-subtle);
   margin: var(--space-md) 0;
 }
 
-.glow-text {
-  text-shadow: 0 0 10px var(--accent-glow);
-}
-
-.glow-border {
-  border-color: var(--accent-primary) !important;
-  box-shadow: 0 0 12px var(--accent-glow);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }

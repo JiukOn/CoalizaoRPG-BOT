@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import Header from './components/layout/Header.jsx'
 import Sidebar from './components/layout/Sidebar.jsx'
 import MainContent from './components/layout/MainContent.jsx'
-import BottomBar from './components/layout/BottomBar.jsx'
+import MesaDock from './components/layout/MesaDock.jsx'
+import { usePanels } from '@shared/components/Panels.jsx'
 import DetailPanel from './components/layout/DetailPanel.jsx'
 import ContextMenu from './components/ui/ContextMenu.jsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
@@ -37,16 +38,16 @@ import TvDisplayPage    from './pages/TvDisplayPage.jsx'
 import SessionAnalyticsPage from './pages/SessionAnalyticsPage.jsx'
 
 const TABS = [
-  { id: 'mapa',        label: 'Mapa',        icon: 'map' },
-  { id: 'personagens', label: 'Personagens', icon: 'users' },
-  { id: 'npcs',        label: 'NPCs',        icon: 'users' },
-  { id: 'bestiario',   label: 'Bestiário',   icon: 'skull' },
-  { id: 'habilidades', label: 'Habilidades', icon: 'zap' },
-  { id: 'itens',       label: 'Itens',       icon: 'swords' },
-  { id: 'campanha',    label: 'Campanha',    icon: 'book-open' },
-  { id: 'dominios',    label: 'Domínios',    icon: 'globe' },
-  { id: 'metricas',    label: 'Métricas',    icon: 'bar-chart-2' },
-  { id: 'servidor',    label: 'Servidor',    icon: 'server' },
+  { id: 'mapa',        label: 'Mapa',        icon: 'mapa' },
+  { id: 'personagens', label: 'Personagens', icon: 'pessoa' },
+  { id: 'npcs',        label: 'NPCs',        icon: 'grupo' },
+  { id: 'bestiario',   label: 'Bestiário',   icon: 'bestiario' },
+  { id: 'habilidades', label: 'Habilidades', icon: 'magia' },
+  { id: 'itens',       label: 'Itens',       icon: 'mochila' },
+  { id: 'campanha',    label: 'Campanha',    icon: 'campanha' },
+  { id: 'dominios',    label: 'Domínios',    icon: 'castelo' },
+  { id: 'metricas',    label: 'Métricas',    icon: 'metricas' },
+  { id: 'servidor',    label: 'Servidor',    icon: 'servidor' },
 ]
 
 async function loadItemsById() {
@@ -59,7 +60,9 @@ async function loadItemsById() {
 
 function App() {
   const [activeTab, setActiveTab] = useState('mapa')
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const { mapOnly, open: openPanel } = usePanels()
+  const [headerSlot, setHeaderSlot] = useState(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [detailPanelOpen, setDetailPanelOpen] = useState(false)
   const [selectedEntity, setSelectedEntity] = useState(null)
   const [contextMenu, setContextMenu] = useState(null)
@@ -87,7 +90,9 @@ function App() {
 
   const handleSelectEntity = (entity) => {
     setSelectedEntity(entity)
-    if (entity) setDetailPanelOpen(true)
+    if (!entity) return
+    if (activeTab === 'mapa') openPanel('ficha')
+    else setDetailPanelOpen(true)
   }
 
   const handleAddToTable = async (entity) => {
@@ -322,7 +327,7 @@ function App() {
       case 'mesa':
         return <DashboardPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleTableContextMenu} tableEntities={tableEntities} setTableEntities={setTableEntities} onUpdateTableEntity={handleUpdateTableEntity} />
       case 'mapa':
-        return <MapPage tableEntities={tableEntities} setTableEntities={setTableEntities} />
+        return <MapPage tableEntities={tableEntities} setTableEntities={setTableEntities} headerSlot={headerSlot} mapOnly={mapOnly} onOpenSheet={handleSelectEntity} />
       case 'personagens':
         return <CharactersPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('hero')} />
       case 'npcs':
@@ -346,20 +351,23 @@ function App() {
     }
   }
 
+  const onMap = activeTab === 'mapa'
+
   if (isTvMode) {
     return <TvDisplayPage onExitTvMode={() => setIsTvMode(false)} />
   }
 
   return (
-    <div className="app-container">
-      <Header
+    <div className={`app-container ${onMap ? 'on-map' : ''}`}>
+      {!(onMap && mapOnly) && <Header
         tabs={TABS}
         activeTab={activeTab}
         onTabChange={setActiveTab}
         serverOnline={serverOnline}
         onToggleTvMode={() => setIsTvMode(true)}
         onOpenGenerator={() => setGeneratorModalOpen(true)}
-      />
+        onSlotReady={setHeaderSlot}
+      />}
       <div className="app-body">
         {['personagens', 'npcs', 'bestiario', 'habilidades', 'itens'].includes(activeTab) && (
           <Sidebar
@@ -372,19 +380,19 @@ function App() {
         <MainContent>
           <ErrorBoundary key={activeTab}>{renderPage()}</ErrorBoundary>
         </MainContent>
-        <DetailPanel
-          isOpen={detailPanelOpen}
-          onToggle={() => setDetailPanelOpen(!detailPanelOpen)}
+        {(onMap || detailPanelOpen) && <DetailPanel
+          floating={onMap}
+          onClose={() => setDetailPanelOpen(false)}
           entity={selectedEntity}
           onAddToTable={handleAddToTable}
           tableEntities={tableEntities}
           onUpdateTableEntity={handleUpdateTableEntity}
-        />
+        />}
       </div>
       <ErrorBoundary>
-        <BottomBar
+        <MesaDock
+          onMap={onMap}
           tableEntities={tableEntities}
-          setTableEntities={setTableEntities}
           onUpdateTableEntity={handleUpdateTableEntity}
         />
       </ErrorBoundary>

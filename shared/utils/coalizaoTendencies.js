@@ -4,7 +4,7 @@ export const COALIZAO_TENDENCIES = {
   combat_tactics: {
     id: 'combat_tactics',
     name: 'Táticas de Combate',
-    icon: '⚔️',
+    icon: 'corpo',
     bonusType: 'melee_attack',
     bonus: 1,
     desc: '+1 bônus em rolagens de ataque corpo a corpo e manobras táticas.',
@@ -12,7 +12,7 @@ export const COALIZAO_TENDENCIES = {
   firearms: {
     id: 'firearms',
     name: 'Armas de Fogo',
-    icon: '🔫',
+    icon: 'distancia',
     bonusType: 'ranged_attack',
     bonus: 1,
     desc: '+1 bônus em precisão com armas de tiro e balística.',
@@ -20,7 +20,7 @@ export const COALIZAO_TENDENCIES = {
   first_aid: {
     id: 'first_aid',
     name: 'Primeiros Socorros',
-    icon: '🩹',
+    icon: 'coracao',
     bonusType: 'healing',
     bonus: 2,
     desc: '+2 na quantidade de HP restaurada por kits médicos e bandagens.',
@@ -28,7 +28,7 @@ export const COALIZAO_TENDENCIES = {
   parkour: {
     id: 'parkour',
     name: 'Parkour & Mobilidade',
-    icon: '🏃',
+    icon: 'passos',
     bonusType: 'movement',
     bonus: 1,
     desc: '+1 metro de deslocamento adicional em terrenos difíceis e obstáculos.',
@@ -36,7 +36,7 @@ export const COALIZAO_TENDENCIES = {
   weapon_modification: {
     id: 'weapon_modification',
     name: 'Modificação de Armas',
-    icon: '🔬',
+    icon: 'buscar',
     bonusType: 'crafting',
     bonus: 1,
     desc: 'Mestre da oficina com redução de custo na instalação de acessórios.',
@@ -44,7 +44,7 @@ export const COALIZAO_TENDENCIES = {
   sorcery: {
     id: 'sorcery',
     name: 'Feitiçaria & Energias',
-    icon: '🔮',
+    icon: 'magia',
     bonusType: 'magic_power',
     bonus: 1,
     desc: '+1 de dano ou potência em habilidades e magias de Energia.',

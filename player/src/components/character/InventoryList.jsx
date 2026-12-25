@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Package, Plus, Trash2, Shield, Swords, PlusCircle, MinusCircle, AlertTriangle } from 'lucide-react'
+import { Package, Plus, Trash2, Shield, Swords, PlusCircle, MinusCircle, AlertTriangle } from '@shared/icons/index.jsx'
 import { calculateTotalWeight, calculateMaxWeight, getEncumbranceStatus } from '@shared/utils/inventoryUtils.js'
 import { generateUUID } from '@shared/utils/uuid.js'
 
@@ -41,7 +41,7 @@ export default function InventoryList({
     <div style={{
       background: 'var(--bg-secondary)',
       border: '1px solid var(--border-subtle)',
-      borderRadius: 10,
+      borderRadius: 2,
       padding: '14px 16px',
       display: 'flex',
       flexDirection: 'column',
@@ -52,7 +52,7 @@ export default function InventoryList({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Package size={16} style={{ color: 'var(--accent-primary)' }} />
-            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>
               Mochila & Inventário ({items.length} itens)
             </span>
           </div>
@@ -60,7 +60,7 @@ export default function InventoryList({
           <button
             className="btn btn-ghost btn-sm"
             onClick={() => setIsAdding(!isAdding)}
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', color: 'var(--accent-primary)' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', color: 'var(--accent-primary)' }}
           >
             <Plus size={12} /> Adicionar Item
           </button>
@@ -68,7 +68,7 @@ export default function InventoryList({
 
         {/* Encumbrance Progress Bar */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 600 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 600 }}>
             <span style={{ color: encumbrance.color, display: 'flex', alignItems: 'center', gap: 4 }}>
               {encumbrance.status === 'overburdened' && <AlertTriangle size={12} />}
               {encumbrance.label}
@@ -78,12 +78,12 @@ export default function InventoryList({
             </span>
           </div>
 
-          <div style={{ height: 6, background: 'var(--bg-primary)', borderRadius: 3, overflow: 'hidden' }}>
+          <div style={{ height: 6, background: 'var(--bg-primary)', borderRadius: 2, overflow: 'hidden' }}>
             <div style={{
               height: '100%',
               width: `${weightPercent}%`,
               background: encumbrance.color,
-              borderRadius: 3,
+              borderRadius: 2,
               transition: 'width 0.3s ease, background 0.3s ease',
             }} />
           </div>
@@ -95,7 +95,7 @@ export default function InventoryList({
         <form onSubmit={handleAddNew} style={{
           background: 'var(--bg-primary)',
           border: '1px solid var(--border-subtle)',
-          borderRadius: 8,
+          borderRadius: 2,
           padding: '10px 12px',
           display: 'grid',
           gridTemplateColumns: '2fr 1fr 1fr auto',
@@ -140,7 +140,7 @@ export default function InventoryList({
       {/* Items List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 300, overflowY: 'auto' }}>
         {items.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+          <div style={{ textAlign: 'center', padding: 20, color: 'var(--text-muted)', fontSize: '0.82rem' }}>
             Sua mochila está vazia.
           </div>
         ) : (
@@ -154,7 +154,7 @@ export default function InventoryList({
                 style={{
                   background: 'var(--bg-primary)',
                   border: '1px solid var(--border-subtle)',
-                  borderRadius: 6,
+                  borderRadius: 2,
                   padding: '8px 10px',
                   display: 'flex',
                   alignItems: 'center',
@@ -166,7 +166,7 @@ export default function InventoryList({
                   <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {item.name}
                   </span>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                     {item.weight || 0} kg un · Total: {itemTotalWeight} kg
                   </span>
                 </div>
@@ -198,7 +198,7 @@ export default function InventoryList({
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => onEquipItem(item)}
-                      style={{ fontSize: '0.7rem', padding: '2px 8px', display: 'flex', alignItems: 'center', gap: 4 }}
+                      style={{ fontSize: '0.82rem', padding: '2px 8px', display: 'flex', alignItems: 'center', gap: 4 }}
                     >
                       {item.type === 'weapon' ? <Swords size={11} /> : <Shield size={11} />}
                       Equipar

@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   BarChart3, ShieldAlert, Swords, Dices, Trophy,
   RefreshCw, Download, Zap, History
-} from 'lucide-react'
+} from '@shared/icons/index.jsx'
 import { useServer } from '../context/ServerContext.jsx'
 
 export default function SessionAnalyticsPage() {
@@ -82,8 +82,8 @@ export default function SessionAnalyticsPage() {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{
-            background: 'var(--accent-primary-subtle, rgba(155, 89, 232, 0.15))',
-            padding: 10, borderRadius: 10, color: 'var(--accent-primary)',
+            background: 'var(--accent-primary-subtle, rgba(185, 139, 166, 0.15))',
+            padding: 10, borderRadius: 2, color: 'var(--accent-primary)',
           }}>
             <BarChart3 size={26} />
           </div>
@@ -91,7 +91,7 @@ export default function SessionAnalyticsPage() {
             <h2 style={{ fontSize: '1.4rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
               Analytics & Telemetria da Sessão
             </h2>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
               Métricas em tempo real via motor relacional SQLite WAL · Sessão: <strong>{effectiveCode}</strong>
             </span>
           </div>
@@ -119,8 +119,8 @@ export default function SessionAnalyticsPage() {
 
       {error && (
         <div style={{
-          padding: '12px 16px', borderRadius: 8, fontSize: '0.85rem',
-          background: 'rgba(239, 68, 68, 0.12)', color: '#EF4444', border: '1px solid rgba(239, 68, 68, 0.3)',
+          padding: '12px 16px', borderRadius: 2, fontSize: '0.85rem',
+          background: 'rgba(228, 87, 61, 0.12)', color: '#e4573d', border: '1px solid rgba(228, 87, 61, 0.3)',
           display: 'flex', alignItems: 'center', gap: 8,
         }}>
           <ShieldAlert size={16} />
@@ -135,16 +135,16 @@ export default function SessionAnalyticsPage() {
         {/* Card 1: Dano Total */}
         <div style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'column', gap: 6,
+          borderRadius: 2, padding: 18, display: 'flex', flexDirection: 'column', gap: 6,
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#EF4444' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Dano Total Causado</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#e4573d' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Dano Total Causado</span>
             <Swords size={18} />
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#EF4444' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#e4573d' }}>
             {stats?.total_damage_dealt ?? 0}
           </div>
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             {stats?.total_combat_actions ?? 0} ações de ataque registradas
           </span>
         </div>
@@ -152,16 +152,16 @@ export default function SessionAnalyticsPage() {
         {/* Card 2: Críticos */}
         <div style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'column', gap: 6,
+          borderRadius: 2, padding: 18, display: 'flex', flexDirection: 'column', gap: 6,
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#F59E0B' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Acertos Críticos</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#dcb765' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Acertos Críticos</span>
             <Zap size={18} />
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#F59E0B' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#dcb765' }}>
             {stats?.total_crits ?? 0}
           </div>
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             Resultados 20 natural ou crítico no D20
           </span>
         </div>
@@ -169,16 +169,16 @@ export default function SessionAnalyticsPage() {
         {/* Card 3: Média de D20 */}
         <div style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'column', gap: 6,
+          borderRadius: 2, padding: 18, display: 'flex', flexDirection: 'column', gap: 6,
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#3B82F6' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Média do D20</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7cc2ab' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Média do D20</span>
             <Dices size={18} />
           </div>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#3B82F6' }}>
+          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#7cc2ab' }}>
             {stats?.avg_d20 ?? 10.5}
           </div>
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             {stats?.total_dice_rolls ?? 0} rolagens na sessão
           </span>
         </div>
@@ -186,16 +186,16 @@ export default function SessionAnalyticsPage() {
         {/* Card 4: MVP da Mesa */}
         <div style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 10, padding: 18, display: 'flex', flexDirection: 'column', gap: 6,
+          borderRadius: 2, padding: 18, display: 'flex', flexDirection: 'column', gap: 6,
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#10B981' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)' }}>MVP de Combate</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#9bbf74' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)' }}>MVP de Combate</span>
             <Trophy size={18} />
           </div>
-          <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#10B981', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#9bbf74', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {stats?.top_damage_dealer ?? 'Nenhum'}
           </div>
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             Mais ativo: {stats?.top_roller ?? 'Nenhum'}
           </span>
         </div>
@@ -204,7 +204,7 @@ export default function SessionAnalyticsPage() {
       {/* Tabela de Histórico de Combate SQLite WAL */}
       <div style={{
         background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-        borderRadius: 10, padding: 20, display: 'flex', flexDirection: 'column', gap: 14,
+        borderRadius: 2, padding: 20, display: 'flex', flexDirection: 'column', gap: 14,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <History size={18} style={{ color: 'var(--accent-primary)' }} />
@@ -238,17 +238,17 @@ export default function SessionAnalyticsPage() {
                     <td style={{ padding: '8px 12px', color: 'var(--text-secondary)' }}>{log.target || '—'}</td>
                     <td style={{ padding: '8px 12px' }}>
                       <span style={{
-                        padding: '2px 6px', borderRadius: 4, fontSize: '0.72rem',
-                        background: log.action_type === 'attack' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(59, 130, 246, 0.15)',
-                        color: log.action_type === 'attack' ? '#EF4444' : '#3B82F6',
+                        padding: '2px 6px', borderRadius: 2, fontSize: '0.82rem',
+                        background: log.action_type === 'attack' ? 'rgba(228, 87, 61, 0.15)' : 'rgba(124, 194, 171, 0.15)',
+                        color: log.action_type === 'attack' ? '#e4573d' : '#7cc2ab',
                       }}>
                         {log.action_type || 'attack'}
                       </span>
                     </td>
-                    <td style={{ padding: '8px 12px', fontWeight: 700, color: '#EF4444' }}>
+                    <td style={{ padding: '8px 12px', fontWeight: 700, color: '#e4573d' }}>
                       {log.damage_dealt > 0 ? `${log.damage_dealt} pts` : '—'}
                     </td>
-                    <td style={{ padding: '8px 12px', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                    <td style={{ padding: '8px 12px', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
                       {log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : 'Agora'}
                     </td>
                   </tr>

@@ -159,7 +159,7 @@ export default function PlayerMap({ mapData, myEntity, wsSend, entityMap }) {
     // 2. Draw Grid
     const { size, offsetX, offsetY, show: gridEnabled } = mapData.gridConfig
     if (gridEnabled) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.15)'
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'
       ctx.lineWidth = 1 / zoom
       ctx.beginPath()
       for (let x = offsetX; x <= MAP_WIDTH; x += size) {
@@ -201,7 +201,7 @@ export default function PlayerMap({ mapData, myEntity, wsSend, entityMap }) {
       
       // Border
       ctx.lineWidth = isMe ? 4 / zoom : 2 / zoom
-      ctx.strokeStyle = isMe ? '#fff' : '#222'
+      ctx.strokeStyle = isMe ? 'var(--on-accent)' : '#222'
       ctx.stroke()
 
       // Avatar (just letter for now)

@@ -4,13 +4,14 @@
 */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import {
-  Dices, Activity, User, Swords, FileText, ScrollText,
-  LogOut, Wifi, WifiOff, ChevronRight, Map,
-  Target, Scroll, CheckCircle2, Circle, Award, Coins, Moon, Store, Wrench, Sparkles, Settings
-} from 'lucide-react'
+  User, ChevronRight, Target, Scroll, CheckCircle2, Circle, Award, Coins, Moon, Sparkles, Settings, Glyph
+} from '@shared/icons/index.jsx'
 import { rollDice, classifyD20, classifyD4 } from '../utils/diceRoller.js'
 import { getBonus } from '../utils/characterUtils.js'
 import { usePlayerConnection } from '../hooks/usePlayerConnection.js'
+import { DockButton, Panel, PanelsProvider, usePanels } from '@shared/components/Panels.jsx'
+import { getClassName } from '@shared/utils/catalogNames.js'
+import TurnStrip, { EntityMark } from '@shared/components/TurnStrip.jsx'
 import PlayerMap from '../components/map/PlayerMap.jsx'
 import ActionBar from '../components/hud/ActionBar.jsx'
 import RollCard from '@shared/components/RollCard.jsx'
@@ -41,24 +42,23 @@ import { dynamicMusic } from '@shared/utils/ambientMusicSynth.js'
 import { parseChatMessage } from '@shared/utils/chatParser.js'
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-const TABS = [
-  { id: 'dados',      label: 'Dados',      icon: Dices },
-  { id: 'iniciativa', label: 'Iniciativa', icon: Activity },
-  { id: 'ficha',      label: 'Ficha',      icon: User },
-  { id: 'combate',    label: 'Combate',    icon: Swords },
-  { id: 'mapa',       label: 'Mapa',       icon: Map },
-  { id: 'missoes',    label: 'Missões',    icon: Target },
-  { id: 'notas',      label: 'Notas',      icon: FileText },
-  { id: 'log',        label: 'Log',        icon: ScrollText },
-]
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export default function PlayerDashboard({ session, onDisconnect }) {
+export default function PlayerDashboard(props) {
+  return (
+    <PanelsProvider storageKey="vtt_paineis_jogador">
+      <PlayerTable {...props} />
+    </PanelsProvider>
+  )
+}
+
+function PlayerTable({ session, onDisconnect }) {
   const { playerName, playerId, gameState: initialGameState } = session
 
   // ── State ─────────────────────────────────────────────────────────────────
-  const [activeTab, setActiveTab]   = useState('dados')
+  const { open: openPanel, close: closePanel, modeOf } = usePanels()
+  const [sheetTab, setSheetTab]     = useState('ficha')
   const [logEntries, setLogEntries] = useState([])
   const [notes, setNotes]           = useState('')
   const notesSaveTimer              = useRef(null)
@@ -190,7 +190,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
         setOrder(prev => msg.data?.order || prev)
         setRound(prev => msg.data?.round || prev)
         setCurrentIdx(prev => msg.data?.currentIndex ?? prev)
-        addLog(`▶️ Turno: ${msg.data?.currentEntityName || '?'} — Rodada ${msg.data?.round}`)
+        addLog(`Turno: ${msg.data?.currentEntityName || '?'} — Rodada ${msg.data?.round}`)
         sfx.init()
         sfx.play('turn_alert')
         break
@@ -205,20 +205,20 @@ export default function PlayerDashboard({ session, onDisconnect }) {
         break
       case 'attack_result':
         setAttackResult(msg.data)
-        addLog(`⚔️ ${msg.data.summary}`)
+        addLog(`${msg.data.summary}`)
         sfx.init()
         sfx.play(msg.data.hit ? 'combat_hit' : 'combat_miss')
         break
       case 'error':
         setAttackResult(null)
-        addLog(`⚠️ ${msg.message}`)
+        addLog(`${msg.message}`)
         break
       case 'combat_event':
-        addLog(`⚔️ ${msg.data?.summary || 'Evento de combate'}`)
+        addLog(`${msg.data?.summary || 'Evento de combate'}`)
         break
       case 'resync':
         applySnapshot(msg)
-        addLog('🔄 Estado resincronizado com o servidor')
+        addLog('Estado resincronizado com o servidor')
         break
       case 'ambient_change':
         ambientSynth.play(msg.data?.theme)
@@ -246,7 +246,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
           setDiscoveredHandouts(prev => prev.some(h => h.id === msg.data.id) ? prev : [...prev, msg.data])
           sfx.init()
           sfx.play('turn_alert')
-          addLog(`📜 O Mestre revelou o documento: **${msg.data.title}**`)
+          addLog(`O Mestre revelou o documento: **${msg.data.title}**`)
         }
         break
       case 'scene_reveal':
@@ -254,20 +254,20 @@ export default function PlayerDashboard({ session, onDisconnect }) {
           setActiveScene(msg.data)
           sfx.init()
           sfx.play('turn_alert')
-          addLog(`🖼️ O Mestre apresentou o cenário: **${msg.data.title}**`)
+          addLog(`O Mestre apresentou o cenário: **${msg.data.title}**`)
         }
         break
       case 'quest_update':
         if (msg.quests) {
           setQuests(msg.quests)
-          addLog('🎯 O Mestre atualizou o Quadro de Missões da Campanha.')
+          addLog('O Mestre atualizou o Quadro de Missões da Campanha.')
         }
         break
       case 'award_xp':
         if (msg.data) {
           sfx.init()
           sfx.play('turn_alert')
-          addLog(`🏆 **Recompensa do Encontro**: Você recebeu **+${msg.data.amount} XP**! ${msg.data.reason ? `(${msg.data.reason})` : ''}`)
+          addLog(`**Recompensa do Encontro**: Você recebeu **+${msg.data.amount} XP**! ${msg.data.reason ? `(${msg.data.reason})` : ''}`)
           setEntityMap(prev => {
             const target = Object.values(prev).find(e => {
               if (session.characterId && String(e.id) === String(session.characterId)) return true
@@ -304,7 +304,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
           setActiveDialogue(d)
           sfx.init()
           sfx.play('notification')
-          addLog(`💬 **${d.speakerName}**: "${d.text}"`)
+          addLog(`**${d.speakerName}**: "${d.text}"`)
         }
         break
       case 'pong':
@@ -365,7 +365,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
           const pingData = {
             x: myEntity.mapX ?? 200,
             y: myEntity.mapY ?? 200,
-            color: '#3B82F6',
+            color: '#7cc2ab',
             author: playerName,
           }
           setMapPings(prev => [...(prev || []), { id: Date.now() + Math.random(), ...pingData, startTime: Date.now() }])
@@ -378,31 +378,39 @@ export default function PlayerDashboard({ session, onDisconnect }) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [myEntity, playerName, wsSend])
 
-  // ── Render ────────────────────────────────────────────────────────────────
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', background: 'var(--bg-primary)' }}>
+  const inBattle = order.some(entry => entry.initiativeTotal != null)
+  const myId = myEntity ? (myEntity.tableId || myEntity.id) : null
+  const isMyTurn = inBattle && myId != null && String(order[currentIdx]?.id) === String(myId)
+  const panelIds = ['ficha', 'itens', 'conversa', 'ataque', 'atalhos']
+  const onMapOnly = panelIds.every(id => modeOf(id) === 'closed')
 
-      {/* Header */}
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '8px 16px',
-        background: 'var(--bg-secondary)',
-        borderBottom: '1px solid var(--border-subtle)',
-        flexShrink: 0,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontFamily: 'var(--font-title)', color: 'var(--accent-primary)', fontWeight: 700, fontSize: '1rem' }}>
-            ⚔️ VTT
-          </span>
-          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Modo Jogador</span>
-          <span style={{
-            background: 'var(--accent-subtle)', color: 'var(--accent-primary)',
-            borderRadius: 4, padding: '1px 8px', fontSize: '0.78rem', fontWeight: 600,
-          }}>
-            {playerName}
-          </span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+  return (
+    <div className="player-shell">
+      <div className="player-map">
+        <ErrorBoundary>
+          <PlayerMap
+            mapData={mapData}
+            myEntity={myEntity}
+            wsSend={wsSend}
+            entityMap={entityMap}
+            pings={mapPings}
+            onPingsChange={setMapPings}
+            playerName={playerName}
+            targetedEntityId={targetedEntityId}
+            onSelectTarget={id => setTargetedEntityId(prev => prev === id ? null : id)}
+            speakingPlayerNames={activeVoiceUsers.filter(u => u.isSpeaking).map(u => u.name)}
+            weather={weather}
+          />
+        </ErrorBoundary>
+      </div>
+
+      {inBattle && (
+        <TurnStrip order={order} currentIndex={currentIdx} round={round} entities={Object.values(entityMap)} meId={myId} />
+      )}
+
+      <div className="player-top">
+        <span />
+        <div className="plate">
           <VoiceStatusBar
             activeUsers={activeVoiceUsers}
             isSpeaking={isMyVoiceSpeaking}
@@ -411,74 +419,76 @@ export default function PlayerDashboard({ session, onDisconnect }) {
               wsSend('voice_signal', { data: { sender: playerName, isSpeaking: !muted } })
             }}
           />
-          <span style={{
-            display: 'flex', alignItems: 'center', gap: 4,
-            fontSize: '0.72rem',
-            color: wsStatus === 'connected' ? 'var(--color-success)' : 'var(--color-danger)',
-          }}>
-            {wsStatus === 'connected' ? <Wifi size={12} /> : <WifiOff size={12} />}
-            {wsStatus === 'connected' ? `${latencyMs != null ? `${latencyMs}ms · ` : ''}Online` : wsStatus === 'reconnecting' ? 'Reconectando…' : 'Offline'}
+          <span
+            className="btn-icon"
+            style={{ display: 'grid', placeItems: 'center' }}
+            role="status"
+            aria-label={wsStatus === 'connected' ? 'Conectado' : wsStatus === 'reconnecting' ? 'Reconectando' : 'Sem conexão'}
+            title={wsStatus === 'connected' ? `Conectado${latencyMs != null ? `, ${latencyMs} ms` : ''}` : wsStatus === 'reconnecting' ? 'Reconectando' : 'Sem conexão'}
+          >
+            <Glyph name={wsStatus === 'connected' ? 'rede' : 'semRede'} color={wsStatus === 'connected' ? 'var(--hero)' : 'var(--color-danger)'} />
           </span>
-          <button
-            className="btn btn-ghost btn-sm"
-            onClick={() => setSettingsModalOpen(true)}
-            title="Configurações Gerais"
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem' }}
-          >
-            <Settings size={12} />
+          <button className="btn btn-ghost btn-icon" onClick={() => setSettingsModalOpen(true)} title="Configurações" aria-label="Configurações">
+            <Glyph name="ajustes" />
           </button>
-          <button
-            className="btn btn-ghost btn-sm"
-            onClick={handleDisconnect}
-            title="Sair da Sessão"
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem' }}
-          >
-            <LogOut size={12} /> Sair
+          <button className="btn btn-ghost btn-icon" onClick={handleDisconnect} title="Sair da sessão" aria-label="Sair da sessão">
+            <Glyph name="sair" />
           </button>
         </div>
       </div>
 
-      {/* Tab bar */}
-      <div style={{
-        display: 'flex',
-        background: 'var(--bg-secondary)',
-        borderBottom: '1px solid var(--border-subtle)',
-        flexShrink: 0,
-        overflowX: 'auto',
-      }}>
-        {TABS.map(tab => {
-          const Icon = tab.icon
-          const active = activeTab === tab.id
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 5,
-                padding: '8px 14px',
-                background: 'none', border: 'none',
-                borderBottom: `2px solid ${active ? 'var(--accent-primary)' : 'transparent'}`,
-                color: active ? 'var(--accent-primary)' : 'var(--text-muted)',
-                cursor: 'pointer', fontSize: '0.8rem', fontWeight: active ? 600 : 400,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <Icon size={13} />
-              {tab.label}
-            </button>
-          )
-        })}
-      </div>
+      {myEntity ? (
+        <ActionBar
+          entity={myEntity}
+          playerName={playerName}
+          wsSend={wsSend}
+          addLog={addLog}
+          hasTarget={!!targetedEntity}
+          targetName={targetedEntity?.name}
+          targetDistance={targetDistance}
+          targetCover={targetCover}
+          canAct={!inBattle || isMyTurn}
+          onOpenSkills={() => setSkillModalOpen(true)}
+          onOpenCombat={() => openPanel('ataque')}
+          onOpenHotbar={() => openPanel('atalhos')}
+        />
+      ) : (
+        <div className="plate map-empty">
+          <h2>{playerName}, a mesa já abriu</h2>
+          <p className="text-muted">Falta o Mestre colocar seu herói no mapa. Assim que ele chegar, suas ações aparecem aqui.</p>
+        </div>
+      )}
 
-      {/* Action Hotbar (Teclas 1-9) */}
-      <div style={{
-        padding: '6px 14px',
-        background: 'var(--bg-secondary)',
-        borderBottom: '1px solid var(--border-subtle)',
-        display: 'flex',
-        justifyContent: 'center',
-      }}>
+      <Panel id="ficha" title={myEntity?.name || 'Ficha'} icon="ficha" width={400}>
+        <div className="segmented" style={{ marginBottom: 14, flexShrink: 0 }}>
+          {[['ficha', 'Ficha'], ['missoes', 'Missões'], ['notas', 'Notas']].map(([id, label]) => (
+            <button key={id} className={sheetTab === id ? 'is-on' : ''} aria-pressed={sheetTab === id} onClick={() => setSheetTab(id)}>{label}</button>
+          ))}
+        </div>
+        <ErrorBoundary key={sheetTab}>
+          {sheetTab === 'ficha' && <TabFicha entity={myEntity} playerName={playerName} wsSend={wsSend} addLog={addLog} onOpenLevelUp={() => setLevelUpModalOpen(true)} onOpenRest={() => setRestModalOpen(true)} onOpenSkills={() => setSkillModalOpen(true)} />}
+          {sheetTab === 'missoes' && <TabMissoes quests={quests} discoveredHandouts={discoveredHandouts} onOpenHandout={setActiveHandout} />}
+          {sheetTab === 'notas' && <TabNotas notes={notes} onChange={handleNotesChange} />}
+        </ErrorBoundary>
+      </Panel>
+
+      <Panel id="itens" title="Itens" icon="mochila" width={420}>
+        <ErrorBoundary>
+          <TabItens entity={myEntity} wsSend={wsSend} addLog={addLog} onOpenMerchant={() => setMerchantModalOpen(true)} onOpenCrafting={() => setCraftingModalOpen(true)} />
+        </ErrorBoundary>
+      </Panel>
+
+      <Panel id="conversa" title="Conversa" icon="conversa" width={420} height={560} keepMounted>
+        <TabLog entries={logEntries} wsSend={wsSend} playerName={playerName} addLog={addLog} onApplyDamage={handleApplyDamage} />
+      </Panel>
+
+      <Panel id="ataque" title="Ataque completo" icon="corpo" width={380}>
+        <TabCombate result={attackResult} onClearResult={() => setAttackResult(null)} myEntity={myEntity} entities={Object.values(entityMap)} wsSend={wsSend} playerName={playerName} onOpenSkills={() => setSkillModalOpen(true)} />
+      </Panel>
+
+      <Panel id="atalhos" title="Atalhos" icon="comando" width={380} keepMounted>
         <ActionHotbar
+          docked
           entity={myEntity}
           onExecuteCommand={(cmd) => {
             if (cmd.startsWith('/r ')) {
@@ -493,7 +503,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
                 const total = rolls.reduce((sum, value) => sum + value, 0) + mod
                 const sign = mod ? (mod > 0 ? `+${mod}` : `${mod}`) : ''
                 const formula = `${count}d${sides}${sign}`
-                addLog(`🎲 **${playerName}** rolou ${formula} [${label}]: **${total}** (dados: ${rolls.join(', ')})`, null, {
+                addLog(`**${playerName}** rolou ${formula} [${label}]: **${total}** (dados: ${rolls.join(', ')})`, null, {
                   rollerName: playerName,
                   diceType: formula,
                   result: total,
@@ -517,53 +527,16 @@ export default function PlayerDashboard({ session, onDisconnect }) {
             wsSend('chat_message', { text: cmd, sender: playerName, timestamp: new Date().toISOString() })
           }}
         />
-      </div>
+      </Panel>
 
-      {/* Tab content — map tab is full-bleed (no padding, no scroll) */}
-      <div style={{
-        flex: 1,
-        overflow: activeTab === 'mapa' ? 'hidden' : 'auto',
-        padding: activeTab === 'mapa' ? 0 : 16,
-      }}>
-        <ErrorBoundary key={activeTab}>
-        {activeTab === 'dados'      && <TabDados      wsSend={wsSend} playerName={playerName} addLog={addLog} />}
-        {activeTab === 'iniciativa' && <TabIniciativa order={order} round={round} currentIdx={currentIdx} playerName={playerName} />}
-        {activeTab === 'ficha'      && <TabFicha      entity={myEntity} playerName={playerName} wsSend={wsSend} addLog={addLog} onOpenLevelUp={() => setLevelUpModalOpen(true)} onOpenRest={() => setRestModalOpen(true)} onOpenMerchant={() => setMerchantModalOpen(true)} onOpenCrafting={() => setCraftingModalOpen(true)} onOpenSkills={() => setSkillModalOpen(true)} />}
-        {activeTab === 'combate'    && <TabCombate    result={attackResult} onClearResult={() => setAttackResult(null)} myEntity={myEntity} entities={Object.values(entityMap)} wsSend={wsSend} playerName={playerName} onOpenSkills={() => setSkillModalOpen(true)} />}
-        {activeTab === 'mapa'       && (
-          <PlayerMap
-            mapData={mapData}
-            myEntity={myEntity}
-            wsSend={wsSend}
-            entityMap={entityMap}
-            pings={mapPings}
-            onPingsChange={setMapPings}
-            playerName={playerName}
-            targetedEntityId={targetedEntityId}
-            onSelectTarget={id => setTargetedEntityId(prev => prev === id ? null : id)}
-            speakingPlayerNames={activeVoiceUsers.filter(u => u.isSpeaking).map(u => u.name)}
-            weather={weather}
-          />
-        )}
-        {activeTab === 'missoes'    && <TabMissoes    quests={quests} discoveredHandouts={discoveredHandouts} onOpenHandout={setActiveHandout} />}
-        {activeTab === 'notas'      && <TabNotas      notes={notes} onChange={handleNotesChange} />}
-        {activeTab === 'log'        && <TabLog        entries={logEntries} wsSend={wsSend} playerName={playerName} addLog={addLog} onApplyDamage={handleApplyDamage} />}
-        </ErrorBoundary>
-      </div>
-
-      {/* Floating Action Bar HUD */}
-      {myEntity && (
-        <ActionBar
-          entity={myEntity}
-          playerName={playerName}
-          wsSend={wsSend}
-          addLog={addLog}
-          hasTarget={!!targetedEntity}
-          targetName={targetedEntity?.name}
-          targetDistance={targetDistance}
-          targetCover={targetCover}
-        />
-      )}
+      <nav className="plate player-tabs" aria-label="Áreas do jogador">
+        <button className={`dock-button ${onMapOnly ? 'is-on' : ''}`} aria-pressed={onMapOnly} onClick={() => panelIds.forEach(closePanel)}>
+          <Glyph name="mapa" size={22} /><span>Mapa</span>
+        </button>
+        <DockButton id="ficha" icon="ficha" label="Ficha" />
+        <DockButton id="itens" icon="mochila" label="Itens" />
+        <DockButton id="conversa" icon="conversa" label="Conversa" />
+      </nav>
 
       {/* 3D Dice Throw Animation Overlay */}
       {activeDiceThrow && (
@@ -614,7 +587,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
                   },
                 },
               })
-              const announce = `🏆 **Conquista Épica**: **${playerName}** subiu para o **Nível ${updated.level}**! (HP Max: ${updated.maxHp} | ENR Max: ${updated.maxEnr})`
+              const announce = `**Conquista Épica**: **${playerName}** subiu para o **Nível ${updated.level}**! (HP Max: ${updated.maxHp} | ENR Max: ${updated.maxEnr})`
               addLog(announce)
               wsSend('chat_message', { text: announce, timestamp: new Date().toISOString() })
             }
@@ -642,7 +615,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
                 },
               })
               const label = restType === 'short' ? 'Descanso Curto (1h)' : 'Descanso Longo (8h)'
-              const announce = `☕ **${playerName}** concluiu um **${label}** (Recuperou +${details.hpGained} HP, +${details.enrGained} ENR).`
+              const announce = `**${playerName}** concluiu um **${label}** (Recuperou +${details.hpGained} HP, +${details.enrGained} ENR).`
               addLog(announce)
               wsSend('chat_message', { text: announce, timestamp: new Date().toISOString() })
             }
@@ -743,173 +716,10 @@ export default function PlayerDashboard({ session, onDisconnect }) {
   )
 }
 
-// ── Tab: Dados ─────────────────────────────────────────────────────────────────
-function TabDados({ wsSend, playerName, addLog }) {
-  const [history, setHistory] = useState([])
-
-  function roll(sides, advantage = false) {
-    sfx.init()
-    sfx.play('dice_roll')
-    let results = rollDice(advantage ? 2 : 1, sides)
-    const used  = advantage ? Math.max(...results) : results[0]
-    const cl    = sides === 20 ? classifyD20(used) : null
-
-    const id = generateUUID()
-    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-    const entry = { id, sides, results, used, label: cl?.label || '', time }
-    setHistory(prev => [entry, ...prev].slice(0, 30))
-    addLog(`🎲 ${playerName} rolou 1d${sides}${advantage ? ' (vantagem)' : ''}: ${used}${cl ? ` (${cl.label})` : ''}`)
-    wsSend('dice_roll', { data: { playerName, diceType: `1d${sides}`, result: used, advantage, raw: results } })
-  }
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 480 }}>
-      <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>Rolar Dados</h3>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-        {[
-          { sides: 20, label: '1d20', color: 'var(--accent-primary)' },
-          { sides: 4,  label: '1d4',  color: '#60A5FA' },
-        ].map(({ sides, label, color }) => (
-          <div key={sides} style={{
-            background: 'var(--bg-secondary)',
-            border: `1px solid ${color}33`,
-            borderRadius: 10,
-            padding: 16,
-            display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center',
-          }}>
-            <span style={{ fontFamily: 'var(--font-title)', color, fontSize: '1rem', fontWeight: 700 }}>{label}</span>
-            <button
-              className="btn btn-primary"
-              style={{ width: '100%', background: color, borderColor: color }}
-              onClick={() => roll(sides)}
-            >
-              Rolar
-            </button>
-            {sides === 20 && (
-              <button
-                className="btn btn-ghost btn-sm"
-                style={{ width: '100%', fontSize: '0.72rem' }}
-                onClick={() => roll(sides, true)}
-              >
-                Vantagem (maior de 2)
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
-
-      {history.length > 0 && (
-        <div>
-          <h4 style={{ margin: '0 0 8px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Histórico</h4>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {history.map(h => (
-              <div key={h.id} style={{
-                display: 'flex', alignItems: 'center', gap: 8,
-                padding: '5px 10px',
-                background: 'var(--bg-secondary)',
-                borderRadius: 6,
-                fontSize: '0.82rem',
-              }}>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem', minWidth: 40 }}>{h.time}</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--accent-primary)', minWidth: 20 }}>
-                  {h.used}
-                </span>
-                <span style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
-                  1d{h.sides}{h.results.length > 1 ? ` (${h.results.join(', ')})` : ''}
-                </span>
-                {h.label && (
-                  <span style={{
-                    marginLeft: 'auto', fontSize: '0.68rem',
-                    color: h.used === 20 ? 'var(--color-success)' : h.used === 1 ? 'var(--color-danger)' : 'var(--text-muted)',
-                  }}>
-                    {h.label}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ── Tab: Iniciativa ────────────────────────────────────────────────────────────
-function TabIniciativa({ order, round, currentIdx, playerName }) {
-  if (order.length === 0) {
-    return (
-      <div style={{ textAlign: 'center', color: 'var(--text-muted)', marginTop: 40, fontSize: '0.9rem' }}>
-        <Activity size={32} style={{ opacity: 0.3, marginBottom: 10 }} />
-        <p>Nenhuma batalha em andamento.</p>
-      </div>
-    )
-  }
-  return (
-    <div style={{ maxWidth: 420 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-        <h3 style={{ margin: 0, fontSize: '1rem' }}>Ordem de Iniciativa</h3>
-        <span style={{
-          fontFamily: 'var(--font-mono)', fontSize: '0.8rem',
-          color: 'var(--accent-primary)', fontWeight: 700,
-          background: 'var(--accent-subtle)', padding: '2px 8px', borderRadius: 4,
-        }}>
-          RODADA {round}
-        </span>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {order.map((entity, idx) => {
-          const isActive = idx === currentIdx
-          const isMe = entity.name?.toLowerCase() === playerName.toLowerCase()
-          return (
-            <div key={entity.id || idx} style={{
-              display: 'flex', alignItems: 'center', gap: 10,
-              padding: '8px 12px', borderRadius: 8,
-              background: isActive ? 'var(--accent-subtle)' : 'var(--bg-secondary)',
-              border: `1px solid ${isActive ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
-              borderLeft: `4px solid ${isActive ? 'var(--accent-primary)' : isMe ? '#60A5FA' : 'transparent'}`,
-            }}>
-              <span style={{
-                fontFamily: 'var(--font-mono)', fontWeight: 700,
-                color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)',
-                minWidth: 28, textAlign: 'right',
-              }}>
-                {entity.initiativeTotal ?? '?'}
-              </span>
-              <span style={{
-                flex: 1, fontWeight: isActive || isMe ? 600 : 400,
-                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-              }}>
-                {entity.name}
-              </span>
-              {isMe && (
-                <span style={{
-                  fontSize: '0.68rem', background: '#60A5FA22',
-                  color: '#60A5FA', borderRadius: 3, padding: '1px 6px',
-                }}>
-                  você
-                </span>
-              )}
-              {isActive && (
-                <span style={{
-                  fontSize: '0.7rem', background: 'var(--accent-primary)',
-                  color: '#fff', borderRadius: 3, padding: '1px 6px',
-                }}>
-                  ▶ turno
-                </span>
-              )}
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
 // ── Tab: Ficha ─────────────────────────────────────────────────────────────────
 const ATTR_LABELS = { vit: 'VIT', dex: 'DEX', crm: 'CRM', frc: 'FRC', int: 'INT', res: 'RES', pre: 'PRE', enr: 'ENR' }
 
-function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRest, onOpenMerchant, onOpenCrafting, onOpenSkills }) {
+function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRest, onOpenSkills }) {
   const tVal = (val) => {
     if (val == null) return ''
     if (typeof val === 'object') return val['pt-br'] || val['en-us'] || ''
@@ -926,7 +736,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
     const total = d20 + bonus
     
     wsSend('dice_roll', { data: { playerName, diceType: '1d20', result: total, raw: results } })
-    const chatMsg = `🎲 rolou ${label}: 1d20 (${d20}) ${bonus >= 0 ? '+' : ''}${bonus} = **${total}**`
+    const chatMsg = `rolou ${label}: 1d20 (${d20}) ${bonus >= 0 ? '+' : ''}${bonus} = **${total}**`
     addLog(chatMsg)
     wsSend('chat_message', { text: chatMsg, timestamp: new Date().toISOString() })
   }
@@ -944,25 +754,18 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
   const effects = entity.effects || []
 
   return (
-    <div style={{ maxWidth: 480, display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* Identity */}
       <div style={{
         display: 'flex', gap: 14, alignItems: 'center',
-        background: 'var(--bg-secondary)', borderRadius: 10, padding: '14px 16px',
+        background: 'var(--bg-secondary)', borderRadius: 2, padding: '14px 16px',
         border: '1px solid var(--border-subtle)',
       }}>
-        <div style={{
-          width: 52, height: 52, borderRadius: '50%',
-          background: 'var(--accent-subtle)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'var(--accent-primary)', fontWeight: 700, fontSize: '1.4rem',
-        }}>
-          {entity.name?.[0] || '?'}
-        </div>
+        <EntityMark entity={{ ...entity, entityType: 'hero' }} size={54} />
         <div>
           <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>{entity.name}</div>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-            {entity.class || entity.classId || 'Sem classe'}{entity.level ? ` · Nível ${entity.level}` : ''}
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            {getClassName(entity.class || entity.classId) || 'Sem classe'}{entity.level ? `, Nível ${entity.level}` : ''}
           </div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -971,7 +774,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
               <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>
                 {entity.hp}
               </div>
-              <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>HP</div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>HP</div>
             </div>
           )}
           {onOpenRest && (
@@ -979,7 +782,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
               className="btn btn-ghost btn-icon btn-sm"
               onClick={onOpenRest}
               title="Descanso Curto ou Longo"
-              style={{ color: '#A855F7' }}
+              style={{ color: '#b98ba6' }}
             >
               <Moon size={18} />
             </button>
@@ -993,7 +796,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
         return (
           <div style={{
             background: 'var(--bg-secondary)',
-            borderRadius: 10,
+            borderRadius: 2,
             padding: '12px 16px',
             border: '1px solid var(--border-subtle)',
             display: 'flex',
@@ -1002,7 +805,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Award size={16} style={{ color: '#F59E0B' }} />
+                <Award size={16} style={{ color: '#dcb765' }} />
                 <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                   Nível {entity.level || 1} ({entity.xp || 0} XP)
                 </span>
@@ -1015,11 +818,11 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
                     display: 'flex',
                     alignItems: 'center',
                     gap: 4,
-                    fontSize: '0.75rem',
+                    fontSize: '0.82rem',
                     padding: '3px 8px',
-                    background: 'linear-gradient(135deg, #F59E0B, #D97706)',
+                    background: 'linear-gradient(135deg, #dcb765, #dcb765)',
                     border: 'none',
-                    boxShadow: '0 0 10px rgba(245, 158, 11, 0.5)',
+                    boxShadow: '0 0 10px rgba(220, 183, 101, 0.5)',
                   }}
                 >
                   <Award size={12} /> Evoluir Nível!
@@ -1028,18 +831,18 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
             </div>
 
             {/* Progress bar */}
-            <div style={{ height: 6, width: '100%', background: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' }}>
+            <div style={{ height: 6, width: '100%', background: 'rgba(255, 255, 255, 0.08)', borderRadius: 2, overflow: 'hidden' }}>
               <div style={{
                 height: '100%',
                 width: `${lvlInfo.progressPercent}%`,
-                background: 'linear-gradient(90deg, #F59E0B, #10B981)',
-                borderRadius: 3,
+                background: 'linear-gradient(90deg, #dcb765, #9bbf74)',
+                borderRadius: 2,
                 transition: 'width 0.4s ease',
               }} />
             </div>
 
             {lvlInfo.nextLevelXp && (
-              <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textAlign: 'right' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'right' }}>
                 Próximo Nível: {entity.xp || 0} / {lvlInfo.nextLevelXp} XP ({lvlInfo.progressPercent}%)
               </span>
             )}
@@ -1048,8 +851,8 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
       })()}
 
       {/* Attributes */}
-      <div style={{ background: 'var(--bg-secondary)', borderRadius: 10, padding: '14px 16px', border: '1px solid var(--border-subtle)' }}>
-        <h4 style={{ margin: '0 0 10px', fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+      <div style={{ background: 'var(--bg-secondary)', borderRadius: 2, padding: '14px 16px', border: '1px solid var(--border-subtle)' }}>
+        <h4 style={{ margin: '0 0 10px', fontSize: '0.85rem', color: 'var(--text-muted)', letterSpacing: '0.5px' }}>
           Atributos
         </h4>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
@@ -1059,7 +862,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
             return (
               <button key={key} onClick={() => handleRoll(key, label, val)} style={{
                 textAlign: 'center', padding: '6px 4px',
-                background: 'var(--bg-tertiary)', borderRadius: 6,
+                background: 'var(--bg-tertiary)', borderRadius: 2,
                 border: '1px solid transparent', cursor: 'pointer',
                 display: 'flex', flexDirection: 'column', alignItems: 'center',
                 transition: 'border-color 0.2s',
@@ -1068,9 +871,9 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
               onMouseOut={(e) => e.currentTarget.style.borderColor = 'transparent'}
               title={`Rolar ${label}`}
               >
-                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 700 }}>{label}</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 700 }}>{label}</div>
                 <div style={{ fontSize: '1rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>{val}</div>
-                <div style={{ fontSize: '0.68rem', color: bonus > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>{bonus >= 0 ? '+' : ''}{bonus}</div>
+                <div style={{ fontSize: '0.82rem', color: bonus > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>{bonus >= 0 ? '+' : ''}{bonus}</div>
               </button>
             )
           })}
@@ -1079,20 +882,20 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
 
       {/* Effects */}
       {effects.length > 0 && (
-        <div style={{ background: 'var(--bg-secondary)', borderRadius: 10, padding: '14px 16px', border: '1px solid var(--border-subtle)' }}>
-          <h4 style={{ margin: '0 0 8px', fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+        <div style={{ background: 'var(--bg-secondary)', borderRadius: 2, padding: '14px 16px', border: '1px solid var(--border-subtle)' }}>
+          <h4 style={{ margin: '0 0 8px', fontSize: '0.85rem', color: 'var(--text-muted)', letterSpacing: '0.5px' }}>
             Efeitos Ativos
           </h4>
           {effects.map((eff, i) => (
             <div key={i} style={{
               display: 'flex', alignItems: 'center', gap: 6,
-              padding: '4px 8px', borderRadius: 4,
-              background: 'rgba(251,191,36,0.1)', border: '1px solid #FBBF2444',
+              padding: '4px 8px', borderRadius: 2,
+              background: 'rgba(220, 183, 101, 0.1)', border: '1px solid #dcb76544',
               marginBottom: 4, fontSize: '0.82rem',
             }}>
-              <span style={{ flex: 1, color: '#FBBF24', fontWeight: 600 }}>{tVal(eff.name) || eff.id}</span>
+              <span style={{ flex: 1, color: '#dcb765', fontWeight: 600 }}>{tVal(eff.name) || eff.id}</span>
               {eff.turnsRemaining != null && (
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: eff.turnsRemaining <= 1 ? '#F87171' : '#FBBF24' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: eff.turnsRemaining <= 1 ? '#e4573d' : '#dcb765' }}>
                   {eff.turnsRemaining}t
                 </span>
               )}
@@ -1101,38 +904,25 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
         </div>
       )}
 
-      {/* Merchant, Crafting & Skills Quick Access */}
-      {(onOpenMerchant || onOpenCrafting || onOpenSkills) && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginBottom: -6 }}>
-          {onOpenSkills && (
-            <button
-              className="btn btn-xs btn-secondary"
-              onClick={onOpenSkills}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#A855F7' }}
-            >
-              <Sparkles size={12} /> Habilidades (ENR)
-            </button>
-          )}
-          {onOpenCrafting && (
-            <button
-              className="btn btn-xs btn-secondary"
-              onClick={onOpenCrafting}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#38BDF8' }}
-            >
-              <Wrench size={12} /> Oficina de Armas
-            </button>
-          )}
-          {onOpenMerchant && (
-            <button
-              className="btn btn-xs btn-secondary"
-              onClick={onOpenMerchant}
-              style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#F59E0B' }}
-            >
-              <Store size={12} /> Mercador / Loja
-            </button>
-          )}
-        </div>
+      {onOpenSkills && (
+        <button className="btn btn-secondary" onClick={onOpenSkills}>
+          <Glyph name="magia" size={18} /> Habilidades
+        </button>
       )}
+    </div>
+  )
+}
+
+function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
+  if (!entity) return <p className="text-muted">Seus itens aparecem quando o Mestre colocar seu herói na mesa.</p>
+  const attrs = entity.attributes || {}
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button className="btn btn-secondary btn-sm" onClick={onOpenMerchant}><Glyph name="loja" size={16} /> Mercador</button>
+        <button className="btn btn-secondary btn-sm" onClick={onOpenCrafting}><Glyph name="oficina" size={16} /> Oficina</button>
+      </div>
 
       {/* Equipment Slots */}
       <EquipmentSlots
@@ -1152,7 +942,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
             })
           }
           if (unequippedItem) {
-            addLog(`🛡️ Desequipou **${unequippedItem.name}**`)
+            addLog(`Desequipou **${unequippedItem.name}**`)
           }
         }}
       />
@@ -1182,7 +972,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
           }
           sfx.init()
           sfx.play('turn_alert')
-          addLog(`⚔️ Equipou **${item.name}** em *${targetSlot}*`)
+          addLog(`Equipou **${item.name}** em *${targetSlot}*`)
         }}
         onUpdateQuantity={(itemId, quantity) => {
           const curInv = entity.inventory || []
@@ -1201,7 +991,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
               data: { id: entity.tableId || entity.id, changes: { inventory: nextInv } },
             })
           }
-          addLog('🗑️ Item removido do inventário.')
+          addLog('Item removido do inventário.')
         }}
         onAddItem={(newItem) => {
           const curInv = entity.inventory || []
@@ -1211,7 +1001,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
               data: { id: entity.tableId || entity.id, changes: { inventory: nextInv } },
             })
           }
-          addLog(`📦 Adicionou **${newItem.name}** à mochila.`)
+          addLog(`Adicionou **${newItem.name}** à mochila.`)
         }}
       />
     </div>
@@ -1232,7 +1022,7 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
   const others = entities.filter(e => e.name?.toLowerCase() !== playerName.toLowerCase())
 
   return (
-    <div style={{ maxWidth: 420, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
         Atacante: <strong style={{ color: 'var(--text-primary)' }}>{myEntity?.name || playerName}</strong>
       </div>
@@ -1248,7 +1038,7 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
       </div>
 
       <div style={{ display: 'flex', gap: 6 }}>
-        {[{ id: 'melee', label: '⚔️ Corpo' }, { id: 'ranged', label: '🏹 Dist.' }, { id: 'magic', label: '✨ Mágico' }].map(t => (
+        {[{ id: 'melee', label: 'Corpo a corpo' }, { id: 'ranged', label: 'À distância' }, { id: 'magic', label: 'Magia' }].map(t => (
           <button
             key={t.id}
             className={`btn btn-sm ${attackType === t.id ? 'btn-primary' : 'btn-ghost'}`}
@@ -1264,7 +1054,7 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
         <button
           className="btn btn-secondary btn-sm"
           onClick={onOpenSkills}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#A855F7' }}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#b98ba6' }}
         >
           <Sparkles size={13} /> Usar Habilidade / Magia (ENR)
         </button>
@@ -1283,13 +1073,13 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
           padding: '12px 14px',
           background: 'var(--bg-secondary)',
           border: `1px solid ${result.hit ? 'var(--color-success)' : 'var(--color-danger)'}`,
-          borderRadius: 8,
+          borderRadius: 2,
           display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.82rem',
         }}>
           <div style={{ fontWeight: 700, color: result.hit ? 'var(--color-success)' : 'var(--color-danger)' }}>
-            {result.hit ? `💥 ACERTO! Dano: ${result.damage} (1d4)` : '🛡️ ERROU!'}
+            {result.hit ? `ACERTO! Dano: ${result.damage} (1d4)` : 'ERROU!'}
           </div>
-          <div style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
+          <div style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>
             {result.formed === false ? `Formação ${result.formationTotal} < 12` : `${result.attackTotal} vs ${result.defendTotal}`} [{result.typeLabel}]
           </div>
         </div>
@@ -1310,7 +1100,7 @@ function TabNotas({ notes, onChange }) {
     <div style={{ maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ margin: 0, fontSize: '1rem' }}>Notas de Sessão</h3>
-        <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Auto-salvo a cada 3s</span>
+        <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Auto-salvo a cada 3s</span>
       </div>
       <textarea
         className="input"
@@ -1376,7 +1166,7 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
           classification,
           note: tag || undefined,
         }
-        const resultText = `🎲 **${playerName}** rolou ${formula}: [${rawDie}] ${sign} = **${total}** — *${classification.label}*`
+        const resultText = `**${playerName}** rolou ${formula}: [${rawDie}] ${sign} = **${total}** — *${classification.label}*`
         addLog(resultText, null, rollData)
         wsSend('chat_message', { text: resultText, timestamp: new Date().toISOString() })
         setChatInput('')
@@ -1405,11 +1195,11 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
         const formula = `${diceType}${sign} (${tag})`
 
         // Local player notification (hiding actual die number)
-        const playerSecretText = `🎲 **[Rolagem Secreta para o Mestre]**: ${tag} enviada com sucesso.`
+        const playerSecretText = `**[Rolagem Secreta para o Mestre]**: ${tag} enviada com sucesso.`
         addLog(playerSecretText)
 
         // Send secret result to Master only (isWhisper: true, target: 'Mestre')
-        const masterSecretText = `🤫 **[ROLAGEM CEGA de ${playerName}]** ${formula}: [${rawDie}] ${sign} = **${total}** — *${classification.label}*`
+        const masterSecretText = `**[ROLAGEM CEGA de ${playerName}]** ${formula}: [${rawDie}] ${sign} = **${total}** — *${classification.label}*`
         wsSend('chat_message', {
           text: masterSecretText,
           target: 'Mestre',
@@ -1445,7 +1235,7 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
             defenderBonus,
           })
 
-          const summaryText = `${res.outcomeText}\n📊 ${attackerName}: **${res.attacker.total}** ([${res.attacker.die}] ${attackerBonus >= 0 ? '+' : ''}${attackerBonus}) vs ${defenderName}: **${res.defender.total}** ([${res.defender.die}] ${defenderBonus >= 0 ? '+' : ''}${defenderBonus})`
+          const summaryText = `${res.outcomeText}\n${attackerName}: **${res.attacker.total}** ([${res.attacker.die}] ${attackerBonus >= 0 ? '+' : ''}${attackerBonus}) vs ${defenderName}: **${res.defender.total}** ([${res.defender.die}] ${defenderBonus >= 0 ? '+' : ''}${defenderBonus})`
           addLog(summaryText)
           wsSend('chat_message', { text: summaryText, timestamp: new Date().toISOString() })
           setChatInput('')
@@ -1463,18 +1253,18 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
         return
       }
       if (parsedCmd.type === 'clear') {
-        addLog('🧹 Histórico de mensagens limpo localmente.')
+        addLog('Histórico de mensagens limpo localmente.')
         setChatInput('')
         return
       }
       if (parsedCmd.type === 'ping') {
         wsSend('ping', { timestamp: Date.now() })
-        addLog('🏓 Medindo latência com o servidor...')
+        addLog('Medindo latência com o servidor...')
         setChatInput('')
         return
       }
       if (parsedCmd.error) {
-        addLog(`⚠️ ${parsedCmd.error}`)
+        addLog(`${parsedCmd.error}`)
         setChatInput('')
         return
       }
@@ -1485,9 +1275,7 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
   }
 
   return (
-    <div style={{ maxWidth: 560, display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <h3 style={{ margin: '0 0 12px', fontSize: '1rem' }}>Chat & Log</h3>
-      
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
       <div style={{ flex: 1, overflowY: 'auto', marginBottom: 8, display: 'flex', flexDirection: 'column-reverse' }}>
         {entries.length === 0 ? (
           <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Nenhum evento registrado.</p>
@@ -1530,7 +1318,7 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
                     background: c.isWhisper ? 'var(--accent-subtle)' : 'transparent',
                     borderRadius: c.isWhisper ? 6 : 0,
                   }}>
-                    <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem', minWidth: 42, flexShrink: 0, marginTop: 2 }}>{e.time}</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem', minWidth: 42, flexShrink: 0, marginTop: 2 }}>{e.time}</span>
                     <span style={{ color: c.isWhisper ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>
                       <strong>{prefix}</strong>{c.text}
                     </span>
@@ -1543,7 +1331,7 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
                   padding: '5px 0', borderBottom: '1px solid var(--border-subtle)',
                   fontSize: '0.82rem',
                 }}>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem', minWidth: 42, flexShrink: 0, marginTop: 1 }}>{e.time}</span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem', minWidth: 42, flexShrink: 0, marginTop: 1 }}>{e.time}</span>
                   <span style={{ color: 'var(--text-secondary)' }}>{e.msg}</span>
                 </div>
               )
@@ -1563,7 +1351,7 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
           className="input"
           value={chatInput}
           onChange={e => setChatInput(e.target.value)}
-          placeholder="Mensagem, /w [Nome], /r 1d20, /gmroll 1d20+2, /oposto A vs B"
+          placeholder="Escreva ou role com /r 1d20"
           style={{ flex: 1 }}
         />
         <button type="submit" className="btn btn-primary" disabled={!chatInput.trim()}>
@@ -1613,19 +1401,19 @@ function TabMissoes({ quests = [], discoveredHandouts = [], onOpenHandout }) {
                   key={q.id}
                   style={{
                     background: 'var(--bg-secondary)',
-                    border: `1px solid ${isDone ? '#10B98166' : 'var(--border-subtle)'}`,
-                    borderRadius: 10,
+                    border: `1px solid ${isDone ? '#9bbf7466' : 'var(--border-subtle)'}`,
+                    borderRadius: 2,
                     padding: '16px 18px',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 10,
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
-                      <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', color: isDone ? '#10B981' : 'var(--text-primary)' }}>
-                        {isDone ? '✓ ' : ''}{q.title}
+                      <h3 style={{ margin: '0 0 4px', fontSize: '1.05rem', color: isDone ? '#9bbf74' : 'var(--text-primary)' }}>
+                        {isDone ? '' : ''}{q.title}
                       </h3>
                       {q.description && (
                         <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
@@ -1636,12 +1424,12 @@ function TabMissoes({ quests = [], discoveredHandouts = [], onOpenHandout }) {
 
                     <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                       {q.rewardXp > 0 && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#F59E0B', fontSize: '0.75rem', fontWeight: 600, background: '#F59E0B15', padding: '2px 6px', borderRadius: 4 }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#dcb765', fontSize: '0.82rem', fontWeight: 600, background: '#dcb76515', padding: '2px 6px', borderRadius: 2 }}>
                           <Award size={12} /> {q.rewardXp} XP
                         </span>
                       )}
                       {q.rewardGold > 0 && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#FBBF24', fontSize: '0.75rem', fontWeight: 600, background: '#FBBF2415', padding: '2px 6px', borderRadius: 4 }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#dcb765', fontSize: '0.82rem', fontWeight: 600, background: '#dcb76515', padding: '2px 6px', borderRadius: 2 }}>
                           <Coins size={12} /> {q.rewardGold} $
                         </span>
                       )}
@@ -1650,12 +1438,12 @@ function TabMissoes({ quests = [], discoveredHandouts = [], onOpenHandout }) {
 
                   {/* Objectives list */}
                   {q.objectives && q.objectives.length > 0 && (
-                    <div style={{ background: 'var(--bg-primary)', padding: '10px 12px', borderRadius: 6, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Objetivos</span>
+                    <div style={{ background: 'var(--bg-primary)', padding: '10px 12px', borderRadius: 2, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>Objetivos</span>
                       {q.objectives.map(obj => (
                         <div key={obj.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           {obj.completed ? (
-                            <CheckCircle2 size={14} style={{ color: '#10B981', flexShrink: 0 }} />
+                            <CheckCircle2 size={14} style={{ color: '#9bbf74', flexShrink: 0 }} />
                           ) : (
                             <Circle size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                           )}
@@ -1693,7 +1481,7 @@ function TabMissoes({ quests = [], discoveredHandouts = [], onOpenHandout }) {
                   style={{
                     background: 'var(--bg-secondary)',
                     border: '1px solid var(--border-subtle)',
-                    borderRadius: 8,
+                    borderRadius: 2,
                     padding: 12,
                     cursor: 'pointer',
                     display: 'flex',
@@ -1709,16 +1497,16 @@ function TabMissoes({ quests = [], discoveredHandouts = [], onOpenHandout }) {
                     <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>{h.title}</span>
                   </div>
                   {h.author && (
-                    <span style={{ fontSize: '0.72rem', fontStyle: 'italic', color: 'var(--text-muted)' }}>Por: {h.author}</span>
+                    <span style={{ fontSize: '0.82rem', fontStyle: 'italic', color: 'var(--text-muted)' }}>Por: {h.author}</span>
                   )}
                   <p style={{
-                    margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)',
+                    margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)',
                     display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden'
                   }}>
                     {h.content}
                   </p>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--accent-primary)', fontWeight: 600, marginTop: 4 }}>
-                    Clique para abrir em tela cheia ➔
+                  <span style={{ fontSize: '0.82rem', color: 'var(--accent-primary)', fontWeight: 600, marginTop: 4 }}>
+                    Clique para abrir em tela cheia →
                   </span>
                 </div>
               ))}

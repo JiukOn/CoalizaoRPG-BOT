@@ -160,7 +160,7 @@ export function resolvePlayerAttack({ gameState, characterId, playerName, target
     ? `formação ${outcome.formationTotal} < 12`
     : `${outcome.attackTotal} vs ${outcome.defendTotal}`
   const summary = outcome.hit
-    ? `${playerName} acertou ${defender} [${typeLabel}]: ${totals}, 🗡️${damage}`
+    ? `${playerName} acertou ${defender} [${typeLabel}]: ${totals}, dano ${damage}`
     : `${playerName} errou ${defender} [${typeLabel}]: ${totals}`
 
   return {
@@ -186,5 +186,5 @@ export function applyPlayerDamage({ gameState, playerName, targetId, amount }) {
   const current = Number(target.hp ?? target.vitMax ?? target.attributes?.vit ?? target.vit ?? 0) || 0
   const hp = Math.max(0, current - amount)
   applyEntityChanges(gameState, key, { hp })
-  return { key, changes: { hp }, text: `💥 ${playerName} causou ${amount} de dano a ${getEntityName(target)}` }
+  return { key, changes: { hp }, text: `${playerName} causou ${amount} de dano a ${getEntityName(target)}` }
 }

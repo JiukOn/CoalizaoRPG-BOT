@@ -1,5 +1,5 @@
 /* CreatureSheet.jsx — Full creature sheet display (Phase 11) */
-import { Skull, Zap, Shield, Package, Star } from 'lucide-react'
+import { Skull, Zap, Shield, Package, Star } from '@shared/icons/index.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const ATTR_KEYS = ['vit', 'dex', 'crm', 'frc', 'int', 'res', 'pre', 'enr']
@@ -29,7 +29,7 @@ export default function CreatureSheet({ creature }) {
       <div className="cs-header">
         <div
           className="cs-avatar"
-          style={{ background: 'rgba(248,113,113,0.12)', color: '#F87171' }}
+          style={{ background: 'rgba(228, 87, 61, 0.12)', color: '#e4573d' }}
         >
           {creature.imagePath ? (
             <img
@@ -67,9 +67,9 @@ export default function CreatureSheet({ creature }) {
             {creature.coreSize && (
               <div style={{
                 display: 'inline-flex', alignItems: 'center', gap: 4,
-                padding: '3px 10px', borderRadius: 20,
+                padding: '3px 10px', borderRadius: 2,
                 background: 'var(--bg-hover)', border: '1px solid var(--border-subtle)',
-                fontSize: '0.8rem', color: 'var(--text-secondary)',
+                fontSize: '0.82rem', color: 'var(--text-secondary)',
               }}>
                 <Star size={12} />
                 <span>Núcleo: <strong style={{ color: 'var(--text-primary)' }}>{creature.coreSize}</strong></span>
@@ -78,9 +78,9 @@ export default function CreatureSheet({ creature }) {
             {creature.diet && (
               <div style={{
                 display: 'inline-flex', alignItems: 'center', gap: 4,
-                padding: '3px 10px', borderRadius: 20,
+                padding: '3px 10px', borderRadius: 2,
                 background: 'var(--bg-hover)', border: '1px solid var(--border-subtle)',
-                fontSize: '0.8rem', color: 'var(--text-secondary)',
+                fontSize: '0.82rem', color: 'var(--text-secondary)',
               }}>
                 <span>Dieta: <strong style={{ color: 'var(--text-primary)' }}>{t(creature.diet)}</strong></span>
               </div>
@@ -131,7 +131,7 @@ export default function CreatureSheet({ creature }) {
 
             {activeEntries.length > 0 && (
               <div style={{ marginBottom: 6 }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.05em' }}>
                   Ativas
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
@@ -144,7 +144,7 @@ export default function CreatureSheet({ creature }) {
 
             {passiveEntries.length > 0 && (
               <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.05em' }}>
                   Passivas
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
@@ -168,7 +168,7 @@ export default function CreatureSheet({ creature }) {
               display: 'flex',
               flexDirection: 'column',
               gap: 4,
-              borderRadius: 8,
+              borderRadius: 2,
               overflow: 'hidden',
               border: '1px solid var(--border-subtle)',
             }}
@@ -181,9 +181,8 @@ export default function CreatureSheet({ creature }) {
                 gap: 8,
                 padding: '4px 10px',
                 background: 'var(--bg-hover)',
-                fontSize: '0.7rem',
+                fontSize: '0.82rem',
                 fontWeight: 700,
-                textTransform: 'uppercase',
                 letterSpacing: '0.06em',
                 color: 'var(--text-secondary)',
               }}
@@ -211,7 +210,7 @@ export default function CreatureSheet({ creature }) {
                   style={{
                     color: drop.chance === '100%' ? 'var(--color-success)' : 'var(--color-warning)',
                     fontWeight: 600,
-                    fontSize: '0.8rem',
+                    fontSize: '0.82rem',
                     textAlign: 'right',
                   }}
                 >
@@ -220,7 +219,7 @@ export default function CreatureSheet({ creature }) {
                 <span
                   style={{
                     color: 'var(--text-secondary)',
-                    fontSize: '0.8rem',
+                    fontSize: '0.82rem',
                     textAlign: 'right',
                     minWidth: 24,
                   }}

@@ -1,6 +1,6 @@
 /* MerchantModal.jsx — Interactive NPC merchant shop modal for buying and selling equipment */
 import { useState } from 'react'
-import { Store, Coins, ShoppingCart, Tag, X, Plus, Sparkles, Check, ArrowRightLeft } from 'lucide-react'
+import { Store, Coins, ShoppingCart, Tag, X, Plus, Sparkles, Check, ArrowRightLeft, Glyph } from '@shared/icons/index.jsx'
 import { MERCHANT_CATALOGS, buyItemFromMerchant, sellItemToMerchant } from '@shared/utils/merchantShop.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -44,7 +44,7 @@ export default function MerchantModal({
       }
     } else {
       sfx.play('combat_miss')
-      addLog?.(`⚠️ ${res.message}`)
+      addLog?.(`${res.message}`)
     }
   }
 
@@ -76,7 +76,7 @@ export default function MerchantModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -87,7 +87,7 @@ export default function MerchantModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 520,
         maxHeight: '90vh',
@@ -95,18 +95,18 @@ export default function MerchantModal({
         display: 'flex',
         flexDirection: 'column',
         gap: 14,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
         overflow: 'hidden',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(245, 158, 11, 0.15)',
-              color: '#F59E0B',
+              background: 'rgba(220, 183, 101, 0.15)',
+              color: '#dcb765',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -117,7 +117,7 @@ export default function MerchantModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 {catalog.name}
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 {catalog.desc}
               </span>
             </div>
@@ -129,10 +129,10 @@ export default function MerchantModal({
         </div>
 
         {/* Currency & Mode Switcher */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-primary)', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-primary)', padding: '8px 12px', borderRadius: 2, border: '1px solid var(--border-subtle)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Coins size={16} style={{ color: '#F59E0B' }} />
-            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#F59E0B' }}>
+            <Coins size={16} style={{ color: '#dcb765' }} />
+            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#dcb765' }}>
               Seu Saldo: {currentCredits} Cr$
             </span>
           </div>
@@ -180,21 +180,21 @@ export default function MerchantModal({
                   justifyContent: 'space-between',
                   background: 'var(--bg-primary)',
                   border: '1px solid var(--border-subtle)',
-                  borderRadius: 8,
+                  borderRadius: 2,
                   padding: '8px 12px',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: '1.2rem' }}>{item.icon || '📦'}</span>
+                  <Glyph name={item.icon} size={22} />
                   <div>
                     <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                       {item.name}
                     </div>
-                    <div style={{ display: 'flex', gap: 8, fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                      {item.damage && <span style={{ color: '#EF4444' }}>⚔️ Dano: {item.damage}</span>}
-                      {item.healHp && <span style={{ color: '#10B981' }}>💚 Cura: +{item.healHp} HP</span>}
-                      {item.healEnr && <span style={{ color: '#3B82F6' }}>⚡ Energia: +{item.healEnr}</span>}
-                      <span>⚖️ {item.weight} kg</span>
+                    <div style={{ display: 'flex', gap: 8, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                      {item.damage && <span style={{ color: '#e4573d' }}>Dano: {item.damage}</span>}
+                      {item.healHp && <span style={{ color: '#9bbf74' }}>Cura: +{item.healHp} HP</span>}
+                      {item.healEnr && <span style={{ color: '#7cc2ab' }}>Energia: +{item.healEnr}</span>}
+                      <span>{item.weight} kg</span>
                     </div>
                   </div>
                 </div>
@@ -226,17 +226,17 @@ export default function MerchantModal({
                       justifyContent: 'space-between',
                       background: 'var(--bg-primary)',
                       border: '1px solid var(--border-subtle)',
-                      borderRadius: 8,
+                      borderRadius: 2,
                       padding: '8px 12px',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: '1.2rem' }}>{item.icon || '📦'}</span>
+                      <Glyph name={item.icon} size={22} />
                       <div>
                         <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                           {item.name}
                         </div>
-                        <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                           Valor de Venda (50%)
                         </span>
                       </div>
@@ -245,7 +245,7 @@ export default function MerchantModal({
                     <button
                       className="btn btn-xs btn-secondary"
                       onClick={() => handleSell(idx)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#10B981' }}
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#9bbf74' }}
                     >
                       <Coins size={11} /> +{sellValue} Cr$
                     </button>

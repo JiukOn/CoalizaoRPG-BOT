@@ -1,10 +1,10 @@
 /* hazardousTerrain.js — Hazardous and difficult terrain zones for tactical maps */
 
 export const TERRAIN_TYPES = {
-  difficult: { id: 'difficult', label: 'Terreno Difícil (Escombros/Lama)', color: '#A16207', icon: '🟤', movementCost: 2, effectDesc: 'Movimento custa o dobro (+100%).' },
-  toxic:     { id: 'toxic',     label: 'Gás Tóxico / Radiação',            color: '#10B981', icon: '🟢', movementCost: 1, effectDesc: 'Aplica 2 de dano de ENR e risco de Envenenado.' },
-  fire:      { id: 'fire',      label: 'Chamas / Plasma Ardente',          color: '#EF4444', icon: '🔴', movementCost: 1, effectDesc: 'Aplica 1d4 de dano de Fogo e Queimando.' },
-  ice:       { id: 'ice',       label: 'Gelo Escorregadio',                color: '#38BDF8', icon: '🔵', movementCost: 1.5, effectDesc: 'Teste de DEX ou fica Derrubado.' },
+  difficult: { id: 'difficult', label: 'Terreno Difícil (Escombros/Lama)', color: '#A16207', icon: 'terra', movementCost: 2, effectDesc: 'Movimento custa o dobro (+100%).' },
+  toxic:     { id: 'toxic',     label: 'Gás Tóxico / Radiação',            color: '#9bbf74', icon: 'frasco', movementCost: 1, effectDesc: 'Aplica 2 de dano de ENR e risco de Envenenado.' },
+  fire:      { id: 'fire',      label: 'Chamas / Plasma Ardente',          color: '#e4573d', icon: 'fogo', movementCost: 1, effectDesc: 'Aplica 1d4 de dano de Fogo e Queimando.' },
+  ice:       { id: 'ice',       label: 'Gelo Escorregadio',                color: '#7cc2ab', icon: 'gelo', movementCost: 1.5, effectDesc: 'Teste de DEX ou fica Derrubado.' },
 }
 
 /**
@@ -86,7 +86,7 @@ export function drawTerrainZones(ctx, zones = []) {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
 
-    const labelText = `${typeDef.icon} ${z.name || typeDef.label}`
+    const labelText = z.name || typeDef.label
     const textWidth = ctx.measureText(labelText).width
     const centerX = z.x + z.width / 2
     const centerY = z.y + z.height / 2

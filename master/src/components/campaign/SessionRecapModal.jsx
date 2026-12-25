@@ -1,6 +1,6 @@
 /* SessionRecapModal.jsx — Post-session analytics dashboard, combat stats and markdown export */
 import { useState } from 'react'
-import { BarChart3, Swords, Award, Dices, Copy, Send, Check, X, ShieldAlert, Sparkles } from 'lucide-react'
+import { BarChart3, Swords, Award, Dices, Copy, Send, Check, X, ShieldAlert, Sparkles } from '@shared/icons/index.jsx'
 import { generateSessionMarkdownReport } from '@shared/utils/sessionRecap.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { copyToClipboard } from '@shared/utils/clipboard.js'
@@ -45,7 +45,7 @@ export default function SessionRecapModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -56,24 +56,24 @@ export default function SessionRecapModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 500,
         padding: '22px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(16, 185, 129, 0.15)',
-              color: '#10B981',
+              background: 'rgba(155, 191, 116, 0.15)',
+              color: '#9bbf74',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -84,7 +84,7 @@ export default function SessionRecapModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Resumo da Sessão & Estatísticas
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Métricas e desempenho do grupo na sessão
               </span>
             </div>
@@ -100,17 +100,17 @@ export default function SessionRecapModal({
           <div style={{
             background: 'var(--bg-primary)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: 8,
+            borderRadius: 2,
             padding: '12px 14px',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
           }}>
-            <Swords size={22} style={{ color: '#EF4444' }} />
+            <Swords size={22} style={{ color: '#e4573d' }} />
             <div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Dano Total do Grupo</div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Dano Total do Grupo</div>
               <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                {stats.totalDamageDealt} <span style={{ fontSize: '0.75rem', color: '#EF4444' }}>pts</span>
+                {stats.totalDamageDealt} <span style={{ fontSize: '0.82rem', color: '#e4573d' }}>pts</span>
               </div>
             </div>
           </div>
@@ -118,16 +118,16 @@ export default function SessionRecapModal({
           <div style={{
             background: 'var(--bg-primary)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: 8,
+            borderRadius: 2,
             padding: '12px 14px',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
           }}>
-            <Sparkles size={22} style={{ color: '#F59E0B' }} />
+            <Sparkles size={22} style={{ color: '#dcb765' }} />
             <div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Maior Golpe Crítico</div>
-              <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#F59E0B' }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Maior Golpe Crítico</div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#dcb765' }}>
                 {stats.highestCrit.damage > 0 ? `${stats.highestCrit.damage} pts` : '—'}
               </div>
             </div>
@@ -136,17 +136,17 @@ export default function SessionRecapModal({
           <div style={{
             background: 'var(--bg-primary)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: 8,
+            borderRadius: 2,
             padding: '12px 14px',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
           }}>
-            <Dices size={22} style={{ color: '#38BDF8' }} />
+            <Dices size={22} style={{ color: '#7cc2ab' }} />
             <div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Rolagens Realizadas</div>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Rolagens Realizadas</div>
               <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                {stats.totalRollsCount} <span style={{ fontSize: '0.7rem', color: '#10B981' }}>({stats.totalCritsCount} Nat 20)</span>
+                {stats.totalRollsCount} <span style={{ fontSize: '0.82rem', color: '#9bbf74' }}>({stats.totalCritsCount} Nat 20)</span>
               </div>
             </div>
           </div>
@@ -154,17 +154,17 @@ export default function SessionRecapModal({
           <div style={{
             background: 'var(--bg-primary)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: 8,
+            borderRadius: 2,
             padding: '12px 14px',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
           }}>
-            <Award size={22} style={{ color: '#A855F7' }} />
+            <Award size={22} style={{ color: '#b98ba6' }} />
             <div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>XP Distribuído</div>
-              <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#A855F7' }}>
-                +{stats.totalXpAwarded} <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>XP</span>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>XP Distribuído</div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#b98ba6' }}>
+                +{stats.totalXpAwarded} <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>XP</span>
               </div>
             </div>
           </div>
@@ -182,7 +182,7 @@ export default function SessionRecapModal({
               onClick={handleCopy}
               style={{ display: 'flex', alignItems: 'center', gap: 6 }}
             >
-              {copied ? <Check size={14} style={{ color: '#10B981' }} /> : <Copy size={14} />}
+              {copied ? <Check size={14} style={{ color: '#9bbf74' }} /> : <Copy size={14} />}
               {copied ? 'Copiado!' : 'Copiar Relatório'}
             </button>
 

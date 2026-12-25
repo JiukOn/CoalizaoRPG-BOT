@@ -1,10 +1,7 @@
 /* ActionBar.jsx — Floating quick-action bar for player screen */
 import { useState } from 'react'
-import {
-  Swords, Zap, Heart, Dices, ChevronUp, ChevronDown,
-  Crosshair, Footprints, Plus, Minus, FlaskConical, Shield, Sparkles,
-  Ghost, RefreshCw
-} from 'lucide-react'
+import { Zap, Heart, FlaskConical, Shield, Sparkles, Glyph } from '@shared/icons/index.jsx'
+import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { rollDice, classifyD20, classifyD4 } from '../../utils/diceRoller.js'
 import { ATTRIBUTES, getBonus, calculateShortMovement } from '../../utils/characterUtils.js'
 import { toggleStealthMode, calculateStealthScore } from '@shared/utils/stealthUtils.js'
@@ -21,20 +18,24 @@ export default function ActionBar({
   targetName = null,
   targetDistance = null,
   targetCover = null,
+  canAct = true,
+  onOpenSkills,
+  onOpenCombat,
+  onOpenHotbar,
 }) {
-  const [collapsed, setCollapsed] = useState(false)
+  const [shown, setShown] = useState(null)
   const [activeSubmenu, setActiveSubmenu] = useState(null) // 'attributes' | 'spells' | 'hp' | null
   const [rollMode, setRollMode] = useState('normal') // 'normal' | 'advantage' | 'disadvantage'
   const [isOvercharge, setIsOvercharge] = useState(false)
 
   if (!entity) return null
 
-  const hp = entity.hp ?? 0
   const maxHp = entity.maxHp ?? entity.vitMax ?? (entity.attributes?.vit ? entity.attributes.vit * 2 : 20)
+  const hp = entity.hp ?? maxHp
   const hpPercent = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0
 
-  const enr = entity.enr ?? 0
   const maxEnr = entity.maxEnr ?? (entity.attributes?.enr ? entity.attributes.enr * 2 : 20)
+  const enr = entity.enr ?? maxEnr
   const enrPercent = maxEnr > 0 ? Math.max(0, Math.min(100, (enr / maxEnr) * 100)) : 0
 
   const attrs = entity.attributes || {}
@@ -52,13 +53,13 @@ export default function ActionBar({
     const count = isSuper ? 3 : (isAdv || isDis ? 2 : 1)
     const results = rollDice(count, 20)
     const d20 = isSuper || isAdv ? Math.max(...results) : (isDis ? Math.min(...results) : results[0])
-    const modeTag = isSuper ? ' (⭐ Super-Vantagem)' : (isAdv ? ' (Vantagem)' : (isDis ? ' (Desvantagem)' : ''))
+    const modeTag = isSuper ? ' (Super-Vantagem)' : (isAdv ? ' (Vantagem)' : (isDis ? ' (Desvantagem)' : ''))
 
     const classification = classifyD20(d20)
     const total = d20 + bonus
 
     const sign = bonus >= 0 ? `+${bonus}` : `${bonus}`
-    const resultText = `🎲 Teste de **${attrName}** (${attrKey.toUpperCase()})${modeTag}: [${results.join(', ')}] ➔ [${d20}] ${sign} = **${total}** — *${classification.label}*`
+    const resultText = `Teste de **${attrName}** (${attrKey.toUpperCase()})${modeTag}: [${results.join(', ')}] → [${d20}] ${sign} = **${total}** — *${classification.label}*`
 
     const rollData = {
       rollerName: playerName,
@@ -95,7 +96,7 @@ export default function ActionBar({
     const [d4] = rollDice(1, 4)
     const classification = classifyD4(d4)
     const meters = calculateShortMovement(d4, dexBonus)
-    const resultText = `🏃 **Movimento Curto**: [d4=${d4} *${classification.label}*] com DEX +${dexBonus} ➔ **${meters} metros**`
+    const resultText = `**Movimento Curto**: [d4=${d4} *${classification.label}*] com DEX +${dexBonus} → **${meters} metros**`
 
     const rollData = {
       rollerName: playerName,
@@ -136,7 +137,7 @@ export default function ActionBar({
       if (ammoStatus.current <= 0) {
         sfx.init()
         sfx.play('combat_miss')
-        addLog(`⚠️ **Pente vazio!** ${weaponName} precisa ser recarregada.`)
+        addLog(`**Pente vazio!** ${weaponName} precisa ser recarregada.`)
         return
       }
       const ammoRes = consumeWeaponAmmo(equippedWeapon, 1)
@@ -160,7 +161,7 @@ export default function ActionBar({
     const count = isSuper ? 3 : (isAdv || isDis ? 2 : 1)
     const results = rollDice(count, 20)
     const d20 = isSuper || isAdv ? Math.max(...results) : (isDis ? Math.min(...results) : results[0])
-    const modeTag = isSuper ? ' [⭐ Super-Vantagem]' : (isAdv ? ' [Vantagem]' : (isDis ? ' [Desvantagem]' : ''))
+    const modeTag = isSuper ? ' [Super-Vantagem]' : (isAdv ? ' [Vantagem]' : (isDis ? ' [Desvantagem]' : ''))
 
     const classification = classifyD20(d20)
 
@@ -180,7 +181,7 @@ export default function ActionBar({
         }
         return
       }
-      overchargeTag = ` [⚡ +${ocRes.extraDamage} Plasma]`
+      overchargeTag = ` [+${ocRes.extraDamage} Plasma]`
     }
 
     const total = d20 + totalBonus
@@ -188,7 +189,7 @@ export default function ActionBar({
 
     const targetDesc = targetName ? ` contra **${targetName}**` : ''
     const distDesc = targetDistance != null ? ` (${targetDistance.toFixed(1)}m)` : ''
-    const resultText = `⚔️ **Ataque (${weaponName})${modeTag}${overchargeTag}**${targetDesc}${distDesc}: [${results.join(', ')}] ➔ [${d20}] ${sign} (${attrName}) = **${total}** — *${classification.label}*`
+    const resultText = `**Ataque (${weaponName})${modeTag}${overchargeTag}**${targetDesc}${distDesc}: [${results.join(', ')}] → [${d20}] ${sign} (${attrName}) = **${total}** — *${classification.label}*`
 
     const rollData = {
       rollerName: playerName,
@@ -254,8 +255,8 @@ export default function ActionBar({
       wsSend('token_move', { data: { id: entity.tableId || entity.id, changes: { stealth: updated.stealth } } })
     }
     const msg = !isCurrentlyStealth
-      ? `🥷 **${playerName}** entrou em **Modo Furtivo** (Teste de Furtividade: 1d20 [${d20}] ${dexBonus >= 0 ? '+' : ''}${dexBonus} = **${score}**).`
-      : `👁️ **${playerName}** saiu do Modo Furtivo.`
+      ? `**${playerName}** entrou em **Modo Furtivo** (Teste de Furtividade: 1d20 [${d20}] ${dexBonus >= 0 ? '+' : ''}${dexBonus} = **${score}**).`
+      : `**${playerName}** saiu do Modo Furtivo.`
     addLog(msg)
     if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
   }
@@ -277,8 +278,8 @@ export default function ActionBar({
         },
       })
       const logText = isHeal
-        ? `💚 ${playerName} recuperou +${delta} HP (${nextHp}/${maxHp})`
-        : `🩸 ${playerName} sofreu ${delta} HP (${nextHp}/${maxHp})`
+        ? `${playerName} recuperou +${delta} HP (${nextHp}/${maxHp})`
+        : `${playerName} sofreu ${delta} HP (${nextHp}/${maxHp})`
       addLog(logText)
       wsSend('chat_message', { text: logText, timestamp: new Date().toISOString() })
     }
@@ -295,23 +296,23 @@ export default function ActionBar({
           changes: { enr: nextEnr },
         },
       })
-      const logText = `⚡ ${playerName} ajustou Energia: ${nextEnr}/${maxEnr}`
+      const logText = `${playerName} ajustou Energia: ${nextEnr}/${maxEnr}`
       addLog(logText)
     }
   }
 
 const QUICK_ITEMS = [
-  { key: 'potion_hp', name: 'Poção de Cura', desc: '+10 HP', icon: FlaskConical, color: '#10B981', type: 'hp', amount: 10 },
-  { key: 'potion_enr', name: 'Elixir de Energia', desc: '+8 ENR', icon: Zap, color: '#3B82F6', type: 'enr', amount: 8 },
-  { key: 'antidote', name: 'Antídoto', desc: 'Cura Veneno / Sangria', icon: Heart, color: '#F59E0B', type: 'cure' },
-  { key: 'shield', name: 'Bálsamo Protetor', desc: '+Protegido', icon: Shield, color: '#8B5CF6', type: 'condition', condition: 'shielded' },
+  { key: 'potion_hp', name: 'Poção de Cura', desc: '+10 HP', icon: FlaskConical, color: '#9bbf74', type: 'hp', amount: 10 },
+  { key: 'potion_enr', name: 'Elixir de Energia', desc: '+8 ENR', icon: Zap, color: '#7cc2ab', type: 'enr', amount: 8 },
+  { key: 'antidote', name: 'Antídoto', desc: 'Cura Veneno / Sangria', icon: Heart, color: '#dcb765', type: 'cure' },
+  { key: 'shield', name: 'Bálsamo Protetor', desc: '+Protegido', icon: Shield, color: '#b98ba6', type: 'condition', condition: 'shielded' },
 ]
 
 const QUICK_SPELLS = [
-  { key: 'kinetic_beam', name: 'Raio Cinético', cost: 4, attr: 'int', attrName: 'Inteligência', icon: Zap, color: '#38BDF8', desc: 'Dano INT (12m)', isAttack: true },
-  { key: 'shockwave',    name: 'Onda de Choque', cost: 6, attr: 'frc', attrName: 'Força', icon: Sparkles, color: '#F59E0B', desc: 'Cone 6m AoE', isAttack: true },
-  { key: 'grav_shield',  name: 'Barreira Gravitacional', cost: 5, attr: 'res', attrName: 'Resistência', icon: Shield, color: '#A855F7', desc: '+Protegido', isCondition: 'shielded' },
-  { key: 'biotic_heal',  name: 'Restauração Biótica', cost: 4, attr: 'crm', attrName: 'Carisma', icon: Heart, color: '#10B981', desc: 'Cura 1d4+CRM', isHeal: true },
+  { key: 'kinetic_beam', name: 'Raio Cinético', cost: 4, attr: 'int', attrName: 'Inteligência', icon: Zap, color: '#7cc2ab', desc: 'Dano INT (12m)', isAttack: true },
+  { key: 'shockwave',    name: 'Onda de Choque', cost: 6, attr: 'frc', attrName: 'Força', icon: Sparkles, color: '#dcb765', desc: 'Cone 6m AoE', isAttack: true },
+  { key: 'grav_shield',  name: 'Barreira Gravitacional', cost: 5, attr: 'res', attrName: 'Resistência', icon: Shield, color: '#b98ba6', desc: '+Protegido', isCondition: 'shielded' },
+  { key: 'biotic_heal',  name: 'Restauração Biótica', cost: 4, attr: 'crm', attrName: 'Carisma', icon: Heart, color: '#9bbf74', desc: 'Cura 1d4+CRM', isHeal: true },
 ]
 
   // ── Quick Item Use ─────────────────────────────────────────────────────────
@@ -325,7 +326,7 @@ const QUICK_SPELLS = [
           data: { id: entity.tableId || entity.id, changes: { hp: nextHp } },
         })
       }
-      const msg = `🧪 **${playerName}** usou **${item.name}** (+${item.amount} HP ➔ ${nextHp}/${maxHp})`
+      const msg = `**${playerName}** usou **${item.name}** (+${item.amount} HP → ${nextHp}/${maxHp})`
       addLog(msg)
       if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
     } else if (item.type === 'enr') {
@@ -335,7 +336,7 @@ const QUICK_SPELLS = [
           data: { id: entity.tableId || entity.id, changes: { enr: nextEnr } },
         })
       }
-      const msg = `⚡ **${playerName}** usou **${item.name}** (+${item.amount} ENR ➔ ${nextEnr}/${maxEnr})`
+      const msg = `**${playerName}** usou **${item.name}** (+${item.amount} ENR → ${nextEnr}/${maxEnr})`
       addLog(msg)
       if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
     } else if (item.type === 'cure') {
@@ -346,7 +347,7 @@ const QUICK_SPELLS = [
           data: { id: entity.tableId || entity.id, changes: { conditions: nextConds } },
         })
       }
-      const msg = `🌿 **${playerName}** usou **${item.name}** (Veneno e Sangria curados!)`
+      const msg = `**${playerName}** usou **${item.name}** (Veneno e Sangria curados!)`
       addLog(msg)
       if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
     } else if (item.type === 'condition') {
@@ -359,7 +360,7 @@ const QUICK_SPELLS = [
           })
         }
       }
-      const msg = `🛡️ **${playerName}** usou **${item.name}** (Condição Protegido ativada!)`
+      const msg = `**${playerName}** usou **${item.name}** (Condição Protegido ativada!)`
       addLog(msg)
       if (wsSend) wsSend('chat_message', { text: msg, timestamp: new Date().toISOString() })
     }
@@ -371,7 +372,7 @@ const QUICK_SPELLS = [
     if (enr < spell.cost) {
       sfx.init()
       sfx.play('combat_miss')
-      addLog(`⚠️ Energia insuficiente para **${spell.name}** (Necessário: ${spell.cost} ENR, Atual: ${enr} ENR)`)
+      addLog(`Energia insuficiente para **${spell.name}** (Necessário: ${spell.cost} ENR, Atual: ${enr} ENR)`)
       return
     }
 
@@ -390,7 +391,7 @@ const QUICK_SPELLS = [
       const [d4] = rollDice(1, 4)
       const healAmount = Math.max(1, d4 + crmBonus)
       const cl = classifyD4(d4)
-      const resultText = `✨ **${playerName}** conjurou **${spell.name}** [-${spell.cost} ENR]: Cura de [d4=${d4} *${cl.label}*] + CRM(${crmBonus}) = **+${healAmount} HP**`
+      const resultText = `**${playerName}** conjurou **${spell.name}** [-${spell.cost} ENR]: Cura de [d4=${d4} *${cl.label}*] + CRM(${crmBonus}) = **+${healAmount} HP**`
       const rollData = {
         rollerName: playerName,
         avatar: entity.avatar,
@@ -415,7 +416,7 @@ const QUICK_SPELLS = [
       const total = d20 + bonus
       const sign = bonus >= 0 ? `+${bonus}` : `${bonus}`
       const targetDesc = targetName ? ` contra **${targetName}**` : ''
-      const resultText = `🔮 **${playerName}** conjurou **${spell.name}** [-${spell.cost} ENR]${targetDesc}: [${d20}] ${sign} (${spell.attrName}) = **${total}** — *${cl.label}*`
+      const resultText = `**${playerName}** conjurou **${spell.name}** [-${spell.cost} ENR]${targetDesc}: [${d20}] ${sign} (${spell.attrName}) = **${total}** — *${cl.label}*`
 
       if (spell.isCondition) {
         const curConds = entity.conditions || []
@@ -451,493 +452,152 @@ const QUICK_SPELLS = [
     setActiveSubmenu(null)
   }
 
+  const ammo = entity.equipment?.mainHand ? getWeaponAmmo(entity.equipment.mainHand) : null
+  const expanded = shown ?? canAct
+  const toggleTray = (tray) => setActiveSubmenu(prev => (prev === tray ? null : tray))
+  const trayTitles = { vida: 'Vida e energia', magia: 'Magias', mais: 'Mais ações' }
+
+  const rollPlain = (sides) => {
+    sfx.init()
+    sfx.play('dice_roll')
+    const pool = sides === 20 ? { advantage: 2, disadvantage: 2, super_advantage: 3 }[rollMode] || 1 : 1
+    const results = rollDice(pool, sides)
+    const used = rollMode === 'disadvantage' && sides === 20 ? Math.min(...results) : Math.max(...results)
+    const classification = sides === 20 ? classifyD20(used) : classifyD4(used)
+    addLog(`${playerName} rolou 1d${sides}: ${used} (${classification.label})`)
+    wsSend('dice_roll', { data: { playerName, diceType: `1d${sides}`, result: used, advantage: pool > 1 && rollMode !== 'disadvantage', raw: results } })
+  }
+
   return (
-    <div style={{
-      position: 'fixed',
-      bottom: 0,
-      left: 0,
-      right: 0,
-      zIndex: 100,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      pointerEvents: 'none',
-    }}>
-      {/* Spells & Skills submenu popover */}
-      {activeSubmenu === 'spells' && !collapsed && (
-        <div style={{
-          pointerEvents: 'auto',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: '12px 12px 0 0',
-          padding: '10px 14px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: 8,
-          boxShadow: '0 -8px 24px rgba(0,0,0,0.5)',
-          backdropFilter: 'blur(10px)',
-          marginBottom: -1,
-          minWidth: 320,
-        }}>
-          {QUICK_SPELLS.map(spell => {
-            const Icon = spell.icon
-            const hasEnergy = enr >= spell.cost
-            return (
-              <button
-                key={spell.key}
-                onClick={() => handleCastSpell(spell)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '8px 10px',
-                  borderRadius: 6,
-                  border: `1px solid ${hasEnergy ? spell.color : 'var(--border-subtle)'}`,
-                  background: hasEnergy ? `${spell.color}15` : 'rgba(0,0,0,0.2)',
-                  opacity: hasEnergy ? 1 : 0.55,
-                  color: 'var(--text-primary)',
-                  cursor: hasEnergy ? 'pointer' : 'not-allowed',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  textAlign: 'left',
-                }}
-              >
-                <Icon size={16} style={{ color: spell.color, flexShrink: 0 }} />
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <span>{spell.name}</span>
-                    <span style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: '#60A5FA', fontWeight: 700 }}>
-                      ({spell.cost} ENR)
-                    </span>
-                  </div>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem', fontWeight: 400 }}>{spell.desc}</span>
-                </div>
+    <>
+      <button className="plate vitals" onClick={() => toggleTray('vida')} aria-expanded={activeSubmenu === 'vida'} aria-label="Vida e energia">
+        <EntityMark entity={{ ...entity, entityType: 'hero' }} size={46} />
+        <span>
+          <strong>{entity.name}</strong>
+          <span className="vital-row">
+            <span className="vital-track"><i style={{ width: `${hpPercent}%`, background: 'var(--enemy)' }} /></span>
+            {hp}/{maxHp} vida
+          </span>
+          <span className="vital-row">
+            <span className="vital-track"><i style={{ width: `${enrPercent}%`, background: 'var(--hero)' }} /></span>
+            {enr}/{maxEnr} energia
+          </span>
+        </span>
+      </button>
+
+      <div className="actions">
+        {activeSubmenu && (
+          <div className="plate action-tray">
+            <div className="tray-head">
+              <h2>{trayTitles[activeSubmenu]}</h2>
+              <button className="btn btn-ghost btn-icon" onClick={() => setActiveSubmenu(null)} aria-label="Fechar">
+                <Glyph name="fechar" size={16} />
               </button>
-            )
-          })}
-        </div>
-      )}
-
-      {/* Items submenu popover */}
-      {activeSubmenu === 'items' && !collapsed && (
-        <div style={{
-          pointerEvents: 'auto',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: '12px 12px 0 0',
-          padding: '10px 14px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: 8,
-          boxShadow: '0 -8px 24px rgba(0,0,0,0.5)',
-          backdropFilter: 'blur(10px)',
-          marginBottom: -1,
-          minWidth: 280,
-        }}>
-          {QUICK_ITEMS.map(item => {
-            const Icon = item.icon
-            return (
-              <button
-                key={item.key}
-                onClick={() => handleUseItem(item)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '8px 10px',
-                  borderRadius: 6,
-                  border: `1px solid ${item.color}44`,
-                  background: `${item.color}15`,
-                  color: 'var(--text-primary)',
-                  cursor: 'pointer',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  textAlign: 'left',
-                }}
-              >
-                <Icon size={16} style={{ color: item.color, flexShrink: 0 }} />
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span>{item.name}</span>
-                  <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem', fontWeight: 400 }}>{item.desc}</span>
-                </div>
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {/* Attributes submenu popover */}
-      {activeSubmenu === 'attributes' && !collapsed && (
-        <div style={{
-          pointerEvents: 'auto',
-          background: 'var(--bg-secondary)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: '12px 12px 0 0',
-          padding: '10px 14px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: 8,
-          boxShadow: '0 -8px 24px rgba(0,0,0,0.5)',
-          backdropFilter: 'blur(10px)',
-          marginBottom: -1,
-        }}>
-          {ATTRIBUTES.map(attr => {
-            const val = attrs[attr.key] ?? 0
-            const bonus = getBonus(val)
-            return (
-              <button
-                key={attr.key}
-                onClick={() => rollAttribute(attr.key, attr.name)}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  padding: '6px 12px',
-                  borderRadius: 6,
-                  border: '1px solid var(--border-subtle)',
-                  background: 'var(--bg-tertiary)',
-                  color: 'var(--text-primary)',
-                  cursor: 'pointer',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                }}
-              >
-                <span>{attr.abbr}</span>
-                <span style={{ color: bonus >= 0 ? '#4ADE80' : '#F87171', fontFamily: 'var(--font-mono)' }}>
-                  {bonus >= 0 ? `+${bonus}` : bonus}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {/* Main floating action bar */}
-      <div style={{
-        pointerEvents: 'auto',
-        background: 'var(--bg-secondary)',
-        border: '1px solid var(--border-subtle)',
-        borderBottom: 'none',
-        borderRadius: '12px 12px 0 0',
-        padding: collapsed ? '4px 12px' : '8px 16px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        boxShadow: '0 -4px 20px rgba(0,0,0,0.4)',
-        backdropFilter: 'blur(12px)',
-        maxWidth: '96vw',
-        transition: 'all 0.2s ease',
-      }}>
-        {/* Toggle collapse */}
-        <button
-          onClick={() => setCollapsed(c => !c)}
-          title={collapsed ? 'Expandir Action Bar' : 'Recolher Action Bar'}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: 'var(--text-muted)',
-            cursor: 'pointer',
-            padding: 2,
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          {collapsed ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </button>
-
-        {/* Compact Hero Status */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {/* Avatar / Initial */}
-          <div style={{
-            width: collapsed ? 24 : 34,
-            height: collapsed ? 24 : 34,
-            borderRadius: '50%',
-            background: 'var(--accent-primary)',
-            color: '#fff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 700,
-            fontSize: collapsed ? '0.7rem' : '0.85rem',
-            boxShadow: '0 0 8px rgba(155,89,232,0.4)',
-            overflow: 'hidden',
-          }}>
-            {entity.avatar ? (
-              <img src={entity.avatar} alt={entity.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            ) : (
-              (entity.name || '?')[0].toUpperCase()
-            )}
-          </div>
-
-          {!collapsed && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {/* HP Bar */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem' }}>
-                <Heart size={11} style={{ color: '#F87171' }} />
-                <div style={{ width: 70, height: 6, background: '#333', borderRadius: 3, overflow: 'hidden' }}>
-                  <div style={{
-                    width: `${hpPercent}%`,
-                    height: '100%',
-                    background: hpPercent > 60 ? '#4ADE80' : hpPercent > 30 ? '#FBBF24' : '#F87171',
-                    transition: 'width 0.3s',
-                  }} />
-                </div>
-                <span style={{ fontFamily: 'var(--font-mono)', minWidth: 38 }}>{hp}/{maxHp}</span>
-                {/* Quick HP +/- */}
-                <button
-                  onClick={() => adjustHp(-1)}
-                  style={{ background: 'none', border: 'none', color: '#F87171', cursor: 'pointer', padding: 0 }}
-                  title="-1 HP"
-                >
-                  <Minus size={10} />
-                </button>
-                <button
-                  onClick={() => adjustHp(1)}
-                  style={{ background: 'none', border: 'none', color: '#4ADE80', cursor: 'pointer', padding: 0 }}
-                  title="+1 HP"
-                >
-                  <Plus size={10} />
-                </button>
-              </div>
-
-              {/* ENR Bar */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem' }}>
-                <Zap size={11} style={{ color: '#60A5FA' }} />
-                <div style={{ width: 70, height: 6, background: '#333', borderRadius: 3, overflow: 'hidden' }}>
-                  <div style={{
-                    width: `${enrPercent}%`,
-                    height: '100%',
-                    background: '#60A5FA',
-                    transition: 'width 0.3s',
-                  }} />
-                </div>
-                <span style={{ fontFamily: 'var(--font-mono)', minWidth: 38 }}>{enr}/{maxEnr}</span>
-                <button
-                  onClick={() => adjustEnr(-1)}
-                  style={{ background: 'none', border: 'none', color: '#60A5FA', cursor: 'pointer', padding: 0 }}
-                  title="-1 ENR"
-                >
-                  <Minus size={10} />
-                </button>
-                <button
-                  onClick={() => adjustEnr(1)}
-                  style={{ background: 'none', border: 'none', color: '#60A5FA', cursor: 'pointer', padding: 0 }}
-                  title="+1 ENR"
-                >
-                  <Plus size={10} />
-                </button>
-              </div>
             </div>
-          )}
-        </div>
 
-        {/* Separator */}
-        <div style={{ width: 1, height: 24, background: 'var(--border-subtle)' }} />
+            {activeSubmenu === 'vida' && [
+              { label: 'Vida', value: hp, max: maxHp, change: adjustHp },
+              { label: 'Energia', value: enr, max: maxEnr, change: adjustEnr },
+            ].map(row => (
+              <div key={row.label} className="rail-row">
+                <span>{row.label}: <strong style={{ color: 'var(--text-primary)' }}>{row.value} de {row.max}</strong></span>
+                <span style={{ display: 'flex', gap: 6 }}>
+                  <button className="btn btn-secondary btn-icon" onClick={() => row.change(-1)} aria-label={`Tirar 1 de ${row.label}`}><Glyph name="min" size={16} /></button>
+                  <button className="btn btn-secondary btn-icon" onClick={() => row.change(1)} aria-label={`Somar 1 em ${row.label}`}><Glyph name="mais" size={16} /></button>
+                </span>
+              </div>
+            ))}
 
-        {/* Target Info (if target selected) */}
-        {hasTarget && !collapsed && (
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.4)',
-            padding: '2px 8px',
-            borderRadius: 6,
-            fontSize: '0.75rem',
-            color: '#F87171',
-          }}>
-            <Crosshair size={12} />
-            <span style={{ fontWeight: 600 }}>{targetName}</span>
-            {targetDistance != null && (
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}>({targetDistance.toFixed(1)}m)</span>
+            {activeSubmenu === 'magia' && (
+              <>
+                <div className="tray-grid">
+                  {QUICK_SPELLS.map(spell => {
+                    const Icon = spell.icon
+                    return (
+                      <button key={spell.key} className="rail-choice" disabled={enr < spell.cost} style={{ opacity: enr < spell.cost ? 0.5 : 1 }} onClick={() => handleCastSpell(spell)}>
+                        <Icon size={22} color={spell.color} />
+                        <span>{spell.name}<small>{spell.cost} de energia. {spell.desc}</small></span>
+                      </button>
+                    )
+                  })}
+                </div>
+                {onOpenSkills && <button className="btn btn-secondary btn-sm" onClick={() => { setActiveSubmenu(null); onOpenSkills() }}>Ver todas as habilidades</button>}
+              </>
             )}
-            {targetCover && targetCover.coverType !== 'none' && (
-              <span style={{
-                fontSize: '0.65rem',
-                fontWeight: 700,
-                padding: '1px 5px',
-                borderRadius: 4,
-                background: `${targetCover.color}25`,
-                color: targetCover.color,
-                border: `1px solid ${targetCover.color}55`,
-              }}>
-                🛡️ {targetCover.label}
-              </span>
+
+            {activeSubmenu === 'mais' && (
+              <>
+                <div className="segmented" role="group" aria-label="Modo da rolagem">
+                  {[['normal', 'Normal'], ['advantage', 'Vantagem'], ['disadvantage', 'Desvantagem'], ['super_advantage', 'Super (3d20)']].map(([id, label]) => (
+                    <button key={id} className={rollMode === id ? 'is-on' : ''} aria-pressed={rollMode === id} onClick={() => setRollMode(id)}>{label}</button>
+                  ))}
+                </div>
+                <div className="segmented" role="group" aria-label="Testes de atributo">
+                  {ATTRIBUTES.map(attr => {
+                    const bonus = getBonus(attrs[attr.key] ?? 0)
+                    return (
+                      <button key={attr.key} onClick={() => rollAttribute(attr.key, attr.name)} title={`Testar ${attr.name}`}>
+                        {attr.abbr} {bonus >= 0 ? `+${bonus}` : bonus}
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className="tray-grid">
+                  <button className="rail-choice" onClick={rollMovement}><Glyph name="passos" /> Mover (1d4)</button>
+                  <button className="rail-choice" onClick={() => rollPlain(4)}><Glyph name="d4" /> Rolar 1d4</button>
+                  <button className={`rail-choice ${entity.stealth?.active ? 'is-on' : ''}`} aria-pressed={!!entity.stealth?.active} onClick={handleToggleStealth}>
+                    <Glyph name="fantasma" /> {entity.stealth?.active ? `Furtivo (${entity.stealth.score})` : 'Ficar furtivo'}
+                  </button>
+                  <button className={`rail-choice ${isOvercharge ? 'is-on' : ''}`} aria-pressed={isOvercharge} onClick={() => setIsOvercharge(o => !o)}>
+                    <Glyph name="raio" /> <span>Sobrecarga<small>Falha em 1 a 3</small></span>
+                  </button>
+                  {ammo && <button className="rail-choice" onClick={handleReload}><Glyph name="renovar" /> Recarregar ({ammo.current}/{ammo.capacity})</button>}
+                  {onOpenCombat && <button className="rail-choice" onClick={() => { setActiveSubmenu(null); onOpenCombat() }}><Glyph name="alvo" /> <span>Ataque completo<small>O VTT rola a defesa</small></span></button>}
+                  {onOpenHotbar && <button className="rail-choice" onClick={() => { setActiveSubmenu(null); onOpenHotbar() }}><Glyph name="comando" /> Atalhos (1 a 9)</button>}
+                </div>
+                <h2 style={{ fontSize: '1.3rem' }}>Usar um item</h2>
+                <div className="tray-grid">
+                  {QUICK_ITEMS.map(item => {
+                    const Icon = item.icon
+                    return (
+                      <button key={item.key} className="rail-choice" onClick={() => handleUseItem(item)}>
+                        <Icon size={20} color={item.color} />
+                        <span>{item.name}<small>{item.desc}</small></span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </>
             )}
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {/* Roll Mode Selector (Normal / Advantage / Disadvantage) */}
-          {!collapsed && (
-            <div style={{ display: 'flex', background: 'rgba(0,0,0,0.35)', borderRadius: 6, padding: 2, gap: 2, border: '1px solid var(--border-subtle)' }}>
-              <button
-                onClick={() => setRollMode('normal')}
-                style={{
-                  background: rollMode === 'normal' ? 'var(--accent-primary)' : 'transparent',
-                  color: rollMode === 'normal' ? '#fff' : 'var(--text-muted)',
-                  border: 'none', borderRadius: 4, padding: '2px 6px', fontSize: '0.68rem', fontWeight: 600, cursor: 'pointer',
-                }}
-                title="Rolagem Normal (1d20)"
-              >
-                1d20
-              </button>
-              <button
-                onClick={() => setRollMode('advantage')}
-                style={{
-                  background: rollMode === 'advantage' ? '#10B981' : 'transparent',
-                  color: rollMode === 'advantage' ? '#fff' : 'var(--text-muted)',
-                  border: 'none', borderRadius: 4, padding: '2px 6px', fontSize: '0.68rem', fontWeight: 600, cursor: 'pointer',
-                }}
-                title="Vantagem (2d20 Maior)"
-              >
-                Vant.
-              </button>
-              <button
-                onClick={() => setRollMode('disadvantage')}
-                style={{
-                  background: rollMode === 'disadvantage' ? '#EF4444' : 'transparent',
-                  color: rollMode === 'disadvantage' ? '#fff' : 'var(--text-muted)',
-                  border: 'none', borderRadius: 4, padding: '2px 6px', fontSize: '0.68rem', fontWeight: 600, cursor: 'pointer',
-                }}
-                title="Desvantagem (2d20 Menor)"
-              >
-                Desv.
-              </button>
-              <button
-                onClick={() => setRollMode(m => m === 'super_advantage' ? 'normal' : 'super_advantage')}
-                style={{
-                  background: rollMode === 'super_advantage' ? 'linear-gradient(135deg, #F59E0B, #D97706)' : 'transparent',
-                  color: rollMode === 'super_advantage' ? '#fff' : '#F59E0B',
-                  border: 'none', borderRadius: 4, padding: '2px 6px', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer',
-                }}
-                title="Super-Vantagem (Rola 3d20 e escolhe o Maior)"
-              >
-                ⭐ 3d20
-              </button>
-            </div>
-          )}
+        {expanded && hasTarget && (
+          <div className="plate target-plate">
+            <Glyph name="alvo" size={16} color="var(--enemy)" />
+            <strong>{targetName}</strong>
+            {targetDistance != null && <span>{targetDistance.toFixed(1).replace('.', ',')} m</span>}
+            {targetCover && targetCover.coverType !== 'none' && <span>{targetCover.label}</span>}
+          </div>
+        )}
 
-          {/* Quick Melee Attack */}
-          <button
-            onClick={() => rollQuickAttack('melee')}
-            title="Ataque Corpo a Corpo (FRC + D20)"
-            className="btn btn-sm btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', padding: '4px 8px' }}
-          >
-            <Swords size={13} />
-            {!collapsed && 'CaC'}
-          </button>
-
-          {/* Quick Ranged Attack & Ammo */}
-          <button
-            onClick={() => rollQuickAttack('ranged')}
-            title="Ataque à Distância (PRE + D20)"
-            className="btn btn-sm btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', padding: '4px 8px' }}
-          >
-            <Crosshair size={13} />
-            {!collapsed && 'Tiro'}
-          </button>
-
-          {/* Quick Reload (if ranged weapon equipped) */}
-          {entity.equipment?.mainHand && (
-            <button
-              onClick={handleReload}
-              title="Recarregar Munição da Arma"
-              className="btn btn-sm btn-ghost"
-              style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: '0.72rem', padding: '4px 6px', color: '#38BDF8' }}
-            >
-              <RefreshCw size={12} />
-              {!collapsed && `${getWeaponAmmo(entity.equipment.mainHand).current}/${getWeaponAmmo(entity.equipment.mainHand).capacity}`}
-            </button>
-          )}
-
-          {/* Overcharge Mode Toggle */}
-          <button
-            onClick={() => setIsOvercharge(o => !o)}
-            title={isOvercharge ? 'Sobrecarga Ativada (+1d6 Plasma, Falha em 1-3)' : 'Ativar Modo Sobrecarga (+1d6 Dano, Risco de Superaquecimento)'}
-            className={`btn btn-sm ${isOvercharge ? 'btn-primary' : 'btn-ghost'}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 3,
-              fontSize: '0.72rem',
-              padding: '4px 6px',
-              color: isOvercharge ? '#fff' : '#F59E0B',
-              background: isOvercharge ? '#F59E0B' : 'transparent',
-            }}
-          >
-            <Zap size={12} />
-            {!collapsed && 'Sobrecarga'}
-          </button>
-
-          {/* Stealth Mode Toggle */}
-          <button
-            onClick={handleToggleStealth}
-            title={entity.stealth?.active ? 'Sair do Modo Furtivo' : 'Entrar em Modo Furtivo'}
-            className={`btn btn-sm ${entity.stealth?.active ? 'btn-primary' : 'btn-ghost'}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-              fontSize: '0.75rem',
-              padding: '4px 8px',
-              color: entity.stealth?.active ? '#fff' : '#06B6D4',
-              background: entity.stealth?.active ? '#06B6D4' : 'transparent',
-            }}
-          >
-            <Ghost size={13} />
-            {!collapsed && (entity.stealth?.active ? `Furtivo (${entity.stealth.score})` : 'Furtivo')}
-          </button>
-
-          {/* Quick Movement D4 */}
-          <button
-            onClick={rollMovement}
-            title="Movimento Curto (1d4 + DEX)"
-            className="btn btn-sm btn-ghost"
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', padding: '4px 8px' }}
-          >
-            <Footprints size={13} />
-            {!collapsed && 'Mover'}
-          </button>
-
-          {/* Attribute Rolls Toggle */}
-          <button
-            onClick={() => setActiveSubmenu(s => s === 'attributes' ? null : 'attributes')}
-            title="Rolagens de Atributos"
-            className={`btn btn-sm ${activeSubmenu === 'attributes' ? 'btn-primary' : 'btn-ghost'}`}
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', padding: '4px 8px' }}
-          >
-            <Dices size={13} />
-            {!collapsed && 'Atributos'}
-          </button>
-
-          {/* Quick Consumable Items Toggle */}
-          <button
-            onClick={() => setActiveSubmenu(s => s === 'items' ? null : 'items')}
-            title="Itens e Consumíveis Rápidos"
-            className={`btn btn-sm ${activeSubmenu === 'items' ? 'btn-primary' : 'btn-ghost'}`}
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', padding: '4px 8px' }}
-          >
-            <FlaskConical size={13} />
-            {!collapsed && 'Itens'}
-          </button>
-
-          {/* Quick Spells & Skills Toggle */}
-          <button
-            onClick={() => setActiveSubmenu(s => s === 'spells' ? null : 'spells')}
-            title="Grimório de Magias e Habilidades"
-            className={`btn btn-sm ${activeSubmenu === 'spells' ? 'btn-primary' : 'btn-ghost'}`}
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', padding: '4px 8px' }}
-          >
-            <Sparkles size={13} />
-            {!collapsed && 'Magias'}
-          </button>
-        </div>
+        {expanded ? (
+          <div className="actions-main">
+            <button className="action" onClick={() => rollQuickAttack('melee')}><Glyph name="corpo" size={24} /> Corpo a corpo</button>
+            <button className="action" onClick={() => rollQuickAttack('ranged')}><Glyph name="distancia" size={24} /> À distância</button>
+            <button className="die-button" onClick={() => rollPlain(20)} aria-label="Rolar 1d20"><Glyph name="d20" size={34} />Rolar</button>
+            <button className={`action ${activeSubmenu === 'magia' ? 'is-on' : ''}`} aria-expanded={activeSubmenu === 'magia'} onClick={() => toggleTray('magia')}><Glyph name="magia" size={24} /> Magia</button>
+            <button className={`action ${activeSubmenu === 'mais' ? 'is-on' : ''}`} aria-expanded={activeSubmenu === 'mais'} onClick={() => toggleTray('mais')}><Glyph name="mais" size={24} /> Mais</button>
+          </div>
+        ) : null}
+        <button
+          className="plate actions-toggle"
+          aria-expanded={expanded}
+          onClick={() => { setShown(!expanded); setActiveSubmenu(null) }}
+        >
+          <Glyph name={expanded ? 'abaixo' : 'acima'} size={14} /> {expanded ? 'Esconder ações' : 'Minhas ações'}
+        </button>
       </div>
-    </div>
+    </>
   )
 }

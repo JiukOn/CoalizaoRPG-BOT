@@ -1,6 +1,6 @@
 /* NpcSpotlightModal.jsx — Master modal to broadcast cinematic NPC & Creature dialogues */
 import { useState, useEffect } from 'react'
-import { MessageSquare, Send, X, User, Sparkles, Volume2 } from 'lucide-react'
+import { MessageSquare, Send, X, User, Sparkles, Volume2 } from '@shared/icons/index.jsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { db } from '../../services/database.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
@@ -60,22 +60,22 @@ export default function NpcSpotlightModal({
   return (
     <div style={{
       position: 'fixed', inset: 0,
-      background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)',
+      background: 'rgba(0, 0, 0, 0.75)', backdropFilter: 'blur(4px)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       zIndex: 9999, padding: 16,
     }}>
       <div style={{
         background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-        borderRadius: 14, width: '100%', maxWidth: 540, padding: '20px 24px',
+        borderRadius: 2, width: '100%', maxWidth: 540, padding: '20px 24px',
         display: 'flex', flexDirection: 'column', gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(168, 85, 247, 0.15)', color: '#A855F7',
-              width: 36, height: 36, borderRadius: 8,
+              background: 'rgba(185, 139, 166, 0.15)', color: '#b98ba6',
+              width: 36, height: 36, borderRadius: 2,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <MessageSquare size={20} />
@@ -84,7 +84,7 @@ export default function NpcSpotlightModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Diálogo Cinemático de NPC (Spotlight)
               </h3>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Projeta a fala com o retrato do personagem na tela dos jogadores
               </span>
             </div>
@@ -96,7 +96,7 @@ export default function NpcSpotlightModal({
 
         {/* Speaker Selector */}
         <div>
-          <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 6 }}>
+          <label style={{ display: 'block', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 6 }}>
             Selecione o Locutor:
           </label>
           <select
@@ -117,11 +117,11 @@ export default function NpcSpotlightModal({
         {selectedEntity && (
           <div style={{
             display: 'flex', alignItems: 'center', gap: 12, padding: 10,
-            background: 'var(--bg-tertiary)', borderRadius: 8, border: '1px solid var(--border-subtle)',
+            background: 'var(--bg-tertiary)', borderRadius: 2, border: '1px solid var(--border-subtle)',
           }}>
             <div style={{
               width: 44, height: 44, borderRadius: '50%',
-              backgroundColor: '#3B82F6', color: '#fff',
+              backgroundColor: '#7cc2ab', color: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontWeight: 'bold', fontSize: 16, overflow: 'hidden', flexShrink: 0,
             }}>
@@ -135,7 +135,7 @@ export default function NpcSpotlightModal({
               <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                 {getEntityName(selectedEntity.name)}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 {selectedEntity.species || selectedEntity.element || selectedEntity.role || 'NPC Canônico da Coalizão'}
               </div>
             </div>
@@ -144,7 +144,7 @@ export default function NpcSpotlightModal({
 
         {/* Speech Input */}
         <div>
-          <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 6 }}>
+          <label style={{ display: 'block', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 6 }}>
             Texto da Fala ou Narração:
           </label>
           <textarea
@@ -160,16 +160,16 @@ export default function NpcSpotlightModal({
         {/* Emotion Tags */}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {[
-            { id: 'neutral', label: '😐 Neutro' },
-            { id: 'friendly', label: '😊 Amigável' },
-            { id: 'angry', label: '😠 Ameaçador' },
-            { id: 'mysterious', label: '🔮 Misterioso' },
+            { id: 'neutral', label: 'Neutro' },
+            { id: 'friendly', label: 'Amigável' },
+            { id: 'angry', label: 'Ameaçador' },
+            { id: 'mysterious', label: 'Misterioso' },
           ].map(em => (
             <button
               key={em.id}
               className={`btn btn-sm ${speakerEmotion === em.id ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setSpeakerEmotion(em.id)}
-              style={{ fontSize: '0.75rem' }}
+              style={{ fontSize: '0.82rem' }}
             >
               {em.label}
             </button>

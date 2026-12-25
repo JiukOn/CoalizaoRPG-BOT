@@ -1,12 +1,10 @@
 /* MapPage.jsx — Tactical map with multi-tab maps, fog, walls, text labels */
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import Token from '../components/map/Token.jsx'
 import { CONDITIONS } from '../utils/conditionUtils.js'
-import MapToolbar from '../components/map/MapToolbar.jsx'
+import MapToolbar, { MapImageInput } from '../components/map/MapToolbar.jsx'
 import ContextMenu from '../components/ui/ContextMenu.jsx'
-import Modal from '../components/common/Modal.jsx'
-import NPCSheet from '../components/entities/NPCSheet.jsx'
-import CreatureSheet from '../components/entities/CreatureSheet.jsx'
 import WeatherModal from '../components/map/WeatherModal.jsx'
 import MapMarkerModal from '../components/map/MapMarkerModal.jsx'
 import GenerateDungeonModal from '../components/map/GenerateDungeonModal.jsx'
@@ -14,7 +12,7 @@ import PhysicalTVModal from '../components/map/PhysicalTVModal.jsx'
 import { MARKER_TYPES } from '@shared/utils/mapMarkers.js'
 import { fetchTacticalPath } from '@shared/utils/pathfindingHelper.js'
 import { getCellsInBrushRadius, applyRevealBrush, applyHideBrush } from '@shared/utils/fogUtils.js'
-import { Sliders, Plus, Map, X, Zap } from 'lucide-react'
+import { Sliders, Zap, Glyph, drawGlyph } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useServer } from '../context/ServerContext.jsx'
 import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '../utils/visionUtils.js'
@@ -106,7 +104,7 @@ function isPointInAoe(px, py, aoe, size) {
 function emptyMapData() {
   return {
     imageData: null,
-    gridConfig: { show: true, size: 50, color: '#9B59E8', opacity: 0.3, lineWidth: 1, offsetX: 0, offsetY: 0, showCoords: false },
+    gridConfig: { show: true, size: 50, color: '#efe6d4', opacity: 0.16, lineWidth: 1, offsetX: 0, offsetY: 0, showCoords: false },
     drawPaths: [],
     wallSegments: [],
     textLabels: [],
@@ -149,7 +147,7 @@ function VisionModal({ entity, onSave, onClose }) {
 
   return (
     <div style={{
-      position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.7)',
+      position: 'absolute', inset: 0, background: 'rgba(0, 0, 0, 0.7)',
       display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200,
     }}
       onClick={onClose}
@@ -157,13 +155,13 @@ function VisionModal({ entity, onSave, onClose }) {
       <div
         style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 12, padding: 24, width: 340,
+          borderRadius: 2, padding: 24, width: 340,
           display: 'flex', flexDirection: 'column', gap: 16,
         }}
         onClick={e => e.stopPropagation()}
       >
         <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)' }}>
-          👁️ Visibilidade — {entity.name}
+          Visibilidade: {entity.name}
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -171,7 +169,7 @@ function VisionModal({ entity, onSave, onClose }) {
             <button
               key={preset.value}
               className={`btn btn-sm ${radius === preset.value ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ padding: '4px 8px', fontSize: '0.75rem' }}
+              style={{ padding: '4px 8px', fontSize: '0.82rem' }}
               onClick={() => setRadius(preset.value)}
             >
               {preset.label}
@@ -188,7 +186,7 @@ function VisionModal({ entity, onSave, onClose }) {
             value={radius}
             onChange={e => setRadius(Math.max(0, parseInt(e.target.value) || 0))}
           />
-          <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 3, display: 'block' }}>
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 3, display: 'block' }}>
             {radius > 0 ? `Círculo de ${radius} quadrados (${(radius * 1.5).toFixed(1)} m)` : 'Visibilidade desativada'}
           </span>
         </div>
@@ -240,7 +238,7 @@ function VisionModal({ entity, onSave, onClose }) {
   )
 }
 
-export default function MapPage({ tableEntities = [], setTableEntities }) {
+export default function MapPage({ tableEntities = [], setTableEntities, headerSlot = null, mapOnly = false, onOpenSheet }) {
   const { serverOnline, broadcast } = useServer()
 
   // ── Multi-map tabs ────────────────────────────────────────────���───────────
@@ -291,6 +289,8 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
   // ── Viewport ──────────────────────────────────────────────────────────────
   const [scale, setScale]   = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const [mapMenuOpen, setMapMenuOpen] = useState(false)
+  const [hintDismissed, setHintDismissed] = useState(false)
 
   // ── Tools ─────────────────────────────────────────────────────────────────
   const [activeTool, setActiveTool] = useState('select')
@@ -316,7 +316,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
   const measureIdRef = useRef(0)
 
   // ── AoE Spell Templates ───────────────────────────────────────────────────
-  const [aoeConfig, setAoeConfig]   = useState({ shape: 'circle', radiusMeters: 6, color: '#EF4444' })
+  const [aoeConfig, setAoeConfig]   = useState({ shape: 'circle', radiusMeters: 6, color: '#e4573d' })
   const [activeAoe, setActiveAoe]   = useState(null)
   const [aoeResolverOpen, setAoeResolverOpen] = useState(false)
   const [aoeCapturedTargets, setAoeCapturedTargets] = useState([])
@@ -362,7 +362,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
           type: s.type === 'players' ? 'hero' : 'monster',
           title: s.label,
           description: s.type === 'players' ? 'Ponto de entrada dos heróis' : 'Guarnição de combate',
-          color: s.type === 'players' ? '#3B82F6' : '#EF4444',
+          color: s.type === 'players' ? '#7cc2ab' : '#e4573d',
         })),
       ],
     }))
@@ -385,7 +385,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
     const handler = (evt) => {
       const { x, y, color, author } = evt.detail?.data || {}
       if (x != null && y != null) {
-        setPings(prev => [...prev, { id: Date.now() + Math.random(), x, y, color: color || '#3B82F6', author: author || '?', startTime: Date.now() }])
+        setPings(prev => [...prev, { id: Date.now() + Math.random(), x, y, color: color || '#7cc2ab', author: author || '?', startTime: Date.now() }])
       }
     }
     window.addEventListener('vtp:map_ping', handler)
@@ -404,7 +404,6 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
   const [conditionModal, setConditionModal] = useState(null) // { entity } | null
 
   // Entity sheet modal — opened on token double-click
-  const [sheetEntity, setSheetEntity] = useState(null)  // full DB record | null
 
   const containerRef = useRef(null)
   const canvasRef    = useRef(null)
@@ -432,12 +431,12 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
   // ── Load maps from DB on mount ────────────────────────────────────────────
   useEffect(() => {
     async function load() {
-      let list = await db.maps.toArray()
-      if (list.length === 0) {
-        // Create a default map
-        const id = await db.maps.add({ name: 'Mapa 1', campaignId: 'coalizao', createdAt: new Date().toISOString(), ...serializeMap(emptyMapData()) })
-        list = [{ id, name: 'Mapa 1', campaignId: 'coalizao' }]
-      }
+      const list = await db.transaction('rw', db.maps, async () => {
+        if (await db.maps.count() === 0) {
+          await db.maps.add({ name: 'Mapa 1', campaignId: 'coalizao', createdAt: new Date().toISOString(), ...serializeMap(emptyMapData()) })
+        }
+        return db.maps.toArray()
+      })
       setMaps(list.map(m => ({ id: m.id, name: m.name })))
       setActiveMapId(list[0].id)
       const record = await db.maps.get(list[0].id)
@@ -445,6 +444,15 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
     }
     load()
   }, [])
+
+  useEffect(() => {
+    if (!setTableEntities || !tableEntities.some(e => e.mapX == null || e.mapY == null)) return
+    setTableEntities(prev => prev.map((e, i) => {
+      if (e.mapX != null && e.mapY != null) return e
+      const spot = defaultPos(i, gridConfig.size)
+      return { ...e, mapX: e.mapX ?? spot.x, mapY: e.mapY ?? spot.y }
+    }))
+  }, [tableEntities, setTableEntities, gridConfig.size])
 
   // Auto-save every 30 seconds
   useEffect(() => {
@@ -518,7 +526,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       })
 
       ctx.save()
-      ctx.fillStyle = 'rgba(0,0,0,0.85)'
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.85)'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       ctx.globalCompositeOperation = 'destination-out'
       const { size, offsetX: ox, offsetY: oy } = gridConfig
@@ -552,7 +560,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       ctx.lineTo(w.x2, w.y2)
 
       if (w.isDoor) {
-        const doorColors = { open: '#4ADE80', closed: '#CD853F', locked: '#EF4444' }
+        const doorColors = { open: '#9bbf74', closed: '#CD853F', locked: '#e4573d' }
         const color = doorColors[w.doorState] || '#CD853F'
         ctx.strokeStyle = color
         ctx.lineWidth = w.width || 4
@@ -570,16 +578,12 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
         ctx.globalAlpha = 1
         const mx = (w.x1 + w.x2) / 2
         const my = (w.y1 + w.y2) / 2
-        const icon = w.doorState === 'open' ? '🚪' : w.doorState === 'locked' ? '🔒' : '🚪'
-        ctx.font = '14px serif'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText(icon, mx, my)
+        drawGlyph(ctx, w.doorState === 'locked' ? 'cadeado' : 'porta', mx, my, 18, '#efe6d4')
       } else if (w.isWindow || w.wallType === 'window') {
-        ctx.strokeStyle = '#38BDF8'
+        ctx.strokeStyle = '#7cc2ab'
         ctx.lineWidth = w.width || 3.5
         ctx.lineCap = 'round'
-        ctx.shadowColor = '#38BDF8'
+        ctx.shadowColor = '#7cc2ab'
         ctx.shadowBlur = 8
         ctx.setLineDash([8, 4])
         ctx.stroke()
@@ -587,15 +591,12 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
         const mx = (w.x1 + w.x2) / 2
         const my = (w.y1 + w.y2) / 2
         ctx.shadowBlur = 0
-        ctx.font = '12px serif'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText('🪟', mx, my)
+        drawGlyph(ctx, 'janela', mx, my, 16, '#efe6d4')
       } else if (w.isOneWay || w.wallType === 'cliff') {
-        ctx.strokeStyle = '#A855F7'
+        ctx.strokeStyle = '#b98ba6'
         ctx.lineWidth = w.width || 4
         ctx.lineCap = 'round'
-        ctx.shadowColor = '#A855F7'
+        ctx.shadowColor = '#b98ba6'
         ctx.shadowBlur = 6
         ctx.setLineDash([12, 4])
         ctx.stroke()
@@ -603,15 +604,12 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
         const mx = (w.x1 + w.x2) / 2
         const my = (w.y1 + w.y2) / 2
         ctx.shadowBlur = 0
-        ctx.font = '12px serif'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText('⛰️', mx, my)
+        drawGlyph(ctx, 'camadas', mx, my, 16, '#efe6d4')
       } else {
-        ctx.strokeStyle = w.color || '#FBBF24'
+        ctx.strokeStyle = w.color || '#dcb765'
         ctx.lineWidth = w.width || 3
         ctx.lineCap = 'round'
-        ctx.shadowColor = w.color || '#FBBF24'
+        ctx.shadowColor = w.color || '#dcb765'
         ctx.shadowBlur = 4
         ctx.stroke()
       }
@@ -623,16 +621,16 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       const { start: s, end: e } = measurePts
       ctx.save()
       ctx.setLineDash([6, 5])
-      ctx.strokeStyle = '#9B59E8'; ctx.lineWidth = 2.5
+      ctx.strokeStyle = '#b98ba6'; ctx.lineWidth = 2.5
       ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); ctx.stroke()
-      ctx.fillStyle = '#9B59E8'
+      ctx.fillStyle = '#b98ba6'
       ;[s, e].forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill() })
       ctx.restore()
     }
 
     if (measureRoute?.source === 'engine' && measureRoute.path.length > 1) {
       ctx.save()
-      ctx.strokeStyle = '#10B981'
+      ctx.strokeStyle = '#9bbf74'
       ctx.lineWidth = 4
       ctx.lineJoin = 'round'
       ctx.beginPath()
@@ -657,7 +655,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
         const distSquares = distPx / gridConfig.size
         const distMeters = distSquares * METERS_PER_SQUARE
 
-        const rangeColor = distMeters <= 1.5 ? '#4ADE80' : distMeters <= 15 ? '#FBBF24' : '#F87171'
+        const rangeColor = distMeters <= 1.5 ? '#9bbf74' : distMeters <= 15 ? '#dcb765' : '#e4573d'
 
         ctx.save()
         ctx.setLineDash([6, 6])
@@ -675,10 +673,10 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
         ctx.save()
         const mx = (sx + tx) / 2
         const my = (sy + ty) / 2
-        const badgeText = `🎯 ${distMeters.toFixed(1)}m`
+        const badgeText = `${distMeters.toFixed(1)}m`
         ctx.font = 'bold 13px sans-serif'
         const textW = ctx.measureText(badgeText).width
-        ctx.fillStyle = 'rgba(0,0,0,0.85)'
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.85)'
         ctx.strokeStyle = rangeColor
         ctx.lineWidth = 1.5
         ctx.beginPath()
@@ -694,9 +692,9 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
         // Target Crosshair on target
         ctx.save()
         ctx.translate(tx, ty)
-        ctx.strokeStyle = '#EF4444'
+        ctx.strokeStyle = '#e4573d'
         ctx.lineWidth = 2.5
-        ctx.shadowColor = '#EF4444'
+        ctx.shadowColor = '#e4573d'
         ctx.shadowBlur = 8
         const tSize = gridConfig.size / 2 + 8
         ctx.beginPath()
@@ -790,10 +788,10 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       const pathDist = calculatePathDistance(dragWaypoints, gridConfig.size, METERS_PER_SQUARE)
 
       const trajColor = pathDist.totalMeters <= maxMove.normalMeters
-        ? '#10B981' // Green (Normal movement)
+        ? '#9bbf74' // Green (Normal movement)
         : pathDist.totalMeters <= maxMove.runMeters
-        ? '#FBBF24' // Yellow (Dash / Run movement)
-        : '#EF4444' // Red (Exceeded)
+        ? '#dcb765' // Yellow (Dash / Run movement)
+        : '#e4573d' // Red (Exceeded)
 
       ctx.save()
       ctx.beginPath()
@@ -978,7 +976,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
   }
 
   // ── Load entity sheet from DB by tableId / entityType ────────────────────
-  const openEntitySheet = useCallback(async (entity) => {
+  const showSheet = async (entity) => {
     try {
       let record = null
       const etype = entity.entityType || ''
@@ -991,15 +989,15 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       }
       // Merge live HP/effects from table token into DB record for display
       if (record) {
-        setSheetEntity({ ...record, entityType: etype, hp: entity.hp ?? record.hp, effects: entity.effects ?? [] })
+        onOpenSheet?.({ ...record, tableId: entity.tableId, entityType: etype, hp: entity.hp ?? record.hp, effects: entity.effects ?? [] })
       } else {
         // Fallback: show whatever the token entity has
-        setSheetEntity(entity)
+        onOpenSheet?.(entity)
       }
     } catch (err) {
-      console.error('[MapPage] openEntitySheet error:', err)
+      console.error('[MapPage] showSheet error:', err)
     }
-  }, [])
+  }
 
   // ── Token context menu ────────────────────────────────────────────────────
   const handleTokenContextMenu = (e, entity) => {
@@ -1008,8 +1006,8 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       pos: { x: e.clientX, y: e.clientY },
       options: [
         {
-          label: '📋 Ver Ficha',
-          action: () => { setTokenCtxMenu(null); openEntitySheet(entity) },
+          label: 'Ver Ficha',
+          action: () => { setTokenCtxMenu(null); showSheet(entity) },
         },
         {
           label: 'Editar HP',
@@ -1035,24 +1033,24 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
           action: () => { setTokenCtxMenu(null); setVisionModal({ entity }) },
         },
         {
-          label: '🏷️ Condições',
+          label: 'Condições',
           action: () => { setTokenCtxMenu(null); setConditionModal({ entity }) },
         },
         {
-          label: targetedTokenId === entity.tableId ? '🎯 Desmarcar Alvo' : '🎯 Marcar como Alvo',
+          label: targetedTokenId === entity.tableId ? 'Desmarcar Alvo' : 'Marcar como Alvo',
           action: () => {
             setTargetedTokenId(prev => prev === entity.tableId ? null : entity.tableId)
             setTokenCtxMenu(null)
           },
         },
         ...(entity.mountId ? [{
-          label: '🚶 Desmontar da Montaria',
+          label: 'Desmontar da Montaria',
           action: () => {
             setTableEntities(prev => decoupleTokenFromMount(entity.tableId, prev))
             setTokenCtxMenu(null)
           },
         }] : tableEntities.filter(other => other.tableId !== entity.tableId && canEntityMount(entity, other)).map(mount => ({
-          label: `🐎 Montar em ${mount.name}`,
+          label: `Montar em ${mount.name}`,
           action: () => {
             setTableEntities(prev => coupleTokenToMount(entity.tableId, mount.tableId, prev))
             setTokenCtxMenu(null)
@@ -1073,7 +1071,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
     if (e.button === 1) {
       e.preventDefault()
       const world = toWorld(e.clientX, e.clientY)
-      const pingData = { x: world.x, y: world.y, color: '#9B59E8', author: 'Mestre' }
+      const pingData = { x: world.x, y: world.y, color: '#b98ba6', author: 'Mestre' }
       setPings(prev => [...prev, { id: Date.now() + Math.random(), ...pingData, startTime: Date.now() }])
       if (serverOnline) broadcast('map_ping', pingData)
       return
@@ -1143,7 +1141,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
     if (activeTool === 'wall') {
       setInteractionKind('wall')
       setWallStart(world)
-      setWallPreview({ x1: world.x, y1: world.y, x2: world.x, y2: world.y, color: '#FBBF24', width: 3 })
+      setWallPreview({ x1: world.x, y1: world.y, x2: world.x, y2: world.y, color: '#dcb765', width: 3 })
       return
     }
     if (activeTool === 'door') {
@@ -1155,13 +1153,13 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
     if (activeTool === 'window') {
       setInteractionKind('wall')
       setWallStart(world)
-      setWallPreview({ x1: world.x, y1: world.y, x2: world.x, y2: world.y, color: '#38BDF8', width: 3.5, isWindow: true, wallType: 'window' })
+      setWallPreview({ x1: world.x, y1: world.y, x2: world.x, y2: world.y, color: '#7cc2ab', width: 3.5, isWindow: true, wallType: 'window' })
       return
     }
     if (activeTool === 'cliff') {
       setInteractionKind('wall')
       setWallStart(world)
-      setWallPreview({ x1: world.x, y1: world.y, x2: world.x, y2: world.y, color: '#A855F7', width: 4, isOneWay: true, wallType: 'cliff' })
+      setWallPreview({ x1: world.x, y1: world.y, x2: world.x, y2: world.y, color: '#b98ba6', width: 4, isOneWay: true, wallType: 'cliff' })
       return
     }
     if (activeTool === 'aoe') {
@@ -1169,7 +1167,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       setActiveAoe({
         shape: aoeConfig.shape || 'circle',
         radiusMeters: aoeConfig.radiusMeters || 6,
-        color: aoeConfig.color || '#EF4444',
+        color: aoeConfig.color || '#e4573d',
         x: world.x,
         y: world.y,
         angle: 0,
@@ -1243,7 +1241,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       toggleFogCell(world.x, world.y, true)
     } else if (interactionKind === 'wall' && wallStart) {
       const end = wallEndSnapped(wallStart, world)
-      setWallPreview({ x1: wallStart.x, y1: wallStart.y, x2: end.x, y2: end.y, color: '#FBBF24', width: 3 })
+      setWallPreview({ x1: wallStart.x, y1: wallStart.y, x2: end.x, y2: end.y, color: '#dcb765', width: 3 })
     }
   }
 
@@ -1339,8 +1337,8 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
   const cursorMap = { select:'default', pan:'grab', measure:'crosshair', draw:'crosshair', erase:'cell', wall:'crosshair', door:'crosshair', aoe:'crosshair', text:'text', fog: fogEnabled ? 'cell' : 'default' }
   const cursor = interactionKind === 'token' ? 'grabbing' : interactionKind === 'pan' ? 'grabbing' : (cursorMap[activeTool] || 'default')
 
-  const TAB_BAR_H = 34
-  const TOOLBAR_H = 42
+  const activeMap = maps.find(m => m.id === activeMapId)
+  const chrome = !tvModeActive && !mapOnly
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: 'var(--bg-primary)' }}>
@@ -1351,79 +1349,53 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
         }
       `}</style>
 
-      {/* ── Map Tabs (top) ─────────────────────────────────────────────────── */}
-      {!tvModeActive && (
-        <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: TAB_BAR_H,
-          display: 'flex', alignItems: 'center', gap: 4, padding: '0 8px',
-          background: 'var(--bg-primary)', borderBottom: '1px solid var(--border-subtle)',
-          overflowX: 'auto', zIndex: 15,
-        }}>
-          {maps.map(m => (
-            <div
-              key={m.id}
-              onClick={() => switchMap(m.id)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px',
-                borderRadius: '6px 6px 0 0', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600,
-                background: m.id === activeMapId ? 'var(--bg-secondary)' : 'transparent',
-                color: m.id === activeMapId ? 'var(--text-primary)' : 'var(--text-muted)',
-                borderTop: m.id === activeMapId ? '1px solid var(--border-subtle)' : '1px solid transparent',
-                borderLeft: m.id === activeMapId ? '1px solid var(--border-subtle)' : '1px solid transparent',
-                borderRight: m.id === activeMapId ? '1px solid var(--border-subtle)' : '1px solid transparent',
-                borderBottom: 'none',
-              }}
-            >
-              <Map size={13} />
-              {renamingId === m.id ? (
+      {headerSlot && createPortal(
+        <div style={{ position: 'relative' }}>
+          <button className="btn btn-ghost icon-text" onClick={() => setMapMenuOpen(v => !v)} aria-expanded={mapMenuOpen}>
+            {activeMap?.name || 'Mapa'} <Glyph name="abaixo" size={14} />
+          </button>
+          {mapMenuOpen && (
+            <div className="plate" style={{ position: 'absolute', top: 'calc(100% + 10px)', left: 0, width: 280, flexDirection: 'column', alignItems: 'stretch', gap: 6, padding: 14 }}>
+              {maps.map(m => (renamingId === m.id ? (
                 <input
+                  key={m.id}
                   autoFocus
+                  className="input"
                   value={renameText}
+                  aria-label="Nome do mapa"
                   onChange={e => setRenameText(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setRenamingId(null) }}
                   onBlur={commitRename}
-                  onClick={e => e.stopPropagation()}
-                  style={{ width: 80, fontSize: '0.78rem', background: 'var(--bg-tertiary)', border: '1px solid var(--accent-primary)', borderRadius: 3, padding: '1px 4px', color: 'var(--text-primary)' }}
                 />
               ) : (
-                <>
-                  <span
-                    onDoubleClick={e => { e.stopPropagation(); setRenamingId(m.id); setRenameText(m.name) }}
-                    style={{ flex: 1 }}
+                <div key={m.id} style={{ display: 'flex', gap: 2 }}>
+                  <button
+                    className={`rail-choice ${m.id === activeMapId ? 'is-on' : ''}`}
+                    style={{ flex: 1, minWidth: 0 }}
+                    onClick={() => { switchMap(m.id); setMapMenuOpen(false) }}
                   >
-                    {m.name}
-                  </span>
+                    <Glyph name="mapa" size={18} />
+                    <span className="truncate">{m.name}</span>
+                  </button>
+                  <button className="btn btn-ghost btn-icon" aria-label={`Renomear ${m.name}`} title="Renomear" onClick={() => { setRenamingId(m.id); setRenameText(m.name) }}>
+                    <Glyph name="lapis" size={16} />
+                  </button>
                   {maps.length > 1 && m.id === activeMapId && (
-                    <button
-                      onClick={e => { e.stopPropagation(); deleteMap(m.id) }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: '0 1px', lineHeight: 1 }}
-                      title="Excluir mapa"
-                    >
-                      <X size={11} />
+                    <button className="btn btn-ghost btn-icon" aria-label={`Excluir ${m.name}`} title="Excluir" onClick={() => deleteMap(m.id)}>
+                      <Glyph name="lixeira" size={16} />
                     </button>
                   )}
-                </>
-              )}
+                </div>
+              )))}
+              <button className="btn btn-secondary btn-sm" onClick={createMap}><Glyph name="mais" size={14} /> Novo mapa</button>
             </div>
-          ))}
-
-          <button
-            onClick={createMap}
-            title="Novo mapa"
-            style={{
-              display: 'flex', alignItems: 'center', gap: 3, padding: '3px 8px',
-              background: 'none', border: '1px dashed var(--border-subtle)', borderRadius: 4,
-              cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.75rem', flexShrink: 0,
-            }}
-          >
-            <Plus size={12} /> Novo
-          </button>
-        </div>
+          )}
+        </div>,
+        headerSlot,
       )}
 
       {/* ── Tool Toolbar ─────────────────────────────────────────────────── */}
-      {!tvModeActive && (
-        <div style={{ position: 'absolute', top: TAB_BAR_H, left: 0, right: 0, zIndex: 14 }}>
+      {chrome && (
           <MapToolbar
             activeTool={activeTool}
             onToolChange={setActiveTool}
@@ -1445,7 +1417,6 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
             onZoomIn={() => setScale(s => Math.min(5, +(s + 0.1).toFixed(2)))}
             onZoomOut={() => setScale(s => Math.max(0.15, +(s - 0.1).toFixed(2)))}
             onResetView={() => { setScale(1); setOffset({ x: 0, y: 0 }) }}
-            tokenCount={tableEntities.length}
             aoeConfig={aoeConfig}
             onAoeConfigChange={setAoeConfig}
             onClearAoe={() => setActiveAoe(null)}
@@ -1456,6 +1427,19 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
             onFogBrushSizeChange={setFogBrushSize}
             onOpenTVModal={() => setTvModalOpen(true)}
           />
+      )}
+
+      {chrome && !mapImage && !hintDismissed && (
+        <div className="plate map-empty">
+          <h2>Esta mesa ainda não tem mapa</h2>
+          <p className="text-muted">Escolha uma imagem ou deixe o VTT sortear uma masmorra. A grade já funciona sem imagem.</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <label className="btn btn-primary">
+              <MapImageInput onUploadMap={handleMapUpload} /> Escolher imagem
+            </label>
+            <button className="btn btn-secondary" onClick={() => setDungeonModalOpen(true)}>Gerar masmorra</button>
+            <button className="btn btn-ghost" onClick={() => setHintDismissed(true)}>Agora não</button>
+          </div>
         </div>
       )}
 
@@ -1465,16 +1449,16 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
           <button
             className="btn btn-secondary btn-sm"
             onClick={() => setTvModalOpen(true)}
-            style={{ backdropFilter: 'blur(8px)', background: 'rgba(0,0,0,0.65)', color: '#fff', fontSize: '0.75rem' }}
+            style={{ backdropFilter: 'blur(8px)', background: 'rgba(0, 0, 0, 0.65)', color: '#fff', fontSize: '0.82rem' }}
           >
             <Sliders size={13} /> Calibrar Grade
           </button>
           <button
             className="btn btn-primary btn-sm"
             onClick={() => setTvModeActive(false)}
-            style={{ backdropFilter: 'blur(8px)', fontSize: '0.75rem' }}
+            style={{ backdropFilter: 'blur(8px)', fontSize: '0.82rem' }}
           >
-            ✕ Sair do Modo TV
+            Sair do Modo TV
           </button>
         </div>
       )}
@@ -1484,7 +1468,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
         ref={containerRef}
         style={{
           position: 'absolute',
-          top: tvModeActive ? 0 : TAB_BAR_H + TOOLBAR_H,
+          top: 0,
           left: 0, right: 0, bottom: 0,
           overflow: 'hidden',
           cursor,
@@ -1503,20 +1487,9 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
             transformOrigin: '0 0',
             backgroundImage: mapImage ? `url(${mapImage})` : 'none',
             backgroundSize: 'cover', backgroundPosition: 'center',
-            backgroundColor: mapImage ? '#0a0a14' : '#1a1a2e',
+            backgroundColor: '#2b2126',
           }}
         >
-          {/* Empty hint */}
-          {!mapImage && (
-            <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', pointerEvents:'none' }}>
-              <div style={{ textAlign:'center', color:'var(--text-muted)', opacity:0.4, fontSize:'1rem' }}>
-                <div style={{ fontSize:'3rem', marginBottom:12 }}>🗺️</div>
-                <div>Clique em <strong>Mapa</strong> na toolbar para carregar uma imagem</div>
-                <div style={{ fontSize:'0.8rem', marginTop:6 }}>PNG · JPG · WebP · duplo-clique na aba para renomear</div>
-              </div>
-            </div>
-          )}
-
           {/* Grid */}
           {gridConfig.show && <div style={gridStyle} />}
           {gridConfig.show && gridConfig.showCoords && renderCoords()}
@@ -1592,15 +1565,15 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
                   boxShadow: `0 0 8px ${typeDef.color}66`,
                   backdropFilter: 'blur(4px)',
                 }}>
-                  {typeDef.icon}
+                  <Glyph name={typeDef.icon} size={16} />
                 </div>
                 <div style={{
-                  background: 'rgba(0,0,0,0.85)',
+                  background: 'rgba(0, 0, 0, 0.85)',
                   color: typeDef.color,
-                  fontSize: '0.65rem',
+                  fontSize: '0.82rem',
                   fontWeight: 700,
                   padding: '1px 5px',
-                  borderRadius: 4,
+                  borderRadius: 2,
                   marginTop: 2,
                   whiteSpace: 'nowrap',
                   border: `1px solid ${typeDef.color}44`,
@@ -1625,7 +1598,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
                 position={pos}
                 onMouseDown={e => handleTokenMouseDown(e, entity.tableId)}
                 onClick={() => setSelectedTokenId(entity.tableId)}
-                onDoubleClick={e => { e.stopPropagation(); openEntitySheet(entity) }}
+                onDoubleClick={e => { e.stopPropagation(); showSheet(entity) }}
                 onContextMenu={e => handleTokenContextMenu(e, entity)}
                 showVision={fogEnabled && !!entity.visionRadius}
               />
@@ -1636,15 +1609,15 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
         {/* Measure HUD */}
         {measurePts.start && measurePts.end && (
           <div style={{
-            position:'absolute', bottom:16, left:'50%', transform:'translateX(-50%)',
-            background:'rgba(0,0,0,0.85)', color:'white', padding:'6px 14px',
+            position:'absolute', bottom: chrome ? 124 : 16, left:'50%', transform:'translateX(-50%)',
+            background:'rgba(0, 0, 0, 0.85)', color:'white', padding:'6px 14px',
             borderRadius:6, zIndex:50, fontSize:'0.9rem', fontWeight:700, whiteSpace:'nowrap',
             border:'1px solid var(--accent-primary)',
           }}>
-            📏 {distSquares.toFixed(1)} quadrados · {distMeters.toFixed(1)} m
+            {distSquares.toFixed(1)} quadrados · {distMeters.toFixed(1)} m
             {measureRoute?.source === 'engine' && (measureRoute.found
-              ? ` · 🧭 rota: ${measureRoute.squares} quadrados (${measureRoute.distanceMeters} m)`
-              : ' · 🚫 sem rota livre')}
+              ? ` · rota: ${measureRoute.squares} quadrados (${measureRoute.distanceMeters} m)`
+              : ' · sem rota livre')}
           </div>
         )}
 
@@ -1676,15 +1649,15 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
           <div style={{
             position: 'fixed', inset: 0, zIndex: 1000,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'rgba(0,0,0,0.5)',
+            background: 'rgba(0, 0, 0, 0.5)',
           }} onClick={() => setConditionModal(null)}>
             <div onClick={e => e.stopPropagation()} style={{
-              background: 'var(--bg-secondary)', borderRadius: 12,
+              background: 'var(--bg-secondary)', borderRadius: 2,
               border: '1px solid var(--border-subtle)',
               padding: 20, width: 340, maxHeight: '80vh', overflowY: 'auto',
             }}>
               <h3 style={{ margin: '0 0 12px', color: 'var(--text-primary)', fontSize: '1rem' }}>
-                🏷️ Condições — {conditionModal.entity.name}
+                Condições: {conditionModal.entity.name}
               </h3>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                 {CONDITIONS.map(cond => {
@@ -1714,16 +1687,16 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
                       }}
                       style={{
                         display: 'flex', alignItems: 'center', gap: 6,
-                        padding: '6px 10px', borderRadius: 6, cursor: 'pointer',
+                        padding: '6px 10px', borderRadius: 2, cursor: 'pointer',
                         border: active ? `2px solid ${cond.color}` : '1px solid var(--border-subtle)',
                         background: active ? `${cond.color}22` : 'var(--bg-primary)',
                         color: active ? cond.color : 'var(--text-secondary)',
                         fontWeight: active ? 600 : 400,
-                        fontSize: '0.8rem',
+                        fontSize: '0.82rem',
                         transition: 'all 0.15s ease',
                       }}
                     >
-                      <span>{cond.icon}</span>
+                      <Glyph name={cond.icon} size={22} />
                       <span>{cond.name}</span>
                     </button>
                   )
@@ -1739,16 +1712,6 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
             </div>
           </div>
         )}
-
-        {/* Status bar */}
-        <div style={{
-          position:'absolute', bottom:0, right:0,
-          background:'rgba(0,0,0,0.6)', color:'var(--text-muted)',
-          fontSize:'0.68rem', padding:'2px 8px',
-          fontFamily:'var(--font-mono)', borderTopLeftRadius:4,
-        }}>
-          {Math.round(scale * 100)}% · {tableEntities.length} tokens · {wallSegments.filter(w => !w.isDoor).length} paredes · {wallSegments.filter(w => w.isDoor).length} portas{activeAoe ? ` · 💥 ${tableEntities.filter((en, i) => isPointInAoe(en.mapX ?? defaultPos(i, gridConfig.size).x, en.mapY ?? defaultPos(i, gridConfig.size).y, activeAoe, gridConfig.size)).length} na área` : ''}
-        </div>
 
         {/* Ping indicators */}
         {pings.map(ping => {
@@ -1793,13 +1756,13 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
                   position: 'absolute', left: '50%', top: 28,
                   transform: 'translateX(-50%)',
                   whiteSpace: 'nowrap',
-                  background: 'rgba(0,0,0,0.85)',
+                  background: 'rgba(0, 0, 0, 0.85)',
                   color: ping.color,
-                  padding: '2px 8px', borderRadius: 4,
-                  fontSize: '0.72rem', fontWeight: 600,
+                  padding: '2px 8px', borderRadius: 2,
+                  fontSize: '0.82rem', fontWeight: 600,
                   border: `1px solid ${ping.color}55`,
                 }}>
-                  📍 {ping.author}
+                  {ping.author}
                 </div>
               )}
             </div>
@@ -1817,11 +1780,11 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
               height: fogBrushSize * gridConfig.size * scale,
               transform: 'translate(-50%, -50%)',
               borderRadius: '50%',
-              border: `2px dashed ${activeTool === 'fog_reveal' ? '#10B981' : '#EF4444'}`,
-              backgroundColor: activeTool === 'fog_reveal' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.25)',
+              border: `2px dashed ${activeTool === 'fog_reveal' ? '#9bbf74' : '#e4573d'}`,
+              backgroundColor: activeTool === 'fog_reveal' ? 'rgba(155, 191, 116, 0.15)' : 'rgba(228, 87, 61, 0.25)',
               pointerEvents: 'none',
               zIndex: 150,
-              boxShadow: `0 0 10px ${activeTool === 'fog_reveal' ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)'}`,
+              boxShadow: `0 0 10px ${activeTool === 'fog_reveal' ? 'rgba(155, 191, 116, 0.4)' : 'rgba(228, 87, 61, 0.4)'}`,
             }}
           />
         )}
@@ -1844,37 +1807,20 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
             }}
             style={{
               position: 'absolute',
-              bottom: 20,
-              right: 20,
+              bottom: chrome ? 124 : 72,
+              right: 16,
               zIndex: 160,
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              boxShadow: '0 4px 20px rgba(239, 68, 68, 0.5)',
-              border: '1px solid rgba(255,255,255,0.2)',
+              boxShadow: '0 4px 20px rgba(228, 87, 61, 0.5)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
             }}
           >
             <Zap size={16} /> Resolver Efeito da Área ({activeAoe.shape.toUpperCase()})
           </button>
         )}
       </div>
-
-      {/* ── Entity Sheet Modal (double-click token) ───────────────────────── */}
-      {sheetEntity && (
-        <Modal
-          isOpen={!!sheetEntity}
-          onClose={() => setSheetEntity(null)}
-          title={typeof sheetEntity.name === 'string' ? sheetEntity.name : (sheetEntity.name?.['pt-br'] ?? 'Ficha')}
-        >
-          {(sheetEntity.entityType === 'npc') ? (
-            <NPCSheet npc={sheetEntity} />
-          ) : (sheetEntity.entityType === 'creature' || sheetEntity.entityType === 'enemy') ? (
-            <CreatureSheet creature={sheetEntity} />
-          ) : (
-            <NPCSheet npc={sheetEntity} />
-          )}
-        </Modal>
-      )}
 
       {/* ── AoE Mass Effect Resolver Modal ──────────────────────────────────── */}
       {aoeResolverOpen && (

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Target, CheckCircle2, Circle, Plus, Trash2, X, Award, Coins } from 'lucide-react'
+import { Target, CheckCircle2, Circle, Plus, Trash2, X, Award, Coins } from '@shared/icons/index.jsx'
 import { generateUUID } from '@shared/utils/uuid.js'
 
 export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQuests, onBroadcastQuests }) {
@@ -62,7 +62,7 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(6px)',
       display: 'flex',
       alignItems: 'center',
@@ -72,13 +72,13 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 12,
+        borderRadius: 2,
         width: '94%',
         maxWidth: 840,
         height: '80vh',
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: '0 16px 40px rgba(0,0,0,0.6)',
+        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',
         overflow: 'hidden',
       }}>
         {/* Header */}
@@ -90,7 +90,7 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
           justifyContent: 'space-between',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Target size={20} style={{ color: '#F59E0B' }} />
+            <Target size={20} style={{ color: '#dcb765' }} />
             <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Quadro de Missões & Objetivos da Campanha</h3>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
@@ -109,15 +109,15 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
             background: 'var(--bg-primary)',
           }}>
             <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)' }}>Missões Ativas</span>
-              <button className="btn btn-sm btn-primary" onClick={handleCreate} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', padding: '2px 8px' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)' }}>Missões Ativas</span>
+              <button className="btn btn-sm btn-primary" onClick={handleCreate} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem', padding: '2px 8px' }}>
                 <Plus size={12} /> Nova
               </button>
             </div>
 
             <div style={{ flex: 1, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
               {quests.length === 0 ? (
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center', padding: 20 }}>Nenhuma missão registrada.</span>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center', padding: 20 }}>Nenhuma missão registrada.</span>
               ) : (
                 quests.map(q => {
                   const isSel = q.id === selectedId
@@ -128,7 +128,7 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
                       onClick={() => { setSelectedId(q.id); setEditing(null) }}
                       style={{
                         padding: '8px 10px',
-                        borderRadius: 6,
+                        borderRadius: 2,
                         background: isSel ? 'var(--accent-subtle)' : 'transparent',
                         border: isSel ? '1px solid var(--accent-primary)' : '1px solid transparent',
                         cursor: 'pointer',
@@ -138,10 +138,10 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
                       }}
                     >
                       <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                        <span style={{ fontSize: '0.82rem', fontWeight: isSel ? 700 : 500, color: isDone ? '#10B981' : isSel ? 'var(--accent-primary)' : 'var(--text-primary)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
-                          {isDone ? '✓ ' : ''}{q.title}
+                        <span style={{ fontSize: '0.82rem', fontWeight: isSel ? 700 : 500, color: isDone ? '#9bbf74' : isSel ? 'var(--accent-primary)' : 'var(--text-primary)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                          {isDone ? '' : ''}{q.title}
                         </span>
-                        <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                           {q.objectives?.filter(o => o.completed).length || 0}/{q.objectives?.length || 0} objetivos
                         </span>
                       </div>
@@ -183,10 +183,10 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#F59E0B', fontSize: '0.8rem', fontWeight: 600 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#dcb765', fontSize: '0.82rem', fontWeight: 600 }}>
                       <Award size={14} /> {current.rewardXp || 0} XP
                     </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#FBBF24', fontSize: '0.8rem', fontWeight: 600 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#dcb765', fontSize: '0.82rem', fontWeight: 600 }}>
                       <Coins size={14} /> {current.rewardGold || 0} $
                     </span>
                   </div>
@@ -263,7 +263,7 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
                               const nextObjs = editing.objectives.filter((_, idx) => idx !== i)
                               setEditing({ ...editing, objectives: nextObjs })
                             }}
-                            style={{ color: '#EF4444' }}
+                            style={{ color: '#e4573d' }}
                           >
                             <Trash2 size={12} />
                           </button>
@@ -284,7 +284,7 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
                     <div style={{
                       background: 'var(--bg-tertiary)',
                       border: '1px solid var(--border-subtle)',
-                      borderRadius: 8,
+                      borderRadius: 2,
                       padding: '14px 16px',
                       display: 'flex',
                       flexDirection: 'column',
@@ -304,7 +304,7 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
                           }}
                         >
                           {obj.completed ? (
-                            <CheckCircle2 size={16} style={{ color: '#10B981', flexShrink: 0 }} />
+                            <CheckCircle2 size={16} style={{ color: '#9bbf74', flexShrink: 0 }} />
                           ) : (
                             <Circle size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                           )}
