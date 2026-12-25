@@ -315,7 +315,7 @@ describe('prompt', () => {
     expect(inteiro(historia)).toMatch(
       /<linha_do_tempo>[\s\S]*1\. Chegada [\s\S]*<\/linha_do_tempo>/,
     );
-    expect(inteiro(historia)).toMatch(/<evento titulo="[^"]+" momento="18º de 18, o momento atual/);
+    expect(inteiro(historia)).toMatch(/<evento titulo="[^"]+" momento="19º de 19, o momento atual/);
     const regra = await montarPrompt(base, catalogo, {
       pergunta: 'Como funciona um teste de furtividade?',
       acesso: 'publico',
@@ -365,9 +365,9 @@ describe('orquestrador e especialistas', () => {
     // Herda a direção da pergunta anterior: o que veio depois da guerra.
     expect(r.plano.direcao).toBe('depois');
     expect(inteiro(r)).toContain('<evento titulo="A Guerra dos Porcos"');
-    expect(inteiro(r)).toMatch(/<personagem nome="Ravi">[\s\S]*Chegada ao deserto \(1º de 18\)/);
+    expect(inteiro(r)).toMatch(/<personagem nome="Ravi">[\s\S]*Chegada ao deserto \(1º de 19\)/);
     expect(inteiro(r)).toMatch(
-      /Os pergaminhos de Ravi e a floresta de outono \(18º de 18\): sumido/,
+      /Os pergaminhos de Ravi e a floresta de outono \(19º de 19\): sumido/,
     );
     expect(inteiro(r)).not.toMatch(semCodigo);
   });
