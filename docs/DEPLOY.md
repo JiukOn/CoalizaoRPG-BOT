@@ -8,7 +8,9 @@ A VM **não tem IP público** (o IP fixo Standard era o único item cobrado, ~US
 |---|---|---|
 | `ci.yml` | todo push e PR | tipos, lint, formatação, testes e dados |
 | `deploy.yml` | CI aprovado na `main` (ou manual) | aponta o ramo `producao` para o commit aprovado e, se a VM estiver ligada, reinicia o bot |
-| `sessao.yml` | 14:00 e 03:00 (Brasília), ou manual | liga (`az vm start`) e desaloca (`az vm deallocate`) a VM |
+| `sessao.yml` | manual, ou agendado como reserva | liga (`az vm start`) ou desaloca (`az vm deallocate`) a VM |
+
+Quem cumpre o horário (liga às 14:00 e desliga às 03:00, em Brasília) é a própria Azure, com dois Logic Apps criados por `deploy/agenda-azure.json` (Passo 4).
 
 A VM nunca recebe código empurrado: a cada início, o serviço `coalizao-atualizar` baixa o ramo `producao` do repositório público, instala as dependências numa pasta nova e troca o link `atual`. Se o download falhar, o bot sobe com a versão que já estava no disco. As últimas 3 versões ficam guardadas.
 
@@ -123,6 +125,24 @@ Na primeira execução o ramo `producao` ainda não existe. Ele é criado pelo `
 
 **Atenção:** se o bot antigo (tag `legado-v1`) ainda estiver ligado em algum lugar com o mesmo token, os dois respondem ao mesmo tempo. Desligue-o antes de subir o novo.
 
+## Passo 4: horário na Azure (uma vez)
+
+No **Cloud Shell** (modo Bash), cole:
+
+```bash
+RG=$(az vm list --query "[?name=='CoalizaoBotUS'].resourceGroup | [0]" -o tsv)
+az provider register -n Microsoft.Logic --wait
+az deployment group create -g "$RG" -n agenda-coalizao \
+  --template-uri https://raw.githubusercontent.com/JiukOn/CoalizaoRPG-BOT/main/deploy/agenda-azure.json \
+  --query properties.provisioningState -o tsv
+```
+
+O resultado esperado é `Succeeded`. O comando cria os Logic Apps `coalizao-ligar` e `coalizao-desligar`, cada um com uma identidade própria que recebe o papel embutido **Desktop Virtualization Power On Off Contributor** só nesta VM. Nenhuma senha é criada. São duas execuções por dia, bem abaixo das 4.000 ações gratuitas por mês do plano Consumption; o histórico das execuções ocupa um armazenamento mínimo, que é cobrado à parte.
+
+Para testar na hora, abra `coalizao-ligar` no portal e use **Executar**. O histórico na mesma tela mostra se cada execução deu certo.
+
+Para mudar o horário, rode o comando de novo com `--parameters horaLigar=15 horaDesligar=2` (horas cheias, em Brasília) e ajuste `HORA_LIGAR`, `HORA_DESLIGAR` e os `cron` em `sessao.yml`. Para voltar atrás, apague os dois Logic Apps no portal.
+
 ## Manutenção sem SSH
 
 Use **Executar comando → RunShellScript** no portal, ou no Cloud Shell:
@@ -151,4 +171,4 @@ No portal: **Gerenciamento de Custos → Orçamentos → Adicionar**, escopo da 
 | Atualizar os arquivos de `deploy/` na VM | copie a pasta de novo e rode `sudo bash deploy/instalar.sh` |
 | Backup do banco | `sudo sqlite3 /var/lib/coalizao/coalizao.db ".backup /tmp/coalizao.db"` (ou copie com o bot parado) |
 
-O agendamento do GitHub pode atrasar alguns minutos e é pausado se o repositório ficar 60 dias sem atividade. Nesse caso, ligue pelo portal ou pelo Run workflow; o desligamento das 03:00 continua garantido pelo desligamento automático da própria Azure.
+O agendamento do GitHub atrasa horas (em dezembro de 2026, de 3 a 20 horas) e é pausado se o repositório ficar 60 dias sem atividade. Por isso ele é só a reserva: cada execução olha o relógio e deixa a VM ligada das 14:00 às 03:00 e desligada fora disso, sem derrubar uma sessão por chegar atrasada. Uma sessão extra fora do horário pode ser encerrada por uma dessas execuções; se acontecer, ligue de novo.

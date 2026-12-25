@@ -1,0 +1,95 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Liga e desaloca a VM do bot todos os dias no horário de Brasília, com dois Logic Apps (Consumption)."
+  },
+  "parameters": {
+    "vm": { "type": "string", "defaultValue": "CoalizaoBotUS" },
+    "regiao": { "type": "string", "defaultValue": "northcentralus" },
+    "horaLigar": { "type": "int", "defaultValue": 14, "minValue": 0, "maxValue": 23 },
+    "horaDesligar": { "type": "int", "defaultValue": 3, "minValue": 0, "maxValue": 23 }
+  },
+  "variables": {
+    "vmId": "[resourceId('Microsoft.Compute/virtualMachines', parameters('vm'))]",
+    "papelLigarDesligar": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '40c5ff49-9181-41f8-ae61-143b0e78555e')]",
+    "agendas": [
+      {
+        "nome": "coalizao-ligar",
+        "operacao": "start",
+        "hora": "[parameters('horaLigar')]"
+      },
+      {
+        "nome": "coalizao-desligar",
+        "operacao": "deallocate",
+        "hora": "[parameters('horaDesligar')]"
+      }
+    ]
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Logic/workflows",
+      "apiVersion": "2019-05-01",
+      "name": "[variables('agendas')[copyIndex()].nome]",
+      "location": "[parameters('regiao')]",
+      "copy": { "name": "agendas", "count": "[length(variables('agendas'))]" },
+      "identity": { "type": "SystemAssigned" },
+      "properties": {
+        "state": "Enabled",
+        "definition": {
+          "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+          "contentVersion": "1.0.0.0",
+          "triggers": {
+            "Todo_dia": {
+              "type": "Recurrence",
+              "recurrence": {
+                "frequency": "Day",
+                "interval": 1,
+                "startTime": "2026-12-01T00:00:00",
+                "timeZone": "E. South America Standard Time",
+                "schedule": {
+                  "hours": ["[variables('agendas')[copyIndex()].hora]"],
+                  "minutes": [0]
+                }
+              }
+            }
+          },
+          "actions": {
+            "Mudar_VM": {
+              "type": "Http",
+              "runAfter": {},
+              "inputs": {
+                "method": "POST",
+                "uri": "[format('{0}{1}/{2}?api-version=2024-07-01', environment().resourceManager, skip(variables('vmId'), 1), variables('agendas')[copyIndex()].operacao)]",
+                "authentication": {
+                  "type": "ManagedServiceIdentity",
+                  "audience": "[environment().resourceManager]"
+                },
+                "retryPolicy": {
+                  "type": "exponential",
+                  "count": 6,
+                  "interval": "PT20S",
+                  "maximumInterval": "PT5M"
+                }
+              }
+            }
+          },
+          "outputs": {}
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(variables('vmId'), variables('agendas')[copyIndex()].nome, variables('papelLigarDesligar'))]",
+      "scope": "[format('Microsoft.Compute/virtualMachines/{0}', parameters('vm'))]",
+      "copy": { "name": "permissoes", "count": "[length(variables('agendas'))]" },
+      "dependsOn": ["agendas"],
+      "properties": {
+        "roleDefinitionId": "[variables('papelLigarDesligar')]",
+        "principalId": "[reference(resourceId('Microsoft.Logic/workflows', variables('agendas')[copyIndex()].nome), '2019-05-01', 'full').identity.principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    }
+  ]
+}
