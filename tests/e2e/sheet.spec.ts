@@ -21,9 +21,8 @@ test('o jogador descansa, troca a arma e gasta um ponto, e o Mestre ativa uma au
   await expect.poll(async () => (await readHero(page)).effects?.map((effect: { id: string }) => effect.id)).toEqual(['aura_harmony'])
 
   await page.getByText('Aurelio Calopsittus', { exact: true }).first().click()
-  await page.getByTitle('Ponto de Criatividade').click()
+  await page.getByLabel('Ponto de Criatividade').check()
   await expect.poll(async () => (await readHero(page)).creativityPoint).toBe(true)
-  await page.locator('.modal .card-header button').click()
   await page.getByLabel('Ponto de Estilo').check()
   await expect.poll(async () => (await readHero(page)).stylePoint).toBe(true)
 

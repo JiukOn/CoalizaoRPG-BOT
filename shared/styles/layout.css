@@ -20,47 +20,6 @@
   overflow: hidden;
 }
 
-.sidebar {
-  width: var(--sidebar-width);
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transition: width var(--transition-base);
-  flex-shrink: 0;
-  z-index: var(--z-sidebar);
-}
-.sidebar.collapsed {
-  width: 40px;
-  min-width: 40px;
-  overflow: hidden;
-}
-.sidebar-header {
-  padding: var(--space-md);
-  border-bottom: 1px solid var(--border-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.sidebar-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--space-sm);
-}
-
-.detail-info-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-xs) 0;
-}
-.detail-info-row .stat-label {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  letter-spacing: 0.5px;
-}
-
 .main-content {
   flex: 1;
   min-width: 0;
@@ -226,16 +185,6 @@
   overflow-y: auto;
   padding: 4px 16px 16px;
 }
-
-.detail-column {
-  width: 380px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: var(--bg-secondary);
-}
-.detail-column .panel-head { cursor: default; }
 
 .dock {
   position: absolute;
@@ -619,8 +568,6 @@
   .vitals { left: 8px; }
   .map-tools { right: 8px; }
   .map-empty { top: 46%; left: 76px; right: 8px; width: auto; transform: translateY(-50%); }
-  .detail-column { position: fixed; inset: 0; width: 100%; z-index: 100; }
-  .sidebar { display: none; }
   .zoom-plate { bottom: 78px; }
   .rail { left: 8px; }
   .rail-flyout { left: 70px; }

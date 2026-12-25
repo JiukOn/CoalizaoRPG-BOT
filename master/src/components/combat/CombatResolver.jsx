@@ -5,8 +5,7 @@ import { getFinalAttribute } from '@shared/utils/attributeRules.js'
 import { isUnconscious } from '@shared/utils/nearDeath.js'
 import { classifyD20 } from '../../utils/diceRoller.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
-import { useServer } from '../../context/ServerContext.jsx'
-import { logCombat } from '../../services/telemetry.js'
+import { recordAttack } from '@client/master/metrics/tableLog.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -73,7 +72,6 @@ const ATTACK_TYPES = [
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function CombatResolver({ entities = [], onLogEntry, onApplyDamage }) {
-  const { sessionCode } = useServer()
   const [attackerId,    setAttackerId]    = useState('')
   const [defenderId,    setDefenderId]    = useState('')
   const [attackType,    setAttackType]    = useState('melee')
@@ -122,14 +120,13 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
         sfx.play('combat_miss')
       }
 
-      logCombat(sessionCode, {
+      recordAttack({
         attacker: getI18nText(an),
         target: getI18nText(dn),
         attackType,
         attackRoll: res.attackRoll,
         hit: res.hit,
         damage: res.damage,
-        details: `${res.typeLabel}: ${res.attackTotal} vs Defesa ${res.defense}`,
       })
 
       setResult(res)
