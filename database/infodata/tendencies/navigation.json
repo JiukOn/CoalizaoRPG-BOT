@@ -1,0 +1,12 @@
+{
+  "id": "navigation",
+  "name": {
+    "pt-br": "Navegação",
+    "en-us": "Navigation"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

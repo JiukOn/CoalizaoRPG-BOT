@@ -1,0 +1,12 @@
+{
+  "id": "pragmatism",
+  "name": {
+    "pt-br": "Pragmatismo",
+    "en-us": "Pragmatism"
+  },
+  "description": {
+    "pt-br": "Foca em eficiência e resultados, decide pela lógica e evita sentimentalismos.",
+    "en-us": "Focuses on efficiency and results, decides by logic and avoids sentimentality."
+  },
+  "isCustom": false
+}

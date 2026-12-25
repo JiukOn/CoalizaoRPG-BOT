@@ -1,0 +1,25 @@
+{
+  "id": "simple_bow",
+  "name": {
+    "pt-br": "Arco",
+    "en-us": "Bow"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
+    "en-us": "An item from the player sheets, not yet described in the rules."
+  },
+  "rarity": "comum",
+  "stats": {
+    "pre": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

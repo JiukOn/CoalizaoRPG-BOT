@@ -1,0 +1,12 @@
+{
+  "id": "firearms",
+  "name": {
+    "pt-br": "Armas de Fogo",
+    "en-us": "Firearms"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

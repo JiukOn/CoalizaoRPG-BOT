@@ -5,7 +5,8 @@
     "en-us": "Aurelio Calopsittus"
   },
   "age": 32,
-  "level": 3,
+  "level": 4,
+  "xp": 2,
   "classId": "guardian",
   "species1": "human",
   "species2": "monster",
@@ -28,14 +29,14 @@
       "ENR": 1
     },
     "stats_base": {
-      "VIT": 7,
+      "VIT": 8,
       "DEX": 2,
       "CRM": 4,
       "FRC": 4,
       "INT": 3,
-      "RES": 4,
+      "RES": 5,
       "PRE": 1,
-      "ENR": 5
+      "ENR": 6
     },
     "stats_add": {
       "VIT": 0,
@@ -44,11 +45,11 @@
       "FRC": 0,
       "INT": 0,
       "RES": 0,
-      "PRE": 1,
+      "PRE": 0,
       "ENR": 0
     },
     "stats_remove": {
-      "VIT": 7,
+      "VIT": 0,
       "DEX": 0,
       "CRM": 0,
       "FRC": 0,
@@ -64,7 +65,7 @@
     "Neck": "",
     "Chest": "blazer",
     "Back": "",
-    "Right Hand": "club",
+    "Right Hand": "",
     "Left Hand": "",
     "Hand Accessories": "",
     "Legs": "social_pants",
@@ -100,15 +101,13 @@
     "attribute_id": "frc"
   },
   "inventory": {
-    "1": "birdseed_bag",
-    "2": "",
-    "3": "",
-    "4": "",
-    "5": "",
-    "6": "",
-    "7": "",
-    "8": "",
-    "9": ""
+    "1": "silver_beak",
+    "2": {
+      "id": "birdseed_bag",
+      "quantity": 3
+    },
+    "3": "oracle_scroll",
+    "4": "book_h_thorny_defense"
   },
   "isCustom": false
 }

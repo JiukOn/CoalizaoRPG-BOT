@@ -1,0 +1,23 @@
+{
+  "id": "silver_necklace",
+  "name": {
+    "pt-br": "Colar de Prata",
+    "en-us": "Silver Necklace"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pescoço",
+  "description": {
+    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
+    "en-us": "An item from the player sheets, not yet described in the rules."
+  },
+  "rarity": "sentimental",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

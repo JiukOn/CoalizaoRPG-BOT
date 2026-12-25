@@ -1,0 +1,12 @@
+{
+  "id": "learning",
+  "name": {
+    "pt-br": "Aprendizado",
+    "en-us": "Learning"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

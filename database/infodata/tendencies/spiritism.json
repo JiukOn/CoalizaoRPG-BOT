@@ -1,0 +1,12 @@
+{
+  "id": "spiritism",
+  "name": {
+    "pt-br": "Espiritismo",
+    "en-us": "Spiritism"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

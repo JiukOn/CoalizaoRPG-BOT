@@ -33,6 +33,7 @@ describe('items catalog', () => {
     const missing = load('heroes').flatMap(({ data }) =>
       [data.equipment, data.equipament_id, data.inventory, data.inventory_id]
         .flatMap(slots => Object.values(slots || {}))
+        .map(entry => entry?.id || entry)
         .filter(id => id && !byId.has(id)))
     expect(missing).toEqual([])
   })

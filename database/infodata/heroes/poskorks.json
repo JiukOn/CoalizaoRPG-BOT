@@ -1,0 +1,134 @@
+{
+  "id": "poskorks",
+  "name": {
+    "pt-br": "Poskorks",
+    "en-us": "Poskorks"
+  },
+  "age": 29,
+  "level": 4,
+  "xp": 34,
+  "classId": "defender",
+  "species1": "human",
+  "species2": "",
+  "ouris": 230,
+  "tendencies": {
+    "1": "martial_arts",
+    "2": "cooking",
+    "3": "drawing"
+  },
+  "avatar": "",
+  "stats": {
+    "multipliers": {
+      "VIT": 2,
+      "DEX": 1.5,
+      "CRM": 1.5,
+      "FRC": 2,
+      "INT": 1,
+      "RES": 1.5,
+      "PRE": 1,
+      "ENR": 1
+    },
+    "stats_base": {
+      "VIT": 8,
+      "DEX": 5,
+      "CRM": 2,
+      "FRC": 10,
+      "INT": 3,
+      "RES": 2,
+      "PRE": 2,
+      "ENR": 1
+    },
+    "stats_add": {
+      "VIT": 0,
+      "DEX": 0,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 0,
+      "ENR": 0
+    },
+    "stats_remove": {
+      "VIT": 0,
+      "DEX": 0,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 0,
+      "ENR": 0
+    }
+  },
+  "equipment": {
+    "Head": "capuz",
+    "Face": "",
+    "Neck": "hellwolf_leather_cape",
+    "Chest": "sweatshirt",
+    "Back": "",
+    "Right Hand": "blue_ink_spray",
+    "Left Hand": "",
+    "Hand Accessories": "",
+    "Legs": "calca_de_leather",
+    "Feet": "running_sneakers"
+  },
+  "abilities": {
+    "legacy": "hardened_body",
+    "active": {
+      "1": "",
+      "2": "",
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": ""
+    },
+    "passive": {
+      "1": "bare_hands_art",
+      "2": "luck",
+      "3": "",
+      "4": ""
+    },
+    "myth": ""
+  },
+  "history": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "auraId": "sorrow",
+  "personalityId": "arrogance",
+  "catchphrase": {
+    "pt-br": "Rebelião também é arte!",
+    "en-us": "Rebellion is art too!",
+    "attribute_id": "int"
+  },
+  "inventory": {
+    "1": "blue_ink_refill",
+    "2": "swiss_knife",
+    "3": {
+      "id": "moriu_eyes",
+      "quantity": 3
+    },
+    "4": {
+      "id": "maira_almonds",
+      "quantity": 20
+    },
+    "5": "double_potion",
+    "6": "stone_hammer",
+    "7": {
+      "id": "needle",
+      "quantity": 3
+    },
+    "8": {
+      "id": "iron_chain",
+      "quantity": 2
+    },
+    "9": {
+      "id": "human_bones",
+      "quantity": 5
+    },
+    "10": {
+      "id": "kobold_bones",
+      "quantity": 3
+    }
+  },
+  "isCustom": false
+}

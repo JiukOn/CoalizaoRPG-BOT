@@ -1,0 +1,12 @@
+{
+  "id": "martial_arts",
+  "name": {
+    "pt-br": "Artes Marciais",
+    "en-us": "Martial Arts"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

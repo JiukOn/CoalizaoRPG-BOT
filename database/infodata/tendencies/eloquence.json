@@ -1,0 +1,12 @@
+{
+  "id": "eloquence",
+  "name": {
+    "pt-br": "Eloquência",
+    "en-us": "Eloquence"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

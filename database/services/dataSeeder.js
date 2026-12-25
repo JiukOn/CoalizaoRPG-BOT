@@ -22,7 +22,7 @@ import { BASE_AURAS } from '@data/auras/index.js'
 
 const SEED_VERSION_KEY = 'vtp-seed-version'
 const SEED_BASELINE_KEY = 'vtp-seed-baseline'
-const CURRENT_SEED_VERSION = '12.5.0'
+const CURRENT_SEED_VERSION = '12.6.0'
 
 /** Base sessions extracted from campaign reference documents */
 const BASE_SESSIONS = [
@@ -88,6 +88,7 @@ function mapHero(h) {
     species:     h.specie1_id || h.species1 || h.species || '',
     species2:    h.specie2_id || h.species2 || '',
     level:       h.level || 1,
+    xp:          h.xp || 0,
     age:         h.age || 0,
     ouris:       h.ouris || 0,
     attributes:  attrs,
@@ -96,7 +97,7 @@ function mapHero(h) {
     hp:          Math.max(0, getMaxHp(hero) - (removed.VIT || 0)),
     aura:        h.aura_id || h.auraId || h.aura || '',
     personality: h.personality_id || h.personalityId || h.personality || '',
-    tendencies:  h.tendencies_id || h.tendencies || [],
+    tendencies:  Object.values(h.tendencies_id || h.tendencies || {}).filter(Boolean),
     catchphrase: h.catchphrase || '',
     history:     h.history || '',
     avatar:      h.avatar || '',

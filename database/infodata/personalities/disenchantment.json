@@ -1,8 +1,12 @@
 {
   "id": "disenchantment",
   "name": {
-    "pt-br": "desencanto",
+    "pt-br": "Desencanto",
     "en-us": "Disenchantment"
+  },
+  "description": {
+    "pt-br": "Raramente se surpreende. Age com pragmatismo frio, distância filosófica e sarcasmo.",
+    "en-us": "Rarely surprised. Acts with cold pragmatism, philosophical distance and sarcasm."
   },
   "isCustom": false
 }

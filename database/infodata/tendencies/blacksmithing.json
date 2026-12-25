@@ -1,0 +1,12 @@
+{
+  "id": "blacksmithing",
+  "name": {
+    "pt-br": "Ferraria",
+    "en-us": "Blacksmithing"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

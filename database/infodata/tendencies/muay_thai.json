@@ -1,0 +1,12 @@
+{
+  "id": "muay_thai",
+  "name": {
+    "pt-br": "Muay Thai",
+    "en-us": "Muay Thai"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

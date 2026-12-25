@@ -1,8 +1,12 @@
 {
   "id": "conscience",
   "name": {
-    "pt-br": "consciencia",
+    "pt-br": "Consciência",
     "en-us": "Conscience"
+  },
+  "description": {
+    "pt-br": "Pondera as consequências e o impacto moral de cada ação.",
+    "en-us": "Weighs the consequences and moral impact of every action."
   },
   "isCustom": false
 }

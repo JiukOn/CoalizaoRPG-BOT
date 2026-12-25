@@ -1,0 +1,108 @@
+{
+  "id": "mystral",
+  "name": {
+    "pt-br": "Mystral",
+    "en-us": "Mystral"
+  },
+  "age": 22,
+  "level": 1,
+  "xp": 0,
+  "classId": "researcher",
+  "species1": "elf",
+  "species2": "",
+  "ouris": 0,
+  "tendencies": {
+    "1": "eloquence",
+    "2": "creativity",
+    "3": "learning"
+  },
+  "avatar": "",
+  "stats": {
+    "multipliers": {
+      "VIT": 1.5,
+      "DEX": 1,
+      "CRM": 1,
+      "FRC": 0.5,
+      "INT": 2,
+      "RES": 2,
+      "PRE": 1.5,
+      "ENR": 1.5
+    },
+    "stats_base": {
+      "VIT": 3,
+      "DEX": 1,
+      "CRM": 2,
+      "FRC": 3,
+      "INT": 5,
+      "RES": 4,
+      "PRE": 5,
+      "ENR": 2
+    },
+    "stats_add": {
+      "VIT": 0,
+      "DEX": 0,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 0,
+      "ENR": 0
+    },
+    "stats_remove": {
+      "VIT": 0,
+      "DEX": 0,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 0,
+      "ENR": 0
+    }
+  },
+  "equipment": {
+    "Head": "silver_earring",
+    "Face": "",
+    "Neck": "silver_necklace",
+    "Chest": "cloth_dress",
+    "Back": "",
+    "Right Hand": "",
+    "Left Hand": "",
+    "Hand Accessories": "elven_silver_bracelet",
+    "Legs": "cloth_skirt",
+    "Feet": "fiber_sandal"
+  },
+  "abilities": {
+    "legacy": "inquiry",
+    "active": {
+      "1": "",
+      "2": "",
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": ""
+    },
+    "passive": {
+      "1": "compilation",
+      "2": "",
+      "3": "",
+      "4": ""
+    },
+    "myth": ""
+  },
+  "history": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "auraId": "revelation",
+  "personalityId": "pragmatism",
+  "catchphrase": {
+    "pt-br": "Eu Avisei!",
+    "en-us": "I told you so!",
+    "attribute_id": "int"
+  },
+  "inventory": {
+    "1": "wine_bottle",
+    "2": "compass"
+  },
+  "isCustom": false
+}

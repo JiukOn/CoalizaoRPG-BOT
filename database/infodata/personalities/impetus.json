@@ -1,8 +1,12 @@
 {
   "id": "impetus",
   "name": {
-    "pt-br": "impeto",
+    "pt-br": "Ímpeto",
     "en-us": "Impetus"
+  },
+  "description": {
+    "pt-br": "Tem energia inquieta, prefere agir a esperar e opta por resoluções rápidas, mesmo arriscadas.",
+    "en-us": "Restless energy, prefers acting to waiting and picks fast solutions, even risky ones."
   },
   "isCustom": false
 }

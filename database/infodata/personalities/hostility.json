@@ -1,0 +1,12 @@
+{
+  "id": "hostility",
+  "name": {
+    "pt-br": "Hostilidade",
+    "en-us": "Hostility"
+  },
+  "description": {
+    "pt-br": "Vê o mundo como ameaça constante, reage com agressividade e encontra satisfação em confrontos.",
+    "en-us": "Sees the world as a constant threat, reacts aggressively and enjoys confrontation."
+  },
+  "isCustom": false
+}
