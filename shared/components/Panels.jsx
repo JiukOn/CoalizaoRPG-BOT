@@ -25,6 +25,16 @@ export function useIsPhone() {
   return phone
 }
 
+function findFreeSpot(id) {
+  const rects = [...document.querySelectorAll('.panel:not(.panel-hidden)')]
+    .filter(panel => panel.dataset.panel !== id)
+    .map(panel => panel.getBoundingClientRect())
+    .filter(rect => rect.right > window.innerWidth - 60 || rect.left > window.innerWidth / 2)
+  if (rects.length === 0) return { right: 16, top: 68 }
+  const left = Math.min(...rects.map(rect => rect.left))
+  return left > 540 ? { right: window.innerWidth - left + 10, top: 68 } : { right: 40, top: 112 }
+}
+
 export function PanelsProvider({ storageKey, children }) {
   const [layout, setLayout] = useState(() => readLayout(storageKey))
   const [mapOnly, setMapOnly] = useState(false)
@@ -55,12 +65,13 @@ export function PanelsProvider({ storageKey, children }) {
 
   const open = useCallback((id) => {
     const phone = window.matchMedia(PHONE).matches
+    const spot = phone ? null : findFreeSpot(id)
     setFront(id)
     setMapOnly(false)
     setLayout(prev => {
       const next = { ...prev }
       if (phone) Object.keys(next).forEach(key => { next[key] = { ...next[key], mode: 'closed' } })
-      next[id] = { ...prev[id], mode: 'open' }
+      next[id] = { ...prev[id], mode: 'open', ...(spot && prev[id]?.mode !== 'min' ? { spot } : {}) }
       return next
     })
   }, [])
@@ -96,7 +107,7 @@ export function Panel({ id, title, icon, width = 380, height, side = 'right', ke
 
   if (hidden && !keepMounted) return null
 
-  const { x, y } = layout[id] || {}
+  const { x, y, spot } = layout[id] || {}
   const placed = !phone && x != null
   const position = phone ? undefined : placed
     ? {
@@ -104,7 +115,7 @@ export function Panel({ id, title, icon, width = 380, height, side = 'right', ke
         top: `clamp(0px, ${y}px, calc(100vh - 60px))`,
         maxHeight: `calc(100vh - ${Math.max(0, y)}px - 12px)`,
       }
-    : { [side]: side === 'left' ? 84 : 16, top: 68 }
+    : side === 'left' ? { left: 84, top: 68 } : { right: spot?.right ?? 16, top: spot?.top ?? 68 }
 
   const onPointerDown = (e) => {
     setFront(id)
@@ -127,6 +138,7 @@ export function Panel({ id, title, icon, width = 380, height, side = 'right', ke
       ref={ref}
       className={`panel ${mode === 'min' ? 'panel-min' : ''} ${hidden ? 'panel-hidden' : ''}`}
       aria-label={title}
+      data-panel={id}
       style={{
         ...position,
         ...(phone ? null : { width, height: mode === 'min' ? undefined : height }),

@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Glyph } from '../icons/index.jsx'
 import { getCastableSkills, getPassiveSkills } from '../utils/coalizaoSkills.js'
 
-function getCostLabel(skill) {
-  if (skill.enrCost > 0) return `${skill.enrCost} de energia`
-  return skill.otherCost ? `Custo: ${skill.otherCost}` : 'Sem custo'
+function getSummary(skill) {
+  const cost = skill.enrCost > 0 ? `${skill.enrCost} de energia` : skill.otherCost && `Custo: ${skill.otherCost}`
+  const duration = skill.turnsDuration > 0 && `Dura ${skill.turnsDuration} turnos`
+  return [cost, duration].filter(Boolean).join('. ')
 }
 
 export default function SkillShelf({ entity, onUse, emptyText }) {
@@ -24,7 +25,7 @@ export default function SkillShelf({ entity, onUse, emptyText }) {
           <Glyph name={usable ? skill.icon : 'olho'} size={24} />
           <span>
             <strong>{skill.name}</strong>
-            {usable && <small>{getCostLabel(skill)}{skill.turnsDuration > 0 ? `, dura ${skill.turnsDuration} turnos` : ''}</small>}
+            {usable && <small>{getSummary(skill)}</small>}
           </span>
           <Glyph name={expanded ? 'acima' : 'abaixo'} size={14} />
         </button>

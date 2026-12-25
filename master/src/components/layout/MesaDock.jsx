@@ -76,9 +76,9 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
     addLogEntry(result.message.replaceAll('*', ''))
     if (!result.success) return result.message
     if (Object.keys(result.changes).length > 0) onUpdateTableEntity?.(focused.tableId || focused.id, result.changes)
-    if (getEntityKind(focused) !== 'hero') return `${skill.name} usada. Só você vê, no Registro.`
+    if (getEntityKind(focused) !== 'hero') return `${skill.name} em ação. Só você vê, no Registro.`
     broadcast('chat_message', { text: result.message, sender: 'Mestre' })
-    return `${skill.name} usada. A mesa já foi avisada.`
+    return `${skill.name} em ação. A mesa já foi avisada.`
   }
 
   return (

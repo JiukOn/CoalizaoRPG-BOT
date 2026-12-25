@@ -2,6 +2,7 @@
    Tabs: Dados | Iniciativa | Ficha | Combate | Mapa | Notas | Log
    Receives game state via WebSocket; sends dice rolls, token moves, notes.
 */
+import RichText from '@shared/components/RichText.jsx'
 import { getFinalAttributes } from '@shared/utils/attributeRules.js'
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import {
@@ -177,7 +178,7 @@ function PlayerTable({ session, onDisconnect }) {
       wsSend('token_move', { data: { id: myEntity.tableId || myEntity.id, changes: result.changes } })
     }
     wsSend('chat_message', { text: result.message, timestamp: new Date().toISOString() })
-    return `${skill.name} usada. A mesa já foi avisada.`
+    return `${skill.name} em ação. A mesa já foi avisada.`
   }
 
   const handleApplyDamage = useCallback((targetId, amount, targetName) => {
@@ -1327,7 +1328,7 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
                   fontSize: '0.82rem',
                 }}>
                   <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem', minWidth: 42, flexShrink: 0, marginTop: 1 }}>{e.time}</span>
-                  <span style={{ color: 'var(--text-secondary)' }}>{e.msg}</span>
+                  <span style={{ color: 'var(--text-secondary)' }}><RichText text={e.msg} /></span>
                 </div>
               )
             })}

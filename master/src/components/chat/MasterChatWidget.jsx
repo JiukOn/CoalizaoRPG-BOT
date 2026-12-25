@@ -1,4 +1,5 @@
 /* MasterChatWidget.jsx — Master Chat & Communications console with whisper and dice support */
+import RichText from '@shared/components/RichText.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { Send, Trash2 } from '@shared/icons/index.jsx'
 import { useServer } from '../../context/ServerContext.jsx'
@@ -192,7 +193,7 @@ export default function MasterChatWidget() {
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{m.time}</span>
               </div>
               <div style={{ color: 'var(--text-primary)', wordBreak: 'break-word' }}>
-                {m.text}
+                <RichText text={m.text} />
               </div>
             </div>
           ))
