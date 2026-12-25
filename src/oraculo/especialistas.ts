@@ -4,6 +4,8 @@ import type { Ficha } from '../core/ficha.ts';
 import { chaveBusca } from '../core/text.ts';
 import { raiz, termosDe, type BaseConhecimento, type Evento } from './conhecimento.ts';
 import type { Plano } from './orquestrador.ts';
+import { avaliarRequisitos, possui, situacaoNaFicha } from './requisitos.ts';
+import { Vocabulario } from './vocabulario.ts';
 
 /**
  * Especialistas do Oráculo: cada um procura um tipo de informação para a pergunta e devolve um
@@ -109,6 +111,22 @@ interface Registro {
   nomes: string[];
   grupo: string;
   texto: string;
+  requisitos?: string | null | undefined;
+  peculiaridades?: string | null | undefined;
+}
+
+const vocabularios = new WeakMap<BaseConhecimento, WeakMap<Catalogo, Vocabulario>>();
+
+export function vocabularioCompleto(base: BaseConhecimento, catalogo: Catalogo): Vocabulario {
+  const daBase = vocabularios.get(base) ?? new WeakMap<Catalogo, Vocabulario>();
+  vocabularios.set(base, daBase);
+  const pronto = daBase.get(catalogo);
+  if (pronto) return pronto;
+  const novo = new Vocabulario().juntar(base.vocabulario);
+  for (const r of registrosDoCatalogo(catalogo))
+    novo.acrescentar(r.nomes.join(' '), 5).acrescentar(r.texto);
+  daBase.set(catalogo, novo);
+  return novo;
 }
 
 const registrosPorCatalogo = new WeakMap<Catalogo, Registro[]>();
@@ -121,7 +139,13 @@ function registrosDoCatalogo(catalogo: Catalogo): Registro[] {
     let texto = `Habilidade ${h.tipo} "${h.nome}": ${h.descricao}`;
     if (h.requisitos) texto += ` Requisitos: ${h.requisitos}.`;
     if (h.peculiaridades) texto += ` Peculiaridades: ${h.peculiaridades}.`;
-    registros.push({ nomes: [h.nome], grupo: `habilidade ${h.tipo}`, texto });
+    registros.push({
+      nomes: [h.nome],
+      grupo: `habilidade ${h.tipo}`,
+      texto,
+      requisitos: h.requisitos,
+      peculiaridades: h.peculiaridades,
+    });
   }
   for (const i of catalogo.itens.todos) {
     const descricao = new Set(numerosEPalavras(i.descricao));
@@ -146,6 +170,7 @@ function registrosDoCatalogo(catalogo: Catalogo): Registro[] {
       nomes: [i.nome],
       grupo: `item ${i.tipo} ${i.subtipo ?? ''}`,
       texto: `Item (${i.tipo}) "${i.nome}": ${i.descricao}${extras ? ` (${extras})` : ''}`,
+      requisitos: i.requisitos,
     });
   }
   for (const a of catalogo.auras.todos)
@@ -223,11 +248,11 @@ const SINONIMOS: Readonly<Record<string, readonly string[]>> = {
 const CONSULTA_DE_CATALOGO = /^(?:o que (?:faz\w*|e|sao)|list\w+|quais|quanto custa)\b/;
 
 function respondidaPeloCatalogo(plano: Plano, catalogo: Catalogo): boolean {
-  if (!CONSULTA_DE_CATALOGO.test(chaveBusca(plano.pergunta))) return false;
-  const categoria = termosDe(plano.pergunta).some((t) => CATEGORIAS.some(([p]) => p.test(t)));
+  if (!CONSULTA_DE_CATALOGO.test(chaveBusca(plano.busca))) return false;
+  const categoria = termosDe(plano.busca).some((t) => CATEGORIAS.some(([p]) => p.test(t)));
   return (
-    entradasDoCatalogo(catalogo, plano.pergunta).length > 0 ||
-    (categoria && buscarPorTema(catalogo, plano.pergunta).length > 0)
+    entradasDoCatalogo(catalogo, plano.busca).length > 0 ||
+    (categoria && buscarPorTema(catalogo, plano.busca).length > 0)
   );
 }
 
@@ -296,7 +321,12 @@ export const especialistaRegras: Especialista = {
     if (!trechos.length) return Promise.resolve(null);
     const conteudo =
       '<regras>\n' +
-      trechos.map((t) => `<regra titulo="${t.titulo}">\n${limpar(t.texto)}\n</regra>`).join('\n') +
+      trechos
+        .map(
+          (t) =>
+            `<regra titulo="${t.secao && t.secao !== t.titulo ? `${t.titulo}: ${t.secao}` : t.titulo}">\n${limpar(t.texto)}\n</regra>`,
+        )
+        .join('\n') +
       '\n</regras>';
     return Promise.resolve({
       especialista: 'regras',
@@ -330,6 +360,19 @@ function eventoEmTexto(e: Evento, ordens: ReadonlyMap<string, number>): string {
     `<${marca}${atributosXml({ titulo: e.titulo, momento, data: e.data, local: e.local })}>\n` +
     `${quem}${limpar(e.texto)}\n</${marca}>`
   );
+}
+
+function retratoEmEventos(visiveis: readonly Evento[], nome: string): string[] {
+  const presentes = visiveis.filter((e) => e.participantes.some((p) => p.nome === nome));
+  const mencoes = (e: Evento) => chaveBusca(e.texto).split(chaveBusca(nome)).length;
+  const porMencoes = [...presentes].sort((a, b) => mencoes(b) - mencoes(a));
+  const eventos = presentes.filter((e) => e.tipo === 'evento');
+  const documento = porMencoes.find((e) => e.tipo === 'documento' && mencoes(e) > 2);
+  return [
+    ...new Set(
+      [eventos[0], documento, eventos.at(-1), ...porMencoes].flatMap((e) => (e ? [e.id] : [])),
+    ),
+  ];
 }
 
 /**
@@ -371,7 +414,15 @@ export const especialistaCronista: Especialista = {
       escolhidos = new Set(soEventos.slice(-2).map((e) => e.id));
       for (const id of ranking.slice(0, 1)) escolhidos.add(id);
     } else {
-      escolhidos = new Set(ranking.slice(0, plano.foco === 'historia' ? 3 : 2));
+      const quem = plano.personagens.slice(0, 2);
+      const doPersonagem = quem.flatMap((nome) => retratoEmEventos(visiveis, nome));
+      const presentes = ranking.filter((id) =>
+        visiveis.find((e) => e.id === id)?.participantes.some((p) => quem.includes(p.nome)),
+      );
+      const ordem = plano.retrato
+        ? [...plano.citados, ...doPersonagem]
+        : [...plano.citados, ...presentes, ...ranking];
+      escolhidos = new Set([...new Set(ordem)].slice(0, plano.foco === 'historia' ? 3 : 2));
     }
     if (!escolhidos.size) return Promise.resolve(null);
 
@@ -450,28 +501,94 @@ function cortarLista(nomes: readonly string[], max: number): string {
   return usados < nomes.length ? `${saida} e mais ${nomes.length - usados}` : saida;
 }
 
+const PEDE_SUGESTAO =
+  /\b(?:posso|consigo|poderia|da (?:pra|para)|pegar|aprender|aprendo|recomend\w*|suger\w*|sugest\w*|indica\w*|combina\w*|devo|deveria|proxim\w+|melhor(?:es)?|vale a pena|escolh\w+|requisitos?|falta\w*)\b/;
+const SOBRE_HABILIDADES = /\b(?:habilidades?|poder(?:es)?|magias?|feiticos?)\b/;
+const SOBRE_INVENTARIO = /\b(?:inventario|mochila|bolsa|meus itens|itens que (?:eu )?tenho|usar)\b/;
+const LIMITE_SUGESTOES = 2_600;
+
+export function habilidadesPossiveis(catalogo: Catalogo, ficha: Ficha, tema = ''): string[] {
+  const temas = termosDe(tema)
+    .filter(
+      (t) => !SEM_TEMA.has(t) && !PEDE_SUGESTAO.test(t) && !CATEGORIAS.some(([p]) => p.test(t)),
+    )
+    .flatMap((t) => SINONIMOS[t] ?? [t])
+    .map(raiz);
+  const doTema = (r: Registro) => {
+    const corpo = new Set(termosDe(r.texto).map(raiz));
+    return temas.some((t) => corpo.has(t));
+  };
+  const possiveis = registrosDoCatalogo(catalogo).filter(
+    (r) => r.grupo.startsWith('habilidade') && !/LEGADO|MITO|DESCEND/.test(r.grupo),
+  );
+  const comTema = temas.length ? possiveis.filter(doTema) : [];
+  return (comTema.length ? comTema : possiveis)
+    .flatMap((r) => {
+      if (r.nomes.some((n) => possui(ficha, n))) return [];
+      const extra = r.peculiaridades ?? '';
+      const classe = /^Classe: ([^,]+)/.exec(extra)?.[1];
+      const evolucao = /^Evolução de ([^,(]+)/.exec(extra)?.[1];
+      const presa = /^(?:Item|Descendência): (.+)/.exec(extra)?.[1];
+      if (classe && !possui(ficha, classe)) return [];
+      if (evolucao && !possui(ficha, evolucao)) return [];
+      if (presa && !possui(ficha, presa)) return [];
+      const a = avaliarRequisitos(r.requisitos ?? '', ficha);
+      if (a.situacao === 'falta' && a.faltas.length > 1) return [];
+      const pontos =
+        (classe || evolucao ? 3 : 0) +
+        (a.situacao === 'atende' ? (r.requisitos ? 4 : 2) : -a.conferir.length - a.faltas.length);
+      return [{ r, pontos }];
+    })
+    .sort((x, y) => y.pontos - x.pontos)
+    .map((x) => comSituacao(x.r, ficha));
+}
+
+function comSituacao(r: Registro, ficha: Ficha): string {
+  if (r.grupo.startsWith('habilidade') && r.nomes.some((n) => possui(ficha, n)))
+    return `${r.texto} [Na ficha: já tem]`;
+  const situacao = situacaoNaFicha(r.requisitos, ficha);
+  return situacao ? `${r.texto} [Na ficha: ${situacao}]` : r.texto;
+}
+
 /** Catálogo: itens, habilidades, auras e efeitos citados na pergunta ou presentes na ficha. */
 export const especialistaCatalogo: Especialista = {
   nome: 'catalogo',
   executar(plano, { catalogo }) {
-    const citadas = entradasDoCatalogo(catalogo, plano.pergunta);
+    const pergunta = chaveBusca(plano.busca);
+    const citadas = entradasDoCatalogo(catalogo, plano.busca);
     const porTema =
       citadas.length || plano.foco === 'historia'
         ? []
-        : buscarPorTema(catalogo, plano.pergunta, plano.ficha);
-    const daFicha =
-      plano.ficha && plano.pessoal && plano.foco !== 'historia'
-        ? entradasDoCatalogo(catalogo, '', plano.ficha)
+        : buscarPorTema(catalogo, plano.busca, plano.ficha);
+    const ficha = plano.pessoal && plano.foco !== 'historia' ? plano.ficha : undefined;
+    const inventario =
+      ficha && SOBRE_INVENTARIO.test(pergunta)
+        ? ficha.inventario.map((i) => i.nome).join(' | ')
+        : '';
+    const daFicha = ficha ? entradasDoCatalogo(catalogo, inventario, ficha) : [];
+    const sugestoes =
+      ficha && !citadas.length && SOBRE_HABILIDADES.test(pergunta) && PEDE_SUGESTAO.test(pergunta)
+        ? habilidadesPossiveis(catalogo, ficha, plano.busca)
         : [];
-    const nomes =
-      citadas.length || porTema.length ? [] : nomesDaCategoria(catalogo, plano.pergunta);
+    const situacoes = new Map(
+      ficha
+        ? registrosDoCatalogo(catalogo)
+            .filter((r) => r.requisitos)
+            .map((r) => [r.texto, comSituacao(r, ficha)])
+        : [],
+    );
+    const nomes = citadas.length || porTema.length ? [] : nomesDaCategoria(catalogo, plano.busca);
     let texto = '';
-    for (const linha of new Set([...citadas, ...porTema, ...daFicha])) {
+    let gasto = 0;
+    const cabem = sugestoes.filter((l) => (gasto += l.length) <= LIMITE_SUGESTOES);
+    if (cabem.length)
+      texto += `Habilidades que o jogador ainda não tem, das mais acessíveis para a ficha às mais distantes:\n${cabem.map((l) => `- ${l}\n`).join('')}`;
+    for (const linha of new Set([...citadas, ...(cabem.length ? [] : porTema), ...daFicha])) {
       if (texto.length + linha.length > LIMITE_CATALOGO) {
         nomes.push(/"([^"]+)"/.exec(linha)?.[1] ?? '');
         continue;
       }
-      texto += `- ${linha}\n`;
+      texto += `- ${situacoes.get(linha) ?? linha}\n`;
     }
     if (nomes.length) {
       texto += `Outros nomes do catálogo ligados à pergunta, sem detalhes aqui: ${cortarLista(nomes, 1_500)}.\n`;

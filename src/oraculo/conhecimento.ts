@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, type Dirent } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chaveBusca } from '../core/text.ts';
+import { Vocabulario, traduzirGirias } from './vocabulario.ts';
 
 export type Acesso = 'publico' | 'mestre';
 
@@ -15,6 +16,8 @@ export interface Trecho {
   tags: string[];
   acesso: Acesso;
   texto: string;
+  secao: string;
+  tamanho: number;
   /** Palavras normalizadas do trecho, do título e das palavras-chave do arquivo. */
   termos: Map<string, number>;
   palavrasChave: Set<string>;
@@ -155,10 +158,47 @@ export function dividir(corpo: string, max = 1500): string[] {
   return trechos;
 }
 
+const TITULO_DE_SECAO = /^[^\n.!?]{3,90}:?$/;
+const SECAO_PEQUENA = 350;
+
+export function dividirSecoes(corpo: string, max = 1500): { secao: string; texto: string }[] {
+  const secoes: { secao: string; texto: string }[] = [];
+  for (const paragrafo of corpo.split(/\n\s*\n/)) {
+    const p = paragrafo.trim();
+    if (!p) continue;
+    if (TITULO_DE_SECAO.test(p)) {
+      secoes.push({ secao: p.replace(/"/g, '').replace(/[:_\s]+$/, ''), texto: p });
+      continue;
+    }
+    const atual = secoes.at(-1);
+    if (atual) atual.texto += `\n\n${p}`;
+    else secoes.push({ secao: '', texto: p });
+  }
+  const juntas: { secao: string; texto: string }[] = [];
+  for (const s of secoes) {
+    const anterior = juntas.at(-1);
+    if (
+      anterior &&
+      Math.min(anterior.texto.length, s.texto.length) < SECAO_PEQUENA &&
+      anterior.texto.length + s.texto.length + 2 <= max
+    ) {
+      anterior.secao = [anterior.secao, s.secao].filter(Boolean).join('; ');
+      anterior.texto += `\n\n${s.texto}`;
+    } else juntas.push({ ...s });
+  }
+  return juntas.flatMap((s) => dividir(s.texto, max).map((texto) => ({ secao: s.secao, texto })));
+}
+
+const semDobras = (texto: string) => texto.replace(/([a-z])\1/g, '$1');
+
 const palavrasDe = (texto: string) =>
   chaveBusca(texto)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+
+const PESO_GIRIA = 0.6;
+const AJUSTE_TAMANHO = 0.4;
+const PESO_MESMA_SECAO = 0.5;
 
 export class BaseConhecimento {
   readonly persona: string;
@@ -172,6 +212,8 @@ export class BaseConhecimento {
   readonly eventos: readonly Evento[];
   /** Nomes próprios de quem aparece na história, pela chave de busca ("morio" → "Mório"). */
   readonly personagens = new Map<string, string>();
+  readonly vocabulario = new Vocabulario();
+  private readonly tamanhoMedio: number;
   private readonly titulos = new Map<string, string>();
   private readonly df = new Map<string, number>();
 
@@ -215,8 +257,17 @@ export class BaseConhecimento {
           texto: corpo,
         });
       const raizes = new Set([...chave].map(raiz));
-      for (const texto of dividir(corpo)) {
-        const termos = contar([...termosDe(texto), ...chave, ...chave]);
+      if (a.acesso === 'publico')
+        this.vocabulario
+          .acrescentar([titulo, palavras, meta.personagens, meta.local].join(' '), 5)
+          .acrescentar(corpo);
+      const partes = id
+        ? dividir(corpo).map((texto) => ({ secao: '', texto }))
+        : dividirSecoes(corpo);
+      for (const { secao, texto } of partes) {
+        const doTexto = termosDe(texto);
+        const daSecao = termosDe(secao);
+        const termos = contar([...doTexto, ...daSecao, ...daSecao, ...chave, ...chave]);
         trechos.push({
           arquivo: a.nome,
           titulo,
@@ -224,12 +275,15 @@ export class BaseConhecimento {
           tags,
           acesso: a.acesso,
           texto,
+          secao,
+          tamanho: doTexto.length,
           termos,
-          palavrasChave: raizes,
+          palavrasChave: daSecao.length ? new Set([...raizes, ...daSecao.map(raiz)]) : raizes,
         });
       }
     }
     this.trechos = trechos;
+    this.tamanhoMedio = trechos.reduce((n, t) => n + t.tamanho, 0) / Math.max(1, trechos.length);
     // H antes de L; dentro de cada letra, pela ordem do ID.
     eventos.sort((x, y) => x.id.localeCompare(y.id));
     let n = 0;
@@ -277,9 +331,9 @@ export class BaseConhecimento {
 
   /** Personagens da história citados no texto, pelo nome, na ordem em que aparecem. */
   personagensCitados(texto: string): string[] {
-    const alvo = ` ${chaveBusca(texto).replace(/[^a-z0-9]+/g, ' ')} `;
+    const alvo = semDobras(` ${chaveBusca(texto).replace(/[^a-z0-9]+/g, ' ')} `);
     return [...this.personagens]
-      .map(([chave, nome]) => ({ nome, pos: alvo.indexOf(` ${chave} `) }))
+      .map(([chave, nome]) => ({ nome, pos: alvo.indexOf(` ${semDobras(chave)} `) }))
       .filter((x) => x.pos >= 0)
       .sort((a, b) => a.pos - b.pos)
       .map((x) => x.nome);
@@ -296,20 +350,32 @@ export class BaseConhecimento {
     filtro: (t: Trecho) => boolean = () => true,
     corte = 0,
   ): Trecho[] {
-    const termos = [...new Set(termosDe(consulta).map(raiz))];
+    const termos = new Map(termosDe(consulta).map((t) => [raiz(t), 1]));
+    for (const t of termosDe(traduzirGirias(consulta)).map(raiz))
+      if (!termos.has(t)) termos.set(t, PESO_GIRIA);
     const n = this.trechos.length;
     const pontuados = this.trechos
       .filter((t) => (acesso === 'mestre' || t.acesso === 'publico') && filtro(t))
       .map((t) => {
         let pontos = 0;
-        for (const termo of termos) {
+        const norma = 1.2 * (1 - AJUSTE_TAMANHO + (AJUSTE_TAMANHO * t.tamanho) / this.tamanhoMedio);
+        for (const [termo, peso] of termos) {
           const f = t.termos.get(termo) ?? 0;
           if (!f) continue;
           const idf = Math.log(1 + n / (this.df.get(termo) ?? 1));
-          pontos += idf * ((f * 2.2) / (f + 1.2));
-          if (t.palavrasChave.has(termo)) pontos += idf;
+          pontos += peso * idf * ((f * 2.2) / (f + norma));
+          if (t.palavrasChave.has(termo)) pontos += peso * idf;
         }
         return { t, pontos };
+      })
+      .map((x, _, todos) => {
+        if (!x.t.secao) return x;
+        const irmao = Math.max(
+          ...todos
+            .filter((y) => y.t.arquivo === x.t.arquivo && y.t.secao === x.t.secao)
+            .map((y) => y.pontos),
+        );
+        return { t: x.t, pontos: Math.max(x.pontos, irmao * PESO_MESMA_SECAO) };
       })
       .filter((x) => x.pontos > 0)
       .sort((a, b) => b.pontos - a.pontos);
