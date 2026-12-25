@@ -32,7 +32,7 @@ export function getWornItems(entity: Entity, itemsById: ItemsById): WornItem[] {
     .filter(entry => entry !== null)
 }
 
-function setDurability(entity: Entity, { slot, item, dpMax }: WornItem, dp: number, itemsById: ItemsById) {
+export function setDurability(entity: Entity, { slot, item, dpMax }: WornItem, dp: number, itemsById: ItemsById) {
   return replaceWorn(entity as Wearer, slot, { ...item, dp, dpMax }, itemsById)
 }
 
@@ -42,15 +42,6 @@ export function wearItem(entity: Entity, worn: WornItem, itemsById: ItemsById) {
   return {
     changes: setDurability(entity, worn, dp, itemsById),
     message: `${worn.item.name} perde ${loss} de durabilidade (${dp}/${worn.dpMax})${dp === 0 ? ' e quebra' : ''}.`,
-  }
-}
-
-export function repairItem(entity: Entity, worn: WornItem, itemsById: ItemsById) {
-  const gain = rollDice(1, 4)[0]!
-  const dp = Math.min(worn.dpMax, worn.dp + gain)
-  return {
-    changes: setDurability(entity, worn, dp, itemsById),
-    message: `${worn.item.name} recupera ${dp - worn.dp} de durabilidade (${dp}/${worn.dpMax}).`,
   }
 }
 

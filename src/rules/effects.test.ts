@@ -3,13 +3,14 @@ import { BASE_ITEMS } from '@data/items/index.js'
 import { ALL_EFFECTS } from '@data/effects/index.js'
 import { getFinalAttribute } from './attributes.ts'
 import { resolveAttack } from './combat.ts'
-import { getWornItems, repairItem, wearAttackerWeapon, wearDefenderGear } from './durability.ts'
+import { getWornItems, wearAttackerWeapon, wearDefenderGear } from './durability.ts'
 import { canAct, canMove, rollMovementDie, rollTest, triggerMomentTest } from './effects.ts'
 import { calmMind, endTurn, startTurn } from './effectTurns.ts'
 import type { Entity } from './entity.ts'
 import { swapEquipment } from './equipment.ts'
 import type { Item, Wearer } from './equipment.ts'
 import { isUnconscious } from './nearDeath.ts'
+import { getRepairAbilities, repairItem } from './repair.ts'
 import { passStealthTurn, rollPerception, rollStealth } from './stealth.ts'
 import { filterPlayerChanges, resolvePlayerAttack, visibleKeysFor } from '../../shared/utils/sessionRules.js'
 
@@ -211,7 +212,7 @@ describe('durabilidade', () => {
     const items = new Map([[boots.id, boots]])
     const broken = { ...wearing, ...wearDefenderGear(wearing, attack(20), items)!.changes }
     expect(getFinalAttribute(broken, 'dex')).toBe(10)
-    const fixed = { ...broken, ...repairItem(broken, getWornItems(broken, items)[0]!, items).changes }
+    const fixed = { ...broken, ...repairItem(broken, getWornItems(broken, items)[0]!, items, 'forge_skill').changes }
     expect(getFinalAttribute(fixed, 'dex')).toBe(12)
   })
 
@@ -219,7 +220,22 @@ describe('durabilidade', () => {
     const cracked = { ...armed, equipment: { 'Right Hand': { ...weapon, name: 'Arma', dp: 1 } } }
     const broken = { ...cracked, ...wearAttackerWeapon(cracked, attack(1), ITEMS)!.changes }
     expect(broken.weaponDamage).toBe('')
-    const fixed = repairItem(broken, getWornItems(broken, ITEMS)[0]!, ITEMS)
+    const fixed = repairItem(broken, getWornItems(broken, ITEMS)[0]!, ITEMS, 'forge_skill')
     expect(fixed.changes.weaponDamage).toBe(weapon.damage)
+  })
+  it('só conserta quem tem Manutenção ou Forja e consegue agir', () => {
+    const smith = { ...hero(), abilities: { legacy: 'forge_skill' } }
+    expect(getRepairAbilities(smith)).toEqual(['forge_skill'])
+    expect(getRepairAbilities({ ...hero(), abilities: { legacy: 'cook_skill' } })).toEqual([])
+    expect(getRepairAbilities({ ...smith, effects: [{ id: 'locked' }] })).toEqual([])
+  })
+
+  it.each([[7, 0], [8, 5]])('Manutenção com 1d12 = %i deixa o item com %i de DP', (roll, dp) => {
+    dice([roll, 12])
+    const boots = { id: 'x', name: 'Botas', dp: 2, dpMax: 5 }
+    const items = new Map([[boots.id, boots]])
+    const wearing = hero({ equipment: { Feet: boots } })
+    const fixed = { ...wearing, ...repairItem(wearing, getWornItems(wearing, items)[0]!, items, 'maintenance_skill').changes }
+    expect(getWornItems(fixed, items)[0]!.dp).toBe(dp)
   })
 })
