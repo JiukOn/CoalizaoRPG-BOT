@@ -9,7 +9,7 @@
  *  /ping                     → Tests connection latency
  */
 
-import { rollDice } from '../../master/src/utils/diceRoller.js'
+import { rollDice } from '../../src/rules/dice.ts'
 
 /**
  * Parses a chat text input to determine if it's a slash command.

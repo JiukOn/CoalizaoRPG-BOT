@@ -33,7 +33,7 @@ const SIZE_MULTIPLIERS = {
 }
 
 import { Glyph } from '@shared/icons/index.jsx'
-import { getMaxHp } from '@shared/utils/attributeRules.js'
+import { getMaxHp } from '@rules/attributes.ts'
 import { useState, useEffect, useRef } from 'react'
 import { CONDITIONS, CONDITION_ICONS } from '../../utils/conditionUtils.js'
 import Portrait from '@shared/components/Portrait.jsx'

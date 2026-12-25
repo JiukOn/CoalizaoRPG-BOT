@@ -1,6 +1,6 @@
 /* MapPage.jsx — Tactical map with multi-tab maps, fog, walls, text labels */
-import { getAttributeBonus, getCurrentHp, getMaxHp } from '@shared/utils/attributeRules.js'
-import { clearNearDeathOnHeal } from '@shared/utils/nearDeath.js'
+import { getAttributeBonus, getCurrentHp, getMaxHp } from '@rules/attributes.ts'
+import { clearNearDeathOnHeal } from '@rules/nearDeath.ts'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import Token from '../components/map/Token.jsx'

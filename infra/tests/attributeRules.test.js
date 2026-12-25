@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getAttributeBonus, getCurrentHp, getFinalAttribute, getMaxHp } from '../../shared/utils/attributeRules.js'
+import { getAttributeBonus, getCurrentHp, getFinalAttribute, getMaxHp } from '@rules/attributes.ts'
 
 describe('attributeRules', () => {
   it.each([

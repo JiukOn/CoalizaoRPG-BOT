@@ -1,8 +1,8 @@
 import { Wrench, Plus, Trash2, X } from '@shared/icons/index.jsx'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
-import { applyWeaponModification, getWeaponModificationOptions, removeWeaponModification } from '@shared/utils/craftingWorkshop.js'
-import { changeEquipment, findEquippedWeapon } from '@shared/utils/equipment.js'
+import { applyWeaponModification, getWeaponModificationOptions, removeWeaponModification } from '@rules/weaponModifications.ts'
+import { changeEquipment, findEquippedWeapon } from '@rules/equipment.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 const OPTIONS = getWeaponModificationOptions(BASE_MODIFICATIONS)

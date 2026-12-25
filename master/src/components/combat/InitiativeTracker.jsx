@@ -1,10 +1,10 @@
 /* InitiativeTracker.jsx — Turn order panel with action checklist, threat level, round counter and encounter rewards */
 import { useState, useEffect, useRef } from 'react'
 import { ChevronRight, RotateCcw, CheckSquare, Square, Dices, Award, Coins, X, Clock } from '@shared/icons/index.jsx'
-import { rollInitiative } from '../../utils/combatUtils.js'
+import { rollInitiative } from '@rules/combat.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
-import { getFinalAttribute } from '@shared/utils/attributeRules.js'
-import { getNearDeath, passNearDeathTurn } from '@shared/utils/nearDeath.js'
+import { getFinalAttribute } from '@rules/attributes.ts'
+import { getNearDeath, passNearDeathTurn } from '@rules/nearDeath.ts'
 import NearDeathControls from './NearDeathControls.jsx'
 import { useServer } from '../../context/ServerContext.jsx'
 import { calculateEncounterThreat } from '@shared/utils/encounterUtils.js'

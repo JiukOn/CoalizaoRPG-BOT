@@ -1,7 +1,7 @@
 import { Glyph } from '../icons/index.jsx'
 import Portrait from './Portrait.jsx'
 import { getEntityName } from '../utils/entityFormatting.js'
-import { getEntityKind } from '../utils/entityKind.js'
+import { getEntityKind } from '../../src/rules/entity.ts'
 
 export function EntityMark({ entity, name, size = 36 }) {
   const kind = getEntityKind(entity) || 'npc'

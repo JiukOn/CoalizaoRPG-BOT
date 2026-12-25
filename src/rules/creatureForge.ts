@@ -1,4 +1,4 @@
-import { ATTRIBUTES, attributeBonus, mapAttributes } from './attributes.ts'
+import { ATTRIBUTE_KEYS, getBonus, mapAttributes } from './attributes.ts'
 import type { AttributeValues } from './attributes.ts'
 
 export interface CreatureModel {
@@ -9,7 +9,7 @@ export interface CreatureModel {
 }
 
 export function sumAttributes(attributes: AttributeValues): number {
-  return ATTRIBUTES.reduce((sum, key) => sum + attributes[key], 0)
+  return ATTRIBUTE_KEYS.reduce((sum, key) => sum + attributes[key], 0)
 }
 
 function expectedTotal(models: CreatureModel[], level: number): number {
@@ -39,12 +39,12 @@ export function scaleCreature(model: CreatureModel, level: number, bestiary: Cre
 }
 
 export function describeCombat(attributes: AttributeValues) {
-  const strength = attributeBonus(attributes.frc)
+  const strength = getBonus(attributes.frc)
   return {
     maxHp: Math.max(1, attributes.vit),
     maxEnr: attributes.enr,
     physicalDefense: strength,
-    energyDefense: attributeBonus(attributes.res),
+    energyDefense: getBonus(attributes.res),
     unarmedDamage: `1d4 + ${Math.floor(strength / 2)}`,
   }
 }

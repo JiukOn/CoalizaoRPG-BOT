@@ -1,8 +1,8 @@
-import { getEntityKind } from './entityKind.js'
+import { getEntityKind } from '../../src/rules/entity.ts'
 import { toInventoryList } from './tableEntity.js'
-import { resolveAttack } from './combatUtils.js'
-import { getCurrentHp } from './attributeRules.js'
-import { clearNearDeathOnHeal, isUnconscious } from './nearDeath.js'
+import { resolveAttack } from '../../src/rules/combat.ts'
+import { getCurrentHp } from '../../src/rules/attributes.ts'
+import { clearNearDeathOnHeal, isUnconscious } from '../../src/rules/nearDeath.ts'
 
 const PUBLIC_FIELDS = [
   'id', 'tableId', 'entityType', 'type', 'size',

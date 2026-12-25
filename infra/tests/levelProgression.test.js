@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { applyLevelUp, calculateLevelProgress, getLevelPoints } from '../../shared/utils/levelProgression.js'
+import { applyLevelUp, calculateLevelProgress, getLevelPoints } from '@rules/level.ts'
 
 describe('Level Progression System', () => {
   it('needs 20 XP per current level', () => {

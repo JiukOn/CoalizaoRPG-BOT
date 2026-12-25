@@ -1,11 +1,11 @@
 import { Glyph, drawGlyph } from '@shared/icons/index.jsx'
 import { getEntityInitials } from '@shared/utils/entityFormatting.js'
-import { getEntityKind } from '@shared/utils/entityKind.js'
+import { getEntityKind } from '@rules/entity.ts'
 /* PlayerMap.jsx — Restricted map view for players with dynamic lighting, touch gestures, weather */
 import { useEffect, useRef, useState, useMemo } from 'react'
 import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '../../utils/visionUtils.js'
 import { calculateLightCells, mergeVisionWithLights, calculateRouteDistance } from '@shared/utils/lightingUtils.js'
-import { getAttributeBonus } from '@shared/utils/attributeRules.js'
+import { getAttributeBonus } from '@rules/attributes.ts'
 import { movementRange } from '@rules/movement.ts'
 import { getTouchDistance, isLongPress } from '@shared/utils/touchUtils.js'
 import { createWeatherSystem, updateWeatherParticles, drawWeatherParticles } from '@shared/utils/weatherEffects.js'

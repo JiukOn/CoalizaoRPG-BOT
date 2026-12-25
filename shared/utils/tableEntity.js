@@ -1,7 +1,7 @@
 import { getInventoryType } from './itemTypes.js'
-import { getEntityKind } from './entityKind.js'
-import { getCurrentHp, getMaxEnr, getMaxHp } from './attributeRules.js'
-import { findEquippedWeapon, normalizeEquipment } from './equipment.js'
+import { getEntityKind } from '../../src/rules/entity.ts'
+import { getCurrentHp, getMaxEnr, getMaxHp } from '../../src/rules/attributes.ts'
+import { findEquippedWeapon, normalizeEquipment } from '../../src/rules/equipment.ts'
 import { getEntityName, getI18nText } from './entityFormatting.js'
 
 function prettifyId(id) {

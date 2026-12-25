@@ -1,4 +1,4 @@
-import { getCurrentHp, getMaxEnr, getMaxHp } from './attributeRules.js'
+import { getCurrentHp, getMaxEnr, getMaxHp } from '../../src/rules/attributes.ts'
 
 export function withVitals(entity) {
   if (!entity) return entity

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { changeEquipment, findEquippedWeapon, findItemSlot, normalizeEquipment } from '../../shared/utils/equipment.js'
-import { getWeaponDamage } from '../../shared/utils/combatUtils.js'
+import { changeEquipment, findEquippedWeapon, findItemSlot, normalizeEquipment } from '@rules/equipment.ts'
+import { getWeaponDamage } from '@rules/combat.ts'
 import { filterPlayerChanges } from '../../shared/utils/sessionRules.js'
 
 const itemsById = new Map([

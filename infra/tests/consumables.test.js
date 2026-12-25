@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import * as diceRoller from '../../shared/utils/diceRoller.js'
+import * as diceRoller from '@rules/dice.ts'
 import { BASE_ITEMS } from '../../database/infodata/items/index.js'
 import { consumeItem, getConsumables } from '../../shared/utils/consumables.js'
 

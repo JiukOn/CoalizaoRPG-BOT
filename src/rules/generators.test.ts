@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ATTRIBUTES, mapAttributes } from './attributes.ts'
+import { ATTRIBUTE_KEYS, mapAttributes } from './attributes.ts'
 import { describeCombat, scaleCreature, sumAttributes } from './creatureForge.ts'
 import type { CreatureModel } from './creatureForge.ts'
 import { generateDungeon } from './dungeon.ts'
@@ -33,7 +33,7 @@ const catalog: NpcCatalog = {
 describe('gerador de NPC', () => {
   it.each([[1, 25], [2, 28], [5, 35], [10, 48]])('distribui os pontos do nível %i', (level, points) => {
     const npc = generateNpc(catalog, { level }, seeded(level))
-    expect(ATTRIBUTES.reduce((sum, key) => sum + npc.attributes[key], 0)).toBe(points)
+    expect(ATTRIBUTE_KEYS.reduce((sum, key) => sum + npc.attributes[key], 0)).toBe(points)
   })
 
   it('calcula a vida pela Vitalidade final, com classe e item', () => {

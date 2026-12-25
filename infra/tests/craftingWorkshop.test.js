@@ -1,12 +1,12 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
-import * as diceRoller from '../../shared/utils/diceRoller.js'
+import * as diceRoller from '@rules/dice.ts'
 import { BASE_MODIFICATIONS } from '../../database/infodata/modifications/index.js'
-import { resolveAttack } from '../../shared/utils/combatUtils.js'
+import { resolveAttack } from '@rules/combat.ts'
 import {
   applyWeaponModification,
   getWeaponModificationOptions,
   removeWeaponModification,
-} from '../../shared/utils/craftingWorkshop.js'
+} from '@rules/weaponModifications.ts'
 
 const find = id => BASE_MODIFICATIONS.find(mod => mod.id === id)
 

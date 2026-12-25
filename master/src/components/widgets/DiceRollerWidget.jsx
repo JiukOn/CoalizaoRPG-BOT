@@ -1,6 +1,6 @@
 /* DiceRollerWidget.jsx — Interactive, Full-Featured Dice Roller for Coalizão RPG */
 import { useState, useCallback } from 'react'
-import { rollDie, classifyD20, classifyD4 } from '../../utils/diceRoller.js'
+import { rollDie, classifyD20, classifyD4 } from '@rules/dice.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { useServer } from '../../context/ServerContext.jsx'
 import { logDice } from '../../services/telemetry.js'

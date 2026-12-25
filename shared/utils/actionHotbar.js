@@ -5,7 +5,7 @@
  * +frc, +dex, +vit, +int, +crm, +res, +pre, +enr
  */
 
-import { getBonus } from './characterUtils.js'
+import { getBonus } from '../../src/rules/attributes.ts'
 
 export const DEFAULT_HOTBAR_SLOTS = [
   { id: 1, key: '1', label: 'Ataque FRC', command: '/r 1d20+frc [Ataque FRC]', icon: 'swords', color: '#e4573d' },

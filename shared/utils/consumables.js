@@ -1,6 +1,6 @@
-import { rollDice } from './diceRoller.js'
-import { getCurrentHp, getMaxHp } from './attributeRules.js'
-import { clearNearDeathOnHeal } from './nearDeath.js'
+import { rollDice } from '../../src/rules/dice.ts'
+import { getCurrentHp, getMaxHp } from '../../src/rules/attributes.ts'
+import { clearNearDeathOnHeal } from '../../src/rules/nearDeath.ts'
 
 const HEALING_TEST = new Set(['cha_de_bati', 'ervas_psicodelicas'])
 

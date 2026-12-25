@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Modal from '@shared/components/Modal.jsx'
-import { getMaxEnr, getMaxHp } from '@shared/utils/attributeRules.js'
+import { getMaxEnr, getMaxHp } from '../../rules/attributes.ts'
 import { randomInt } from '../../rules/random.ts'
 import { applyRest } from '../../rules/rest.ts'
 import type { Losses } from '../../rules/rest.ts'
