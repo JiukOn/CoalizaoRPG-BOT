@@ -20,7 +20,9 @@ Dificuldade: O Mestre definirá uma Dificuldade para a ação. Seu objetivo é i
 
 Sucesso e Fracasso: Se seu resultado final for igual ou superior à Dificuldade, você obteve sucesso. Caso contrário, a ação falha, e pode haver consequências adicionais definidas pelo Mestre.
 
-Vantagem/Desvantagem: Quando você tiver Vantagem (mencionada nas Tendências, por exemplo), role 2d20 e use o resultado mais alto. Se tiver Desvantagem, role 2d20 e use o resultado mais baixo.
+Vantagem/Desvantagem: Quando você tiver Vantagem (mencionada nas Tendências, por exemplo), role 2d20 e use o resultado mais alto. Se tiver Desvantagem, role 2d20 e use o resultado mais baixo, ou seja, o pior. Nos testes que pedem número baixo, como 1d20 < RES/2, o pior dos dois é o mais alto. "Prejuízo" ou "dado de prejuízo" é o mesmo que Desvantagem.
+
+Igualar ou superar: em testes escritos com fórmula, vale o sinal. Com ">" (X > Y) é preciso superar; com ">=" (X >= Y) basta igualar.
 
 Exemplo Prático: O Mestre narra: "Você entra em um calabouço antigo e olha em diversas direções. Solicito um Teste de PRECISÃO (PRE) com Dificuldade 16." Você rola 1d20, soma seu bônus de PRE e outros modificadores. Se o valor final for maior que 16, o Mestre diria: "Você encontrou uma armadilha bem abaixo dos seus pés, logo antes de dar o próximo passo." Se o valor for menor que 16, o Mestre então diria: "Você dá um passo em falso e ativa uma armadilha; uma gaiola cai e o(a) prende."
 
@@ -50,13 +52,13 @@ A movimentação determina o quanto seu personagem pode se deslocar no mundo de 
 
 Movimentação Curta: Usada para definir o deslocamento em um único turno de combate ou exploração detalhada. Pode ser Individual ou em Grupo.
 
-Movimentação Curta Individual: Após considerar efeitos e habilidades, joga-se 1d4 para definir o valor máximo de movimentação no turno. O maior valor (4) é o bônus de Destreza (DEX) do(a) jogador(a) multiplicado por 4 em metros. O menor valor (1) é 4 metros.
+Movimentação Curta Individual: Após considerar efeitos e habilidades, joga-se 1d4 para definir o valor máximo de movimentação no turno. O maior valor (4) é o bônus de Destreza (DEX) do(a) jogador(a) multiplicado por 4 em metros. O menor valor (1) é 4 metros. Quem tem bônus 0 de DEX não fica parado: vale sempre o mínimo de 4 metros.
 
 Movimentação Curta em Grupo: Considera-se somente efeitos em área e habilidades de grupo. Joga-se 1d4 para definir o valor máximo de movimentação no turno. O maior valor (4) é o bônus de Destreza (DEX) mais alta entre os integrantes do grupo multiplicado por 4 em metros. O menor valor (1) é o bônus de Destreza (DEX) mais baixo entre os integrantes do grupo multiplicado por 4 em metros.
 
 Movimentação Longa: Usada para definir o deslocamento ao longo de um dia de viagem ou exploração de vasta área. Pode ser Individual ou em Grupo.
 
-Movimentação Longa Individual: Após considerar efeitos e habilidades, joga-se 1d4 para definir o valor máximo de movimentação no dia. O maior valor (4) é o equivalente em quilômetros do bônus de Destreza (DEX). O menor valor (1) é 1 quilômetro.
+Movimentação Longa Individual: Após considerar efeitos e habilidades, joga-se 1d4 para definir o valor máximo de movimentação no dia. O maior valor (4) é o equivalente em quilômetros do bônus de Destreza (DEX). O menor valor (1) é 1 quilômetro, que é também o mínimo para quem tem bônus 0 de DEX.
 
 Movimentação Longa em Grupo: Considera-se somente efeitos em área e habilidades de grupo. Joga-se 1d4 para definir o valor máximo de movimentação no dia. O maior valor (4) é o equivalente em quilômetros do bônus de Destreza (DEX) mais alta entre os integrantes do grupo. O menor valor (1) é o equivalente em quilômetros do bônus de Destreza (DEX) mais baixo entre os integrantes do grupo.
 
@@ -110,7 +112,7 @@ Médios: Itens entre 10 e 19 quilogramas (para cálculo, consideram-se 10 quilog
 
 Leves: Itens de 9 quilogramas para baixo (para cálculo, consideram-se 5 quilogramas).
 
-Sistema de Metarealidade: Se o Mestre optar por este sistema, você não precisará se preocupar com o peso exato de suas mochilas. Essa abordagem oferece uma interface visual (semelhante a um jogo de videogame) com uma janela de atributos e um inventário subespacial visível para seu personagem. Detalhes sobre essas regras e narrativas especiais serão explicados mais futuramente.
+Sistema de Metarealidade: Se o Mestre optar por este sistema, você não precisará se preocupar com o peso exato de suas mochilas. Essa abordagem oferece uma interface visual (semelhante a um jogo de videogame) com uma janela de atributos e um inventário subespacial visível para seu personagem. Na campanha atual, ela faz parte do mundo: os personagens veem de verdade janelas e fichas flutuantes, como nos manhwas, e as controlam por voz. Dizer "Ficha", por exemplo, abre a própria ficha.
 
 Condições e Efeitos Psicológicos:
 
@@ -118,7 +120,7 @@ O corpo e a mente de seu personagem são vulneráveis a uma série de estados qu
 
 Condições: São estados temporários que afetam diretamente as capacidades físicas ou sensoriais de seu personagem. Exemplos incluem: Atordoado, Envenenado , Travado , Sangramento , Morto-Vivo , Fraqueza , Náusea e mais. Cada condição possui efeitos específicos sobre as ações e testes, e é crucial verificar a lista de efeitos para compreender seu impacto.
 
-Efeitos Psicológicos: Representam traços mentais que podem influenciar o comportamento do personagem, concedendo desvantagens ou modificadores em certas situações. Podem ser de natureza ativa (temporários e passíveis de remoção) ou passiva (constantes). Para realizar a Inativação de um Efeito Psicológico Ativo, o(a) afetado(a) deve realizar um teste (1d20+RES>1d20+5) a partir do segundo turno de efeito, buscando superar a condição mental. Para mais informações sobre cada efeito, verifique também na lista completa de efeitos.
+Efeitos Psicológicos: Representam traços mentais que podem influenciar o comportamento do personagem, concedendo desvantagens ou modificadores em certas situações. Podem ser de natureza ativa (temporários e passíveis de remoção) ou passiva (constantes). Para realizar a Inativação de um Efeito Psicológico Ativo, o(a) afetado(a) deve realizar um teste (1d20+RES>1d20+5) a partir do segundo turno de efeito, buscando superar a condição mental. O afetado rola o primeiro dado e o Mestre rola o segundo, com +5. Para mais informações sobre cada efeito, verifique também na lista completa de efeitos.
 
 Progressão do Personagem
 
@@ -126,7 +128,7 @@ Sua jornada em Coalizão é um caminho de constante evolução. A cada desafio s
 
 Experiência (XP): Você ganha Pontos de Experiência (XP) ao superar desafios, completar missões, derrotar inimigos e interpretar bem seu personagem.
 
-Nível: Ao atingir uma certa quantidade de XP, seu personagem avança de nível, ganhando novos pontos de atributos, habilidades e outras melhorias, conforme a tabela a seguir:
+Nível: Ao atingir uma certa quantidade de XP, seu personagem avança de nível, ganhando novos pontos de atributos, habilidades e outras melhorias, conforme a tabela a seguir. O XP para passar de nível é 20 vezes o nível atual: 20 no nível 1, 40 no nível 2, 60 no nível 3, 80 no nível 4, 100 no nível 5, 120 no nível 6, 140 no nível 7, 160 no nível 8 e 180 no nível 9.
 
 Nível 1: Criação do personagem; você distribui seus 25 pontos de atributo e escolhe sua classe inicial.
 

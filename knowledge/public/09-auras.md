@@ -12,7 +12,7 @@ Escolha: cada jogador escolhe 1 tipo de Aura para seu personagem dentre as dez o
 
 Ativação Voluntária: para ativar a Aura propositalmente, o jogador gasta 1d4 de XP (o XP fica limitado a 0 e não há regressão de nível). Isso representa um uso consciente da essência do personagem.
 
-Ativação Involuntária: em momentos de tensão definidos pelo Mestre, a aura pode se ativar sozinha. Um teste (1d20 > 12) determina se há alguma complicação nessa ativação.
+Ativação Involuntária: em momentos de tensão definidos pelo Mestre, a aura pode se ativar sozinha. Um teste (1d20 > 12) determina se há alguma complicação nessa ativação: tirar mais de 12 evita a complicação, e 12 ou menos a causa.
 
 Alcance: 6 + Nível do personagem, em metros. Conforme o personagem cresce em poder, a aura fica mais abrangente.
 

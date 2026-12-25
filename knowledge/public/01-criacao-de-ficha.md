@@ -26,7 +26,7 @@ Tendências: Pense nos temas que o fascinavam antes de sua aventura começar, as
 
 Traço de Personalidade: Defina o cerne do comportamento de seu personagem. Dentre as opções como "Serenidade", "Júbilo", "Ímpeto" ou "Apatia", selecione aquela que captura a verdadeira essência de seu personagem. Esta escolha será a bússola para sua interpretação e a chave para a obtenção de Pontos de Estilo e Interpretação. Verifique na lista de Personalidades.
 
-Frase de Efeito: Todo herói (ou anti-herói) tem um mote, um bordão que ecoa sua essência. Qual é a frase que ressoa com sua alma, aquela que você diria em um momento de triunfo, desafio ou até mesmo desespero? Ela deve ser um espelho de sua personalidade e sua filosofia de vida. Esta frase pode conferir um bônus temporário em seus atributos; os detalhes sobre como isso funciona serão explicados nas regras gerais.
+Frase de Efeito: Todo herói (ou anti-herói) tem um mote, um bordão que ecoa sua essência. Qual é a frase que ressoa com sua alma, aquela que você diria em um momento de triunfo, desafio ou até mesmo desespero? Ela deve ser um espelho de sua personalidade e sua filosofia de vida. Esta frase pode conferir um bônus temporário em seus atributos; em geral, +1 ponto no valor final de um atributo, no turno logo depois de dizer a frase. O Mestre decide o bônus conforme a interpretação.
 
 Efeitos Psicológicos Iniciais: O passado, às vezes, deixa marcas na alma. Seu personagem carrega algum traço psicológico passivo ou uma vulnerabilidade latente desde o início? Consulte a lista de Efeitos Psicológicos Passivos (como "Dislexia" ou "Servidão") e reflita sobre como eles se manifestam em seu cotidiano, mesmo que sutilmente. Verifique na lista de Efeitos Psicológicos Iniciais.
 
@@ -70,7 +70,7 @@ Com todos os detalhes em mente, você está quase pronto para dar o primeiro pas
 
 Nível: Você começa sua jornada no Nível 1.
 
-XP: Sua experiência é uma página em branco; você começa com 0/20 XP.
+XP: Sua experiência é uma página em branco; você começa com 0/20 XP. A cada nível, o XP necessário para o próximo aumenta em 20.
 
 Habilidades: No Nível 1, você terá a habilidade legado de sua classe e uma habilidade inicial extra a sua escolha. Verifique na lista de habilidades iniciais.
 
