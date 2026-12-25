@@ -1,5 +1,5 @@
 # ── Dockerfile — VTT Coalizão (Node.js + Python 3.12 Hybrid Stack) ───────────
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 
 # Instalar Python 3, pip e dependências básicas
 RUN apt-get update && apt-get install -y --no-install-recommends \

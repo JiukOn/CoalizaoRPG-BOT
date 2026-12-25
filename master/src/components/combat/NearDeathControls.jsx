@@ -1,5 +1,5 @@
 import { getEntityName } from '@shared/utils/entityFormatting.js'
-import { getNearDeath, rollNearDeathResistance, setNearDeathCare } from '@shared/utils/nearDeath.js'
+import { getNearDeath, rollNearDeathResistance, setNearDeathCare } from '@rules/nearDeath.ts'
 
 export default function NearDeathControls({ entity, onLogEntry, onUpdateEntity }) {
   const state = getNearDeath(entity)

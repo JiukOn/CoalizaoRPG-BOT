@@ -1,8 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import {
-  LEVEL_POINTS, ATTRIBUTES, getBonus, getTotalPointsForLevel,
-  createBlankCharacter
-} from '../../shared/utils/characterUtils.js';
+import { describe, expect, it } from 'vitest';
+import { ATTRIBUTES, getBonus } from '@rules/attributes.ts';
+import { getTotalPointsForLevel } from '@rules/level.ts';
+import { createBlankCharacter } from '../../shared/utils/blankCharacter.js';
 
 describe('characterUtils', () => {
   describe('ATTRIBUTES', () => {

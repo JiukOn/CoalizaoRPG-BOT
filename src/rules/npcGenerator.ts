@@ -1,5 +1,6 @@
-import { ATTRIBUTES, finalValue, mapAttributes, totalPoints } from './attributes.ts'
+import { ATTRIBUTE_KEYS, calculateFinalValue, mapAttributes } from './attributes.ts'
 import type { AttributeValues } from './attributes.ts'
+import { getTotalPointsForLevel } from './level.ts'
 import { pickOne, pickWeighted } from './random.ts'
 import type { Random } from './random.ts'
 
@@ -39,9 +40,9 @@ const SLOTS: ItemOption['slot'][] = ['Head', 'Chest', 'Legs', 'Feet', 'Right Han
 
 export function distributePoints(level: number, weights: AttributeValues, random: Random): AttributeValues {
   const attributes = { ...FIRST_POINTS }
-  const spent = ATTRIBUTES.reduce((sum, key) => sum + attributes[key], 0)
+  const spent = ATTRIBUTE_KEYS.reduce((sum, key) => sum + attributes[key], 0)
   const focus = mapAttributes(key => weights[key] ** 2)
-  for (let left = totalPoints(level) - spent; left > 0; left -= 1) {
+  for (let left = getTotalPointsForLevel(level) - spent; left > 0; left -= 1) {
     attributes[pickWeighted(focus, random)] += 1
   }
   return attributes
@@ -68,7 +69,7 @@ export function generateNpc(catalog: NpcCatalog, request: NpcRequest, random: Ra
   const attributes = distributePoints(level, chosenClass.multipliers, random)
   const tempModifiers = mapAttributes(key => worn.reduce((sum, item) => sum + (item.stats[key] ?? 0), 0))
   const finalOf = (key: 'vit' | 'enr') =>
-    Math.max(0, Math.floor(finalValue(attributes[key], chosenClass.multipliers[key], tempModifiers[key])))
+    Math.max(0, Math.floor(calculateFinalValue(attributes[key], chosenClass.multipliers[key], tempModifiers[key])))
   const maxHp = Math.max(1, finalOf('vit'))
   const maxEnr = finalOf('enr')
   const weapon = worn.find(item => item.slot === 'Right Hand')

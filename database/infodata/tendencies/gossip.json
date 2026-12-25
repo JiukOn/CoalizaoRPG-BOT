@@ -1,0 +1,12 @@
+{
+  "id": "gossip",
+  "name": {
+    "pt-br": "Fofoca",
+    "en-us": "Gossip"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

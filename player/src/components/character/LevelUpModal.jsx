@@ -1,9 +1,9 @@
 /* LevelUpModal.jsx — Step-by-step interactive wizard for hero character progression */
 import { useState } from 'react'
 import { Sparkles, Heart, Zap, Plus, Minus, ArrowRight, Check, X, Shield, Award } from '@shared/icons/index.jsx'
-import { ATTRIBUTES, getBonus } from '../../utils/characterUtils.js'
-import { getFinalAttributes, getMaxEnr, getMaxHp } from '@shared/utils/attributeRules.js'
-import { applyLevelUp, getLevelPoints } from '@shared/utils/levelProgression.js'
+import { ATTRIBUTES, getBonus } from '@rules/attributes.ts'
+import { getFinalAttributes, getMaxEnr, getMaxHp } from '@rules/attributes.ts'
+import { applyLevelUp, getLevelPoints } from '@rules/level.ts'
 
 export default function LevelUpModal({
   isOpen,

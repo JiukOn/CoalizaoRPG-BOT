@@ -3,7 +3,7 @@ import {
   applyPlayerDamage, checkHeroPassword, filterPlayerChanges, findEntityKey, findHero,
   ownsEntity, resolvePlayerAttack, viewEntityChanges, viewGameState, viewMapState,
 } from '@shared/utils/sessionRules.js'
-import { getEntityKind, isSameRecord } from '@shared/utils/entityKind.js'
+import { getEntityKind, isSameRecord } from '@rules/entity.ts'
 
 const ravi = { id: 'ravi', tableId: 1.5, name: { 'pt-br': 'Ravi' }, classId: 'bard', hp: 20, password: '4321', attributes: { frc: 20 }, inventory: [{ id: 'x' }] }
 const ana = { id: 'ana', tableId: 2.5, name: 'Ana', classId: 'monk', hp: 10, password: 'abc', attributes: { frc: 5 }, inventory: [{ id: 'y' }] }

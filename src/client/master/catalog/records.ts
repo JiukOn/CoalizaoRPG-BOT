@@ -10,6 +10,7 @@ export interface CatalogRecord {
 type TableName = 'characters' | 'npcs' | 'creatures' | 'abilities' | 'items' | 'domains' | 'sessionNotes'
 
 interface Table {
+  get: (id: string | number) => Promise<CatalogRecord | undefined>
   toArray: () => Promise<CatalogRecord[]>
   put: (record: CatalogRecord) => Promise<unknown>
   add: (record: Omit<CatalogRecord, 'id'>) => Promise<unknown>

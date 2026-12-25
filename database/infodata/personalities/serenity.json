@@ -1,0 +1,12 @@
+{
+  "id": "serenity",
+  "name": {
+    "pt-br": "Serenidade",
+    "en-us": "Serenity"
+  },
+  "description": {
+    "pt-br": "Mantém a calma sob pressão, busca soluções racionais e inspira confiança como mediador.",
+    "en-us": "Stays calm under pressure, seeks rational solutions and inspires trust as a mediator."
+  },
+  "isCustom": false
+}

@@ -33,6 +33,8 @@ test('as métricas contam os dados rolados na mesa', async ({ page }) => {
   await openMasterTable(page)
   await goToSection(page, 'Métricas')
   await expect(page.getByText('Ainda não há nada para contar')).toBeVisible()
+  await goToSection(page, 'Mapa')
   await page.locator('.die-button').click()
+  await goToSection(page, 'Métricas')
   await expect(page.getByText('Média de 1 rolagem.')).toBeVisible()
 })

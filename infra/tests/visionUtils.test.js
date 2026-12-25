@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   MAP_WIDTH, MAP_HEIGHT, segmentsIntersect, isBlockedByWall, computeVisionCells
-} from '../../shared/utils/visionUtils.js';
+} from '@rules/vision.ts';
 
 describe('visionUtils', () => {
   describe('segmentsIntersect', () => {

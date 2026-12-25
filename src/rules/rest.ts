@@ -1,4 +1,4 @@
-import { ATTRIBUTES } from './attributes.ts'
+import { ATTRIBUTE_KEYS } from './attributes.ts'
 import type { Attribute } from './attributes.ts'
 
 export type Losses = Partial<Record<Attribute, number>>
@@ -72,7 +72,7 @@ export function applyRest(state: RestState, d20: number) {
     vit: Math.max(0, state.maxHp - state.hp),
     enr: Math.max(0, state.maxEnr - state.enr),
   }
-  const after = Object.fromEntries(ATTRIBUTES.map(key => [key, rule.reduce(before[key] ?? 0, key)])) as Record<Attribute, number>
+  const after = Object.fromEntries(ATTRIBUTE_KEYS.map(key => [key, rule.reduce(before[key] ?? 0, key)])) as Record<Attribute, number>
   const { vit, enr, ...others } = after
   return {
     rule,

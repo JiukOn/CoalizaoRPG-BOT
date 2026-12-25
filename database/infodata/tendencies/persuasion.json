@@ -1,0 +1,12 @@
+{
+  "id": "persuasion",
+  "name": {
+    "pt-br": "Persuasão",
+    "en-us": "Persuasion"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

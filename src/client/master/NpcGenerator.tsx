@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Modal from '@shared/components/Modal.jsx'
-import { ATTRIBUTES, MAX_LEVEL } from '../../rules/attributes.ts'
+import { ATTRIBUTE_KEYS } from '../../rules/attributes.ts'
+import { MAX_LEVEL } from '../../rules/level.ts'
 import { generateNpc } from '../../rules/npcGenerator.ts'
 import type { GeneratedNpc } from '../../rules/npcGenerator.ts'
 import { npcCatalog } from './acervo.ts'
@@ -72,7 +73,7 @@ export default function NpcGenerator({ onClose, onAddEntity }: Props) {
 
         <section className={styles.sheet} aria-label="Ficha gerada">
           <div className={styles.attributes}>
-            {ATTRIBUTES.map(key => (
+            {ATTRIBUTE_KEYS.map(key => (
               <div key={key}>
                 <span className="stat-label">{key.toUpperCase()}</span> <span className="stat-value">{npc.attributes[key]}</span>
               </div>

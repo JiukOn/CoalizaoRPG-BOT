@@ -6,6 +6,7 @@
   },
   "age": 21,
   "level": 7,
+  "xp": 59,
   "classId": "flow_shooter",
   "species1": "human",
   "species2": "",
@@ -28,14 +29,14 @@
       "ENR": 1.5
     },
     "stats_base": {
-      "VIT": 6,
+      "VIT": 10,
       "DEX": 4,
-      "CRM": 3,
-      "FRC": 4,
-      "INT": 4,
-      "RES": 4,
-      "PRE": 7,
-      "ENR": 8
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 5,
+      "RES": 0,
+      "PRE": 15,
+      "ENR": 6
     },
     "stats_add": {
       "VIT": 0,
@@ -48,7 +49,7 @@
       "ENR": 6
     },
     "stats_remove": {
-      "VIT": 2,
+      "VIT": 0,
       "DEX": 0,
       "CRM": 0,
       "FRC": 0,
@@ -83,14 +84,14 @@
     "passive": {
       "1": "stealth_passive",
       "2": "weapon_modification",
-      "3": "sharp_eyes",
+      "3": "watchful_eyes",
       "4": "killing_prey"
     },
     "myth": "abyss_gaze"
   },
   "history": {
-    "pt-br": "Ficou 4 anos na Coreia e ser um atirador sempre foi algo interessante para ele. Jogava jogos de FPS, gostaria de servir o exército e se tornar um grande perito em armas.",
-    "en-us": "Spent 4 years in Korea and being a shooter was always something interesting to him. Played FPS games, wanted to serve in the military and become a weapons expert."
+    "pt-br": "Ficou 4 anos na Coreia do Norte e ser um atirador sempre foi algo interessante para ele. Jogava jogos de FPS, gostaria de servir o exército e se tornar um grande perito em armas.",
+    "en-us": "Spent 4 years in North Korea and being a shooter was always something interesting to him. Played FPS games, wanted to serve in the military and become a weapons expert."
   },
   "auraId": "oppressor",
   "personalityId": "impetus",
@@ -101,14 +102,19 @@
   },
   "inventory": {
     "1": "war_bow",
-    "2": "shadow_potion",
+    "2": {
+      "id": "shadow_potion",
+      "quantity": 2
+    },
     "3": "medium_core",
     "4": "magic_prosthesis",
     "5": "large_core",
-    "6": "arrows",
+    "6": {
+      "id": "arrows",
+      "quantity": 116
+    },
     "7": "special_stick",
-    "8": "notebook",
-    "9": ""
+    "8": "notebook"
   },
   "isCustom": false
 }

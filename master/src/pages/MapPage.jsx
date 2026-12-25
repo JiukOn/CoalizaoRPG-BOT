@@ -1,6 +1,6 @@
 /* MapPage.jsx — Tactical map with multi-tab maps, fog, walls, text labels */
-import { getAttributeBonus, getCurrentHp, getMaxHp } from '@shared/utils/attributeRules.js'
-import { clearNearDeathOnHeal } from '@shared/utils/nearDeath.js'
+import { getAttributeBonus, getCurrentHp, getMaxHp } from '@rules/attributes.ts'
+import { clearNearDeathOnHeal } from '@rules/nearDeath.ts'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import Token from '../components/map/Token.jsx'
@@ -19,7 +19,8 @@ import { getCellsInBrushRadius, applyRevealBrush, applyHideBrush } from '@shared
 import { Sliders, Zap, Glyph, drawGlyph } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useServer } from '../context/ServerContext.jsx'
-import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '../utils/visionUtils.js'
+import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '@rules/vision.ts'
+import { diffMap } from '@rules/mapPatch.ts'
 import AoEResolverModal from '../components/map/AoEResolverModal.jsx'
 import {
   getTokensInCircleAoE,
@@ -252,6 +253,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
 
   // ── Per-map data (active map) ─────────────────────────────────────────────
   const [mapData, setMapData] = useState(emptyMapData())
+  const sentMapRef = useRef(null)
   const mapDataRef = useRef(mapData)  // for saving before switch without stale closure
 
   // ── Save current map state to DB ──────────────────────────────────────────
@@ -265,9 +267,14 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
   }, [])
 
   useEffect(() => { 
-    mapDataRef.current = mapData 
-    if (serverOnline) {
-      broadcast('map_update', serializeMap(mapData))
+    mapDataRef.current = mapData
+    if (!serverOnline || !activeMapId) {
+      sentMapRef.current = null
+    } else if (!sentMapRef.current) {
+      if (broadcast('map_update', serializeMap(mapData))) sentMapRef.current = mapData
+    } else {
+      const patch = diffMap(sentMapRef.current, mapData)
+      if (patch && broadcast('map_patch', patch)) sentMapRef.current = mapData
     }
     if (activeMapId) {
       const timer = setTimeout(() => {
@@ -451,9 +458,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
         return db.maps.toArray()
       })
       setMaps(list.map(m => ({ id: m.id, name: m.name })))
+      setMapData(deserializeMap(list[0]))
       setActiveMapId(list[0].id)
-      const record = await db.maps.get(list[0].id)
-      setMapData(deserializeMap(record))
     }
     load()
   }, [])
@@ -471,7 +477,10 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
   useEffect(() => {
     if (!activeMapId) return
     const timer = setInterval(() => saveCurrentMap(activeMapId, mapDataRef.current), 30000)
-    return () => clearInterval(timer)
+    return () => {
+      clearInterval(timer)
+      saveCurrentMap(activeMapId, mapDataRef.current)
+    }
   }, [activeMapId, saveCurrentMap])
 
   // ── Switch active map ─────────────────────────────────────────────────────

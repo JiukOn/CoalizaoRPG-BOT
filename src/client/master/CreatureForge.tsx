@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import Modal from '@shared/components/Modal.jsx'
-import { ATTRIBUTES } from '../../rules/attributes.ts'
+import { ATTRIBUTE_KEYS } from '../../rules/attributes.ts'
 import type { Attribute, AttributeValues } from '../../rules/attributes.ts'
 import { describeCombat, scaleCreature } from '../../rules/creatureForge.ts'
 import type { CreatureModel } from '../../rules/creatureForge.ts'
@@ -95,7 +95,7 @@ export default function CreatureForge({ creatures, onClose, onSave }: Props) {
           <input className="input" value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} />
         </label>
         <div className={styles.attributes}>
-          {ATTRIBUTES.map(key => (
+          {ATTRIBUTE_KEYS.map(key => (
             <label key={key}>
               <span className="input-label">{key.toUpperCase()}</span>
               <input

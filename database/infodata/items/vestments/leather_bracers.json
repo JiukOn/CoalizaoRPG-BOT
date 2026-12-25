@@ -1,0 +1,25 @@
+{
+  "id": "leather_bracers",
+  "name": {
+    "pt-br": "Braçadeiras de Couro",
+    "en-us": "Leather Bracers"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
+    "en-us": "An item from the player sheets, not yet described in the rules."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [
+    "armored"
+  ],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

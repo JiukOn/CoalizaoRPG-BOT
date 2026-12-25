@@ -75,8 +75,9 @@ export function HeroesPage({ onContextMenu, ...handlers }: BeingPageProps) {
   const heroes = records?.filter(record => record.campaignId === campaignId).map(record => ({ ...record, entityType: 'hero' })) ?? null
 
   async function save(record: CatalogRecord, changes: Record<string, unknown>) {
-    const updated = { ...record, ...changes }
-    await getTable('characters').put(updated)
+    const table = getTable('characters')
+    const updated = { ...(await table.get(record.id) ?? record), ...changes }
+    await table.put(updated)
     window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
     window.dispatchEvent(new CustomEvent('vtp:points_changed', { detail: updated }))
   }

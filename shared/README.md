@@ -13,13 +13,9 @@ shared/
 │   ├── coalizaoBiomes.js         # Modificadores ambientais e climáticos por bioma
 │   ├── coalizaoConditions.js     # Resolução de testes de condições (1d4, 1d20)
 ├── combat/                       # Fórmulas de combate e física do jogo
-│   ├── combatUtils.js            # Resolução de ataques corpo a corpo, à distância e magia
-│   ├── diceRoller.js             # Rolagem e classificação oficial de D20 e D4
-│   ├── characterUtils.js         # Cálculo de bônus ⌊Valor / 5⌋ e pontos de vida
 │   ├── coverUtils.js             # Detecção de cobertura tática (Meia, 3/4, Total)
 │   ├── stealthUtils.js           # Furtividade vs Percepção Passiva
 │   ├── ammoTracker.js            # Contador de munição e recargas
-│   ├── craftingWorkshop.js       # Modificações de armas e armaduras
 │   ├── initiativeDeck.js         # Baralho de iniciativa tática
 ├── audio/                        # Sintetizadores procedurais Web Audio API
 │   ├── sfxPlayer.js              # Efeitos sonoros (dados, acertos, erros, alertas)

@@ -1,0 +1,12 @@
+{
+  "id": "focus",
+  "name": {
+    "pt-br": "Foco",
+    "en-us": "Focus"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

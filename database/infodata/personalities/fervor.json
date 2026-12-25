@@ -1,0 +1,12 @@
+{
+  "id": "fervor",
+  "name": {
+    "pt-br": "Fervor",
+    "en-us": "Fervor"
+  },
+  "description": {
+    "pt-br": "É guiado por paixão e entusiasmo, e mergulha de cabeça nos desafios.",
+    "en-us": "Driven by passion and enthusiasm, dives headfirst into challenges."
+  },
+  "isCustom": false
+}

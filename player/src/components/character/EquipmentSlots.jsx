@@ -1,5 +1,5 @@
 /* EquipmentSlots.jsx — Visual active equipment slots for character sheet */
-import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
+import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem } from '@rules/equipment.ts'
 import { Swords, Shield, Shirt, Sparkles, X } from '@shared/icons/index.jsx'
 
 const SLOT_ICONS = { 'Right Hand': Swords, 'Left Hand': Shield, 'Hand Accessories': Sparkles }

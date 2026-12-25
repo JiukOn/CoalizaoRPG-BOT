@@ -11,7 +11,10 @@
     "en-us": "A medium-sized blade that makes musical sounds when used in battle. Deals 1d4 + 1 damage. Has the Noisy modification: The item emits notable sounds that can be used narratively. In battle, can disorient opponents causing confusion if test (1d20 > 1d20 + target RES) succeeds."
   },
   "rarity": "especial",
-  "stats": {},
+  "stats": {
+    "pre": 1,
+    "dex": 1
+  },
   "damage": "1d4 + 1",
   "defense": null,
   "range": null,

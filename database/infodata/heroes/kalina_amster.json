@@ -6,6 +6,7 @@
   },
   "age": 28,
   "level": 4,
+  "xp": 79,
   "classId": "sales_person",
   "species1": "human",
   "species2": "demon",
@@ -103,12 +104,14 @@
     "1": "sun_embroidered_cloth",
     "2": "unsato_embroidered_cloth",
     "3": "square_embroidered_cloth",
-    "4": "needle",
-    "5": "merchant_record",
-    "6": "black_market_coin",
-    "7": "undino_king_eye",
-    "8": "",
-    "9": ""
+    "4": "kalina_embroidered_cloth",
+    "5": "needle",
+    "6": "merchant_record",
+    "7": {
+      "id": "black_market_coin",
+      "quantity": 2
+    },
+    "8": "undino_king_eye"
   },
   "isCustom": false
 }

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import * as diceRoller from '../../shared/utils/diceRoller.js'
+import * as diceRoller from '@rules/dice.ts'
 import {
   clearNearDeathOnHeal, getNearDeath, passNearDeathTurn, rollNearDeathResistance, setNearDeathCare,
-} from '../../shared/utils/nearDeath.js'
+} from '@rules/nearDeath.ts'
 import { filterPlayerChanges, resolvePlayerAttack } from '../../shared/utils/sessionRules.js'
 
 const fallen = { id: 'h', entityType: 'hero', hp: 0, attributes: { vit: 10, res: 10 } }

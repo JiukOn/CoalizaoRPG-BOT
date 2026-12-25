@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Package, Plus, Trash2, Shield, Swords, PlusCircle, MinusCircle, AlertTriangle } from '@shared/icons/index.jsx'
-import { calculateTotalWeight, calculateMaxWeight, getEncumbranceStatus } from '@shared/utils/inventoryUtils.js'
+import { calculateTotalWeight, calculateMaxWeight, getEncumbranceStatus } from '@rules/carry.ts'
 import { generateUUID } from '@shared/utils/uuid.js'
 
 export default function InventoryList({

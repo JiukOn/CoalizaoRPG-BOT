@@ -4,8 +4,9 @@
     "pt-br": "Ling Tạw Nìm",
     "en-us": "Ling Taw Nim"
   },
-  "age": 25,
-  "level": 3,
+  "age": 26,
+  "level": 4,
+  "xp": 4,
   "classId": "monk",
   "species1": "human",
   "species2": "",
@@ -13,7 +14,8 @@
   "tendencies": {
     "1": "muay_thai",
     "2": "parkour",
-    "3": "spirituality"
+    "3": "spirituality",
+    "4": "blacksmithing"
   },
   "avatar": "ling.png",
   "stats": {
@@ -101,14 +103,9 @@
   },
   "inventory": {
     "1": "bandages",
-    "2": "magic_reinforcement_book",
-    "3": "ukhel_rapier",
-    "4": "",
-    "5": "",
-    "6": "",
-    "7": "",
-    "8": "",
-    "9": ""
+    "2": "iron_dagger",
+    "3": "magic_reinforcement_book",
+    "4": "ukhel_rapier"
   },
   "isCustom": false
 }

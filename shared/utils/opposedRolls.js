@@ -1,5 +1,5 @@
 /* opposedRolls.js — Opposed attribute check resolver for tactical combat */
-import { rollDice, classifyD20 } from './diceRoller.js'
+import { rollDice, classifyD20 } from '../../src/rules/dice.ts'
 
 /**
  * Resolves an opposed attribute check between two combatants

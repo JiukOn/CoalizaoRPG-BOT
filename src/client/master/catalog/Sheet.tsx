@@ -3,13 +3,14 @@ import { BASE_AURAS, AURA_RULES } from '@data/auras/index.js'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { Glyph } from '@shared/icons/index.jsx'
 import { ABILITY_GROUPS, listAbilities } from '@shared/utils/abilityCatalog.js'
-import { getFinalAttribute, getMaxHp } from '@shared/utils/attributeRules.js'
 import { getPersonalityName, getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
-import { getEntityKind } from '@shared/utils/entityKind.js'
-import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
-import { calculateLevelProgress } from '@shared/utils/levelProgression.js'
-import { ATTRIBUTES, attributeBonus } from '../../../rules/attributes.ts'
+import { toInventoryList } from '@shared/utils/tableEntity.js'
+import { ATTRIBUTE_KEYS, getBonus, getFinalAttribute, getMaxHp } from '../../../rules/attributes.ts'
+import { getEntityKind } from '../../../rules/entity.ts'
+import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem } from '../../../rules/equipment.ts'
+import type { Equipment, Item } from '../../../rules/equipment.ts'
+import { calculateLevelProgress } from '../../../rules/level.ts'
 import { getDietName, getElementName, getPlaceName, getSizeName, humanize } from './labels.ts'
 import type { CatalogRecord } from './records.ts'
 import styles from './Sheet.module.css'
@@ -29,7 +30,7 @@ interface Drop {
   amount?: number
 }
 
-const ITEMS = new Map((BASE_ITEMS as (NamedRecord & { id: string })[]).map(item => [item.id, item]))
+const ITEMS = new Map((BASE_ITEMS as (Item & { id: string })[]).map(item => [item.id, item]))
 
 const POINTS = [
   { key: 'stylePoint', label: 'Ponto de Estilo', hint: 'Por interpretar bem. Dá Vantagem a um alvo próximo e se perde no fim do arco.' },
@@ -69,20 +70,17 @@ export function Tile({ icon, color, size }: { icon: string, color?: string, size
 }
 
 function getItemName(value: unknown): string {
-  const item = resolveItem(value, ITEMS) as NamedRecord | null
+  const item = resolveItem(value as Item | string | null, ITEMS)
   if (!item) return ''
   const name = getI18nText(item.name)
   return name === item.id ? humanize(name) : name
 }
 
 function getInventory(inventory: unknown): string[] {
-  return Object.values((inventory ?? {}) as Record<string, unknown>)
-    .filter(Boolean)
-    .map(entry => {
-      const quantity = Number((entry as { quantity?: number }).quantity) || 1
-      return quantity > 1 ? `${getItemName(entry)} (${quantity})` : getItemName(entry)
-    })
-    .filter(Boolean)
+  return (toInventoryList(inventory, ITEMS) as (NamedRecord & { quantity?: number })[]).map(entry => {
+    const name = humanize(entry.name)
+    return Number(entry.quantity) > 1 ? `${name} (${entry.quantity})` : name
+  })
 }
 
 function formatNumber(value: number): string {
@@ -93,7 +91,7 @@ export default function Sheet({ entity, onUpdate }: { entity: CatalogRecord, onU
   const kind = getEntityKind(entity)
   const isHero = kind === 'hero'
   const abilities = listAbilities(entity.abilities) as (NamedRecord & { group: keyof typeof ABILITY_GROUPS })[]
-  const worn = normalizeEquipment(entity.equipment) as Record<string, unknown>
+  const worn = normalizeEquipment(entity.equipment as Equipment)
   const equipment = EQUIPMENT_SLOTS.filter(slot => worn[slot.key])
   const inventory = getInventory(entity.inventory)
   const drops = Object.values((entity.drops ?? {}) as Record<string, Drop>).filter(drop => drop?.item)
@@ -110,13 +108,13 @@ export default function Sheet({ entity, onUpdate }: { entity: CatalogRecord, onU
       <Lead text={entity.description} />
 
       <dl className={styles.attributes}>
-        {ATTRIBUTES.map(key => {
+        {ATTRIBUTE_KEYS.map(key => {
           const value = getFinalAttribute(entity, key)
           return (
             <div key={key}>
               <dt>{key.toUpperCase()}</dt>
               <dd>{formatNumber(value)}</dd>
-              <dd aria-label="Bônus">+{attributeBonus(value)}</dd>
+              <dd aria-label="Bônus">+{getBonus(value)}</dd>
             </div>
           )
         })}

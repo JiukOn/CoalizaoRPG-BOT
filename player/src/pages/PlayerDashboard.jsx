@@ -3,13 +3,13 @@
    Receives game state via WebSocket; sends dice rolls, token moves, notes.
 */
 import RichText from '@shared/components/RichText.jsx'
-import { getFinalAttributes } from '@shared/utils/attributeRules.js'
+import { getFinalAttributes } from '@rules/attributes.ts'
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import {
   User, ChevronRight, Target, Scroll, CheckCircle2, Circle, Award, Coins, Moon, Sparkles, Settings, Glyph
 } from '@shared/icons/index.jsx'
-import { rollDice, classifyD20, classifyD4 } from '../utils/diceRoller.js'
-import { getBonus } from '../utils/characterUtils.js'
+import { rollDice, classifyD20, classifyD4 } from '@rules/dice.ts'
+import { getBonus } from '@rules/attributes.ts'
 import { usePlayerConnection } from '../hooks/usePlayerConnection.js'
 import { DockButton, Panel, PanelsProvider, usePanels } from '@shared/components/Panels.jsx'
 import { withVitals } from '@shared/utils/vitals.js'
@@ -38,14 +38,15 @@ import { getI18nText } from '@shared/utils/entityFormatting.js'
 import SkillShelf from '@shared/components/SkillShelf.jsx'
 import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
 import { resolveOpposedCheck } from '@shared/utils/opposedRolls.js'
-import { calculateLevelProgress } from '@shared/utils/levelProgression.js'
+import { calculateLevelProgress } from '@rules/level.ts'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { EQUIPMENT_SLOTS, changeEquipment, findItemSlot, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
+import { EQUIPMENT_SLOTS, changeEquipment, findItemSlot, normalizeEquipment, resolveItem } from '@rules/equipment.ts'
 import { calculateCover } from '@shared/utils/coverUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
 import { dynamicMusic } from '@shared/utils/ambientMusicSynth.js'
 import { parseChatMessage } from '@shared/utils/chatParser.js'
+import { applyMapPatch } from '@rules/mapPatch.ts'
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 
@@ -216,6 +217,9 @@ function PlayerTable({ session, onDisconnect }) {
         break
       case 'map_update':
         setMapData(msg.data)
+        break
+      case 'map_patch':
+        setMapData(prev => (prev ? applyMapPatch(prev, msg.data) : prev))
         break
       case 'map_ping':
         setMapPings(prev => [...(prev || []), { id: Date.now() + Math.random(), ...msg.data, startTime: Date.now() }])

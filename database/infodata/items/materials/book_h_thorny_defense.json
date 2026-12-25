@@ -1,0 +1,23 @@
+{
+  "id": "book_h_thorny_defense",
+  "name": {
+    "pt-br": "Livro H (Defesa Espinhosa)",
+    "en-us": "H Book (Thorny Defense)"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Livro H que ensina a habilidade Defesa Espinhosa.",
+    "en-us": "H Book that teaches the Thorny Defense ability."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

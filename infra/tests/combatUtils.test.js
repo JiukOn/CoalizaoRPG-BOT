@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import * as diceRoller from '../../shared/utils/diceRoller.js';
-import { rollInitiative, resolveAttack, resolveDodge, getDefense, parseDamageFormula } from '../../shared/utils/combatUtils.js';
+import * as diceRoller from '@rules/dice.ts';
+import { rollInitiative, resolveAttack, resolveDodge, getDefense, parseDamageFormula } from '@rules/combat.ts';
 
 describe('combatUtils', () => {
   let rollDiceSpy;

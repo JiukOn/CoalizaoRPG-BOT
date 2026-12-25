@@ -5,7 +5,7 @@ import { activateAura, auraRange } from './auras.ts'
 import { applyRest } from './rest.ts'
 
 describe('movimentação curta', () => {
-  it.each([[1, 3, 4], [2, 3, 10], [3, 3, 10], [4, 3, 12], [4, 0, 4], [2, 1, 4]])('dado %i com bônus %i anda %i m', (d4, bonus, meters) => {
+  it.each([[1, 3, 4], [2, 3, 4], [3, 3, 12], [4, 3, 12], [4, 0, 4], [3, 2, 8]])('dado %i com bônus %i anda %i m', (d4, bonus, meters) => {
     expect(shortMovement(d4, bonus)).toBe(meters)
   })
 

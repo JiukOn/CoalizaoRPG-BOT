@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useCampaign } from '@master/context/CampaignContext.jsx'
-import { getAttributeBonus } from '@shared/utils/attributeRules.js'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getAttributeBonus } from '../../../rules/attributes.ts'
 import { useRecords } from './records.ts'
 import { Section } from './Sheet.tsx'
 import styles from './Sheet.module.css'

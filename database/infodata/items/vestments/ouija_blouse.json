@@ -1,0 +1,23 @@
+{
+  "id": "ouija_blouse",
+  "name": {
+    "pt-br": "Blusa Ouija",
+    "en-us": "Ouija Blouse"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
+    "en-us": "An item from the player sheets, not yet described in the rules."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

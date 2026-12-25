@@ -1,0 +1,12 @@
+{
+  "id": "alchemy",
+  "name": {
+    "pt-br": "Alquimia",
+    "en-us": "Alchemy"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

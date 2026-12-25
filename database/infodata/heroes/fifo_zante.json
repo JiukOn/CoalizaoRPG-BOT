@@ -4,8 +4,9 @@
     "pt-br": "Fifo Zante",
     "en-us": "Fifo Zante"
   },
-  "age": 20,
+  "age": 21,
   "level": 5,
+  "xp": 55,
   "classId": "synchronizer",
   "species1": "human",
   "species2": "",
@@ -41,10 +42,10 @@
       "VIT": 1,
       "DEX": 0,
       "CRM": 0,
-      "FRC": 11,
+      "FRC": 7,
       "INT": 0,
       "RES": 0,
-      "PRE": 7,
+      "PRE": 4,
       "ENR": 1
     },
     "stats_remove": {
@@ -60,11 +61,11 @@
   },
   "equipment": {
     "Head": "bone_helmet",
-    "Face": "",
+    "Face": "glasses",
     "Neck": "",
     "Chest": "bone_chestplate",
     "Back": "",
-    "Right Hand": "twin_daggers_water",
+    "Right Hand": "",
     "Left Hand": "twin_daggers_fire",
     "Hand Accessories": "cornaira_glove",
     "Legs": "inoue_leather_pants",
@@ -73,9 +74,9 @@
   "abilities": {
     "legacy": "synchrony",
     "active": {
-      "1": "blade_skill",
+      "1": "accelerate",
       "2": "blood_pact",
-      "3": "accelerate",
+      "3": "",
       "4": "",
       "5": "",
       "6": ""
@@ -83,8 +84,8 @@
     "passive": {
       "1": "prey_habit",
       "2": "best_moments",
-      "3": "heat_wave",
-      "4": "elemental_resistance"
+      "3": "elemental_resistance",
+      "4": "blade_proficiency"
     },
     "myth": ""
   },
@@ -102,13 +103,11 @@
   "inventory": {
     "1": "undefined_egg",
     "2": "hatchet",
-    "3": "strength_potion",
-    "4": "",
-    "5": "",
-    "6": "",
-    "7": "",
-    "8": "",
-    "9": ""
+    "3": {
+      "id": "strength_potion",
+      "quantity": 3
+    },
+    "4": "twin_daggers_water"
   },
   "isCustom": false
 }

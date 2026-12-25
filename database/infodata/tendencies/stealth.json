@@ -1,0 +1,12 @@
+{
+  "id": "stealth",
+  "name": {
+    "pt-br": "Furtividade",
+    "en-us": "Stealth"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}
