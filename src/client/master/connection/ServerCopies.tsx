@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SyncStatusLine } from '../sync/SyncNotice.tsx'
 import sheet from '../catalog/Sheet.module.css'
 import styles from './ServerPage.module.css'
 
@@ -50,7 +51,8 @@ export default function ServerCopies() {
 
   return (
     <div className={styles.connection}>
-      <p>Guarda o catálogo e as gravações do servidor. A campanha não entra aqui.</p>
+      <SyncStatusLine />
+      <p>O botão abaixo guarda o catálogo e as gravações do servidor. A campanha tem as próprias cópias, uma por dia, na pasta data/copias.</p>
       {message && <p role="status">{message}</p>}
       {copies && (
         <>

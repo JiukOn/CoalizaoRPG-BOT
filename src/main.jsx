@@ -8,6 +8,10 @@ import { LanguageProvider } from '@shared/context/LanguageContext.jsx'
 import { CampaignProvider } from '@master/context/CampaignContext.jsx'
 import { ServerProvider } from '@master/context/ServerContext.jsx'
 import { seedDatabase } from '@services/dataSeeder.js'
+import { db } from '@services/database.js'
+import { keepCampaignSaved, loadCampaign } from '@client/master/sync/campaignSync.ts'
+import CampaignChoice from '@client/master/sync/CampaignChoice.tsx'
+import SyncNotice from '@client/master/sync/SyncNotice.tsx'
 import { initErrorLogger } from '@shared/utils/errorLogger.js'
 import PlayerLoginPage from '@player/pages/PlayerLoginPage.jsx'
 import PlayerDashboard from '@player/pages/PlayerDashboard.jsx'
@@ -61,6 +65,7 @@ function MasterApp() {
           <ServerProvider>
             <PanelsProvider storageKey="vtt_paineis_mestre">
               <App />
+              <SyncNotice />
             </PanelsProvider>
           </ServerProvider>
         </CampaignProvider>
@@ -69,27 +74,57 @@ function MasterApp() {
   )
 }
 
+function LoadFailed() {
+  return (
+    <main className="modal" style={{ margin: '15vh auto', maxWidth: 480 }}>
+      <h1>Não consegui abrir a campanha</h1>
+      <p>Nada foi apagado. Confira se o servidor está ligado e tente de novo.</p>
+      <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Tentar de novo</button>
+    </main>
+  )
+}
+
 // ── Root router ────────────────────────────────────────────────────────────────
 function Root() {
   const route = useHashRoute()
-  if (route.startsWith('#/player')) return <PlayerApp />
-  return <MasterApp />
+  const isPlayer = route.startsWith('#/player')
+  const [startedAsPlayer] = useState(isPlayer)
+  useEffect(() => {
+    if (isPlayer !== startedAsPlayer) window.location.reload()
+  }, [isPlayer, startedAsPlayer])
+  if (isPlayer !== startedAsPlayer) return null
+  return isPlayer ? <PlayerApp /> : <MasterApp />
 }
 
-// ── Bootstrap: await DB seed, then mount ──────────────────────────────────────
-;(async () => {
+const container = document.getElementById('root')
+window.__reactRoot ??= createRoot(container)
+const root = window.__reactRoot
+
+function askWhichCampaign(server, browser) {
+  return new Promise(resolve => {
+    root.render(<ThemeProvider><CampaignChoice server={server} browser={browser} onChoose={resolve} /></ThemeProvider>)
+  })
+}
+
+async function prepareMaster() {
+  let sendAll = false
   try {
-    await seedDatabase()
-  } catch (err) {
-    console.error('[Bootstrap] seedDatabase failed:', err)
+    ({ sendAll } = await loadCampaign(db, askWhichCampaign))
+  } catch (error) {
+    console.error('[Campanha] Não consegui abrir a campanha do servidor:', error)
+    root.render(<ThemeProvider><LoadFailed /></ThemeProvider>)
+    return false
   }
+  const saver = keepCampaignSaved(db)
+  await seedDatabase()
+  saver.start(sendAll)
+  return true
+}
 
-  const container = document.getElementById('root')
-  if (!window.__reactRoot) {
-    window.__reactRoot = createRoot(container)
-  }
-
-  window.__reactRoot.render(
+;(async () => {
+  const isPlayer = window.location.hash.startsWith('#/player')
+  if (!isPlayer && !await prepareMaster()) return
+  root.render(
     <StrictMode>
       <ErrorBoundary>
         <Root />

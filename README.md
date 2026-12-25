@@ -15,7 +15,9 @@ npm start
 
 O navegador abre em `http://localhost:5173`. No Windows, `.\vtt start` faz o mesmo que `npm start`.
 
-A campanha fica guardada no navegador do Mestre, ligada a esse endereço. Use sempre o mesmo navegador e a mesma porta, e guarde uma cópia com Menu > Exportar campanha.
+A campanha fica guardada no servidor, em `data/campanha.db`, e abre em qualquer navegador desse computador. Se o servidor cair, o navegador guarda as mudanças e as envia quando ele voltar. O servidor também faz uma cópia por dia em `data/copias`, e cada uma pode ser aberta em Campanha > Importar.
+
+Para levar a campanha para outro computador, copie a pasta `data` com a mesa fechada ou use Campanha > Exportar campanha.
 
 Depois de baixar uma atualização, rode `npm install` antes de abrir a mesa.
 
@@ -44,7 +46,8 @@ Sem senha, só o computador que roda o servidor pode entrar como Mestre. Para ab
 | `server/relay/` | Servidor opcional para jogar pela internet |
 | `master/`, `player/`, `shared/` | Telas que ainda vão migrar para `src/` |
 | `database/infodata/` | Acervo em JSON: heróis, itens, habilidades, criaturas |
-| `data/` | Histórico de combate e dados em SQLite, criado ao abrir a mesa e fora do Git |
+| `src/protocol/` | Formato do que a tela e o servidor trocam |
+| `data/` | Campanha, cópias e histórico em SQLite, criados ao abrir a mesa e fora do Git |
 | `tests/e2e/`, `infra/tests/` | Testes |
 
 O Ficha.txt vence qualquer divergência de regra.

@@ -26,11 +26,8 @@ function record<T>(schema: ZodType<T>, body: unknown, res: Response, save: (entr
   return res.json({ success: true })
 }
 
-export function createEngineRoutes(root: string) {
-  const log = openSessionLog(
-    process.env.VTT_DB_PATH || join(root, 'data', 'sessoes.db'),
-    join(root, 'database', 'coalizao.db'),
-  )
+export function createEngineRoutes(root: string, dataFolder: string) {
+  const log = openSessionLog(join(dataFolder, 'sessoes.db'), join(root, 'database', 'coalizao.db'))
   const backups = createBackups(root)
   const routes = express.Router()
 
