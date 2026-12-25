@@ -319,13 +319,6 @@ export default function ActionBar({
     }
   }
 
-const QUICK_SPELLS = [
-  { key: 'kinetic_beam', name: 'Raio Cinético', cost: 4, attr: 'int', attrName: 'Inteligência', icon: Zap, color: '#7cc2ab', desc: 'Dano INT (12m)', isAttack: true },
-  { key: 'shockwave',    name: 'Onda de Choque', cost: 6, attr: 'frc', attrName: 'Força', icon: Sparkles, color: '#dcb765', desc: 'Cone 6m AoE', isAttack: true },
-  { key: 'grav_shield',  name: 'Barreira Gravitacional', cost: 5, attr: 'res', attrName: 'Resistência', icon: Shield, color: '#b98ba6', desc: '+Protegido', isCondition: 'shielded' },
-  { key: 'biotic_heal',  name: 'Restauração Biótica', cost: 4, attr: 'crm', attrName: 'Carisma', icon: Heart, color: '#9bbf74', desc: 'Cura 1d4+CRM', isHeal: true },
-]
-
   // ── Quick Item Use ─────────────────────────────────────────────────────────
   const consumables = getConsumables(entity.inventory)
 
@@ -343,95 +336,10 @@ const QUICK_SPELLS = [
     setActiveSubmenu(null)
   }
 
-  // ── Quick Spell / Skill Cast ───────────────────────────────────────────────
-  const handleCastSpell = (spell) => {
-    if (enr < spell.cost) {
-      sfx.init()
-      sfx.play('combat_miss')
-      addLog(`Energia insuficiente para **${spell.name}** (Necessário: ${spell.cost} ENR, Atual: ${enr} ENR)`)
-      return
-    }
-
-    const nextEnr = Math.max(0, enr - spell.cost)
-    if (wsSend) {
-      wsSend('token_move', {
-        data: { id: entity.tableId || entity.id, changes: { enr: nextEnr } },
-      })
-    }
-
-    sfx.init()
-    sfx.play('dice_roll')
-
-    if (spell.isHeal) {
-      const crmBonus = getBonus(attrs.crm ?? 0)
-      const [d4] = rollDice(1, 4)
-      const healAmount = Math.max(1, d4 + crmBonus)
-      const cl = classifyD4(d4)
-      const resultText = `**${playerName}** conjurou **${spell.name}** [-${spell.cost} ENR]: Cura de [d4=${d4} *${cl.label}*] + CRM(${crmBonus}) = **+${healAmount} HP**`
-      const rollData = {
-        rollerName: playerName,
-        avatar: entity.avatar,
-        diceType: `1d4+${crmBonus} (${spell.name})`,
-        result: healAmount,
-        raw: [d4],
-        modifier: crmBonus,
-        classification: cl,
-        targetName,
-        note: `Custo: ${spell.cost} ENR | Restauração Biótica`,
-      }
-      addLog(resultText, null, rollData)
-      if (wsSend) {
-        wsSend('dice_roll', { data: { playerName, diceType: '1d4 (Cura)', result: healAmount, raw: [d4] } })
-        wsSend('chat_message', { text: resultText, timestamp: new Date().toISOString() })
-      }
-    } else {
-      const attrVal = attrs[spell.attr] ?? 0
-      const bonus = getBonus(attrVal)
-      const [d20] = rollDice(1, 20)
-      const cl = classifyD20(d20)
-      const total = d20 + bonus
-      const sign = bonus >= 0 ? `+${bonus}` : `${bonus}`
-      const targetDesc = targetName ? ` contra **${targetName}**` : ''
-      const resultText = `**${playerName}** conjurou **${spell.name}** [-${spell.cost} ENR]${targetDesc}: [${d20}] ${sign} (${spell.attrName}) = **${total}** — *${cl.label}*`
-
-      if (spell.isCondition) {
-        const curConds = entity.conditions || []
-        if (!curConds.includes(spell.isCondition)) {
-          if (wsSend) {
-            wsSend('token_move', {
-              data: { id: entity.tableId || entity.id, changes: { conditions: [...curConds, spell.isCondition] } },
-            })
-          }
-        }
-      }
-
-      const rollData = {
-        rollerName: playerName,
-        avatar: entity.avatar,
-        diceType: `1d20${sign} (${spell.name})`,
-        result: total,
-        raw: [d20],
-        modifier: bonus,
-        classification: cl,
-        targetName,
-        note: `Custo: ${spell.cost} ENR | ${spell.desc}`,
-      }
-      addLog(resultText, null, rollData)
-      if (wsSend) {
-        wsSend('dice_roll', { data: { playerName, diceType: `1d20${sign} (${spell.name})`, result: total, raw: [d20] } })
-        wsSend('chat_message', { text: resultText, timestamp: new Date().toISOString() })
-        if (targetName) {
-          wsSend('combat_event', { data: { summary: `${playerName} conjurou ${spell.name} em ${targetName} (${total})`, attacker: playerName, defender: targetName } })
-        }
-      }
-    }
-    setActiveSubmenu(null)
-  }
-
   const ammo = entity.equipment?.mainHand ? getWeaponAmmo(entity.equipment.mainHand) : null
   const expanded = shown ?? canAct
   const toggleTray = (tray) => setActiveSubmenu(prev => (prev === tray ? null : tray))
-  const trayTitles = { vida: 'Vida e energia', magia: 'Magias', mais: 'Mais ações' }
+  const trayTitles = { vida: 'Vida e energia', mais: 'Mais ações' }
 
   const rollPlain = (sides) => {
     sfx.init()
@@ -483,23 +391,6 @@ const QUICK_SPELLS = [
                 </span>
               </div>
             ))}
-
-            {activeSubmenu === 'magia' && (
-              <>
-                <div className="tray-grid">
-                  {QUICK_SPELLS.map(spell => {
-                    const Icon = spell.icon
-                    return (
-                      <button key={spell.key} className="rail-choice" disabled={enr < spell.cost} style={{ opacity: enr < spell.cost ? 0.5 : 1 }} onClick={() => handleCastSpell(spell)}>
-                        <Icon size={22} color={spell.color} />
-                        <span>{spell.name}<small>{spell.cost} de energia. {spell.desc}</small></span>
-                      </button>
-                    )
-                  })}
-                </div>
-                {onOpenSkills && <button className="btn btn-secondary btn-sm" onClick={() => { setActiveSubmenu(null); onOpenSkills() }}>Ver todas as habilidades</button>}
-              </>
-            )}
 
             {activeSubmenu === 'mais' && (
               <>
@@ -560,7 +451,7 @@ const QUICK_SPELLS = [
             <button className="action" onClick={() => rollQuickAttack('melee')}><Glyph name="corpo" size={24} /> Corpo a corpo</button>
             <button className="action" onClick={() => rollQuickAttack('ranged')}><Glyph name="distancia" size={24} /> À distância</button>
             <button className="die-button" onClick={() => rollPlain(20)} aria-label="Rolar 1d20"><Glyph name="d20" size={34} />Rolar</button>
-            <button className={`action ${activeSubmenu === 'magia' ? 'is-on' : ''}`} aria-expanded={activeSubmenu === 'magia'} onClick={() => toggleTray('magia')}><Glyph name="magia" size={24} /> Magia</button>
+            <button className="action" onClick={() => { setActiveSubmenu(null); onOpenSkills() }}><Glyph name="magia" size={24} /> Habilidades</button>
             <button className={`action ${activeSubmenu === 'mais' ? 'is-on' : ''}`} aria-expanded={activeSubmenu === 'mais'} onClick={() => toggleTray('mais')}><Glyph name="mais" size={24} /> Mais</button>
           </div>
         ) : null}

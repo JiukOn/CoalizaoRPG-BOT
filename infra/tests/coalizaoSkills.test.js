@@ -3,6 +3,7 @@ import {
   COALIZAO_SKILLS,
   castCoalizaoSkill,
   getCastableSkills,
+  getPassiveSkills,
 } from '../../shared/utils/coalizaoSkills.js'
 
 describe('Coalizão Canonical Skills System', () => {
@@ -37,6 +38,23 @@ describe('Coalizão Canonical Skills System', () => {
     const hero = { abilities: { legacy: 'chord', active: { 1: 'dawn_song', 2: '' }, passive: { 1: 'luck' }, myth: '' } }
     expect(getCastableSkills(hero).map(skill => skill.id)).toEqual(['chord', 'dawn_song'])
     expect(getCastableSkills({})).toEqual([])
+  })
+
+  it('separates the passive skills on the sheet', () => {
+    const hero = { abilities: { legacy: 'chord', active: {}, passive: { 1: 'luck' }, myth: '' } }
+    expect(getPassiveSkills(hero).map(skill => skill.id)).toEqual(['luck'])
+  })
+
+  it('keeps custom skills that exist only on the sheet', () => {
+    const hero = { name: 'Ethan', enr: 5, abilities: [{ id: 'solo', name: 'Solo Final', category: 'active', cost: '2 ENR' }] }
+    const res = castCoalizaoSkill(hero, 'solo', 'Abismo')
+    expect(res.changes).toEqual({ enr: 3 })
+    expect(res.message).toContain('usou **Solo Final** em **Abismo**')
+  })
+
+  it('renews the effect instead of stacking it', () => {
+    const once = castCoalizaoSkill({ name: 'Aurelio', enr: 4 }, 'energy_blade').updatedPlayer
+    expect(castCoalizaoSkill(once, 'energy_blade').updatedPlayer.effects).toHaveLength(1)
   })
 
   it('does not charge energy that the rules do not ask for', () => {

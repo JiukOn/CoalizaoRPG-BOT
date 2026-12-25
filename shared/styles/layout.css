@@ -535,6 +535,19 @@
 .segmented { display: flex; flex-wrap: wrap; gap: 2px; }
 .segmented button { flex: 1 1 auto; min-height: 36px; padding: 4px 10px; border: none; background: var(--bg-tertiary); color: var(--text-secondary); font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 .segmented button.is-on { background: var(--action); color: var(--on-action); }
+.skill-shelf { display: flex; flex-direction: column; gap: 10px; }
+.skill-shelf ul { display: flex; flex-direction: column; gap: 6px; list-style: none; }
+.skill-shelf h3 { font-size: 1.3rem; }
+.skill { display: grid; grid-template-columns: 1fr auto; align-items: center; background: var(--bg-tertiary); }
+.skill > .btn { margin-right: 10px; }
+.skill > p { grid-column: 1 / -1; padding: 2px 14px 14px; color: var(--text-secondary); }
+.skill-head { display: grid; grid-template-columns: 24px 1fr 14px; align-items: center; gap: 12px; min-height: 54px; padding: 8px 12px; border: none; background: none; color: var(--text-primary); font-size: 1rem; text-align: left; cursor: pointer; }
+.skill-head:hover { background: var(--bg-hover); }
+.skill-head strong, .skill-head small { display: block; line-height: 1.2; }
+.skill-head small { color: var(--text-muted); font-size: 0.85rem; }
+.skill-notice { padding: 8px 12px; background: var(--accent-subtle); color: var(--accent-primary); }
+.skill-owner { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--text-secondary); }
+.skill-owner strong { display: block; color: var(--text-primary); font-family: var(--font-heading); font-size: 1.4rem; font-weight: 600; line-height: 1.1; }
 .near-death { width: min(420px, calc(100vw - 24px)); gap: 14px; padding: 12px 20px; color: var(--text-secondary); }
 .near-death svg { color: var(--enemy); flex-shrink: 0; }
 .near-death strong { display: block; color: var(--enemy); font-family: var(--font-heading); font-size: 1.4rem; font-weight: 600; line-height: 1.1; }
@@ -587,6 +600,8 @@
   .player-shell .panel { bottom: 62px; max-height: calc(100dvh - 62px - 76px); }
   .player-shell:has(.panel:not(.panel-min, .panel-hidden)) :is(.actions, .turn-strip, .map-tools) { display: none; }
   .dock-button { min-width: 0; flex: 1; padding: 5px 4px; }
+  .dock .dock-button { flex: 1 1 auto; padding: 5px 1px; font-size: 0.68rem; }
+  .dock .dock-button:nth-child(4) { display: none; }
   .dock { left: 0; right: 0; bottom: 0; transform: none; justify-content: center; }
   .dock-side { flex: 1; padding: 2px; }
   .die-button { width: 66px; height: 72px; }
@@ -599,7 +614,7 @@
   .turn-strip { top: 74px; }
   .turn-strip ol li:nth-child(n + 5) { display: none; }
   .actions { bottom: 74px; }
-  .action { width: 72px; font-size: 0.85rem; }
+  .action { width: 72px; padding: 7px 2px; font-size: 0.78rem; }
   .actions-main { gap: 3px; }
   .vitals { left: 8px; }
   .voice-extra { display: none; }

@@ -63,6 +63,7 @@ function App() {
   const [activeTab, setActiveTab] = useState('mapa')
   const { mapOnly, open: openPanel } = usePanels()
   const [headerSlot, setHeaderSlot] = useState(null)
+  const [focusedTokenId, setFocusedTokenId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [detailPanelOpen, setDetailPanelOpen] = useState(false)
   const [selectedEntity, setSelectedEntity] = useState(null)
@@ -329,7 +330,7 @@ function App() {
       case 'mesa':
         return <DashboardPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleTableContextMenu} tableEntities={tableEntities} setTableEntities={setTableEntities} onUpdateTableEntity={handleUpdateTableEntity} />
       case 'mapa':
-        return <MapPage tableEntities={tableEntities} setTableEntities={setTableEntities} headerSlot={headerSlot} mapOnly={mapOnly} onOpenSheet={handleSelectEntity} />
+        return <MapPage tableEntities={tableEntities} setTableEntities={setTableEntities} headerSlot={headerSlot} mapOnly={mapOnly} onOpenSheet={handleSelectEntity} onFocusToken={setFocusedTokenId} />
       case 'personagens':
         return <CharactersPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('hero')} />
       case 'npcs':
@@ -396,6 +397,8 @@ function App() {
           onMap={onMap}
           tableEntities={tableEntities}
           onUpdateTableEntity={handleUpdateTableEntity}
+          focusedTokenId={focusedTokenId}
+          onFocusToken={setFocusedTokenId}
         />
       </ErrorBoundary>
 

@@ -33,7 +33,9 @@ import LevelUpModal from '../components/character/LevelUpModal.jsx'
 import RestModal from '../components/character/RestModal.jsx'
 import MerchantModal from '../components/character/MerchantModal.jsx'
 import CraftingModal from '../components/character/CraftingModal.jsx'
-import SkillCastModal from '../components/character/SkillCastModal.jsx'
+import { getI18nText } from '@shared/utils/entityFormatting.js'
+import SkillShelf from '@shared/components/SkillShelf.jsx'
+import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
 import { resolveOpposedCheck } from '@shared/utils/opposedRolls.js'
 import { calculateLevelProgress } from '@shared/utils/levelProgression.js'
 import { calculateCover } from '@shared/utils/coverUtils.js'
@@ -84,7 +86,6 @@ function PlayerTable({ session, onDisconnect }) {
   const [restModalOpen, setRestModalOpen]       = useState(false)
   const [merchantModalOpen, setMerchantModalOpen] = useState(false)
   const [craftingModalOpen, setCraftingModalOpen] = useState(false)
-  const [skillModalOpen, setSkillModalOpen]       = useState(false)
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   const [activeDialogue, setActiveDialogue]       = useState(null)
   const [latencyMs, setLatencyMs]                 = useState(null)
@@ -165,6 +166,19 @@ function PlayerTable({ session, onDisconnect }) {
       setLogEntries(prev => [{ id, time, msg }, ...prev].slice(0, 100))
     }
   }, [])
+
+  const handleUseSkill = (skill) => {
+    const result = castCoalizaoSkill(myEntity, skill.id, getI18nText(targetedEntity?.name))
+    sfx.init()
+    sfx.play(result.success ? 'turn_alert' : 'combat_miss')
+    addLog(result.message)
+    if (!result.success) return result.message
+    if (Object.keys(result.changes).length > 0) {
+      wsSend('token_move', { data: { id: myEntity.tableId || myEntity.id, changes: result.changes } })
+    }
+    wsSend('chat_message', { text: result.message, timestamp: new Date().toISOString() })
+    return `${skill.name} usada. A mesa já foi avisada.`
+  }
 
   const handleApplyDamage = useCallback((targetId, amount, targetName) => {
     if ((!targetId && !targetName) || !(amount > 0)) return
@@ -450,7 +464,7 @@ function PlayerTable({ session, onDisconnect }) {
           targetDistance={targetDistance}
           targetCover={targetCover}
           canAct={!inBattle || isMyTurn}
-          onOpenSkills={() => setSkillModalOpen(true)}
+          onOpenSkills={() => openPanel('habilidades')}
           onOpenCombat={() => openPanel('ataque')}
           onOpenHotbar={() => openPanel('atalhos')}
         />
@@ -468,10 +482,18 @@ function PlayerTable({ session, onDisconnect }) {
           ))}
         </div>
         <ErrorBoundary key={sheetTab}>
-          {sheetTab === 'ficha' && <TabFicha entity={myEntity} playerName={playerName} wsSend={wsSend} addLog={addLog} onOpenLevelUp={() => setLevelUpModalOpen(true)} onOpenRest={() => setRestModalOpen(true)} onOpenSkills={() => setSkillModalOpen(true)} />}
+          {sheetTab === 'ficha' && <TabFicha entity={myEntity} playerName={playerName} wsSend={wsSend} addLog={addLog} onOpenLevelUp={() => setLevelUpModalOpen(true)} onOpenRest={() => setRestModalOpen(true)} onOpenSkills={() => openPanel('habilidades')} />}
           {sheetTab === 'missoes' && <TabMissoes quests={quests} discoveredHandouts={discoveredHandouts} onOpenHandout={setActiveHandout} />}
           {sheetTab === 'notas' && <TabNotas notes={notes} onChange={handleNotesChange} />}
         </ErrorBoundary>
+      </Panel>
+
+      <Panel id="habilidades" title="Habilidades" icon="magia" width={400}>
+        <SkillShelf
+          entity={myEntity}
+          onUse={handleUseSkill}
+          emptyText={myEntity ? 'Sua ficha ainda não tem habilidades. O Mestre pode incluir pela tela de Personagens.' : 'Suas habilidades aparecem quando o Mestre colocar seu herói na mesa.'}
+        />
       </Panel>
 
       <Panel id="itens" title="Itens" icon="mochila" width={420}>
@@ -485,7 +507,7 @@ function PlayerTable({ session, onDisconnect }) {
       </Panel>
 
       <Panel id="ataque" title="Ataque completo" icon="corpo" width={380}>
-        <TabCombate result={attackResult} onClearResult={() => setAttackResult(null)} myEntity={myEntity} entities={Object.values(entityMap)} wsSend={wsSend} playerName={playerName} onOpenSkills={() => setSkillModalOpen(true)} />
+        <TabCombate result={attackResult} onClearResult={() => setAttackResult(null)} myEntity={myEntity} entities={Object.values(entityMap)} wsSend={wsSend} playerName={playerName} onOpenSkills={() => openPanel('habilidades')} />
       </Panel>
 
       <Panel id="atalhos" title="Atalhos" icon="comando" width={380} keepMounted>
@@ -664,30 +686,6 @@ function PlayerTable({ session, onDisconnect }) {
                   id: myEntity.tableId || myEntity.id,
                   changes: {
                     equipment: updated.equipment,
-                  },
-                },
-              })
-            }
-          }}
-          addLog={addLog}
-          wsSend={wsSend}
-        />
-      )}
-
-      {/* Coalizão Skills & Abilities Modal */}
-      {skillModalOpen && myEntity && (
-        <SkillCastModal
-          isOpen={skillModalOpen}
-          onClose={() => setSkillModalOpen(false)}
-          playerEntity={myEntity}
-          onUpdatePlayer={(updated) => {
-            if (wsSend) {
-              wsSend('token_move', {
-                data: {
-                  id: myEntity.tableId || myEntity.id,
-                  changes: {
-                    enr: updated.enr,
-                    effects: updated.effects,
                   },
                 },
               })
@@ -1053,7 +1051,7 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
           onClick={onOpenSkills}
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#b98ba6' }}
         >
-          <Sparkles size={13} /> Usar Habilidade / Magia (ENR)
+          <Glyph name="magia" size={18} /> Habilidades
         </button>
       )}
 

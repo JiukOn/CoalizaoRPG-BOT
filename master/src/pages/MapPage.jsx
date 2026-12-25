@@ -240,7 +240,7 @@ function VisionModal({ entity, onSave, onClose }) {
   )
 }
 
-export default function MapPage({ tableEntities = [], setTableEntities, headerSlot = null, mapOnly = false, onOpenSheet }) {
+export default function MapPage({ tableEntities = [], setTableEntities, headerSlot = null, mapOnly = false, onOpenSheet, onFocusToken }) {
   const { serverOnline, broadcast } = useServer()
 
   // ── Multi-map tabs ────────────────────────────────────────────���───────────
@@ -964,6 +964,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     setInteractionKind('token')
     setActiveTokenId(tableId)
     setSelectedTokenId(tableId)
+    onFocusToken?.(tableId)
     setTokenCtxMenu(null)
     const entity = tableEntities.find(en => en.tableId === tableId)
     const rect = containerRef.current.getBoundingClientRect()

@@ -2,9 +2,13 @@ import { getCurrentHp } from '@shared/utils/attributeRules.js'
 import { useEffect, useRef, useState } from 'react'
 import { Glyph } from '@shared/icons/index.jsx'
 import { DockButton, Panel, usePanels } from '@shared/components/Panels.jsx'
-import TurnStrip from '@shared/components/TurnStrip.jsx'
+import SkillShelf from '@shared/components/SkillShelf.jsx'
+import TurnStrip, { EntityMark } from '@shared/components/TurnStrip.jsx'
 import ActionHotbar from '@shared/components/ActionHotbar.jsx'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
+import { getEntityKind } from '@shared/utils/entityKind.js'
+import { withVitals } from '@shared/utils/vitals.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import DiceRollerWidget from '../widgets/DiceRollerWidget.jsx'
 import InitiativeTracker from '../combat/InitiativeTracker.jsx'
@@ -14,9 +18,9 @@ import { useServer } from '../../context/ServerContext.jsx'
 import { classifyD20, rollDie } from '../../utils/diceRoller.js'
 import { logDice } from '../../services/telemetry.js'
 
-export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntity }) {
+export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntity, focusedTokenId = null, onFocusToken }) {
   const { mapOnly, setMapOnly, open } = usePanels()
-  const { sessionCode } = useServer()
+  const { sessionCode, broadcast } = useServer()
   const [logEntries, setLogEntries] = useState([])
   const [turn, setTurn] = useState({ order: [], round: 1, currentIndex: 0 })
   const [lastRoll, setLastRoll] = useState(null)
@@ -26,13 +30,14 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
     const onTurn = (e) => {
       const { order = [], round = 1, currentIndex = 0 } = e.detail || {}
       setTurn({ order, round, currentIndex })
+      if (order[currentIndex]) onFocusToken?.(order[currentIndex].id)
     }
     window.addEventListener('vtp:turn_change', onTurn)
     return () => {
       window.removeEventListener('vtp:turn_change', onTurn)
       clearTimeout(rollTimer.current)
     }
-  }, [])
+  }, [onFocusToken])
 
   const addLogEntry = (message) => {
     const timestamp = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -62,6 +67,20 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
     addLogEntry(`${getI18nText(entity.name)}: HP ${currentHp} → ${newHp} (−${damage})`)
   }
 
+  const focused = withVitals(tableEntities.find(e => String(e.tableId ?? e.id) === String(focusedTokenId)))
+
+  const handleUseSkill = (skill) => {
+    const result = castCoalizaoSkill(focused, skill.id)
+    sfx.init()
+    sfx.play(result.success ? 'turn_alert' : 'combat_miss')
+    addLogEntry(result.message.replaceAll('*', ''))
+    if (!result.success) return result.message
+    if (Object.keys(result.changes).length > 0) onUpdateTableEntity?.(focused.tableId || focused.id, result.changes)
+    if (getEntityKind(focused) !== 'hero') return `${skill.name} usada. Só você vê, no Registro.`
+    broadcast('chat_message', { text: result.message, sender: 'Mestre' })
+    return `${skill.name} usada. A mesa já foi avisada.`
+  }
+
   return (
     <>
       {onMap && !mapOnly && (
@@ -78,6 +97,19 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
       </Panel>
       <Panel id="combate" title="Combate" icon="corpo" width={430}>
         <CombatResolver entities={tableEntities} onLogEntry={addLogEntry} onApplyDamage={handleApplyDamage} />
+      </Panel>
+      <Panel id="habilidades" title="Habilidades" icon="magia" width={400}>
+        {focused ? (
+          <>
+            <div className="skill-owner">
+              <EntityMark entity={focused} size={46} />
+              <span><strong>{getI18nText(focused.name)}</strong>{focused.enr} de {focused.maxEnr} de energia</span>
+            </div>
+            <SkillShelf key={focusedTokenId} entity={focused} onUse={handleUseSkill} emptyText="Esta ficha ainda não tem habilidades." />
+          </>
+        ) : (
+          <p className="text-muted">Clique em alguém no mapa, ou passe o turno, para ver as habilidades de quem está em cena.</p>
+        )}
       </Panel>
       <Panel id="dados" title="Dados" icon="d20" width={400} height={460} keepMounted>
         <DiceRollerWidget onLogEntry={addLogEntry} />
@@ -117,13 +149,14 @@ export default function MesaDock({ onMap, tableEntities = [], onUpdateTableEntit
           <div className="plate dock-side">
             <DockButton id="iniciativa" icon="iniciativa" label="Iniciativa" badge={turn.order.length} />
             <DockButton id="combate" icon="corpo" label="Combate" />
-            <DockButton id="dados" icon="d20" label="Dados" />
+            <DockButton id="habilidades" icon="magia" label="Habilidades" />
           </div>
           <button className="die-button" onClick={rollQuickDie} aria-label="Rolar 1d20" title="Rolar 1d20">
             <Glyph name="d20" size={38} />
             Rolar
           </button>
           <div className="plate dock-side">
+            <DockButton id="dados" icon="d20" label="Dados" />
             <DockButton id="conversa" icon="conversa" label="Conversa" />
             <DockButton id="registro" icon="pergaminho" label="Registro" />
             <DockButton id="atalhos" icon="raio" label="Atalhos" />

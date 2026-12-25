@@ -5,7 +5,7 @@ import { getI18nText } from './entityFormatting.js'
 const GROUP_ICONS = { legacy: 'magia', active: 'raio', myth: 'estrela', single_use: 'pergaminho', descent: 'coroa' }
 
 function toCastable(ability) {
-  const group = getAbilityGroup(ability)
+  const group = ability.group || getAbilityGroup(ability)
   const energy = /^(\d+) ENR$/.exec(ability.cost || '')
   return {
     id: ability.id,
@@ -23,56 +23,45 @@ export const COALIZAO_SKILLS = Object.fromEntries(
   BASE_ABILITIES.filter(ability => ability.category === 'active').map(ability => [ability.id, toCastable(ability)])
 )
 
-export function getCastableSkills(playerEntity) {
-  return listAbilities(playerEntity?.abilities).map(ability => COALIZAO_SKILLS[ability.id]).filter(Boolean)
+const isPassive = ability => (ability.category || ability.group) === 'passive'
+
+export function getCastableSkills(entity) {
+  return listAbilities(entity?.abilities).filter(ability => !isPassive(ability)).map(toCastable)
 }
 
-/**
- * Casts a Coalizão skill, checking ENR and applying effects
- * @param {object} playerEntity
- * @param {string} skillId
- * @returns {{ updatedPlayer: object, success: boolean, message: string }}
- */
-export function castCoalizaoSkill(playerEntity, skillId) {
-  if (!playerEntity) return { updatedPlayer: playerEntity, success: false, message: 'Personagem inválido.' }
+export function getPassiveSkills(entity) {
+  return listAbilities(entity?.abilities).filter(isPassive).map(toCastable)
+}
 
-  const skill = COALIZAO_SKILLS[skillId]
-  if (!skill) return { updatedPlayer: playerEntity, success: false, message: 'Habilidade não encontrada.' }
+export function castCoalizaoSkill(entity, skillId, targetName = '') {
+  if (!entity) return { updatedPlayer: entity, success: false, message: 'Personagem inválido.' }
 
-  const currentEnr = playerEntity.enr ?? 0
-  const cost = skill.enrCost || 0
+  const skill = getCastableSkills(entity).find(s => s.id === skillId) || COALIZAO_SKILLS[skillId]
+  if (!skill) return { updatedPlayer: entity, success: false, message: 'Habilidade não encontrada.' }
 
-  if (currentEnr < cost) {
+  const currentEnr = entity.enr ?? 0
+  if (currentEnr < skill.enrCost) {
     return {
-      updatedPlayer: playerEntity,
+      updatedPlayer: entity,
       success: false,
-      message: `Energia insuficiente! Você precisa de ${cost} ENR (Possui ${currentEnr} ENR).`,
+      message: `Energia insuficiente para ${skill.name}: custa ${skill.enrCost} ENR e restam ${currentEnr}.`,
     }
   }
 
-  const nextEnr = currentEnr - cost
-
-  // Add active effect
-  const activeEffects = Array.isArray(playerEntity.effects) ? [...playerEntity.effects] : []
+  const enr = currentEnr - skill.enrCost
+  const effects = (Array.isArray(entity.effects) ? entity.effects : []).filter(effect => skill.turnsDuration <= 0 || effect.id !== skill.id)
   if (skill.turnsDuration > 0) {
-    activeEffects.push({
-      id: skill.id,
-      name: skill.name,
-      icon: skill.icon,
-      turnsRemaining: skill.turnsDuration,
-      element: null,
-    })
+    effects.push({ id: skill.id, name: skill.name, icon: skill.icon, turnsRemaining: skill.turnsDuration, element: null })
   }
 
-  const updatedPlayer = {
-    ...playerEntity,
-    enr: nextEnr,
-    effects: activeEffects,
-  }
-
+  const target = targetName ? ` em **${targetName}**` : ''
+  const cost = skill.enrCost > 0
+    ? ` Gastou ${skill.enrCost} ENR, restam ${enr}.`
+    : skill.otherCost ? ` Custo: ${skill.otherCost}, a combinar com o Mestre.` : ''
   return {
-    updatedPlayer,
+    updatedPlayer: { ...entity, enr, effects },
+    changes: { ...(skill.enrCost > 0 ? { enr } : {}), ...(skill.turnsDuration > 0 ? { effects } : {}) },
     success: true,
-    message: `**${playerEntity.name || 'Herói'}** conjurou **${skill.name}** (gastou ${cost} ENR, restam ${nextEnr})! *${skill.desc}*`,
+    message: `**${getI18nText(entity.name) || 'Herói'}** usou **${skill.name}**${target}.${cost}${skill.desc ? ` *${skill.desc}*` : ''}`,
   }
 }
