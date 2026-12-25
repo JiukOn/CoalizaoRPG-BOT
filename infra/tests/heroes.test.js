@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { getFinalAttribute } from '../../shared/utils/attributeRules.js'
+import { getFinalAttribute } from '@rules/attributes.ts'
 import { toInventoryList } from '../../shared/utils/tableEntity.js'
 import { toTendencyList } from '../../shared/utils/tendencies.js'
 

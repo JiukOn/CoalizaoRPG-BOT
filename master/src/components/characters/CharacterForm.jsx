@@ -2,16 +2,18 @@
 import { useState, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, Save, User, Sliders, CheckCircle, Plus, X, Shield, Crown, Swords } from '@shared/icons/index.jsx'
 import AttributeDistributor from './AttributeDistributor'
-import { createBlankCharacter, ATTRIBUTES, getBonus, getTotalPointsForLevel } from '../../utils/characterUtils'
-import { calculateFinalValue } from '@shared/utils/attributeRules.js'
+import { createBlankCharacter } from '@shared/utils/blankCharacter.js'
+import { ATTRIBUTES, calculateFinalValue, getBonus } from '@rules/attributes.ts'
+import { getTotalPointsForLevel } from '@rules/level.ts'
 import { BASE_PERSONALITIES } from '@data/personalities/index'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { EQUIPMENT_SLOTS, findItemSlot, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
+import { EQUIPMENT_SLOTS, changeOutfit, findItemSlot, normalizeEquipment, resolveItem } from '@rules/equipment.ts'
 import { BASE_AURAS } from '@data/auras/index'
 import { getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getAbilityName } from '@shared/utils/abilityCatalog.js'
 import { CLASS_DATA } from '@data/classes/index'
 import db from '../../services/database'
+import { toInventoryList } from '@shared/utils/tableEntity.js'
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { TENDENCY_OPTIONS, getTendencyName, toTendencyList } from '@shared/utils/tendencies.js'
@@ -146,7 +148,7 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
       ...prev,
       equipment: {
         ...prev.equipment,
-        [slotKey]: known ? known.id : value ? { name: value } : null,
+        [slotKey]: known ? known.id : value ? { id: value, name: value } : null,
       },
     }))
   }
@@ -166,8 +168,17 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
     setSaving(true)
     setSaveError('')
     try {
+      const dressed = changeOutfit(
+        {
+          ...character,
+          equipment: normalizeEquipment(editCharacter?.equipment),
+          inventory: toInventoryList(character.inventory, ITEMS_BY_ID),
+        },
+        character.equipment,
+        ITEMS_BY_ID,
+      )
       const toSave = {
-        ...character,
+        ...dressed,
         species: character.speciesPrimary && character.speciesPrimary !== getSpeciesName(editCharacter?.species)
           ? character.speciesPrimary
           : editCharacter?.species || character.species,

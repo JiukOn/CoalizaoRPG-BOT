@@ -1,6 +1,6 @@
 /* AttributeDistributor.jsx — Point buy system for 8 attributes */
 import { Minus, Plus } from '@shared/icons/index.jsx'
-import { ATTRIBUTES, getBonus } from '../../utils/characterUtils'
+import { ATTRIBUTES, getBonus } from '@rules/attributes.ts'
 
 export default function AttributeDistributor({ attributes, onChange, totalPoints = 25, lockedAttrs = [] }) {
   // Locked attrs (e.g. ENR for Não Classificado) don't count toward points and can't be changed

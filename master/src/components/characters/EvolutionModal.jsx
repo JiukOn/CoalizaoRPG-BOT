@@ -1,7 +1,7 @@
 /* EvolutionModal.jsx — Level 5 Class Evolution & Level 10 TransEvolution wizard (5.15) */
 import { useState } from 'react'
 import { Sparkles, Star, Crown, ArrowUp, Zap, Shield } from '@shared/icons/index.jsx'
-import { ATTRIBUTES } from '../../utils/characterUtils'
+import { ATTRIBUTES } from '@rules/attributes.ts'
 
 // ── Evolution paths (Level 5) ─────────────────────────────────────────────────
 

@@ -7,7 +7,7 @@
 import db from './database.js'
 import { adoptAbilitySlots, applyIdAliases, mergeSeed, toBaseline } from './seedMerge.js'
 import { ID_ALIASES } from './idAliases.js'
-import { getMaxHp } from '../../shared/utils/attributeRules.js'
+import { getMaxHp } from '../../src/rules/attributes.ts'
 import { BASE_CREATURES } from '@data/creatures/index.js'
 import { BASE_ABILITIES } from '@data/skills/index.js'
 import { BASE_ITEMS } from '@data/items/index.js'
