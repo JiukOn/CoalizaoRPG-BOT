@@ -23,6 +23,8 @@ interface Table {
 
 const OPEN = 1
 
+export type PlayerSync = ReturnType<typeof createPlayerSync>
+
 export function createPlayerSync({ players, gameState, mapState }: Table) {
   const lastSeen = new WeakMap<object, string>()
 

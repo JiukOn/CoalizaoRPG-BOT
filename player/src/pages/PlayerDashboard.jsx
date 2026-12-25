@@ -8,7 +8,6 @@ import { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import {
   User, ChevronRight, Target, Scroll, CheckCircle2, Circle, Award, Coins, Moon, Sparkles, Settings, Glyph
 } from '@shared/icons/index.jsx'
-import { rollDice, classifyD20, classifyD4 } from '@rules/dice.ts'
 import { getBonus } from '@rules/attributes.ts'
 import { usePlayerConnection } from '../hooks/usePlayerConnection.js'
 import { DockButton, Panel, PanelsProvider, usePanels } from '@shared/components/Panels.jsx'
@@ -37,7 +36,6 @@ import CraftingModal from '../components/character/CraftingModal.jsx'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import SkillShelf from '@shared/components/SkillShelf.jsx'
 import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
-import { resolveOpposedCheck } from '@shared/utils/opposedRolls.js'
 import { calculateLevelProgress } from '@rules/level.ts'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { EQUIPMENT_SLOTS, swapEquipment, findItemSlot, normalizeEquipment, resolveItem } from '@rules/equipment.ts'
@@ -46,7 +44,8 @@ import { calculateCover } from '@shared/utils/coverUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
 import { dynamicMusic } from '@shared/utils/ambientMusicSynth.js'
-import { parseChatMessage } from '@shared/utils/chatParser.js'
+import { resolveMacroCommand } from '@shared/utils/actionHotbar.js'
+import { COMMAND_HELP, parseActionCommand } from '@client/player/commands.ts'
 import { applyMapPatch } from '@rules/mapPatch.ts'
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -94,6 +93,7 @@ function PlayerTable({ session, onDisconnect }) {
   const [latencyMs, setLatencyMs]                 = useState(null)
   const pingTimestampRef                          = useRef(0)
   const [attackResult, setAttackResult]           = useState(null)
+  const [restReport, setRestReport]               = useState(null)
 
   const applySnapshot = useCallback((msg) => {
     setOrder(msg.gameState?.order || [])
@@ -170,6 +170,11 @@ function PlayerTable({ session, onDisconnect }) {
     }
   }, [])
 
+  const askTable = useCallback((action) => {
+    if (ws?.readyState === 1) wsSend('player_action', { data: action })
+    else addLog('Sem conexão com a mesa. Tente de novo quando ela voltar.')
+  }, [ws, wsSend, addLog])
+
   const handleUseSkill = (skill) => {
     const result = castCoalizaoSkill(myEntity, skill.id, getI18nText(targetedEntity?.name))
     sfx.init()
@@ -224,6 +229,10 @@ function PlayerTable({ session, onDisconnect }) {
         break
       case 'map_ping':
         setMapPings(prev => [...(prev || []), { id: Date.now() + Math.random(), ...msg.data, startTime: Date.now() }])
+        break
+      case 'action_result':
+        msg.data.lines.forEach(({ text, roll }) => addLog(text, null, roll))
+        if (msg.data.rest) setRestReport(msg.data.rest)
         break
       case 'attack_result':
         setAttackResult(msg.data)
@@ -448,7 +457,8 @@ function PlayerTable({ session, onDisconnect }) {
           playerName={playerName}
           wsSend={wsSend}
           addLog={addLog}
-          hasTarget={!!targetedEntity}
+          onAction={askTable}
+          targetId={targetedEntity ? targetedEntity.tableId ?? targetedEntity.id : null}
           targetName={targetedEntity?.name}
           targetDistance={targetDistance}
           targetCover={targetCover}
@@ -471,7 +481,7 @@ function PlayerTable({ session, onDisconnect }) {
           ))}
         </div>
         <ErrorBoundary key={sheetTab}>
-          {sheetTab === 'ficha' && <TabFicha entity={myEntity} playerName={playerName} wsSend={wsSend} addLog={addLog} onOpenLevelUp={() => setLevelUpModalOpen(true)} onOpenRest={() => setRestModalOpen(true)} onOpenSkills={() => openPanel('habilidades')} />}
+          {sheetTab === 'ficha' && <TabFicha entity={myEntity} playerName={playerName} wsSend={wsSend} addLog={addLog} onAction={askTable} onOpenLevelUp={() => setLevelUpModalOpen(true)} onOpenRest={() => setRestModalOpen(true)} onOpenSkills={() => openPanel('habilidades')} />}
           {sheetTab === 'missoes' && <TabMissoes quests={quests} discoveredHandouts={discoveredHandouts} onOpenHandout={setActiveHandout} />}
           {sheetTab === 'notas' && <TabNotas notes={notes} onChange={handleNotesChange} />}
         </ErrorBoundary>
@@ -492,7 +502,7 @@ function PlayerTable({ session, onDisconnect }) {
       </Panel>
 
       <Panel id="conversa" title="Conversa" icon="conversa" width={420} height={560} keepMounted>
-        <TabLog entries={logEntries} wsSend={wsSend} playerName={playerName} addLog={addLog} onApplyDamage={handleApplyDamage} />
+        <TabLog entries={logEntries} entity={myEntity} onAction={askTable} onClear={() => setLogEntries([])} wsSend={wsSend} playerName={playerName} addLog={addLog} onApplyDamage={handleApplyDamage} />
       </Panel>
 
       <Panel id="ataque" title="Ataque completo" icon="corpo" width={380}>
@@ -504,38 +514,10 @@ function PlayerTable({ session, onDisconnect }) {
           docked
           entity={myEntity}
           onExecuteCommand={(cmd) => {
-            if (cmd.startsWith('/r ')) {
-              const rollStr = cmd.replace('/r ', '').trim()
-              const match = rollStr.match(/^(\d+)d(4|20)([+-]\d+)?(\s*\[(.*)\])?$/i)
-              if (match) {
-                const count = Math.min(Math.max(parseInt(match[1], 10) || 1, 1), 10)
-                const sides = parseInt(match[2], 10) || 20
-                const mod = parseInt(match[3], 10) || 0
-                const label = match[5] || 'Macro'
-                const rolls = rollDice(count, sides)
-                const total = rolls.reduce((sum, value) => sum + value, 0) + mod
-                const sign = mod ? (mod > 0 ? `+${mod}` : `${mod}`) : ''
-                const formula = `${count}d${sides}${sign}`
-                addLog(`**${playerName}** rolou ${formula} [${label}]: **${total}** (dados: ${rolls.join(', ')})`, null, {
-                  rollerName: playerName,
-                  diceType: formula,
-                  result: total,
-                  raw: rolls,
-                  modifier: mod,
-                  note: label,
-                })
-                wsSend('dice_roll', {
-                  data: {
-                    diceType: `${count}d${sides}`,
-                    result: total,
-                    raw: rolls,
-                    modifier: mod,
-                    label,
-                    author: playerName,
-                  }
-                })
-                return
-              }
+            const action = parseActionCommand(cmd)
+            if (action) {
+              askTable(action)
+              return
             }
             wsSend('chat_message', { text: cmd, sender: playerName, timestamp: new Date().toISOString() })
           }}
@@ -613,13 +595,9 @@ function PlayerTable({ session, onDisconnect }) {
       {restModalOpen && myEntity && (
         <RestPanel
           entity={myEntity}
-          onClose={() => setRestModalOpen(false)}
-          onRest={(changes, message) => {
-            const text = `**${playerName}** ${message}`
-            wsSend('token_move', { data: { id: myEntity.tableId || myEntity.id, changes } })
-            wsSend('chat_message', { text, timestamp: new Date().toISOString() })
-            addLog(text)
-          }}
+          report={restReport}
+          onRest={() => askTable({ kind: 'rest' })}
+          onClose={() => { setRestModalOpen(false); setRestReport(null) }}
         />
       )}
 
@@ -692,26 +670,17 @@ function PlayerTable({ session, onDisconnect }) {
 const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 const ATTR_LABELS = { vit: 'VIT', dex: 'DEX', crm: 'CRM', frc: 'FRC', int: 'INT', res: 'RES', pre: 'PRE', enr: 'ENR' }
 
-function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRest, onOpenSkills }) {
+function TabFicha({ entity, playerName, wsSend, addLog, onAction, onOpenLevelUp, onOpenRest, onOpenSkills }) {
   const tVal = (val) => {
     if (val == null) return ''
     if (typeof val === 'object') return val['pt-br'] || val['en-us'] || ''
     return String(val)
   }
 
-  function handleRoll(attrKey, label, val) {
-    const bonus = getBonus(val)
+  function handleRoll(attribute) {
     sfx.init()
     sfx.play('dice_roll')
-    
-    const results = rollDice(1, 20)
-    const d20 = results[0]
-    const total = d20 + bonus
-    
-    wsSend('dice_roll', { data: { playerName, diceType: '1d20', result: total, raw: results } })
-    const chatMsg = `rolou ${label}: 1d20 (${d20}) ${bonus >= 0 ? '+' : ''}${bonus} = **${total}**`
-    addLog(chatMsg)
-    wsSend('chat_message', { text: chatMsg, timestamp: new Date().toISOString() })
+    onAction({ kind: 'attribute', attribute })
   }
 
   if (!entity) {
@@ -833,7 +802,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
             const val = attrs[key]
             const bonus = getBonus(val)
             return (
-              <button key={key} onClick={() => handleRoll(key, label, val)} style={{
+              <button key={key} onClick={() => handleRoll(key)} style={{
                 textAlign: 'center', padding: '6px 4px',
                 background: 'var(--bg-tertiary)', borderRadius: 2,
                 border: '1px solid transparent', cursor: 'pointer',
@@ -1096,14 +1065,14 @@ function TabNotas({ notes, onChange }) {
 }
 
 // ── Tab: Log ───────────────────────────────────────────────────────────────────
-function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
+function TabLog({ entries, entity, onAction, onClear, wsSend, playerName, addLog, onApplyDamage }) {
   const [chatInput, setChatInput] = useState('')
 
   function handleSend(e) {
     e.preventDefault()
     if (!chatInput.trim()) return
 
-    const text = chatInput.trim()
+    const text = resolveMacroCommand(chatInput.trim(), entity ?? {})
     
     // Command: whisper
     if (text.startsWith('/w ') || text.startsWith('/whisper ')) {
@@ -1117,140 +1086,30 @@ function TabLog({ entries, wsSend, playerName, addLog, onApplyDamage }) {
       }
     }
     
-    // Command: roll (e.g. /r 1d20+3 [Ataque], /r 1d4, /r 1d20-2)
-    if (text.startsWith('/r ')) {
-      const match = text.match(/^\/r\s+(1d20|1d4)(?:([+-]\d+))?(?:\s*\[(.*?)\])?/i)
-      if (match) {
-        const diceType = match[1].toLowerCase()
-        const bonus = match[2] ? parseInt(match[2], 10) : 0
-        const tag = match[3] || ''
-        const sides = parseInt(diceType.split('d')[1], 10)
-        
-        sfx.init()
-        sfx.play('dice_roll')
-        
-        const results = rollDice(1, sides)
-        const rawDie = results[0]
-        const total = rawDie + bonus
-        const classification = sides === 20 ? classifyD20(rawDie) : classifyD4(rawDie)
-        const sign = bonus !== 0 ? (bonus > 0 ? `+${bonus}` : `${bonus}`) : ''
-        const formula = `${diceType}${sign}${tag ? ` (${tag})` : ''}`
-        
-        wsSend('dice_roll', { data: { playerName, diceType: formula, result: total, raw: results } })
-        
-        const rollData = {
-          rollerName: playerName,
-          diceType: formula,
-          result: total,
-          raw: results,
-          modifier: bonus,
-          classification,
-          note: tag || undefined,
-        }
-        const resultText = `**${playerName}** rolou ${formula}: [${rawDie}] ${sign} = **${total}** — *${classification.label}*`
-        addLog(resultText, null, rollData)
-        wsSend('chat_message', { text: resultText, timestamp: new Date().toISOString() })
-        setChatInput('')
-        return
-      }
+    const action = parseActionCommand(text)
+    if (action) {
+      sfx.init()
+      sfx.play('dice_roll')
+      onAction(action)
+      setChatInput('')
+      return
     }
 
-    // Command: Secret / Blind roll to Master (e.g. /gmroll 1d20+3 Percepção or /blind 1d20+2 Furtividade)
-    if (text.startsWith('/gmroll ') || text.startsWith('/blind ')) {
-      const expr = text.replace(/^\/(?:gmroll|blind)\s+/i, '').trim()
-      const match = expr.match(/^(\d+d\d+)(?:([+-]\d+))?(?:\s+(.+))?$/i)
-      if (match) {
-        sfx.init()
-        sfx.play('dice_roll')
-        const diceType = match[1].toLowerCase()
-        const bonus = match[2] ? parseInt(match[2], 10) : 0
-        const tag = match[3] || 'Rolagem Secreta'
-        const [, sidesStr] = diceType.split('d')
-        const sides = parseInt(sidesStr, 10) || 20
-
-        const results = rollDice(1, sides)
-        const rawDie = results[0]
-        const total = rawDie + bonus
-        const classification = sides === 20 ? classifyD20(rawDie) : classifyD4(rawDie)
-        const sign = bonus !== 0 ? (bonus > 0 ? `+${bonus}` : `${bonus}`) : ''
-        const formula = `${diceType}${sign} (${tag})`
-
-        // Local player notification (hiding actual die number)
-        const playerSecretText = `**[Rolagem Secreta para o Mestre]**: ${tag} enviada com sucesso.`
-        addLog(playerSecretText)
-
-        // Send secret result to Master only (isWhisper: true, target: 'Mestre')
-        const masterSecretText = `**[ROLAGEM CEGA de ${playerName}]** ${formula}: [${rawDie}] ${sign} = **${total}** — *${classification.label}*`
-        wsSend('chat_message', {
-          text: masterSecretText,
-          target: 'Mestre',
-          isWhisper: true,
-          timestamp: new Date().toISOString(),
-        })
-
-        setChatInput('')
-        return
-      }
-    }
-
-    // Command: opposed check (e.g. /oposto Aurelio +3 vs Mutante +1)
-    if (text.startsWith('/oposto ') || text.startsWith('/opposed ')) {
-      const parts = text.replace(/^\/(?:oposto|opposed)\s+/i, '').split(/\s+vs\s+/i)
-      if (parts.length === 2) {
-        const [attPart, defPart] = parts
-        const attMatch = attPart.trim().match(/^(.+?)(?:\s+([+-]?\d+))?$/)
-        const defMatch = defPart.trim().match(/^(.+?)(?:\s+([+-]?\d+))?$/)
-        if (attMatch && defMatch) {
-          const attackerName = attMatch[1]
-          const attackerBonus = parseInt(attMatch[2] || '0', 10)
-          const defenderName = defMatch[1]
-          const defenderBonus = parseInt(defMatch[2] || '0', 10)
-
-          sfx.init()
-          sfx.play('dice_roll')
-
-          const res = resolveOpposedCheck({
-            attackerName,
-            attackerBonus,
-            defenderName,
-            defenderBonus,
-          })
-
-          const summaryText = `${res.outcomeText}\n${attackerName}: **${res.attacker.total}** ([${res.attacker.die}] ${attackerBonus >= 0 ? '+' : ''}${attackerBonus}) vs ${defenderName}: **${res.defender.total}** ([${res.defender.die}] ${defenderBonus >= 0 ? '+' : ''}${defenderBonus})`
-          addLog(summaryText)
-          wsSend('chat_message', { text: summaryText, timestamp: new Date().toISOString() })
-          setChatInput('')
-          return
-        }
-      }
-    }
-    
-    // Command: help, clear, ping via chatParser
-    const parsedCmd = parseChatMessage(text, playerName)
-    if (parsedCmd.isCommand) {
-      if (parsedCmd.type === 'help') {
-        addLog(parsedCmd.formattedText)
-        setChatInput('')
-        return
-      }
-      if (parsedCmd.type === 'clear') {
-        addLog('Histórico de mensagens limpo localmente.')
-        setChatInput('')
-        return
-      }
-      if (parsedCmd.type === 'ping') {
+    if (text.startsWith('/')) {
+      const command = text.slice(1).split(/\s/)[0].toLowerCase()
+      if (command === 'help' || command === 'ajuda') addLog(COMMAND_HELP)
+      else if (command === 'clear' || command === 'limpar') onClear()
+      else if (command === 'ping') {
         wsSend('ping', { timestamp: Date.now() })
-        addLog('Medindo latência com o servidor...')
-        setChatInput('')
+        addLog('Medindo a conexão com o servidor.')
+      } else {
+        addLog('Não entendi esse comando. Escreva **/help** para ver os que existem.')
         return
       }
-      if (parsedCmd.error) {
-        addLog(`${parsedCmd.error}`)
-        setChatInput('')
-        return
-      }
+      setChatInput('')
+      return
     }
-    
+
     wsSend('chat_message', { text, timestamp: new Date().toISOString() })
     setChatInput('')
   }

@@ -22,11 +22,15 @@ const PUBLIC_HERO_FIELDS = ['hp', 'maxHp', 'level', 'classId', 'nearDeath']
 const PLAYER_EDITABLE_FIELDS = new Set([
   'mapX', 'mapY', 'hp', 'maxHp', 'enr', 'maxEnr', 'xp', 'level', 'attributes',
   'equipment', 'weaponDamage', 'weaponModifications', 'inventory', 'credits', 'money',
-  'conditions', 'effects', 'stealth', 'attributeLosses', 'tempModifiers',
+  'conditions', 'effects', 'tempModifiers',
   'projectile', 'abilityUses',
 ])
 
 const SPENDABLE_POINTS = new Set(['stylePoint', 'creativityPoint'])
+
+const canPlayerSet = (key, value) => PLAYER_EDITABLE_FIELDS.has(key)
+  || (SPENDABLE_POINTS.has(key) && value === false)
+  || (key === 'stealth' && value?.active === false)
 
 export function getEntityName(entity) {
   const name = entity?.name
@@ -174,7 +178,7 @@ export function filterPlayerChanges(changes, entity) {
   const immobile = isUnconscious(entity) || !canMove(entity)
   return Object.fromEntries(
     Object.entries(changes || {}).filter(([key, value]) =>
-      (PLAYER_EDITABLE_FIELDS.has(key) || (SPENDABLE_POINTS.has(key) && value === false)) && !(immobile && (key === 'mapX' || key === 'mapY')))
+      canPlayerSet(key, value) && !(immobile && (key === 'mapX' || key === 'mapY')))
   )
 }
 

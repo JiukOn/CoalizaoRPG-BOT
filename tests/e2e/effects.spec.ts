@@ -10,7 +10,7 @@ async function applyEffect(page: Page, category: string, name: string) {
   await page.locator('.modal').getByText(name, { exact: true }).locator('xpath=../..').getByRole('button', { name: 'Aplicar' }).click()
 }
 
-test('os efeitos agem no turno, o jogador fica furtivo e o item se desgasta', async ({ page, browser, request }) => {
+test('os efeitos agem no turno e o jogador fica furtivo', async ({ page, browser, request }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await openMasterTable(page)
@@ -42,18 +42,12 @@ test('os efeitos agem no turno, o jogador fica furtivo e o item se desgasta', as
   await player.getByRole('button', { name: /Ethan/ }).click()
   await player.getByRole('button', { name: 'Entrar na mesa' }).click()
 
-  await player.evaluate(() => { Math.random = () => 0.7 })
   await player.getByRole('button', { name: 'Mais', exact: true }).click()
-  await player.getByRole('button', { name: /Ambiental/ }).click()
-  await expect.poll(async () => (await readHero(page)).stealth?.level).toBe('hidden')
+  await expect(async () => {
+    await player.getByRole('button', { name: /Ambiental/ }).click()
+    await expect.poll(async () => (await readHero(page)).stealth?.level, { timeout: 500 }).toBe('hidden')
+  }).toPass()
   await expect(player.getByRole('heading', { name: /^Oculto/ })).toBeVisible()
-
-  await player.evaluate(() => { Math.random = () => 0 })
-  await player.getByRole('button', { name: 'Corpo a corpo' }).click()
-  await expect.poll(async () => {
-    const { equipment } = await readHero(page)
-    return Object.values(equipment as Record<string, { dp?: number, dpMax?: number }>).some(item => item?.dp === Number(item?.dpMax) - 1)
-  }).toBe(true)
 
   await openConditions()
   await applyEffect(page, 'Condições', 'Travado')

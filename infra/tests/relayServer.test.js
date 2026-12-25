@@ -103,6 +103,12 @@ describe('relay', () => {
     expect((await host.next('token_move')).data).toEqual({ id: 1, changes: { hp: 7 } })
     player.send({ type: 'attack_request', data: { targetId: 2, attackType: 'melee' } })
     expect((await player.next('attack_result')).data.defender).toBe('Chefe')
+
+    player.send({ type: 'dice_roll', data: { diceType: '1d20', result: 999 } })
+    expect((await player.next('error')).message).toBeTruthy()
+    player.send({ type: 'player_action', data: { kind: 'roll', sides: 20 } })
+    const { roll } = (await player.next('action_result')).data.lines[0]
+    expect((await host.next('dice_roll')).data).toMatchObject({ playerName: 'Ana', result: roll.result })
   })
 
   it('lets a player resume over a stale connection', async () => {

@@ -4,9 +4,8 @@
  * Handles messages that originate from or target Players:
  *   - get_characters:   Pre-join character list request
  *   - join:             Player authenticates and joins the session
- *   - dice_roll:        Player rolled dice → relay to host and other players
+ *   - player_action:    Player asks for an action → the server rolls and tells the table
  *   - token_move:       Player moved their token / updated stats → relay to host and players
- *   - combat_event:     Player combat resolution → relay to host and other players
  *   - notes_save:       Player saves session notes → disk + relay to host
  *   - ping:             Keepalive heartbeat
  */
@@ -20,6 +19,7 @@ import {
   applyEntityChanges, applyPlayerDamage, checkHeroPassword, filterPlayerChanges,
   findEntityKey, findHero, ownsEntity, resolvePlayerAttack,
 } from '../../shared/utils/sessionRules.js'
+import { runPlayerAction } from '../../src/server/playerActions.ts'
 
 function toFileName(name) {
   const safe = name.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 60)
@@ -45,7 +45,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
 
   const validation = validatePlayerMessage(msg)
   if (!validation.success) {
-    const playerTypes = ['join', 'get_characters', 'dice_roll', 'token_move', 'attack_request', 'apply_damage', 'combat_event', 'notes_save', 'ping', 'resync_request', 'chat_message']
+    const playerTypes = ['join', 'get_characters', 'player_action', 'token_move', 'attack_request', 'apply_damage', 'notes_save', 'ping', 'resync_request', 'chat_message']
     if (playerTypes.includes(msg.type)) {
       log('warn', `[WS] Invalid player message payload for ${msg.type}: ${JSON.stringify(validation.error?.issues)}`)
       ws.send(JSON.stringify({ type: 'error', message: 'Payload de mensagem inválido.' }))
@@ -161,29 +161,17 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
       return true
     }
 
-    // ── Player events → relay to host and other players ──────────────────────
-    case 'dice_roll':
-    case 'combat_event': {
-      if (client.role !== 'player') {
-        log('warn', `[WS] Rejected ${msg.type} from non-player client ${clientId}`)
-        return true
-      }
-      ctx.broadcastToRole('host', {
-        type: msg.type,
-        data: msg.data,
-        from: client.playerName,
-        playerId: client.playerId,
-      })
-      for (const [cid, c] of ctx.clients.entries()) {
-        if (c.role === 'player' && cid !== clientId && c.ws?.readyState === 1) {
-          c.ws.send(JSON.stringify({
-            type: msg.type,
-            data: msg.data,
-            from: client.playerName,
-            playerId: client.playerId,
-          }))
-        }
-      }
+    case 'player_action': {
+      if (client.role !== 'player') return true
+      runPlayerAction({
+        gameState: ctx.cachedGameState,
+        mapState: ctx.cachedMapState,
+        catalog: ctx.catalog,
+        sync: ctx.sync,
+        toHost: payload => ctx.broadcastToRole('host', payload),
+        toPlayers: build => ctx.sendToPlayers(build, clientId),
+        toPlayer: payload => ws.send(JSON.stringify(payload)),
+      }, client, validation.data.data)
       return true
     }
 

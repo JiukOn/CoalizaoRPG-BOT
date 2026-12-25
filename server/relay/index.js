@@ -28,7 +28,12 @@ import {
   findEntityKey, findHero, ownsEntity, resolvePlayerAttack,
 } from '../../shared/utils/sessionRules.js'
 import { applyMapPatch } from '../../src/rules/mapPatch.ts'
+import { playerActionMessageSchema } from '../../src/protocol/playerActions.ts'
+import { loadCatalog } from '../../src/server/catalog.ts'
+import { runPlayerAction } from '../../src/server/playerActions.ts'
 import { createPlayerSync } from '../../src/server/playerSync.ts'
+
+const catalog = loadCatalog()
 
 // ── Server setup ──────────────────────────────────────────────────────────────
 const app    = express()
@@ -428,30 +433,8 @@ function handleMessage(clientId, ws, msg) {
 
     case 'combat_event': {
       const room = rooms.get(meta.roomCode)
-      if (!room) return
-      if (meta.role === 'host') {
-        relayToPlayers(room, { type: 'combat_event', data: msg.data })
-      } else if (meta.role === 'player') {
-        const player = room.players.get(clientId)
-        if (room.host) {
-          safeSend(room.host.ws, {
-            type: 'combat_event',
-            data: msg.data,
-            from: player?.playerName,
-            playerId: player?.playerId,
-          })
-        }
-        for (const [cid, p] of room.players.entries()) {
-          if (cid !== clientId) {
-            safeSend(p.ws, {
-              type: 'combat_event',
-              data: msg.data,
-              from: player?.playerName,
-              playerId: player?.playerId,
-            })
-          }
-        }
-      }
+      if (meta.role !== 'host' || !room) return
+      relayToPlayers(room, { type: 'combat_event', data: msg.data })
       break
     }
 
@@ -507,22 +490,21 @@ function handleMessage(clientId, ws, msg) {
       break
     }
 
-    // ── Events: player → host & other players ─────────────────────────────────
-    case 'dice_roll': {
+    case 'player_action': {
       if (meta.role !== 'player') return
       const room = rooms.get(meta.roomCode)
-      if (!room) return
-      const player = room.players.get(clientId)
-      const payload = {
-        type: 'dice_roll',
-        data: msg.data,
-        from: player?.playerName,
-        playerId: player?.playerId,
-      }
-      if (room.host) safeSend(room.host.ws, payload)
-      for (const [cid, p] of room.players.entries()) {
-        if (cid !== clientId) safeSend(p.ws, payload)
-      }
+      const player = room?.players.get(clientId)
+      const action = playerActionMessageSchema.safeParse(msg)
+      if (!player || !action.success) return
+      runPlayerAction({
+        gameState: room.cachedGameState,
+        mapState: room.cachedMapState,
+        catalog,
+        sync: room.sync,
+        toHost: payload => safeSend(room.host?.ws, payload),
+        toPlayers: build => sendToPlayers(room, build, clientId),
+        toPlayer: payload => safeSend(ws, payload),
+      }, player, action.data.data)
       break
     }
 

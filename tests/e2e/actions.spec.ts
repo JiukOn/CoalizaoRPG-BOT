@@ -5,7 +5,7 @@ function readHero(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('vtp_tableEntities') ?? '[]')[0])
 }
 
-test('o jogador gasta uma flecha por ataque e investiga com a tendência', async ({ page, browser, request }) => {
+test('o jogador gasta uma flecha por ataque e investiga com a tendência, e o servidor rola os dados', async ({ page, browser, request }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await openMasterTable(page)
@@ -34,6 +34,20 @@ test('o jogador gasta uma flecha por ataque e investiga com a tendência', async
   await expect(tendencies.getByRole('button', { pressed: true })).toHaveCount(0)
   await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Conversa' }).click()
   await expect(player.getByText(/tendência .*Investigação, texto/).first()).toBeVisible()
+
+
+  await player.evaluate(() => { Math.random = () => 0.999 })
+  const rolls = 12
+  for (let i = 0; i < rolls; i++) {
+    await player.getByPlaceholder('Escreva ou role com /r 1d20').fill('/r 1d20 [Sorte]')
+    await player.getByRole('button', { name: 'Enviar' }).click()
+  }
+  const luck = player.getByText('Sorte', { exact: true })
+  await expect(luck).toHaveCount(rolls)
+  expect(await player.getByText(/Crítico!/).count()).toBeLessThan(rolls)
+  await player.getByPlaceholder('Escreva ou role com /r 1d20').fill('/oposto Ravi +2 vs Guarda +1')
+  await player.getByRole('button', { name: 'Enviar' }).click()
+  await expect(player.getByText(/contra Guarda: /).first()).toBeVisible()
 
   await phone.close()
   expect(errors).toEqual([])

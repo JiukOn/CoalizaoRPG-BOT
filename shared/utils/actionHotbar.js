@@ -5,7 +5,7 @@
  * +frc, +dex, +vit, +int, +crm, +res, +pre, +enr
  */
 
-import { getBonus } from '../../src/rules/attributes.ts'
+import { getAttributeBonus, getBonus } from '../../src/rules/attributes.ts'
 
 export const DEFAULT_HOTBAR_SLOTS = [
   { id: 1, key: '1', label: 'Ataque FRC', command: '/r 1d20+frc [Ataque FRC]', icon: 'swords', color: '#e4573d' },
@@ -29,10 +29,7 @@ export function resolveMacroCommand(command, entity = {}) {
   if (!command || typeof command !== 'string') return ''
 
   const attrs = entity?.attributes || {}
-  const getAttrBonus = (attrName) => {
-    const val = attrs[attrName.toLowerCase()] ?? attrs[attrName.toUpperCase()] ?? 10
-    return getBonus(val)
-  }
+  const getAttrBonus = (key) => (attrs[key] == null ? getBonus(attrs[key.toUpperCase()] ?? 10) : getAttributeBonus(entity, key))
 
   return command.replace(/\+([a-zA-Z]{3})\b/gi, (match, attrKey) => {
     const key = attrKey.toLowerCase()

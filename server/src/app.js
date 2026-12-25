@@ -33,6 +33,7 @@ import { handlePlayerMessage } from './playerHandlers.js'
 import { isLocalAddress, isLocalRequest, requireLocal } from './localAccess.js'
 import { createCampaignRoutes } from '../../src/server/campaignRoutes.ts'
 import { createEngineRoutes } from '../../src/server/engineRoutes.ts'
+import { loadCatalog } from '../../src/server/catalog.ts'
 import { createPlayerSync } from '../../src/server/playerSync.ts'
 import { initAutoSave, saveSnapshot } from './autoSave.js'
 
@@ -216,6 +217,8 @@ function sendToPlayers(buildPayload, exceptId = null) {
   }
 }
 
+const catalog = loadCatalog()
+
 const sync = createPlayerSync({
   players: () => [...clients.values()].filter(client => client.role === 'player'),
   gameState: () => cachedGameState,
@@ -242,6 +245,7 @@ function getHandlerContext() {
     renewSessionCode,
     sendToPlayers,
     sync,
+    catalog,
     getStateVersion: () => stateVersion,
     savesDir: SAVES_DIR,
     setCachedGameState: (data) => { cachedGameState = data; stateVersion++ },

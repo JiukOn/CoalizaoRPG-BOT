@@ -24,7 +24,7 @@ Mestre (HOST)          Relay Server           Jogador (PLAYER)
       |                     |                       |
       |-- entity_update --->|---> entity_update --->|
       |                     |                       |
-      |<- dice_roll --------|<--- dice_roll ---------|
+      |<- dice_roll --------|<--- player_action -----|
 ```
 
 O relay **nunca armazena** dados da campanha. Apenas retransmite mensagens entre host e jogadores.
@@ -128,7 +128,7 @@ O relay aceita os mesmos eventos do servidor local (Fase 7A), mais os específic
 | Evento | Campos obrigatórios | Descrição |
 |--------|--------------------|-----------| 
 | `join` | `campaignCode`, `playerName` | Solicita entrada na sala |
-| `dice_roll` | `data` | Rolagem (repassada ao host) |
+| `player_action` | `data` | Pedido de ação (o servidor rola e avisa a mesa) |
 | `token_move` | `data` | Movimento de token (repassado ao host) |
 | `notes_save` | `notes` | Notas pessoais (repassadas ao host; relay não salva em disco) |
 | `ping` | — | Keepalive |

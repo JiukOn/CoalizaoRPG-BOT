@@ -7,7 +7,6 @@ import {
   GameStateUpdateSchema,
   EntityUpdateSchema,
   JoinSchema,
-  DiceRollSchema,
   TokenMoveSchema,
   NotesSaveSchema
 } from '../../shared/schemas/wsMessages.js';
@@ -93,19 +92,12 @@ describe('WebSocket Message Schemas', () => {
       expect(result.success).toBe(true);
     });
 
-    it('validates dice_roll with all fields', () => {
-      const msg = {
-        type: 'dice_roll',
-        data: {
-          playerName: 'Player1',
-          diceType: 'd20',
-          result: 15,
-          advantage: true,
-          raw: [15, 4]
-        }
-      };
-      const result = DiceRollSchema.safeParse(msg);
-      expect(result.success).toBe(true);
+    it('refuses a roll result made by the player and accepts a request to roll', () => {
+      const roll = { diceType: '1d20', result: 20 };
+      expect(validatePlayerMessage({ type: 'dice_roll', data: roll }).success).toBe(false);
+      expect(validatePlayerMessage({ type: 'combat_event', data: { summary: 'x' } }).success).toBe(false);
+      expect(validatePlayerMessage({ type: 'player_action', data: { kind: 'roll', sides: 20 } }).success).toBe(true);
+      expect(validatePlayerMessage({ type: 'player_action', data: { kind: 'roll', sides: 100 } }).success).toBe(false);
     });
 
     it('rejects token_move with missing coordinates', () => {

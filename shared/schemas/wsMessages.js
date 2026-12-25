@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { playerActionMessageSchema } from '../../src/protocol/playerActions.ts';
 
 // Master message schemas
 export const HostHelloSchema = z.object({
@@ -112,20 +113,6 @@ export const NewCodeRequestSchema = z.object({
 export const GetCharactersSchema = z.object({
   type: z.literal('get_characters'),
   campaignCode: z.string(),
-});
-
-export const DiceRollSchema = z.object({
-  type: z.literal('dice_roll'),
-  data: z.object({
-    playerName: z.string().optional(),
-    author: z.string().optional(),
-    diceType: z.string(),
-    result: z.number(),
-    advantage: z.boolean().optional(),
-    raw: z.array(z.number()).optional(),
-    modifier: z.number().optional(),
-    label: z.string().optional(),
-  }),
 });
 
 export const TokenMoveSchema = z.object({
@@ -280,11 +267,10 @@ export const masterMessageSchema = z.discriminatedUnion('type', [
 export const playerMessageSchema = z.discriminatedUnion('type', [
   JoinSchema,
   GetCharactersSchema,
-  DiceRollSchema,
+  playerActionMessageSchema,
   TokenMoveSchema,
   AttackRequestSchema,
   ApplyDamageSchema,
-  CombatEventSchema,
   NotesSaveSchema,
   PingSchema,
   ResyncRequestSchema,
