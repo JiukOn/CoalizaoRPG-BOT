@@ -65,3 +65,13 @@ jobs:
           fi
           az vm get-instance-view -g "$RG" -n "$VM" \
             --query "instanceView.statuses[?starts_with(code, 'PowerState/')].displayStatus | [0]" -o tsv
+          echo "ACAO=$ACAO" >> "$GITHUB_ENV"
+
+      - name: Confere se o bot subiu
+        if: env.ACAO == 'ligar'
+        run: |
+          saida=$(az vm run-command invoke -g "$RG" -n "$VM" --command-id RunShellScript \
+            --scripts 'for i in $(seq 40); do p=$(systemctl show -p MainPID --value coalizao); sleep 15; [ "$p" != 0 ] && [ "$p" = "$(systemctl show -p MainPID --value coalizao)" ] && echo bot-no-ar && basename "$(readlink -f /opt/coalizao/app/atual)" && exit 0; done; echo bot-fora-do-ar' \
+            --query "value[0].message" -o tsv)
+          echo "$saida"
+          echo "$saida" | grep -qx 'bot-no-ar'
