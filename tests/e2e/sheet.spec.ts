@@ -9,18 +9,18 @@ test('o jogador descansa, troca a arma e gasta um ponto, e o Mestre ativa uma au
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await openMasterTable(page)
-  await addToTable(page, 'Personagens', 'Kira')
+  await addToTable(page, 'Personagens', 'Ling Tạw Nìm')
   await expect.poll(() => countTokens(page)).toBe(1)
   expect((await readHero(page)).weaponDamage).toBeTruthy()
 
   await page.getByRole('button', { name: 'Abrir menu' }).click()
   await page.getByText('Tática', { exact: true }).click()
   await page.getByRole('button', { name: 'Auras' }).click()
-  await expect(page.getByText('Alcance de 7 m por 2 turnos')).toBeVisible()
+  await expect(page.getByText('Alcance de 10 m por 2 turnos')).toBeVisible()
   await page.getByRole('button', { name: 'Ativar por 1d4 de XP' }).click()
-  await expect.poll(async () => (await readHero(page)).effects?.map((effect: { id: string }) => effect.id)).toEqual(['aura_oppressor'])
+  await expect.poll(async () => (await readHero(page)).effects?.map((effect: { id: string }) => effect.id)).toEqual(['aura_chaos'])
 
-  await page.getByText('Kira', { exact: true }).first().click()
+  await page.getByText('Ling Tạw Nìm', { exact: true }).first().click()
   await page.getByLabel('Ponto de Criatividade').click()
   await expect.poll(async () => (await readHero(page)).creativityPoint).toBe(true)
   await page.getByLabel('Ponto de Estilo').click()
@@ -33,7 +33,7 @@ test('o jogador descansa, troca a arma e gasta um ponto, e o Mestre ativa uma au
   await player.goto('/#/player')
   await player.getByLabel('Código da campanha').fill(status.sessionCode)
   await player.getByRole('button', { name: 'Encontrar a mesa' }).click()
-  await player.getByRole('button', { name: /Kira/ }).click()
+  await player.getByRole('button', { name: /Ling Tạw Nìm/ }).click()
   await player.getByRole('button', { name: 'Entrar na mesa' }).click()
 
   await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Ficha' }).click()
@@ -46,9 +46,13 @@ test('o jogador descansa, troca a arma e gasta um ponto, e o Mestre ativa uma au
   await player.getByRole('button', { name: 'Fechar' }).last().click()
 
   await player.getByRole('button', { name: 'Itens' }).first().click()
-  await expect(player.getByText('Adaga de Ferro', { exact: true })).toBeVisible()
-  await player.getByRole('button', { name: 'Desequipar Adaga de Ferro' }).click()
+  const before = await readHero(page)
+  await player.getByRole('button', { name: 'Desequipar Peitoral de Ossos' }).click()
+  await expect.poll(async () => (await readHero(page)).tempModifiers.frc).toBe(before.tempModifiers.frc - 2)
+  await player.getByRole('button', { name: 'Desequipar Bastão de Madeira' }).click()
   await expect.poll(async () => (await readHero(page)).weaponDamage).toBe('')
+  const bag = (await readHero(page)).inventory.map((item: { name: string }) => item.name)
+  expect(bag).toEqual(expect.arrayContaining(['Peitoral de Ossos', 'Bastão de Madeira']))
 
   await phone.close()
   expect(errors).toEqual([])

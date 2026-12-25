@@ -19,7 +19,7 @@ const PUBLIC_HERO_FIELDS = ['hp', 'maxHp', 'level', 'classId', 'nearDeath']
 const PLAYER_EDITABLE_FIELDS = new Set([
   'mapX', 'mapY', 'hp', 'maxHp', 'enr', 'maxEnr', 'xp', 'level', 'attributes',
   'equipment', 'weaponDamage', 'weaponModifications', 'inventory', 'credits', 'money',
-  'conditions', 'effects', 'stealth', 'attributeLosses',
+  'conditions', 'effects', 'stealth', 'attributeLosses', 'tempModifiers',
 ])
 
 const SPENDABLE_POINTS = new Set(['stylePoint', 'creativityPoint'])
