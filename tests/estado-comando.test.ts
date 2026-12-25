@@ -17,6 +17,8 @@ describe('regras de domínio e capítulo novo do livro chegam ao Oráculo', () =
     ['como funciona a dissidência?', 'cisão traumática'],
     ['como formar um conselho entre dois domínios?', 'pelo menos 2 representantes'],
     ['como o Fifo conheceu o Mório?', 'Contrato de Sangue estava desbloqueada'],
+    ['qual era o trabalho do Ethan na Cidade dos Porcos?', 'como garçom e faxineiro'],
+    ['o que é a tumba dos ascendentes?', 'Tumba dos Ascendentes'],
     ['como o Fifo domou o Mório?', 'Contrato de Sangue estava desbloqueada'],
   ];
   it.each(casos)('%s', async (pergunta, esperado) => {
