@@ -83,7 +83,7 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Target size={20} style={{ color: '#dcb765' }} />
-            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Quadro de Missões & Objetivos da Campanha</h3>
+            <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Quadro de missões</h3>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} aria-label="Fechar">
             <X size={20} />

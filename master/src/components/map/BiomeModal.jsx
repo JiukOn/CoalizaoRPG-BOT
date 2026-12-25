@@ -5,6 +5,14 @@ import { COALIZAO_BIOMES } from '@shared/utils/coalizaoBiomes.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import DialogLayer from '@shared/components/DialogLayer.jsx'
 
+const WEATHER_NAMES = {
+  rain: 'chuva',
+  acid_rain: 'chuva ácida',
+  snow: 'neve',
+  embers: 'brasas',
+  fog: 'neblina',
+}
+
 export default function BiomeModal({
   isOpen,
   onClose,
@@ -55,7 +63,7 @@ export default function BiomeModal({
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
-                Biomas & Climas da Coalizão
+                Biomas e clima
               </h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Defina o ambiente e condições climáticas do mapa atual
@@ -96,7 +104,7 @@ export default function BiomeModal({
               padding: '2px 6px',
               borderRadius: 2,
             }}>
-              Clima: {biome.weather}
+              Clima: {WEATHER_NAMES[biome.weather] ?? 'normal'}
             </span>
           </div>
 

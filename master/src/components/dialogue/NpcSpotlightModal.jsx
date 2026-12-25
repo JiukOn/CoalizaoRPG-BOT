@@ -1,10 +1,17 @@
 /* NpcSpotlightModal.jsx — Master modal to broadcast cinematic NPC & Creature dialogues */
 import { useState, useEffect } from 'react'
 import { MessageSquare, Send, X, User, Sparkles, Volume2 } from '@shared/icons/index.jsx'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName, getI18nText } from '@shared/utils/entityFormatting.js'
 import { db } from '../../services/database.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+import { getSpeciesName } from '@shared/utils/catalogNames.js'
+import { getElementName } from '@client/master/catalog/labels.ts'
 import DialogLayer from '@shared/components/DialogLayer.jsx'
+
+function describeSpeaker(entity) {
+  if (entity.species) return getSpeciesName(entity.species)
+  return entity.element ? getElementName(entity.element) : getI18nText(entity.role)
+}
 
 export default function NpcSpotlightModal({
   isOpen,
@@ -47,7 +54,7 @@ export default function NpcSpotlightModal({
       speakerName: getEntityName(selectedEntity.name),
       speakerAvatar: selectedEntity.avatar || selectedEntity.tokenImage || null,
       speakerType: selectedEntity.entityType || 'npc',
-      speakerRole: selectedEntity.species || selectedEntity.element || selectedEntity.role || 'Personagem',
+      speakerRole: describeSpeaker(selectedEntity) || 'Personagem',
       text: speechText.trim(),
       emotion: speakerEmotion,
       timestamp: new Date().toISOString(),
@@ -78,7 +85,7 @@ export default function NpcSpotlightModal({
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
-                Diálogo Cinemático de NPC (Spotlight)
+                Fala de NPC
               </h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Projeta a fala com o retrato do personagem na tela dos jogadores
@@ -132,7 +139,7 @@ export default function NpcSpotlightModal({
                 {getEntityName(selectedEntity.name)}
               </div>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                {selectedEntity.species || selectedEntity.element || selectedEntity.role || 'NPC Canônico da Coalizão'}
+                {describeSpeaker(selectedEntity) || 'NPC'}
               </div>
             </div>
           </div>

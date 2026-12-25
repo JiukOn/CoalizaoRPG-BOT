@@ -16,6 +16,7 @@ import AuraActivation from '@client/master/AuraActivation.tsx'
 import BiomeModal from '../map/BiomeModal.jsx'
 import ConditionManagerModal from '../combat/ConditionManagerModal.jsx'
 import NpcSpotlightModal from '../dialogue/NpcSpotlightModal.jsx'
+import { saveToStorage } from '@shared/utils/campaignStorage.js'
 import { useServer } from '../../context/ServerContext.jsx'
 import { db } from '@services/database.js'
 import { exportCampaignFile, restoreCampaignFile } from '@client/master/campaignFile.ts'
@@ -66,16 +67,18 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
   const { sessionCode, wsUrl, serverIps, broadcast } = useServer()
 
   useEffect(() => {
-    try {
-      localStorage.setItem('vtt_campaign_handouts', JSON.stringify(handouts))
-    } catch { /* ignore */ }
+    saveToStorage('vtt_campaign_handouts', handouts)
   }, [handouts])
 
   useEffect(() => {
-    try {
-      localStorage.setItem('vtt_campaign_quests', JSON.stringify(quests))
-    } catch { /* ignore */ }
+    saveToStorage('vtt_campaign_quests', quests)
   }, [quests])
+
+  const questsRef = useRef(quests)
+  useEffect(() => { questsRef.current = quests }, [quests])
+  useEffect(() => {
+    if (serverOnline && questsRef.current.length > 0) broadcast('quest_update', { quests: questsRef.current })
+  }, [serverOnline, broadcast])
 
   const fileInputRef = useRef(null)
 
@@ -299,9 +302,8 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
           handouts={handouts}
           onSaveHandouts={setHandouts}
           onRevealToPlayers={(handout) => {
-            if (serverOnline && broadcast) {
-              broadcast('handout_reveal', handout)
-            }
+            const { image, ...text } = handout
+            return serverOnline && broadcast('handout_reveal', image ? handout : text)
           }}
         />
       )}

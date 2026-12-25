@@ -58,7 +58,7 @@ export default function PhysicalTVModal({
             </div>
             <div>
               <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-                Modo TV & Grade Física (Mesa Presencial)
+                Mapa na TV
               </h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Calibre o grid digital para bater 1:1 com miniaturas físicas de plástico/metal

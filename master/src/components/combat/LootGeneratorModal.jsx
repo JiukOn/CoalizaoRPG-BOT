@@ -46,7 +46,7 @@ export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMes
               <Coins size={18} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Gerador de Pilhagem & Tesouros</h3>
+              <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Gerador de tesouro</h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Espólios e recompensas pós-combate</span>
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function LootGeneratorModal({ isOpen, onClose, onBroadcastChatMes
 
             {/* Items */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>Itens & Consumíveis</span>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>Itens</span>
               {currentLoot.items.map((it, idx) => (
                 <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', padding: '4px 6px', background: 'var(--bg-secondary)', borderRadius: 2 }}>
                   <Package size={13} style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />

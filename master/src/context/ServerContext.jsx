@@ -85,6 +85,8 @@ export function ServerProvider({ children }) {
           requestedCodeRef.current = null
           hostTokenRef.current = null
           sayHello()
+        } else {
+          console.error('[Servidor]', msg.message)
         }
         break
       case 'code_changed':

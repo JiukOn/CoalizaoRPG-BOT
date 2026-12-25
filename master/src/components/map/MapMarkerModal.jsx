@@ -111,7 +111,7 @@ export default function MapMarkerModal({
             </div>
 
             <div>
-              <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>CD / DC:</label>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>Dificuldade:</label>
               <input
                 type="number"
                 className="input"

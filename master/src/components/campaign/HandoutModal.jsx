@@ -68,8 +68,7 @@ export default function HandoutModal({ isOpen, onClose, handouts = [], onSaveHan
 
   const handleReveal = () => {
     if (!current) return
-    if (onRevealToPlayers) {
-      onRevealToPlayers(current)
+    if (onRevealToPlayers?.(current)) {
       setRevealedSuccess(true)
       setTimeout(() => setRevealedSuccess(false), 2500)
     }
