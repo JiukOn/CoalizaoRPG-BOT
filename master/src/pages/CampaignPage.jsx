@@ -1,7 +1,7 @@
 /* CampaignPage.jsx — Campaign management page */
 import { getAttributeBonus } from '@shared/utils/attributeRules.js'
 import { useState, useEffect, useMemo } from 'react'
-import { BookOpen, Download, Upload, Plus, ChevronDown, ChevronRight, Crown, Minus, MapPin, Search, HardDrive } from 'lucide-react'
+import { BookOpen, Download, Upload, Plus, ChevronDown, ChevronRight, Crown, Minus, MapPin, Search, HardDrive } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useCampaign } from '../context/CampaignContext.jsx'
 import { exportCampaign, downloadJSON, importCampaign } from '../services/campaignIO.js'
@@ -85,15 +85,15 @@ function DomainPanel({ characters }) {
             <>
               {/* PC stats */}
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                <div style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '8px 14px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>PC Total</div>
+                <div style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: 2, padding: '8px 14px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>PC Total</div>
                   <div style={{ fontSize: '1.4rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--accent-primary)' }}>{totalPC}</div>
                 </div>
-                <div style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: 8, padding: '8px 14px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Disponível</div>
+                <div style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: 2, padding: '8px 14px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Disponível</div>
                   <div style={{ fontSize: '1.4rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: availPC > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>{availPC}</div>
                 </div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', flex: 1 }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', flex: 1 }}>
                   PC = Bônus INT ({getAttributeBonus(leader, 'int')}) + Bônus CRM ({getAttributeBonus(leader, 'crm')})
                 </div>
                 <button className="btn btn-sm btn-secondary" onClick={resetPC}>Resetar</button>
@@ -104,10 +104,10 @@ function DomainPanel({ characters }) {
                 <div className="input-label" style={{ marginBottom: 8 }}>Ações de Comando</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {COMMAND_ACTIONS.map(action => (
-                    <div key={action.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: 6, padding: '8px 10px' }}>
+                    <div key={action.id} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: 2, padding: '8px 10px' }}>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{action.name}</div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>{action.desc}</div>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 2 }}>{action.desc}</div>
                       </div>
                       <button
                         className={`btn btn-sm ${availPC >= action.cost ? 'btn-primary' : 'btn-secondary'}`}
@@ -128,7 +128,7 @@ function DomainPanel({ characters }) {
                   <div className="input-label" style={{ marginBottom: 6 }}>Registro de Ações</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {actionLog.map(entry => (
-                      <div key={entry.id} style={{ display: 'flex', gap: 8, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <div key={entry.id} style={{ display: 'flex', gap: 8, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                         <span style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{entry.time}</span>
                         <span>{entry.action}</span>
                         <span style={{ color: 'var(--color-danger)', marginLeft: 'auto' }}>−{entry.cost} PC</span>
@@ -139,13 +139,13 @@ function DomainPanel({ characters }) {
               )}
 
               {/* Coalition mechanics */}
-              <div style={{ background: 'var(--accent-subtle)', border: '1px solid var(--accent-primary)', borderRadius: 8, padding: '10px 12px', fontSize: '0.8rem' }}>
+              <div style={{ background: 'var(--accent-subtle)', border: '1px solid var(--accent-primary)', borderRadius: 2, padding: '10px 12px', fontSize: '0.82rem' }}>
                 <div style={{ fontWeight: 700, marginBottom: 6, color: 'var(--accent-primary)' }}>Mecânicas de Coalizão</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px', color: 'var(--text-secondary)' }}>
-                  <span>🛡 Formação de Conselho — −0 PC, requer 2+ aliados</span>
-                  <span>⚡ Poder de Comando Parcial — delega 1 PC a aliado</span>
-                  <span>🤝 Unificação — todos ganham +1 moral por 2 turnos</span>
-                  <span>⚠ Dissidência — perde 1 PC por traição detectada</span>
+                  <span>Formação de Conselho — −0 PC, requer 2+ aliados</span>
+                  <span>Poder de Comando Parcial — delega 1 PC a aliado</span>
+                  <span>Unificação — todos ganham +1 moral por 2 turnos</span>
+                  <span>Dissidência — perde 1 PC por traição detectada</span>
                 </div>
               </div>
             </>
@@ -164,16 +164,16 @@ function DomainPanel({ characters }) {
 
 // ── Type colour map ───────────────────────────────────────────────────────────
 const TYPE_COLORS = {
-  'Floresta': '#4ADE80', 'Forest': '#4ADE80',
-  'Deserto': '#FBBF24', 'Desert': '#FBBF24',
-  'Civilização': '#9B59E8', 'Civilization': '#9B59E8',
-  'Campo': '#86EFAC', 'Field': '#86EFAC',
+  'Floresta': '#9bbf74', 'Forest': '#9bbf74',
+  'Deserto': '#dcb765', 'Desert': '#dcb765',
+  'Civilização': '#b98ba6', 'Civilization': '#b98ba6',
+  'Campo': '#9bbf74', 'Field': '#9bbf74',
   'Taverna': '#F97316', 'Tavern': '#F97316',
-  'Masmorra': '#EF4444', 'Dungeon': '#EF4444',
-  'Torre': '#60A5FA', 'Tower': '#60A5FA',
-  'Aldeia': '#FCD34D', 'Village': '#FCD34D',
-  'Mercado': '#34D399', 'Market': '#34D399',
-  'Tumba': '#A78BFA', 'Tomb': '#A78BFA',
+  'Masmorra': '#e4573d', 'Dungeon': '#e4573d',
+  'Torre': '#7cc2ab', 'Tower': '#7cc2ab',
+  'Aldeia': '#dcb765', 'Village': '#dcb765',
+  'Mercado': '#9bbf74', 'Market': '#9bbf74',
+  'Tumba': '#b98ba6', 'Tomb': '#b98ba6',
 }
 
 function DomainsPanel() {
@@ -246,7 +246,7 @@ function DomainsPanel() {
           {/* Domain list */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 340, overflowY: 'auto' }}>
             {filtered.length === 0 && (
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textAlign: 'center', padding: '8px 0' }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center', padding: '8px 0' }}>
                 Nenhum local encontrado.
               </p>
             )}
@@ -257,7 +257,7 @@ function DomainsPanel() {
               return (
                 <div
                   key={domain.id}
-                  style={{ background: 'var(--bg-tertiary)', border: `1px solid ${isOpen ? 'var(--accent-primary)' : 'var(--border-subtle)'}`, borderRadius: 6, overflow: 'hidden' }}
+                  style={{ background: 'var(--bg-tertiary)', border: `1px solid ${isOpen ? 'var(--accent-primary)' : 'var(--border-subtle)'}`, borderRadius: 2, overflow: 'hidden' }}
                 >
                   <button
                     onClick={() => setSelected(isOpen ? null : domain.id)}
@@ -266,12 +266,12 @@ function DomainsPanel() {
                     <MapPin size={12} style={{ color: typeColor, flexShrink: 0 }} />
                     <span style={{ flex: 1, fontWeight: 600, fontSize: '0.83rem' }}>{t(domain.name)}</span>
                     {typeLabel && (
-                      <span style={{ fontSize: '0.7rem', color: typeColor, fontWeight: 600, flexShrink: 0 }}>{typeLabel}</span>
+                      <span style={{ fontSize: '0.82rem', color: typeColor, fontWeight: 600, flexShrink: 0 }}>{typeLabel}</span>
                     )}
                     {isOpen ? <ChevronDown size={12} style={{ flexShrink: 0 }} /> : <ChevronRight size={12} style={{ flexShrink: 0 }} />}
                   </button>
                   {isOpen && (
-                    <div style={{ padding: '0 10px 10px', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5, borderTop: '1px solid var(--border-subtle)' }}>
+                    <div style={{ padding: '0 10px 10px', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5, borderTop: '1px solid var(--border-subtle)' }}>
                       <p style={{ marginTop: 8 }}>{t(domain.description) || 'Sem descrição.'}</p>
                     </div>
                   )}
@@ -377,7 +377,7 @@ export default function CampaignPage() {
       {/* Campaign info card */}
       <div className="card">
         <div className="card-header">
-          <h3 className="card-title">📜 Informações da Campanha</h3>
+          <h3 className="card-title">Informações da Campanha</h3>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
           <div>
@@ -447,7 +447,7 @@ export default function CampaignPage() {
       {/* Quick reference */}
       <div className="card" style={{ borderColor: 'var(--accent-active)' }}>
         <div className="card-header">
-          <h3 className="card-title">💾 Backup & Segurança</h3>
+          <h3 className="card-title">Backup & Segurança</h3>
         </div>
         <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
           Seus dados são armazenados localmente no navegador (IndexedDB).

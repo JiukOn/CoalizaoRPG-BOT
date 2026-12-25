@@ -2,6 +2,7 @@
 import { StrictMode, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from '@master/App.jsx'
+import { PanelsProvider } from '@shared/components/Panels.jsx'
 import { ThemeProvider } from '@shared/context/ThemeContext.jsx'
 import { LanguageProvider } from '@shared/context/LanguageContext.jsx'
 import { CampaignProvider } from '@master/context/CampaignContext.jsx'
@@ -12,6 +13,7 @@ import PlayerLoginPage from '@player/pages/PlayerLoginPage.jsx'
 import PlayerDashboard from '@player/pages/PlayerDashboard.jsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import '@shared/styles/index.css'
+import '@shared/styles/layout.css'
 
 // ── Initialize error capture before anything else ─────────────────────────────
 initErrorLogger()
@@ -57,7 +59,9 @@ function MasterApp() {
       <LanguageProvider>
         <CampaignProvider>
           <ServerProvider>
-            <App />
+            <PanelsProvider storageKey="vtt_paineis_mestre">
+              <App />
+            </PanelsProvider>
           </ServerProvider>
         </CampaignProvider>
       </LanguageProvider>

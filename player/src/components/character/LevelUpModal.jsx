@@ -1,6 +1,6 @@
 /* LevelUpModal.jsx — Step-by-step interactive wizard for hero character progression */
 import { useState } from 'react'
-import { Sparkles, Heart, Zap, Plus, Minus, ArrowRight, Check, X, Shield, Award } from 'lucide-react'
+import { Sparkles, Heart, Zap, Plus, Minus, ArrowRight, Check, X, Shield, Award } from '@shared/icons/index.jsx'
 import { ATTRIBUTES, getBonus } from '../../utils/characterUtils.js'
 import { getFinalAttributes, getMaxEnr, getMaxHp } from '@shared/utils/attributeRules.js'
 import { applyLevelUp, getLevelPoints } from '@shared/utils/levelProgression.js'
@@ -56,7 +56,7 @@ export default function LevelUpModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(5px)',
       display: 'flex',
       alignItems: 'center',
@@ -67,37 +67,37 @@ export default function LevelUpModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 480,
         padding: '22px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header with Level Banner */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'linear-gradient(135deg, #F59E0B, #D97706)',
+              background: 'linear-gradient(135deg, #dcb765, #dcb765)',
               color: '#fff',
               width: 38,
               height: 38,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 12px rgba(245, 158, 11, 0.4)',
+              boxShadow: '0 0 12px rgba(220, 183, 101, 0.4)',
             }}>
               <Award size={22} />
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                Evolução de Nível! <Sparkles size={16} style={{ color: '#F59E0B' }} />
+                Evolução de Nível! <Sparkles size={16} style={{ color: '#dcb765' }} />
               </h3>
-              <span style={{ fontSize: '0.78rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
-                Nível {currentLevel} ➔ Nível {nextLevel}
+              <span style={{ fontSize: '0.82rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
+                Nível {currentLevel} → Nível {nextLevel}
               </span>
             </div>
           </div>
@@ -110,37 +110,37 @@ export default function LevelUpModal({
         {/* Resources Preview (HP and ENR Gain) */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div style={{
-            background: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            borderRadius: 8,
+            background: 'rgba(228, 87, 61, 0.1)',
+            border: '1px solid rgba(228, 87, 61, 0.3)',
+            borderRadius: 2,
             padding: '10px 12px',
             display: 'flex',
             alignItems: 'center',
             gap: 10,
           }}>
-            <Heart size={20} style={{ color: '#EF4444' }} />
+            <Heart size={20} style={{ color: '#e4573d' }} />
             <div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Vida Máxima</div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#EF4444' }}>
-                {curMaxHp} ➔ {nextMaxHp} <span style={{ fontSize: '0.75rem', color: '#10B981' }}>(+{nextMaxHp - curMaxHp})</span>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Vida Máxima</div>
+              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#e4573d' }}>
+                {curMaxHp} → {nextMaxHp} <span style={{ fontSize: '0.82rem', color: '#9bbf74' }}>(+{nextMaxHp - curMaxHp})</span>
               </div>
             </div>
           </div>
 
           <div style={{
-            background: 'rgba(59, 130, 246, 0.1)',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
-            borderRadius: 8,
+            background: 'rgba(124, 194, 171, 0.1)',
+            border: '1px solid rgba(124, 194, 171, 0.3)',
+            borderRadius: 2,
             padding: '10px 12px',
             display: 'flex',
             alignItems: 'center',
             gap: 10,
           }}>
-            <Zap size={20} style={{ color: '#3B82F6' }} />
+            <Zap size={20} style={{ color: '#7cc2ab' }} />
             <div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Energia Máxima</div>
-              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#3B82F6' }}>
-                {curMaxEnr} ➔ {nextMaxEnr} <span style={{ fontSize: '0.75rem', color: '#10B981' }}>(+{nextMaxEnr - curMaxEnr})</span>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Energia Máxima</div>
+              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#7cc2ab' }}>
+                {curMaxEnr} → {nextMaxEnr} <span style={{ fontSize: '0.82rem', color: '#9bbf74' }}>(+{nextMaxEnr - curMaxEnr})</span>
               </div>
             </div>
           </div>
@@ -149,17 +149,17 @@ export default function LevelUpModal({
         {/* Attribute Points Distribution */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)' }}>
               Distribuir Pontos de Atributo:
             </span>
             <span style={{
-              fontSize: '0.72rem',
+              fontSize: '0.82rem',
               fontWeight: 700,
               padding: '2px 8px',
-              borderRadius: 12,
-              background: pointsAvailable > 0 ? '#10B98120' : 'rgba(255,255,255,0.08)',
-              color: pointsAvailable > 0 ? '#10B981' : 'var(--text-muted)',
-              border: `1px solid ${pointsAvailable > 0 ? '#10B98144' : 'transparent'}`,
+              borderRadius: 2,
+              background: pointsAvailable > 0 ? '#9bbf7420' : 'rgba(255, 255, 255, 0.08)',
+              color: pointsAvailable > 0 ? '#9bbf74' : 'var(--text-muted)',
+              border: `1px solid ${pointsAvailable > 0 ? '#9bbf7444' : 'transparent'}`,
             }}>
               {pointsAvailable} ponto{pointsAvailable !== 1 ? 's' : ''} restante{pointsAvailable !== 1 ? 's' : ''}
             </span>
@@ -177,7 +177,7 @@ export default function LevelUpModal({
                   style={{
                     background: added > 0 ? 'var(--accent-subtle)' : 'var(--bg-primary)',
                     border: `1px solid ${added > 0 ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
-                    borderRadius: 8,
+                    borderRadius: 2,
                     padding: '6px 8px',
                     display: 'flex',
                     flexDirection: 'column',
@@ -185,12 +185,12 @@ export default function LevelUpModal({
                     gap: 4,
                   }}
                 >
-                  <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>
                     {attr.abbr}
                   </span>
                   <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                     {val}
-                    <span style={{ fontSize: '0.7rem', color: bonus >= 0 ? '#10B981' : '#EF4444', marginLeft: 3 }}>
+                    <span style={{ fontSize: '0.82rem', color: bonus >= 0 ? '#9bbf74' : '#e4573d', marginLeft: 3 }}>
                       ({bonus >= 0 ? `+${bonus}` : bonus})
                     </span>
                   </div>

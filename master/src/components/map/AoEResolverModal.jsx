@@ -1,6 +1,6 @@
 /* AoEResolverModal.jsx — Mass resolution of damage and conditions on AoE-captured targets */
 import { useState } from 'react'
-import { Zap, X, Shield, Heart, Flame, ShieldAlert, Swords, Dices } from 'lucide-react'
+import { Zap, X, Shield, Heart, Flame, ShieldAlert, Swords, Dices } from '@shared/icons/index.jsx'
 import { CONDITIONS } from '../../utils/conditionUtils.js'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
@@ -52,10 +52,10 @@ export default function AoEResolverModal({
       conditionId: selectedCondition,
       targets: activeTargets,
       summary: effectType === 'damage'
-        ? `💥 **ÁREA DE EFEITO (${aoeType.toUpperCase()})**: ${amount} de dano aplicado em ${activeTargets.length} alvos!`
+        ? `**ÁREA DE EFEITO (${aoeType.toUpperCase()})**: ${amount} de dano aplicado em ${activeTargets.length} alvos!`
         : effectType === 'heal'
-        ? `💚 **ÁREA DE CURA**: +${amount} PV restaurados em ${activeTargets.length} alvos!`
-        : `⚡ **CONDIÇÃO EM MASSA**: Condição [${selectedCondition.toUpperCase()}] aplicada a ${activeTargets.length} alvos!`,
+        ? `**ÁREA DE CURA**: +${amount} PV restaurados em ${activeTargets.length} alvos!`
+        : `**CONDIÇÃO EM MASSA**: Condição [${selectedCondition.toUpperCase()}] aplicada a ${activeTargets.length} alvos!`,
     })
 
     onClose()
@@ -64,22 +64,22 @@ export default function AoEResolverModal({
   return (
     <div style={{
       position: 'fixed', inset: 0,
-      background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)',
+      background: 'rgba(0, 0, 0, 0.75)', backdropFilter: 'blur(4px)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       zIndex: 9999, padding: 16,
     }}>
       <div style={{
         background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-        borderRadius: 14, width: '100%', maxWidth: 540, padding: '20px 24px',
+        borderRadius: 2, width: '100%', maxWidth: 540, padding: '20px 24px',
         display: 'flex', flexDirection: 'column', gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444',
-              width: 36, height: 36, borderRadius: 8,
+              background: 'rgba(228, 87, 61, 0.15)', color: '#e4573d',
+              width: 36, height: 36, borderRadius: 2,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <Zap size={20} />
@@ -88,7 +88,7 @@ export default function AoEResolverModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Resolução de Área de Efeito ({aoeType.toUpperCase()})
               </h3>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 {activeTargets.length} de {targets.length} alvo(s) no raio de {aoeRadiusMeters}m
               </span>
             </div>
@@ -126,7 +126,7 @@ export default function AoEResolverModal({
         {/* Input Parameters */}
         {effectType === 'condition' ? (
           <div>
-            <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 6 }}>
               Selecione a Condição a Aplicar:
             </label>
             <select
@@ -143,7 +143,7 @@ export default function AoEResolverModal({
         ) : (
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
             <div style={{ flex: 1 }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 6 }}>
                 Valor de {effectType === 'damage' ? 'Dano' : 'Cura'}:
               </label>
               <input
@@ -185,12 +185,12 @@ export default function AoEResolverModal({
 
         {/* Target List with Toggle */}
         <div>
-          <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 6 }}>
+          <label style={{ display: 'block', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 6 }}>
             Alvos Atingidos (clique para incluir/desmarcar):
           </label>
           <div style={{
             maxHeight: 160, overflowY: 'auto', background: 'var(--bg-tertiary)',
-            borderRadius: 8, padding: 8, display: 'flex', flexDirection: 'column', gap: 6,
+            borderRadius: 2, padding: 8, display: 'flex', flexDirection: 'column', gap: 6,
           }}>
             {targets.map(t => {
               const id = t.tableId || t.id
@@ -202,16 +202,16 @@ export default function AoEResolverModal({
                   onClick={() => toggleExclude(id)}
                   style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    padding: '6px 10px', borderRadius: 6, cursor: 'pointer',
-                    background: isIncluded ? 'rgba(59, 130, 246, 0.15)' : 'transparent',
-                    border: isIncluded ? '1px solid #3B82F6' : '1px solid var(--border-subtle)',
+                    padding: '6px 10px', borderRadius: 2, cursor: 'pointer',
+                    background: isIncluded ? 'rgba(124, 194, 171, 0.15)' : 'transparent',
+                    border: isIncluded ? '1px solid #7cc2ab' : '1px solid var(--border-subtle)',
                     opacity: isIncluded ? 1 : 0.45,
                   }}
                 >
                   <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                    {isIncluded ? '☑' : '☐'} {name}
+                    {isIncluded ? 'x' : ' '} {name}
                   </span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                     PV: {t.hp ?? '?'}/{t.maxHp ?? '?'}
                   </span>
                 </div>

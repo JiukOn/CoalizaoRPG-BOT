@@ -1,21 +1,28 @@
-/* Token.jsx — Entity token on the tactical map */
-
 const FACTION_COLORS = {
-  hero:       'var(--color-success)',
-  character:  'var(--color-success)',
-  ally:       'var(--color-success)',
-  npc:        'var(--color-warning)',
-  creature:   'var(--color-danger)',
-  enemy:      'var(--color-danger)',
+  hero:       'var(--hero)',
+  character:  'var(--hero)',
+  ally:       'var(--hero)',
+  npc:        'var(--accent-primary)',
+  creature:   'var(--enemy)',
+  enemy:      'var(--enemy)',
 }
 
 const FACTION_COLORS_HEX = {
-  hero:      '#4ADE80',
-  character: '#4ADE80',
-  ally:      '#4ADE80',
-  npc:       '#FBBF24',
-  creature:  '#F87171',
-  enemy:     '#F87171',
+  hero:      '#7cc2ab',
+  character: '#7cc2ab',
+  ally:      '#7cc2ab',
+  npc:       '#dcb765',
+  creature:  '#e4573d',
+  enemy:     '#e4573d',
+}
+
+const TOKEN_SHAPES = {
+  hero:      'var(--hexagon)',
+  character: 'var(--hexagon)',
+  ally:      'var(--hexagon)',
+  npc:       'polygon(20% 0, 100% 0, 100% 80%, 80% 100%, 0 100%, 0 20%)',
+  creature:  'var(--diamond)',
+  enemy:     'var(--diamond)',
 }
 
 const SIZE_MULTIPLIERS = {
@@ -25,10 +32,12 @@ const SIZE_MULTIPLIERS = {
   colossal: 2,
 }
 
+import { Glyph } from '@shared/icons/index.jsx'
 import { getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState, useEffect, useRef } from 'react'
 import { CONDITIONS, CONDITION_ICONS } from '../../utils/conditionUtils.js'
-import { getEntityName, getEntityInitials } from '@shared/utils/entityFormatting.js'
+import Portrait from '@shared/components/Portrait.jsx'
+import { getEntityName } from '@shared/utils/entityFormatting.js'
 
 export default function Token({
   entity,
@@ -44,20 +53,19 @@ export default function Token({
 }) {
   const factionKey = entity.entityType || (entity.type === 'terrestre' || entity.type === 'aquatico' || entity.type === 'voador' ? 'creature' : 'npc')
   const factionColor = FACTION_COLORS[factionKey] || 'var(--accent-primary)'
-  const factionHex = FACTION_COLORS_HEX[factionKey] || '#9B59E8'
+  const factionHex = FACTION_COLORS_HEX[factionKey] || '#b98ba6'
 
   const sizeKey = (entity.size || 'medio').toLowerCase()
   const mult = SIZE_MULTIPLIERS[sizeKey] ?? 1
   const tokenSize = Math.round(gridSize * mult)
-  const fontSize = Math.round(tokenSize * 0.38)
 
   const hp = entity.hp ?? null
   const maxHp = getMaxHp(entity) || hp
   const hpPercent = (hp != null && maxHp != null && maxHp > 0) ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : null
   const hpColor = hpPercent === null ? null
-    : hpPercent > 60 ? '#4ADE80'
-    : hpPercent > 30 ? '#FBBF24'
-    : '#F87171'
+    : hpPercent > 60 ? '#9bbf74'
+    : hpPercent > 30 ? '#dcb765'
+    : '#e4573d'
 
   // ── Floating Damage / Heal Tracking ─────────────────────────────────────────
   const prevHpRef = useRef(hp)
@@ -68,7 +76,7 @@ export default function Token({
       const diff = hp - prevHpRef.current
       const isHeal = diff > 0
       const text = isHeal ? `+${diff}` : `${diff}`
-      const color = isHeal ? '#4ADE80' : '#EF4444'
+      const color = isHeal ? '#9bbf74' : '#e4573d'
       const id = Date.now()
       queueMicrotask(() => setFloatingDiff({ text, color, id }))
       const timer = setTimeout(() => setFloatingDiff(null), 1800)
@@ -86,9 +94,9 @@ export default function Token({
   const visionRadius = entity.visionRadius   // in grid squares (optional)
   const visionPx = visionRadius ? visionRadius * gridSize : null
 
-  const borderColor = isSelected ? '#9B59E8' : factionHex
-  const borderWidth = isSelected ? 3 : 2
-  const glowColor = isSelected ? 'rgba(155,89,232,0.6)' : `${factionHex}44`
+  const ringColor = isSelected || isActive ? '#efe6d4' : factionHex
+  const ringWidth = Math.max(2, Math.round(tokenSize * (isSelected ? 0.09 : 0.06)))
+  const shape = TOKEN_SHAPES[factionKey] || TOKEN_SHAPES.npc
 
   return (
     <div
@@ -152,7 +160,7 @@ export default function Token({
             color: floatingDiff.color,
             fontWeight: 800,
             fontSize: Math.max(15, Math.round(tokenSize * 0.38)),
-            textShadow: '0 0 6px rgba(0,0,0,0.9), 0 2px 4px rgba(0,0,0,0.9)',
+            textShadow: '0 0 6px rgba(0, 0, 0, 0.9), 0 2px 4px rgba(0, 0, 0, 0.9)',
             pointerEvents: 'none',
             zIndex: 150,
             animation: 'floatUpFade 1.8s ease-out forwards',
@@ -196,12 +204,12 @@ export default function Token({
       {hpPercent !== null && (
         <div style={{
           position: 'absolute',
-          top: -7,
+          top: -6,
           left: '50%',
           transform: 'translateX(-50%)',
           width: tokenSize + 4,
           height: 4,
-          backgroundColor: 'rgba(0,0,0,0.7)',
+          backgroundColor: '#241a20',
           borderRadius: 2,
           overflow: 'hidden',
           pointerEvents: 'none',
@@ -216,55 +224,42 @@ export default function Token({
         </div>
       )}
 
-      {/* Token body */}
-      <div style={{
-        width: '100%',
-        height: '100%',
-        borderRadius: '50%',
-        border: `${borderWidth}px solid ${borderColor}`,
-        boxShadow: isActive
-          ? `0 0 0 2px ${factionHex}, 0 4px 16px rgba(0,0,0,0.6)`
-          : `0 0 8px ${glowColor}, 0 4px 12px rgba(0,0,0,0.5)`,
-        backgroundColor: '#16161F',
-        backgroundImage: entity.avatar ? `url(${entity.avatar})` : 'none',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: fontSize,
-        fontWeight: 700,
-        color: factionColor,
-        overflow: 'hidden',
-        position: 'relative',
-      }}>
-        {!entity.avatar && getEntityInitials(entity.name)}
+      <div style={{ width: '100%', height: '100%', padding: ringWidth, background: ringColor, clipPath: shape }}>
+        <div style={{
+          width: '100%',
+          height: '100%',
+          clipPath: shape,
+          backgroundColor: '#32262d',
+          display: 'grid',
+          placeItems: 'center',
+          fontFamily: 'var(--font-heading)',
+          fontSize: Math.round(tokenSize * 0.52),
+          fontWeight: 600,
+          lineHeight: 1,
+          color: '#efe6d4',
+        }}>
+          <Portrait src={entity.avatar} name={entity.name} />
+        </div>
       </div>
 
-      {/* Name label */}
       <div style={{
         position: 'absolute',
-        bottom: -(hpPercent !== null ? 22 : 18),
+        top: '100%',
         left: '50%',
         transform: 'translateX(-50%)',
+        maxWidth: Math.max(72, tokenSize * 1.7),
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
-        background: 'rgba(0,0,0,0.85)',
-        color: 'white',
-        padding: '1px 5px',
-        borderRadius: 3,
-        fontSize: Math.max(8, Math.round(tokenSize * 0.18)),
-        fontWeight: 600,
+        background: '#241a20',
+        color: '#efe6d4',
+        padding: '1px 7px 2px',
+        fontSize: Math.max(13, Math.round(tokenSize * 0.2)),
+        fontWeight: 700,
+        lineHeight: 1.15,
         pointerEvents: 'none',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 3,
       }}>
         {getEntityName(entity.name)}
-        {hp !== null && (
-          <span style={{ color: hpColor, fontFamily: 'monospace' }}>
-            {hp}{maxHp != null ? `/${maxHp}` : ''}
-          </span>
-        )}
       </div>
 
       {/* Effect badge (legacy) */}
@@ -273,7 +268,7 @@ export default function Token({
           position: 'absolute',
           top: -3,
           right: -3,
-          background: '#FBBF24',
+          background: '#dcb765',
           color: '#000',
           borderRadius: '50%',
           width: 14,
@@ -293,21 +288,21 @@ export default function Token({
       {activeConditions.length > 0 && (
         <div style={{
           position: 'absolute',
-          bottom: -(hpPercent !== null ? 36 : 32),
+          top: 'calc(100% + 20px)',
           left: '50%',
           transform: 'translateX(-50%)',
           display: 'flex',
           gap: 2,
-          background: 'rgba(0,0,0,0.85)',
+          background: '#241a20',
           padding: '2px 4px',
-          borderRadius: 4,
+          borderRadius: 2,
           pointerEvents: 'none',
         }}>
           {activeConditions.map(condId => {
             const cond = CONDITIONS.find(c => c.id === condId)
             return cond ? (
               <span key={condId} style={{ fontSize: '10px', lineHeight: 1 }} title={cond.name}>
-                {cond.icon}
+                <Glyph name={cond.icon} size={16} />
               </span>
             ) : null
           })}

@@ -1,11 +1,14 @@
 /* DetailPanel.jsx — Right panel showing selected entity details */
 import { getMaxHp } from '@shared/utils/attributeRules.js'
 import { useState, useEffect } from 'react'
-import { X, Heart, Shield, Zap, Swords, User, Eye, Activity, ScrollText } from 'lucide-react'
+import { X, Heart, Shield, Zap, Swords, User, Eye, Activity, ScrollText } from '@shared/icons/index.jsx'
+import { Panel } from '@shared/components/Panels.jsx'
 import EffectManager from '../effects/EffectManager.jsx'
 import NPCSheet from '../entities/NPCSheet.jsx'
 import CreatureSheet from '../entities/CreatureSheet.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
+import { EntityMark } from '@shared/components/TurnStrip.jsx'
+import { getClassName, getPersonalityName, getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 
 const ATTR_LABELS = {
@@ -18,7 +21,24 @@ function getBonus(val) {
   return Math.floor(n / 5)
 }
 
-export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, tableEntities = [], onUpdateTableEntity }) {
+function DetailFrame({ floating, title, onClose, children }) {
+  if (floating) {
+    return <Panel id="ficha" title={title} icon="ficha" width={390}>{children}</Panel>
+  }
+  return (
+    <aside className="detail-column">
+      <div className="panel-head">
+        <h2>{title}</h2>
+        <button className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Fechar detalhes">
+          <X size={18} />
+        </button>
+      </div>
+      <div className="panel-body">{children}</div>
+    </aside>
+  )
+}
+
+export default function DetailPanel({ floating = false, onClose, entity, onAddToTable, tableEntities = [], onUpdateTableEntity }) {
   const { t } = useLanguage()
   const [activeTab, setActiveTab] = useState('info')
 
@@ -61,16 +81,7 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
   }
 
   return (
-    <aside className={`detail-panel ${!isOpen ? 'collapsed' : ''}`}>
-      {isOpen && (
-        <>
-          <div className="detail-panel-header">
-            <h4>{t(entity?.name) || 'Detalhes'}</h4>
-            <button className="btn btn-ghost btn-icon" onClick={onToggle}>
-              <X size={16} />
-            </button>
-          </div>
-
+    <DetailFrame floating={floating} title={t(entity?.name) || 'Detalhes'} onClose={onClose}>
           {entity ? (
             <>
               {/* Tab bar */}
@@ -82,7 +93,7 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
                     style={{
                       flex: 1,
                       padding: '6px 4px',
-                      fontSize: '0.72rem',
+                      fontSize: '0.82rem',
                       fontWeight: activeTab === tab ? 700 : 400,
                       background: 'none',
                       border: 'none',
@@ -96,7 +107,7 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
                 ))}
               </div>
 
-              <div className="detail-panel-content">
+              <div style={{ paddingTop: 14 }}>
                 {/* FICHA TAB — full NPCSheet or CreatureSheet */}
                 {activeTab === 'ficha' && (
                   entity?.entityType === 'npc'
@@ -108,13 +119,11 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
                 {activeTab === 'info' && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
-                      <div className="entity-avatar" style={{ width: 56, height: 56, fontSize: '1.4rem' }}>
-                        {getI18nText(entity.name)?.[0] || '?'}
-                      </div>
+                      <EntityMark entity={entity} size={56} />
                       <div>
                         <div style={{ fontWeight: 600, fontSize: '1.1rem' }}>{getI18nText(entity.name)}</div>
-                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                          {getI18nText(entity.class || entity.type) || '—'} {entity.level ? `· Nível ${entity.level}` : ''}
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                          {[getClassName(entity.classId || entity.class) || getI18nText(entity.type), entity.level && `Nível ${entity.level}`].filter(Boolean).join(', ')}
                         </div>
                       </div>
                     </div>
@@ -125,13 +134,13 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
                       {entity.species && (
                         <div className="detail-info-row">
                           <span className="stat-label">Espécie</span>
-                          <span style={{ fontSize: '0.85rem' }}>{getI18nText(entity.species)}</span>
+                          <span style={{ fontSize: '0.85rem' }}>{getSpeciesName(entity.species)}</span>
                         </div>
                       )}
                       {entity.personality && (
                         <div className="detail-info-row">
                           <span className="stat-label">Personalidade</span>
-                          <span style={{ fontSize: '0.85rem' }}>{getI18nText(entity.personality)}</span>
+                          <span style={{ fontSize: '0.85rem' }}>{getPersonalityName(entity.personality)}</span>
                         </div>
                       )}
                       {entity.size && (
@@ -181,12 +190,12 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
                         const bonus = getBonus(val)
                         return (
                           <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', minWidth: 32 }}>{label}</span>
-                            <div style={{ flex: 1, height: 6, background: 'var(--bg-tertiary)', borderRadius: 3, overflow: 'hidden' }}>
-                              <div style={{ width: `${Math.min(100, (val / 20) * 100)}%`, height: '100%', background: 'var(--accent-primary)', borderRadius: 3 }} />
+                            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)', minWidth: 32 }}>{label}</span>
+                            <div style={{ flex: 1, height: 6, background: 'var(--bg-tertiary)', borderRadius: 2, overflow: 'hidden' }}>
+                              <div style={{ width: `${Math.min(100, (val / 20) * 100)}%`, height: '100%', background: 'var(--accent-primary)', borderRadius: 2 }} />
                             </div>
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', minWidth: 20, textAlign: 'right' }}>{val}</span>
-                            <span style={{ fontSize: '0.7rem', color: bonus >= 0 ? 'var(--color-success)' : 'var(--color-danger)', minWidth: 28, textAlign: 'right' }}>
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', minWidth: 20, textAlign: 'right' }}>{val}</span>
+                            <span style={{ fontSize: '0.82rem', color: bonus >= 0 ? 'var(--color-success)' : 'var(--color-danger)', minWidth: 28, textAlign: 'right' }}>
                               {bonus >= 0 ? `+${bonus}` : bonus}
                             </span>
                           </div>
@@ -200,12 +209,12 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
                         if (!val) return null
                         return (
                           <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', minWidth: 32 }}>{label}</span>
-                            <div style={{ flex: 1, height: 6, background: 'var(--bg-tertiary)', borderRadius: 3, overflow: 'hidden' }}>
-                              <div style={{ width: `${Math.min(100, (val / 20) * 100)}%`, height: '100%', background: 'var(--accent-primary)', borderRadius: 3 }} />
+                            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)', minWidth: 32 }}>{label}</span>
+                            <div style={{ flex: 1, height: 6, background: 'var(--bg-tertiary)', borderRadius: 2, overflow: 'hidden' }}>
+                              <div style={{ width: `${Math.min(100, (val / 20) * 100)}%`, height: '100%', background: 'var(--accent-primary)', borderRadius: 2 }} />
                             </div>
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', minWidth: 20, textAlign: 'right' }}>{val}</span>
-                            <span style={{ fontSize: '0.7rem', color: bonus >= 0 ? 'var(--color-success)' : 'var(--color-danger)', minWidth: 28, textAlign: 'right' }}>
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', minWidth: 20, textAlign: 'right' }}>{val}</span>
+                            <span style={{ fontSize: '0.82rem', color: bonus >= 0 ? 'var(--color-success)' : 'var(--color-danger)', minWidth: 28, textAlign: 'right' }}>
                               {bonus >= 0 ? `+${bonus}` : bonus}
                             </span>
                           </div>
@@ -213,7 +222,7 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
                       })
                     )}
                     {!entity.attributes && !Object.keys(ATTR_LABELS).some(k => entity[k]) && (
-                      <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', textAlign: 'center', marginTop: 16 }}>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.82rem', textAlign: 'center', marginTop: 16 }}>
                         Sem atributos registrados.
                       </div>
                     )}
@@ -232,18 +241,16 @@ export default function DetailPanel({ isOpen, onToggle, entity, onAddToTable, ta
             </>
           ) : (
             <>
-              <div className="detail-panel-content">
+              <div style={{ paddingTop: 14 }}>
                 <div className="empty-state">
                   <div className="empty-state-icon"><User size={24} /></div>
-                  <p className="empty-state-text" style={{ fontSize: '0.8rem' }}>
+                  <p className="empty-state-text" style={{ fontSize: '0.82rem' }}>
                     Selecione uma entidade para ver seus detalhes.
                   </p>
                 </div>
               </div>
             </>
           )}
-        </>
-      )}
-    </aside>
+    </DetailFrame>
   )
 }

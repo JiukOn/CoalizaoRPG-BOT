@@ -18,13 +18,13 @@ function lineSegmentsIntersect(p1, p2, p3, p4) {
  */
 export function calculateCover(attackerPos, defenderPos, wallSegments = [], tokenSize = 40) {
   if (!attackerPos || !defenderPos || !Array.isArray(wallSegments) || wallSegments.length === 0) {
-    return { coverType: 'none', bonusAC: 0, label: 'Sem Cobertura', color: '#10B981' }
+    return { coverType: 'none', bonusAC: 0, label: 'Sem Cobertura', color: '#9bbf74' }
   }
 
   // Filter blocking walls (closed/locked doors or solid walls)
   const solidWalls = wallSegments.filter(w => !w.isDoor || w.doorState !== 'open')
   if (solidWalls.length === 0) {
-    return { coverType: 'none', bonusAC: 0, label: 'Sem Cobertura', color: '#10B981' }
+    return { coverType: 'none', bonusAC: 0, label: 'Sem Cobertura', color: '#9bbf74' }
   }
 
   const halfSize = tokenSize / 2
@@ -52,13 +52,13 @@ export function calculateCover(attackerPos, defenderPos, wallSegments = [], toke
   }
 
   if (blockedRays === 0) {
-    return { coverType: 'none', bonusAC: 0, label: 'Sem Cobertura', color: '#10B981' }
+    return { coverType: 'none', bonusAC: 0, label: 'Sem Cobertura', color: '#9bbf74' }
   }
   if (blockedRays <= 2) {
-    return { coverType: 'half', bonusAC: 2, label: 'Meia Cobertura (+2 CA)', color: '#FBBF24' }
+    return { coverType: 'half', bonusAC: 2, label: 'Meia Cobertura (+2 CA)', color: '#dcb765' }
   }
   if (blockedRays === 3) {
     return { coverType: 'three_quarters', bonusAC: 5, label: '3/4 Cobertura (+5 CA)', color: '#F97316' }
   }
-  return { coverType: 'total', bonusAC: 99, label: 'Cobertura Total (Bloqueado)', color: '#EF4444' }
+  return { coverType: 'total', bonusAC: 99, label: 'Cobertura Total (Bloqueado)', color: '#e4573d' }
 }

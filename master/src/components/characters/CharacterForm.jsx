@@ -1,6 +1,6 @@
 /* CharacterForm.jsx — 4-step wizard for character creation/editing (v4.1) */
 import { useState, useMemo } from 'react'
-import { ChevronLeft, ChevronRight, Save, User, Sliders, CheckCircle, Plus, X, Shield, Crown, Swords } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Save, User, Sliders, CheckCircle, Plus, X, Shield, Crown, Swords } from '@shared/icons/index.jsx'
 import AttributeDistributor from './AttributeDistributor'
 import { createBlankCharacter, ATTRIBUTES, getBonus, getTotalPointsForLevel } from '../../utils/characterUtils'
 import { calculateFinalValue } from '@shared/utils/attributeRules.js'
@@ -249,7 +249,7 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
       <div className="divider" />
       {saveError && (
         <div style={{ color: 'var(--color-danger)', fontSize: '0.82rem', textAlign: 'center', marginBottom: 6 }}>
-          ⚠ {saveError}
+          {saveError}
         </div>
       )}
       <div className="wizard-nav">
@@ -312,18 +312,18 @@ function StepIdentity({ character, updateField, toggleTendency, onPrimarySpecies
           }}
         />
         {character.tokenImage && (
-          <img src={character.tokenImage} alt="Token" style={{ width: 40, height: 40, marginTop: 8, borderRadius: 4, objectFit: 'cover' }} />
+          <img src={character.tokenImage} alt="Token" style={{ width: 40, height: 40, marginTop: 8, borderRadius: 2, objectFit: 'cover' }} />
         )}
       </div>
 
       {/* Player Password / PIN */}
       <div className="form-group">
         <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span>🔑 Senha de Acesso do Jogador</span>
+          <span>Senha de Acesso do Jogador</span>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            style={{ fontSize: '0.68rem', padding: '1px 5px', height: 'auto' }}
+            style={{ fontSize: '0.82rem', padding: '1px 5px', height: 'auto' }}
             onClick={() => {
               const pin = Math.floor(1000 + Math.random() * 9000).toString()
               updateField('password', pin)
@@ -380,7 +380,7 @@ function StepIdentity({ character, updateField, toggleTendency, onPrimarySpecies
       <div className="form-group">
         <label className="input-label">
           Espécie Secundária
-          {angelSelected && <span style={{ color: 'var(--color-danger)', fontSize: '0.7rem', marginLeft: 4 }}>Anjo = pura</span>}
+          {angelSelected && <span style={{ color: 'var(--color-danger)', fontSize: '0.82rem', marginLeft: 4 }}>Anjo = pura</span>}
         </label>
         <select
           className="input select"
@@ -463,7 +463,7 @@ function StepIdentity({ character, updateField, toggleTendency, onPrimarySpecies
               style={{
                 display: 'flex', alignItems: 'center', gap: 4,
                 background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)',
-                borderRadius: 4, padding: '2px 8px', fontSize: '0.8rem',
+                borderRadius: 2, padding: '2px 8px', fontSize: '0.82rem',
               }}
             >
               {a}
@@ -477,7 +477,7 @@ function StepIdentity({ character, updateField, toggleTendency, onPrimarySpecies
             </span>
           ))}
           {(character.alignments || []).length === 0 && (
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Nenhum alinhamento adicionado.</span>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Nenhum alinhamento adicionado.</span>
           )}
         </div>
       </div>
@@ -545,7 +545,7 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
         <div style={{
           background: 'var(--bg-tertiary)',
           border: '1px solid var(--border-subtle)',
-          borderRadius: 8,
+          borderRadius: 2,
           padding: '10px 12px',
           marginBottom: 12,
         }}>
@@ -557,12 +557,12 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
               </span>
             )}
             {classData.legacyAbilityId && (
-              <span style={{ fontSize: '0.72rem', background: 'var(--accent-subtle)', color: 'var(--accent-primary)', borderRadius: 4, padding: '2px 6px' }}>
+              <span style={{ fontSize: '0.82rem', background: 'var(--accent-subtle)', color: 'var(--accent-primary)', borderRadius: 2, padding: '2px 6px' }}>
                 Legado: {getAbilityName(classData.legacyAbilityId)}
               </span>
             )}
             {isUnclassified && (
-              <span style={{ fontSize: '0.72rem', background: '#F8717133', color: '#F87171', borderRadius: 4, padding: '2px 6px' }}>
+              <span style={{ fontSize: '0.82rem', background: '#e4573d33', color: '#e4573d', borderRadius: 2, padding: '2px 6px' }}>
                 Sem ENR · Sem habilidades
               </span>
             )}
@@ -581,20 +581,20 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
                   key={attr.key}
                   style={{
                     display: 'flex', flexDirection: 'column', alignItems: 'center',
-                    padding: '4px 6px', borderRadius: 5,
+                    padding: '4px 6px', borderRadius: 2,
                     background: hasBoost ? 'var(--accent-subtle)' : 'transparent',
                     border: `1px solid ${hasBoost ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
                     opacity: isUnclassified && attr.key === 'enr' ? 0.4 : 1,
                   }}
                 >
-                  <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 700 }}>{attr.abbr}</span>
-                  <span style={{ fontSize: '0.7rem', color: hasBoost ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 700 }}>{attr.abbr}</span>
+                  <span style={{ fontSize: '0.82rem', color: hasBoost ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>
                     ×{mult.toFixed(1)}
                   </span>
-                  <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.82rem', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
                     {finalVal}
                   </span>
-                  <span style={{ fontSize: '0.65rem', color: bonus > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '0.82rem', color: bonus > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
                     +{bonus}
                   </span>
                 </div>
@@ -610,7 +610,7 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
           <label className="input-label">
             2ª Habilidade Inicial
             {classData.legacyAbilityId && (
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginLeft: 6 }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginLeft: 6 }}>
                 (1ª: {getAbilityName(classData.legacyAbilityId)}, automática)
               </span>
             )}
@@ -696,7 +696,7 @@ function StepReview({ character, classData, totalPoints }) {
           <ReviewField label="Espécie Secundária" value={character.speciesSecondary || 'Nenhuma'} />
           <ReviewField label="Personalidade" value={personalityData?.name || '—'} />
           <ReviewField label="Classe" value={classData?.name || character.classId || '—'} />
-          <ReviewField label="Senha de Acesso" value={character.password ? '🔒 ' + character.password : '🔓 Livre (sem senha)'} />
+          <ReviewField label="Senha de Acesso" value={character.password ? '' + character.password : 'Livre (sem senha)'} />
         </div>
 
         {/* Tendencies */}
@@ -713,7 +713,7 @@ function StepReview({ character, classData, totalPoints }) {
             <span className="stat-label">Alinhamentos</span>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
               {character.alignments.map((a, i) => (
-                <span key={i} style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: 4, padding: '1px 7px', fontSize: '0.8rem' }}>
+                <span key={i} style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: 2, padding: '1px 7px', fontSize: '0.82rem' }}>
                   {a}
                 </span>
               ))}

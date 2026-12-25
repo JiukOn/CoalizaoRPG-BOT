@@ -2,7 +2,7 @@ import { BASE_ABILITIES } from '@data/skills/index.js'
 import { getAbilityGroup, listAbilities } from './abilityCatalog.js'
 import { getI18nText } from './entityFormatting.js'
 
-const GROUP_ICONS = { legacy: '⚔️', active: '⚡', myth: '🌟', single_use: '📜', descent: '👑' }
+const GROUP_ICONS = { legacy: 'magia', active: 'raio', myth: 'estrela', single_use: 'pergaminho', descent: 'coroa' }
 
 function toCastable(ability) {
   const group = getAbilityGroup(ability)
@@ -10,7 +10,7 @@ function toCastable(ability) {
   return {
     id: ability.id,
     name: getI18nText(ability.name),
-    icon: GROUP_ICONS[group] || '⚡',
+    icon: GROUP_ICONS[group] || 'raio',
     category: group,
     enrCost: energy ? Number(energy[1]) : 0,
     otherCost: energy ? '' : ability.cost || '',
@@ -46,7 +46,7 @@ export function castCoalizaoSkill(playerEntity, skillId) {
     return {
       updatedPlayer: playerEntity,
       success: false,
-      message: `⚡ Energia insuficiente! Você precisa de ${cost} ENR (Possui ${currentEnr} ENR).`,
+      message: `Energia insuficiente! Você precisa de ${cost} ENR (Possui ${currentEnr} ENR).`,
     }
   }
 
@@ -73,6 +73,6 @@ export function castCoalizaoSkill(playerEntity, skillId) {
   return {
     updatedPlayer,
     success: true,
-    message: `🔮 **${playerEntity.name || 'Herói'}** conjurou **${skill.icon} ${skill.name}** (-${cost} ENR ➔ ${nextEnr} restantes)! *${skill.desc}*`,
+    message: `**${playerEntity.name || 'Herói'}** conjurou **${skill.name}** (gastou ${cost} ENR, restam ${nextEnr})! *${skill.desc}*`,
   }
 }

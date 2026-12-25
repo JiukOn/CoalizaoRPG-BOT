@@ -6,7 +6,7 @@ function Row({ label, children }) {
   return (
     <div style={{
       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-      fontSize: '0.78rem', color: 'var(--text-secondary)',
+      fontSize: '0.82rem', color: 'var(--text-secondary)',
     }}>
       <span>{label}</span>
       {children}
@@ -32,7 +32,7 @@ export default function GridOverlay({ config, onConfigChange }) {
           type="number" min={16} max={150} value={gc.size}
           onChange={e => onConfigChange({ ...gc, size: Math.max(16, parseInt(e.target.value) || 50) })}
           className="input"
-          style={{ width: 60, padding: '2px 6px', fontSize: '0.78rem', textAlign: 'center' }}
+          style={{ width: 60, padding: '2px 6px', fontSize: '0.82rem', textAlign: 'center' }}
         />
       </Row>
 
@@ -40,7 +40,7 @@ export default function GridOverlay({ config, onConfigChange }) {
         <input
           type="color" value={gc.color}
           onChange={e => onConfigChange({ ...gc, color: e.target.value })}
-          style={{ width: 36, height: 22, padding: 1, border: '1px solid var(--border-subtle)', borderRadius: 4, cursor: 'pointer' }}
+          style={{ width: 36, height: 22, padding: 1, border: '1px solid var(--border-subtle)', borderRadius: 2, cursor: 'pointer' }}
         />
       </Row>
 
@@ -78,7 +78,7 @@ export default function GridOverlay({ config, onConfigChange }) {
 
       <label style={{
         display: 'flex', alignItems: 'center', gap: 8,
-        fontSize: '0.78rem', color: 'var(--text-secondary)', cursor: 'pointer',
+        fontSize: '0.82rem', color: 'var(--text-secondary)', cursor: 'pointer',
       }}>
         <input
           type="checkbox" checked={gc.showCoords}

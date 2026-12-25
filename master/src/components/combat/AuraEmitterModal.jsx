@@ -1,6 +1,6 @@
 /* AuraEmitterModal.jsx — Master modal for activating and managing canonical Coalizão tactical auras */
 import { useState } from 'react'
-import { Sparkles, Radio, Send, X, Shield, Zap, Eye, Flame } from 'lucide-react'
+import { Sparkles, Radio, Send, X, Shield, Zap, Eye, Flame, Glyph } from '@shared/icons/index.jsx'
 import { COALIZAO_AURAS } from '@shared/utils/coalizaoAuras.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -18,7 +18,7 @@ export default function AuraEmitterModal({
   const handleBroadcast = () => {
     sfx.init()
     sfx.play('turn_alert')
-    const chatMsg = `🌟 **AURA DA COALIZÃO ATIVA**: ${aura.icon} **${aura.name}** (Raio: ${aura.radiusMeters}m)\n*Efeito:* ${aura.desc}`
+    const chatMsg = `**AURA DA COALIZÃO ATIVA**: **${aura.name}** (Raio: ${aura.radiusMeters}m)\n*Efeito:* ${aura.desc}`
     onBroadcastAura?.(chatMsg)
     onClose()
   }
@@ -27,7 +27,7 @@ export default function AuraEmitterModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -38,24 +38,24 @@ export default function AuraEmitterModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 520,
         padding: '20px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(56, 189, 248, 0.15)',
-              color: '#38BDF8',
+              background: 'rgba(124, 194, 171, 0.15)',
+              color: '#7cc2ab',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -66,7 +66,7 @@ export default function AuraEmitterModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Auras Táticas da Coalizão
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Campos de ressonância e influência de área no combate
               </span>
             </div>
@@ -92,19 +92,19 @@ export default function AuraEmitterModal({
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '1.4rem' }}>{aura.icon}</span>
+              <Glyph name={aura.icon} size={22} />
               <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {aura.name}
               </span>
             </div>
             <span style={{
-              fontSize: '0.75rem',
+              fontSize: '0.82rem',
               fontWeight: 700,
               fontFamily: 'var(--font-mono)',
               color: aura.color,
               background: `${aura.color}20`,
               padding: '2px 6px',
-              borderRadius: 4,
+              borderRadius: 2,
             }}>
               Alcance: {aura.radiusMeters}m
             </span>
@@ -126,16 +126,16 @@ export default function AuraEmitterModal({
                 alignItems: 'center',
                 gap: 8,
                 padding: '8px 10px',
-                borderRadius: 6,
+                borderRadius: 2,
                 border: activeAuraKey === k ? `1px solid ${a.color}` : '1px solid var(--border-subtle)',
                 background: activeAuraKey === k ? `${a.color}15` : 'var(--bg-primary)',
                 color: 'var(--text-primary)',
                 cursor: 'pointer',
-                fontSize: '0.8rem',
+                fontSize: '0.82rem',
                 textAlign: 'left',
               }}
             >
-              <span style={{ fontSize: '1.1rem' }}>{a.icon}</span>
+              <Glyph name={a.icon} size={22} />
               <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 <div style={{ fontWeight: 600 }}>{a.name}</div>
               </div>

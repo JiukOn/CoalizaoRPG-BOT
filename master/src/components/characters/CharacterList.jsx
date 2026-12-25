@@ -1,6 +1,8 @@
 /* CharacterList.jsx — Grid of campaign characters with search & creation */
+import { getClassName } from '@shared/utils/catalogNames.js'
+import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { useState, useEffect, useCallback } from 'react'
-import { Plus, User, Sparkles } from 'lucide-react'
+import { Plus, User, Sparkles } from '@shared/icons/index.jsx'
 import SearchBar from '../common/SearchBar'
 import Modal from '../common/Modal'
 import CharacterForm from './CharacterForm'
@@ -89,7 +91,7 @@ export default function CharacterList({ campaignId, onSelectCharacter, onContext
       <div className="cl-toolbar">
         <SearchBar value={search} onChange={setSearch} placeholder={`${ui('buscar')} ${ui('personagens').toLowerCase()}...`} />
         <button className="btn btn-primary" onClick={() => { setEditChar(null); setShowForm(true) }}>
-          <Plus size={16} /> {ui('novo')} {ui('herois')}
+          <Plus size={16} /> Novo herói
         </button>
       </div>
 
@@ -103,26 +105,21 @@ export default function CharacterList({ campaignId, onSelectCharacter, onContext
               onClick={() => handleCardClick(char)}
               onContextMenu={e => handleContextMenu(e, char)}
             >
-              <div className="cl-avatar" style={{ background: char.tokenColor || 'var(--accent-primary)' }}>
-                {char.tokenImage
-                  ? <img src={char.tokenImage} alt={t(char.name)} />
-                  : <span>{t(char.name)?.[0] || '?'}</span>
-                }
-              </div>
+              <EntityMark entity={{ ...char, entityType: 'hero', avatar: char.tokenImage || char.avatar }} size={52} />
               <div className="cl-info">
                 <div className="cl-name">{t(char.name)}</div>
                 <div className="cl-meta">
-                  {char.classId && <span className="badge badge-accent">{t(char.classId)}</span>}
+                  {char.classId && <span className="badge badge-accent">{getClassName(char.classId)}</span>}
                   <span className="badge badge-warning">Nv {char.level}</span>
                   {char.evolution && (
                     <span className="badge" style={{ background: 'var(--accent-subtle)', color: 'var(--accent-primary)', border: '1px solid var(--accent-primary)' }}>
-                      ✦ {char.evolution}
+                      {char.evolution}
                     </span>
                   )}
                   {!char.evolution && char.level >= 5 && (
                     <button
                       className="btn btn-sm"
-                      style={{ padding: '1px 6px', fontSize: '0.68rem', background: 'rgba(155,89,232,0.15)', color: 'var(--accent-primary)', border: '1px solid var(--accent-primary)', borderRadius: 4 }}
+                      style={{ padding: '1px 6px', fontSize: '0.82rem', background: 'rgba(185, 139, 166, 0.15)', color: 'var(--accent-primary)', border: '1px solid var(--accent-primary)', borderRadius: 2 }}
                       onClick={e => { e.stopPropagation(); setEvolutionChar(char) }}
                     >
                       <Sparkles size={10} /> {char.level >= 10 ? 'TransEvo' : 'Evoluir'}

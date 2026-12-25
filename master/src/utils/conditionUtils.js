@@ -1,18 +1,18 @@
 /* conditionUtils.js — Predefined status conditions and aura definitions for tokens */
 
 export const CONDITIONS = [
-  { id: 'bleeding',    name: 'Sangrando',    color: '#EF4444', icon: '🩸' },
-  { id: 'poisoned',    name: 'Envenenado',   color: '#10B981', icon: '☠️' },
-  { id: 'burning',     name: 'Queimando',    color: '#F59E0B', icon: '🔥' },
-  { id: 'frozen',      name: 'Congelado',    color: '#06B6D4', icon: '❄️' },
-  { id: 'stunned',     name: 'Atordoado',    color: '#FBBF24', icon: '💫' },
-  { id: 'blessed',     name: 'Abençoado',    color: '#A78BFA', icon: '✨' },
-  { id: 'invisible',   name: 'Invisível',    color: '#94A3B8', icon: '👻' },
-  { id: 'frightened',  name: 'Amedrontado',  color: '#7C3AED', icon: '😱' },
-  { id: 'prone',       name: 'Caído',        color: '#78716C', icon: '⬇️' },
-  { id: 'concentrating', name: 'Concentrando', color: '#3B82F6', icon: '🧠' },
-  { id: 'shielded',    name: 'Protegido',    color: '#60A5FA', icon: '🛡️' },
-  { id: 'exhausted',   name: 'Exausto',      color: '#9CA3AF', icon: '😩' },
+  { id: 'bleeding',    name: 'Sangrando',    color: '#e4573d', icon: 'sangue' },
+  { id: 'poisoned',    name: 'Envenenado',   color: '#9bbf74', icon: 'frasco' },
+  { id: 'burning',     name: 'Queimando',    color: '#dcb765', icon: 'fogo' },
+  { id: 'frozen',      name: 'Congelado',    color: '#7cc2ab', icon: 'gelo' },
+  { id: 'stunned',     name: 'Atordoado',    color: '#dcb765', icon: 'estrela' },
+  { id: 'blessed',     name: 'Abençoado',    color: '#b98ba6', icon: 'magia' },
+  { id: 'invisible',   name: 'Invisível',    color: '#c0b0a6', icon: 'fantasma' },
+  { id: 'frightened',  name: 'Amedrontado',  color: '#b98ba6', icon: 'alerta' },
+  { id: 'prone',       name: 'Caído',        color: '#c0b0a6', icon: 'abaixo' },
+  { id: 'concentrating', name: 'Concentrando', color: '#7cc2ab', icon: 'mente' },
+  { id: 'shielded',    name: 'Protegido',    color: '#7cc2ab', icon: 'ficha' },
+  { id: 'exhausted',   name: 'Exausto',      color: '#c0b0a6', icon: 'lua' },
 ]
 
 export const CONDITION_COLORS = Object.fromEntries(

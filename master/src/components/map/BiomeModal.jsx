@@ -1,6 +1,6 @@
 /* BiomeModal.jsx — Master modal for selecting canonical Coalizão biomes and environmental climates */
 import { useState } from 'react'
-import { Trees, Send, X } from 'lucide-react'
+import { Trees, Send, X, Glyph } from '@shared/icons/index.jsx'
 import { COALIZAO_BIOMES } from '@shared/utils/coalizaoBiomes.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -18,7 +18,7 @@ export default function BiomeModal({
   const handleApply = () => {
     sfx.init()
     sfx.play('turn_alert')
-    const chatMsg = `🌲 **BIOMA DA CENA DEFINIDO**: ${biome.icon} **${biome.name}**\n*Efeitos Ambientais:* ${biome.desc}`
+    const chatMsg = `**BIOMA DA CENA DEFINIDO**: **${biome.name}**\n*Efeitos Ambientais:* ${biome.desc}`
     onSelectBiome?.(biome, chatMsg)
     onClose()
   }
@@ -27,7 +27,7 @@ export default function BiomeModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -38,24 +38,24 @@ export default function BiomeModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 520,
         padding: '20px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(16, 185, 129, 0.15)',
-              color: '#10B981',
+              background: 'rgba(155, 191, 116, 0.15)',
+              color: '#9bbf74',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -66,7 +66,7 @@ export default function BiomeModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Biomas & Climas da Coalizão
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Defina o ambiente e condições climáticas do mapa atual
               </span>
             </div>
@@ -92,18 +92,18 @@ export default function BiomeModal({
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '1.4rem' }}>{biome.icon}</span>
+              <Glyph name={biome.icon} size={22} />
               <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {biome.name}
               </span>
             </div>
             <span style={{
-              fontSize: '0.72rem',
+              fontSize: '0.82rem',
               fontWeight: 700,
               color: biome.color,
               background: `${biome.color}20`,
               padding: '2px 6px',
-              borderRadius: 4,
+              borderRadius: 2,
             }}>
               Clima: {biome.weather}
             </span>
@@ -125,16 +125,16 @@ export default function BiomeModal({
                 alignItems: 'center',
                 gap: 8,
                 padding: '8px 10px',
-                borderRadius: 6,
+                borderRadius: 2,
                 border: selectedBiomeKey === k ? `1px solid ${b.color}` : '1px solid var(--border-subtle)',
                 background: selectedBiomeKey === k ? `${b.color}15` : 'var(--bg-primary)',
                 color: 'var(--text-primary)',
                 cursor: 'pointer',
-                fontSize: '0.8rem',
+                fontSize: '0.82rem',
                 textAlign: 'left',
               }}
             >
-              <span style={{ fontSize: '1.2rem' }}>{b.icon}</span>
+              <Glyph name={b.icon} size={22} />
               <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 <div style={{ fontWeight: 600 }}>{b.name}</div>
               </div>

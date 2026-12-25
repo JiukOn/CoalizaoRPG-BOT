@@ -1,7 +1,7 @@
 /* MapMarkerModal.jsx — Master modal to create/edit secret notes and pins on tactical maps */
 import { useState } from 'react'
 import { MARKER_TYPES, createMapMarker } from '@shared/utils/mapMarkers.js'
-import { MapPin, Trash2, Eye, EyeOff, X, Check } from 'lucide-react'
+import { MapPin, Trash2, Eye, EyeOff, X, Check, Glyph } from '@shared/icons/index.jsx'
 
 export default function MapMarkerModal({
   isOpen,
@@ -36,7 +36,7 @@ export default function MapMarkerModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.7)',
+      background: 'rgba(0, 0, 0, 0.7)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -47,26 +47,26 @@ export default function MapMarkerModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 12,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 440,
         padding: '18px 22px',
         display: 'flex',
         flexDirection: 'column',
         gap: 14,
-        boxShadow: '0 16px 40px rgba(0,0,0,0.6)',
+        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ background: `${MARKER_TYPES[type]?.color || '#38BDF8'}20`, color: MARKER_TYPES[type]?.color || '#38BDF8', width: 32, height: 32, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>
-              {MARKER_TYPES[type]?.icon || '📍'}
+            <div style={{ background: `${MARKER_TYPES[type]?.color || '#7cc2ab'}20`, color: MARKER_TYPES[type]?.color || '#7cc2ab', width: 32, height: 32, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem' }}>
+              <Glyph name={MARKER_TYPES[type]?.icon || 'marcador'} size={22} />
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>
                 {marker ? 'Editar Marcador Secreto' : 'Novo Marcador Secreto'}
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Visível apenas na visão do Mestre</span>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Visível apenas na visão do Mestre</span>
             </div>
           </div>
 
@@ -89,7 +89,7 @@ export default function MapMarkerModal({
                   alignItems: 'center',
                   gap: 4,
                   padding: '6px 4px',
-                  borderRadius: 6,
+                  borderRadius: 2,
                   border: `1px solid ${isSel ? t.color : 'var(--border-subtle)'}`,
                   background: isSel ? `${t.color}20` : 'var(--bg-primary)',
                   cursor: 'pointer',
@@ -97,8 +97,8 @@ export default function MapMarkerModal({
                 }}
                 title={t.label}
               >
-                <span style={{ fontSize: '1.2rem' }}>{t.icon}</span>
-                <span style={{ fontSize: '0.65rem', fontWeight: 600 }}>{t.label}</span>
+                <Glyph name={t.icon} size={22} />
+                <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>{t.label}</span>
               </button>
             )
           })}
@@ -108,7 +108,7 @@ export default function MapMarkerModal({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>Título:</label>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>Título:</label>
               <input
                 type="text"
                 className="input"
@@ -120,7 +120,7 @@ export default function MapMarkerModal({
             </div>
 
             <div>
-              <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>CD / DC:</label>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>CD / DC:</label>
               <input
                 type="number"
                 className="input"
@@ -133,7 +133,7 @@ export default function MapMarkerModal({
           </div>
 
           <div>
-            <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>Notas Secretas do Mestre:</label>
+            <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>Notas Secretas do Mestre:</label>
             <textarea
               className="input"
               rows={3}
@@ -144,7 +144,7 @@ export default function MapMarkerModal({
             />
           </div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={revealed}
@@ -160,7 +160,7 @@ export default function MapMarkerModal({
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => { onDelete(marker.id); onClose() }}
-              style={{ color: '#EF4444', display: 'flex', alignItems: 'center', gap: 4 }}
+              style={{ color: '#e4573d', display: 'flex', alignItems: 'center', gap: 4 }}
             >
               <Trash2 size={13} /> Excluir
             </button>

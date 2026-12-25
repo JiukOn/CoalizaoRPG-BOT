@@ -1,5 +1,5 @@
 /* SearchBar.jsx — Reusable search input with filter icon */
-import { Search } from 'lucide-react'
+import { Search } from '@shared/icons/index.jsx'
 
 export default function SearchBar({ value, onChange, placeholder = 'Buscar...' }) {
   return (

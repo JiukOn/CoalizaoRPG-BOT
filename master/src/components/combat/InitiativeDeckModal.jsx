@@ -1,6 +1,6 @@
 /* InitiativeDeckModal.jsx — Master modal for drawing tactical action cards for initiative rounds */
 import { useState } from 'react'
-import { Layers, Shuffle, Send, X, Sparkles, Shield, Zap } from 'lucide-react'
+import { Layers, Shuffle, Send, X, Sparkles, Shield, Zap, Glyph } from '@shared/icons/index.jsx'
 import { drawInitiativeCards, ACTION_CARDS } from '@shared/utils/initiativeDeck.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -22,7 +22,7 @@ export default function InitiativeDeckModal({
   const handleBroadcast = () => {
     sfx.init()
     sfx.play('turn_alert')
-    const summary = drawnCards.map(c => `• **${c.icon} ${c.title}** (${c.initBonus >= 0 ? `+${c.initBonus}` : c.initBonus} Init): ${c.effect}`).join('\n')
+    const summary = drawnCards.map(c => `• **${c.title}** (${c.initBonus >= 0 ? `+${c.initBonus}` : c.initBonus} Init): ${c.effect}`).join('\n')
     const chatMsg = `🃏 **Cartas Táticas de Iniciativa da Rodada**:\n${summary}`
     onBroadcastRoundCards?.(chatMsg)
     onClose()
@@ -32,7 +32,7 @@ export default function InitiativeDeckModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -43,24 +43,24 @@ export default function InitiativeDeckModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 520,
         padding: '20px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(245, 158, 11, 0.15)',
-              color: '#F59E0B',
+              background: 'rgba(220, 183, 101, 0.15)',
+              color: '#dcb765',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -71,7 +71,7 @@ export default function InitiativeDeckModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Baralho de Iniciativa Tática
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Cartas de ação com modificadores dinâmicos para a rodada
               </span>
             </div>
@@ -101,25 +101,25 @@ export default function InitiativeDeckModal({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontSize: '1.4rem' }}>{card.icon}</span>
+                <Glyph name={card.icon} size={22} />
                 <div>
                   <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                     {card.title}
                   </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     {card.effect}
                   </div>
                 </div>
               </div>
 
               <span style={{
-                fontSize: '0.8rem',
+                fontSize: '0.82rem',
                 fontWeight: 700,
                 fontFamily: 'var(--font-mono)',
                 color: card.color,
                 background: `${card.color}20`,
                 padding: '3px 8px',
-                borderRadius: 6,
+                borderRadius: 2,
                 border: `1px solid ${card.color}44`,
                 whiteSpace: 'nowrap',
               }}>

@@ -1,6 +1,6 @@
 /* ConditionManagerModal.jsx — Master modal for applying and managing canonical Coalizão conditions & diseases */
 import { useState } from 'react'
-import { ShieldAlert, Send, X } from 'lucide-react'
+import { ShieldAlert, Send, X, Glyph } from '@shared/icons/index.jsx'
 import { COALIZAO_CONDITIONS, resolveConditionTick } from '@shared/utils/coalizaoConditions.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -20,7 +20,7 @@ export default function ConditionManagerModal({
     sfx.play('turn_alert')
     const testResult = resolveConditionTick(selectedCondKey, {})
     const extraInfo = testResult.message ? `\n*Verificação:* ${testResult.message}` : ''
-    const chatMsg = `🩸 **CONDIÇÃO OFICIAL DA COALIZÃO APLICADA**: ${cond.icon} **${cond.name}** [${cond.category.toUpperCase()}]\n*Efeito:* ${cond.desc}${extraInfo}`
+    const chatMsg = `**CONDIÇÃO OFICIAL DA COALIZÃO APLICADA**: **${cond.name}** [${cond.category.toUpperCase()}]\n*Efeito:* ${cond.desc}${extraInfo}`
     onBroadcastCondition?.(chatMsg)
     onClose()
   }
@@ -29,7 +29,7 @@ export default function ConditionManagerModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -40,24 +40,24 @@ export default function ConditionManagerModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 520,
         padding: '20px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
               background: 'rgba(220, 38, 38, 0.15)',
-              color: '#DC2626',
+              color: '#e4573d',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -68,7 +68,7 @@ export default function ConditionManagerModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Condições & Doenças Canônicas
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Gerencie estados especiais e maldições da Coalizão
               </span>
             </div>
@@ -94,19 +94,18 @@ export default function ConditionManagerModal({
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '1.4rem' }}>{cond.icon}</span>
+              <Glyph name={cond.icon} size={22} />
               <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {cond.name}
               </span>
             </div>
             <span style={{
-              fontSize: '0.72rem',
+              fontSize: '0.82rem',
               fontWeight: 700,
               color: cond.color,
               background: `${cond.color}20`,
               padding: '2px 6px',
-              borderRadius: 4,
-              textTransform: 'uppercase',
+              borderRadius: 2,
             }}>
               {cond.category}
             </span>
@@ -128,16 +127,16 @@ export default function ConditionManagerModal({
                 alignItems: 'center',
                 gap: 8,
                 padding: '8px 10px',
-                borderRadius: 6,
+                borderRadius: 2,
                 border: selectedCondKey === k ? `1px solid ${c.color}` : '1px solid var(--border-subtle)',
                 background: selectedCondKey === k ? `${c.color}15` : 'var(--bg-primary)',
                 color: 'var(--text-primary)',
                 cursor: 'pointer',
-                fontSize: '0.8rem',
+                fontSize: '0.82rem',
                 textAlign: 'left',
               }}
             >
-              <span style={{ fontSize: '1.1rem' }}>{c.icon}</span>
+              <Glyph name={c.icon} size={22} />
               <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 <div style={{ fontWeight: 600 }}>{c.name}</div>
               </div>

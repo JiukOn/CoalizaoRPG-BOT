@@ -37,7 +37,7 @@ export function consumeWeaponAmmo(weapon, count = 1) {
       updatedWeapon: weapon,
       success: false,
       remainingAmmo: current,
-      message: '⚠️ Pente vazio! A arma precisa ser recarregada.',
+      message: 'Pente vazio! A arma precisa ser recarregada.',
     }
   }
 
@@ -52,7 +52,7 @@ export function consumeWeaponAmmo(weapon, count = 1) {
     updatedWeapon,
     success: true,
     remainingAmmo,
-    message: `🔫 Disparo realizado (${remainingAmmo}/${capacity} munições restantes).`,
+    message: `Disparo realizado (${remainingAmmo}/${capacity} munições restantes).`,
   }
 }
 
@@ -84,6 +84,6 @@ export function reloadWeaponAmmo(weapon, ammoAvailable = null) {
   return {
     updatedWeapon,
     reloadedCount: reloadAmount,
-    message: `🔄 Arma recarregada com sucesso (+${reloadAmount} munições ➔ ${nextAmmo}/${capacity})!`,
+    message: `Arma recarregada com sucesso (+${reloadAmount} munições → ${nextAmmo}/${capacity})!`,
   }
 }

@@ -1,6 +1,7 @@
 /* NPCSheet.jsx — Full NPC character sheet display (Phase 10) */
-import { User, Shield, Zap, Star, Package, Heart, Swords } from 'lucide-react'
+import { User, Shield, Zap, Star, Package, Heart, Swords } from '@shared/icons/index.jsx'
 import { getAbilityName } from '@shared/utils/abilityCatalog.js'
+import { getClassName } from '@shared/utils/catalogNames.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const ATTR_KEYS = ['vit', 'dex', 'crm', 'frc', 'int', 'res', 'pre', 'enr']
@@ -57,7 +58,7 @@ export default function NPCSheet({ npc }) {
               <span className="badge badge-warning">Nível {npc.level}</span>
             )}
             {npc.classId && (
-              <span className="badge badge-accent">{npc.classId}</span>
+              <span className="badge badge-accent">{getClassName(npc.classId)}</span>
             )}
             {npc.species && (
               <span className="badge badge-info">{npc.species}</span>
@@ -147,7 +148,7 @@ export default function NPCSheet({ npc }) {
 
             {Object.entries(abilities.active || {}).some(([, v]) => v) && (
               <div style={{ marginBottom: 6 }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.05em' }}>
                   Ativas
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
@@ -162,7 +163,7 @@ export default function NPCSheet({ npc }) {
 
             {Object.entries(abilities.passive || {}).some(([, v]) => v) && (
               <div style={{ marginBottom: 6 }}>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.05em' }}>
                   Passivas
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
@@ -177,7 +178,7 @@ export default function NPCSheet({ npc }) {
 
             {abilities.myth && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span className="badge" style={{ background: 'rgba(192,132,252,0.18)', color: '#C084FC', border: '1px solid rgba(192,132,252,0.3)' }}>Mito</span>
+                <span className="badge" style={{ background: 'rgba(185, 139, 166,0.18)', color: '#b98ba6', border: '1px solid rgba(185, 139, 166,0.3)' }}>Mito</span>
                 <span style={{ fontSize: '0.875rem' }}>{getAbilityName(abilities.myth, locale)}</span>
               </div>
             )}
@@ -228,11 +229,11 @@ export default function NPCSheet({ npc }) {
                   gap: 8,
                   padding: '4px 8px',
                   background: 'var(--bg-hover)',
-                  borderRadius: 6,
+                  borderRadius: 2,
                   fontSize: '0.875rem',
                 }}
               >
-                <span style={{ color: 'var(--text-secondary)', minWidth: 16, fontSize: '0.75rem' }}>{slot}.</span>
+                <span style={{ color: 'var(--text-secondary)', minWidth: 16, fontSize: '0.82rem' }}>{slot}.</span>
                 <span style={{ color: 'var(--text-primary)' }}>{item}</span>
               </div>
             ))}

@@ -1,6 +1,6 @@
 /* InitiativeTracker.jsx — Turn order panel with action checklist, threat level, round counter and encounter rewards */
-import { useState, useEffect } from 'react'
-import { ChevronRight, RotateCcw, CheckSquare, Square, Dices, Award, Coins, X, Clock } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { ChevronRight, RotateCcw, CheckSquare, Square, Dices, Award, Coins, X, Clock } from '@shared/icons/index.jsx'
 import { rollInitiative } from '../../utils/combatUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { getFinalAttribute } from '@shared/utils/attributeRules.js'
@@ -54,7 +54,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
 
   const handleRollInitiative = () => {
     if (entities.length === 0) {
-      onLogEntry?.('⚠️ Adicione entidades à mesa antes de rolar iniciativa.')
+      onLogEntry?.('Adicione entidades à mesa antes de rolar iniciativa.')
       return
     }
     const toRoll = entities.map(e => ({
@@ -69,9 +69,9 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
     setActions({})
     setTimeLeft(turnTimerLimit)
     setTimerRunning(true)
-    onLogEntry?.('⚔️ — Rodada 1 —')
+    onLogEntry?.('— Rodada 1 —')
     rolled.forEach(e => onLogEntry?.(
-      `🎲 ${e.name}: Iniciativa ${e.initiativeTotal} (${e.initiativeRoll} + DEX${e.initiativeBonus >= 0 ? '+' : ''}${e.initiativeBonus}) — ${e.classification.label}`
+      `${e.name}: Iniciativa ${e.initiativeTotal} (${e.initiativeRoll} + DEX${e.initiativeBonus >= 0 ? '+' : ''}${e.initiativeBonus}) — ${e.classification.label}`
     ))
     window.dispatchEvent(new CustomEvent('vtp:turn_change', {
       detail: {
@@ -84,6 +84,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
   }
 
   const handleNextTurn = () => {
+    if (order.length === 0) return
     sfx.init()
     sfx.play('turn_alert')
     setTimeLeft(turnTimerLimit)
@@ -100,11 +101,11 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
       if (nearDeath) {
         const { turns, limit, atLimit, resisted } = getNearDeath({ ...fullEntity, nearDeath })
         onUpdateEntity(currentEntity.id, { nearDeath })
-        onLogEntry?.(`💀 ${currentEntity.name}: Quase Morte, turno ${turns} de ${limit}.`)
+        onLogEntry?.(`${currentEntity.name}: Quase Morte, turno ${turns} de ${limit}.`)
         if (atLimit) {
           onLogEntry?.(resisted
-            ? `⚰️ ${currentEntity.name} chegou ao limite absoluto. Só uma habilidade ou algo assim salva.`
-            : `⚰️ ${currentEntity.name} chegou ao limite e pode morrer. A decisão é do Mestre.`)
+            ? `${currentEntity.name} chegou ao limite absoluto. Só uma habilidade ou algo assim salva.`
+            : `${currentEntity.name} chegou ao limite e pode morrer. A decisão é do Mestre.`)
         }
       }
       if (fullEntity?.effects?.length > 0) {
@@ -118,7 +119,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
             } else {
               updatedEffects.push({ ...eff, turnsRemaining: remaining })
               if (remaining === 1) {
-                onLogEntry?.(`⏳ ${fullEntity.name}: efeito "${eff.name || eff.id}" expira no próximo turno.`)
+                onLogEntry?.(`${fullEntity.name}: efeito "${eff.name || eff.id}" expira no próximo turno.`)
               }
             }
           } else {
@@ -126,7 +127,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
           }
         }
         if (expiredNames.length > 0) {
-          onLogEntry?.(`✅ ${fullEntity.name}: efeito(s) expirado(s) — ${expiredNames.join(', ')}`)
+          onLogEntry?.(`${fullEntity.name}: efeito(s) expirado(s) — ${expiredNames.join(', ')}`)
           onUpdateEntity(fullEntity.tableId || fullEntity.id, { effects: updatedEffects })
         } else if (updatedEffects.some((e, i) => e.turnsRemaining !== fullEntity.effects[i]?.turnsRemaining)) {
           onUpdateEntity(fullEntity.tableId || fullEntity.id, { effects: updatedEffects })
@@ -136,13 +137,13 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
 
     // Stealth retest alert every 2 rounds when new round starts
     if (next === 0) {
-      onLogEntry?.(`⚔️ — Rodada ${newRound} —`)
+      onLogEntry?.(`— Rodada ${newRound} —`)
       if (newRound % 2 === 0) {
         const stealthEntities = entities.filter(e => e.effects?.some(ef => ef.id === 'stealth' || ef.name?.toLowerCase().includes('furtiv')))
-        stealthEntities.forEach(e => onLogEntry?.(`👁️ ${e.name}: re-teste de furtividade necessário (rodada par).`))
+        stealthEntities.forEach(e => onLogEntry?.(`${e.name}: re-teste de furtividade necessário (rodada par).`))
       }
     } else {
-      onLogEntry?.(`▶️ Turno: ${order[next]?.name}`)
+      onLogEntry?.(`Turno: ${order[next]?.name}`)
     }
 
     // Reset actions for the NEXT entity (fix BUG-003)
@@ -165,6 +166,14 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
     }))
   }
 
+  const nextTurnRef = useRef(handleNextTurn)
+  useEffect(() => { nextTurnRef.current = handleNextTurn })
+  useEffect(() => {
+    const onNext = () => nextTurnRef.current()
+    window.addEventListener('vtp:next_turn', onNext)
+    return () => window.removeEventListener('vtp:next_turn', onNext)
+  }, [])
+
   const toggleAction = (entityId, key) => {
     setActions(prev => ({
       ...prev,
@@ -177,7 +186,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
     setCurrentIndex(0)
     setRound(1)
     setActions({})
-    onLogEntry?.('🔄 Iniciativa encerrada.')
+    onLogEntry?.('Iniciativa encerrada.')
     window.dispatchEvent(new CustomEvent('vtp:turn_change', {
       detail: {
         order: [],
@@ -191,7 +200,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
   if (!hasOrder) {
     return (
       <div style={{ padding: '12px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
           {entities.length === 0 ? 'Adicione entidades à mesa.' : `${entities.length} entidade(s) pronta(s).`}
         </p>
         <button className="btn btn-primary btn-sm" onClick={handleRollInitiative} disabled={entities.length === 0}>
@@ -205,7 +214,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
     if (serverOnline && broadcast) {
       broadcast('award_xp', { amount: customXp, reason: rewardReason })
     }
-    onLogEntry?.(`🏆 XP de Encontro Distribuído: +${customXp} XP (${rewardReason})`)
+    onLogEntry?.(`XP de Encontro Distribuído: +${customXp} XP (${rewardReason})`)
     sfx.init()
     sfx.play('turn_alert')
     setRewardModalOpen(false)
@@ -213,17 +222,17 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '5px 8px', borderBottom: '1px solid var(--border-subtle)', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, paddingBottom: 8, borderBottom: '1px solid var(--border-subtle)', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: '0.73rem', color: 'var(--accent-primary)', fontWeight: 700 }}>
-            RODADA {round}
+          <span style={{ fontSize: '0.82rem', color: 'var(--accent-primary)', fontWeight: 700 }}>
+            Rodada {round}
           </span>
           <span
             style={{
-              fontSize: '0.65rem',
+              fontSize: '0.82rem',
               fontWeight: 700,
               padding: '1px 5px',
-              borderRadius: 4,
+              borderRadius: 2,
               background: `${threat.color}18`,
               color: threat.color,
               border: `1px solid ${threat.color}44`,
@@ -234,7 +243,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
           </span>
         </div>
 
-        <div style={{ display: 'flex', gap: 4 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
           <button
             className="btn btn-ghost btn-sm"
             onClick={() => {
@@ -244,42 +253,40 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
               if (nextLimit > 0 && hasOrder) setTimerRunning(true)
             }}
             title="Temporizador de Turno (clique para alternar: 30s, 60s, 90s, Desligado)"
-            style={{ color: timeLeft <= 10 && turnTimerLimit > 0 ? '#EF4444' : '#10B981', display: 'flex', alignItems: 'center', gap: 3, fontSize: '0.72rem' }}
+            style={{ color: timeLeft <= 10 && turnTimerLimit > 0 ? '#e4573d' : '#9bbf74', display: 'flex', alignItems: 'center', gap: 3, fontSize: '0.82rem' }}
           >
-            <Clock size={11} /> {turnTimerLimit === 0 ? 'Off' : `${timeLeft}s`}
+            <Clock size={16} /> {turnTimerLimit === 0 ? 'Sem tempo' : `${timeLeft}s`}
           </button>
           <button
             className="btn btn-ghost btn-sm"
             onClick={() => setLootModalOpen(true)}
             title="Gerador de Pilhagem e Tesouros"
-            style={{ color: '#F59E0B' }}
           >
-            <Coins size={11} /> Loot
+            <Coins size={16} /> Espólio
           </button>
           <button
             className="btn btn-ghost btn-sm"
             onClick={() => setRewardModalOpen(true)}
             title="Distribuir XP do Encontro"
-            style={{ color: '#38BDF8' }}
           >
-            <Award size={11} /> XP
+            <Award size={16} /> XP
           </button>
           <button className="btn btn-primary btn-sm" onClick={handleNextTurn}>
-            <ChevronRight size={11} /> Próximo
+            Próximo <ChevronRight size={14} />
           </button>
           <button className="btn btn-ghost btn-sm" onClick={handleReset} title="Encerrar">
-            <RotateCcw size={11} />
+            <RotateCcw size={16} />
           </button>
         </div>
       </div>
 
       {/* Turn Timer Progress Bar */}
       {hasOrder && turnTimerLimit > 0 && (
-        <div style={{ height: 3, width: '100%', background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+        <div style={{ height: 3, width: '100%', background: 'rgba(255, 255, 255, 0.08)', overflow: 'hidden' }}>
           <div style={{
             height: '100%',
             width: `${Math.max(0, Math.min(100, (timeLeft / turnTimerLimit) * 100))}%`,
-            background: timeLeft <= 10 ? '#EF4444' : (timeLeft <= 25 ? '#F59E0B' : '#10B981'),
+            background: timeLeft <= 10 ? '#e4573d' : (timeLeft <= 25 ? '#dcb765' : '#9bbf74'),
             transition: 'width 1s linear, background 0.3s ease',
           }} />
         </div>
@@ -303,14 +310,14 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.85rem', color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)', minWidth: 22, textAlign: 'right' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '1.1rem', color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)', minWidth: 26, textAlign: 'right' }}>
                   {entity.initiativeTotal}
                 </span>
-                <span style={{ fontSize: '0.82rem', fontWeight: isActive ? 600 : 400, color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)', flex: 1 }}>
+                <span style={{ fontSize: '1rem', fontWeight: isActive ? 700 : 500, color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)', flex: 1 }}>
                   {entity.name}
                 </span>
                 {activeEffects.length > 0 && (
-                  <span style={{ fontSize: '0.65rem', background: '#FBBF2433', color: '#FBBF24', borderRadius: 3, padding: '1px 4px' }}>
+                  <span style={{ fontSize: '0.82rem', background: '#dcb76533', color: '#dcb765', borderRadius: 2, padding: '1px 4px' }}>
                     {activeEffects.length} ef.
                   </span>
                 )}
@@ -331,10 +338,10 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
                       style={{
                         display: 'flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', cursor: 'pointer',
                         color: entityActions[key] ? 'var(--color-success)' : 'var(--text-muted)',
-                        fontSize: '0.72rem', padding: '1px 0', textDecoration: entityActions[key] ? 'line-through' : 'none',
+                        fontSize: '0.95rem', padding: '4px 0', textDecoration: entityActions[key] ? 'line-through' : 'none',
                       }}
                     >
-                      {entityActions[key] ? <CheckSquare size={11} /> : <Square size={11} />}
+                      {entityActions[key] ? <CheckSquare size={18} /> : <Square size={18} />}
                       {label}
                     </button>
                   ))}
@@ -342,10 +349,10 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
                   {activeEffects.length > 0 && (
                     <div style={{ marginTop: 3, borderTop: '1px solid var(--border-subtle)', paddingTop: 3 }}>
                       {activeEffects.map((eff, i) => (
-                        <div key={eff.id || `${eff.name || 'eff'}-${i}`} style={{ fontSize: '0.68rem', color: '#FBBF24', display: 'flex', gap: 4 }}>
-                          <span>✦ {eff.name || eff.id || 'Efeito'}</span>
+                        <div key={eff.id || `${eff.name || 'eff'}-${i}`} style={{ fontSize: '0.82rem', color: '#dcb765', display: 'flex', gap: 4 }}>
+                          <span>{eff.name || eff.id || 'Efeito'}</span>
                           {eff.turnsRemaining != null && (
-                            <span style={{ color: eff.turnsRemaining <= 1 ? '#F87171' : 'var(--text-muted)' }}>
+                            <span style={{ color: eff.turnsRemaining <= 1 ? '#e4573d' : 'var(--text-muted)' }}>
                               ({eff.turnsRemaining}t)
                             </span>
                           )}
@@ -365,7 +372,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
         <div style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(0,0,0,0.7)',
+          background: 'rgba(0, 0, 0, 0.7)',
           backdropFilter: 'blur(4px)',
           display: 'flex',
           alignItems: 'center',
@@ -375,18 +382,18 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
           <div style={{
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: 10,
+            borderRadius: 2,
             padding: '18px 22px',
             width: '90%',
             maxWidth: 380,
             display: 'flex',
             flexDirection: 'column',
             gap: 14,
-            boxShadow: '0 12px 30px rgba(0,0,0,0.6)',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.6)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Award size={18} style={{ color: '#F59E0B' }} />
+                <Award size={18} style={{ color: '#dcb765' }} />
                 <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>Recompensa de Encontro</h4>
               </div>
               <button onClick={() => setRewardModalOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
@@ -396,7 +403,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div>
-                <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>Quantidade de XP por Jogador:</label>
+                <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>Quantidade de XP por Jogador:</label>
                 <input
                   type="number"
                   className="input"
@@ -407,7 +414,7 @@ export default function InitiativeTracker({ entities = [], onLogEntry, onUpdateE
               </div>
 
               <div>
-                <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>Motivo / Descrição:</label>
+                <label style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 4, display: 'block' }}>Motivo / Descrição:</label>
                 <input
                   type="text"
                   className="input"

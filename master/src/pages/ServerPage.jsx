@@ -3,7 +3,7 @@ import { useState, useMemo } from 'react'
 import {
   Wifi, WifiOff, Users, Copy, RefreshCw, Server, Check,
   AlertCircle, Loader, Globe, Network, QrCode, Smartphone,
-} from 'lucide-react'
+} from '@shared/icons/index.jsx'
 import { useServer } from '../context/ServerContext.jsx'
 import { WS_STATUS } from '../hooks/useWebSocket.js'
 import { generateQRCodeSvg } from '@shared/utils/qrCodeGenerator.js'
@@ -94,7 +94,7 @@ export default function ServerPage() {
         {/* Status badge */}
         <span style={{
           display: 'flex', alignItems: 'center', gap: 6,
-          padding: '6px 14px', borderRadius: 20,
+          padding: '6px 14px', borderRadius: 2,
           background: 'var(--bg-tertiary)',
           border: `1px solid ${cfg.color}`,
           color: cfg.color, fontWeight: 600, fontSize: '0.85rem',
@@ -131,7 +131,7 @@ export default function ServerPage() {
       <div className="card">
         <div className="card-header">
           <h3 className="card-title">
-            {relayMode ? '🌐 Conexão Online' : '⚙️ Conexão Local'}
+            {relayMode ? 'Conexão Online' : 'Conexão Local'}
           </h3>
         </div>
 
@@ -222,7 +222,7 @@ export default function ServerPage() {
         {!isConnected && (
           <div style={{
             marginTop: 14, padding: '10px 14px',
-            background: 'var(--bg-tertiary)', borderRadius: 8,
+            background: 'var(--bg-tertiary)', borderRadius: 2,
             border: '1px solid var(--border-subtle)',
             fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.6,
           }}>
@@ -230,10 +230,10 @@ export default function ServerPage() {
               <>
                 <strong style={{ color: 'var(--text-primary)' }}>Como usar o Relay:</strong>
                 <ol style={{ margin: '6px 0 0 16px', padding: 0 }}>
-                  <li>Faça deploy da pasta <code style={{ background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 3 }}>relay/</code> no Railway, Render ou Fly.io</li>
-                  <li>Cole a URL WebSocket acima (ex: <code style={{ background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 3 }}>wss://meu-relay.railway.app</code>)</li>
+                  <li>Faça deploy da pasta <code style={{ background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 2 }}>relay/</code> no Railway, Render ou Fly.io</li>
+                  <li>Cole a URL WebSocket acima (ex: <code style={{ background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 2 }}>wss://meu-relay.railway.app</code>)</li>
                   <li>Compartilhe o código de sessão com os jogadores</li>
-                  <li>Jogadores acessam <code style={{ background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 3 }}>{"/#/player"}</code> em qualquer navegador</li>
+                  <li>Jogadores acessam <code style={{ background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 2 }}>{"/#/player"}</code> em qualquer navegador</li>
                 </ol>
               </>
             ) : (
@@ -241,7 +241,7 @@ export default function ServerPage() {
                 <strong style={{ color: 'var(--text-primary)' }}>Como iniciar o servidor:</strong>
                 <ol style={{ margin: '6px 0 0 16px', padding: 0 }}>
                   <li>Abra um terminal separado na pasta do projeto</li>
-                  <li>Execute: <code style={{ background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 3 }}>npm run server</code></li>
+                  <li>Execute: <code style={{ background: 'var(--bg-secondary)', padding: '1px 5px', borderRadius: 2 }}>npm run server</code></li>
                   <li>Clique em "Conectar ao Servidor" acima</li>
                 </ol>
               </>
@@ -254,7 +254,7 @@ export default function ServerPage() {
       {isConnected && (
         <div className="card">
           <div className="card-header">
-            <h3 className="card-title">🔑 Código da Sessão</h3>
+            <h3 className="card-title">Código da Sessão</h3>
             <button
               className="btn btn-ghost btn-sm"
               onClick={requestNewCode}
@@ -285,7 +285,7 @@ export default function ServerPage() {
             </button>
           </div>
 
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6 }}>
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 6 }}>
             Compartilhe este código com os jogadores para que possam entrar na sessão.
           </p>
         </div>
@@ -295,7 +295,7 @@ export default function ServerPage() {
       {isConnected && (
         <div className="card">
           <div className="card-header">
-            <h3 className="card-title">🌐 Acesso dos Jogadores</h3>
+            <h3 className="card-title">Acesso dos Jogadores</h3>
             <button
               className="btn btn-ghost btn-sm"
               onClick={copyPlayerUrl}
@@ -310,15 +310,15 @@ export default function ServerPage() {
               <div style={{
                 background: '#FFFFFF',
                 padding: 10,
-                borderRadius: 12,
-                boxShadow: '0 4px 14px rgba(0,0,0,0.3)',
+                borderRadius: 2,
+                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 gap: 6,
               }}>
                 <div dangerouslySetInnerHTML={{ __html: qrSvg }} style={{ width: 150, height: 150 }} />
-                <span style={{ fontSize: '0.68rem', color: '#1E293B', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <span style={{ fontSize: '0.82rem', color: '#32262d', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Smartphone size={12} /> Escaneie p/ Entrar
                 </span>
               </div>
@@ -331,14 +331,14 @@ export default function ServerPage() {
               <div style={{
                 fontFamily: 'var(--font-mono)', fontSize: '0.82rem',
                 background: 'var(--bg-tertiary)', padding: '10px 14px',
-                borderRadius: 8, border: '1px solid var(--border-subtle)',
+                borderRadius: 2, border: '1px solid var(--border-subtle)',
                 color: 'var(--accent-primary)', wordBreak: 'break-all',
                 marginBottom: 8,
               }}>
                 {joinUrl || playerUrl}
               </div>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
-                💡 {relayMode ? 'Pela internet via Relay' : 'Na rede local Wi-Fi / LAN'} — jogadores em smartphones e tablets podem escanear o QR Code acima com a câmera.
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+                {relayMode ? 'Pela internet via Relay' : 'Na rede local Wi-Fi / LAN'} — jogadores em smartphones e tablets podem escanear o QR Code acima com a câmera.
               </p>
             </div>
           </div>
@@ -354,10 +354,10 @@ export default function ServerPage() {
               Jogadores Conectados
             </h3>
             <span style={{
-              fontSize: '0.75rem', fontWeight: 700,
+              fontSize: '0.82rem', fontWeight: 700,
               background: players.length > 0 ? 'var(--accent-subtle)' : 'var(--bg-tertiary)',
               color: players.length > 0 ? 'var(--accent-primary)' : 'var(--text-muted)',
-              padding: '2px 8px', borderRadius: 12,
+              padding: '2px 8px', borderRadius: 2,
             }}>
               {players.length}{relayMode ? '/8' : ''}
             </span>
@@ -370,7 +370,7 @@ export default function ServerPage() {
               color: 'var(--text-muted)',
               fontSize: '0.85rem',
               background: 'var(--bg-tertiary)',
-              borderRadius: 8,
+              borderRadius: 2,
               border: '1px solid var(--border-subtle)',
             }}>
               Aguardando jogadores…
@@ -383,7 +383,7 @@ export default function ServerPage() {
                   padding: '10px 14px',
                   background: 'var(--bg-tertiary)',
                   border: '1px solid var(--border-subtle)',
-                  borderRadius: 8,
+                  borderRadius: 2,
                 }}>
                   <div style={{
                     width: 32, height: 32, borderRadius: '50%',
@@ -395,12 +395,12 @@ export default function ServerPage() {
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{p.name}</div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                       {p.id.slice(0, 8)}…
                     </div>
                   </div>
                   <span style={{
-                    fontSize: '0.7rem', color: 'var(--color-success)',
+                    fontSize: '0.82rem', color: 'var(--color-success)',
                     display: 'flex', alignItems: 'center', gap: 3,
                   }}>
                     <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--color-success)', display: 'inline-block' }} />

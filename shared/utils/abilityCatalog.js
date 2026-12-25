@@ -6,12 +6,12 @@ const ABILITIES = new Map(BASE_ABILITIES.map(ability => [ability.id, ability]))
 const CLASSES = new Map(CLASS_DATA.map(item => [item.id, item]))
 
 export const ABILITY_GROUPS = {
-  legacy: { label: 'Legado', color: '#C084FC' },
-  active: { label: 'Ativa', color: '#F87171' },
-  passive: { label: 'Passiva', color: '#4ADE80' },
-  myth: { label: 'Mito', color: '#FBBF24' },
-  single_use: { label: 'Uso Único', color: '#60A5FA' },
-  descent: { label: 'Descendência', color: '#FB923C' },
+  legacy: { label: 'Legado', color: '#b98ba6' },
+  active: { label: 'Ativa', color: '#e4573d' },
+  passive: { label: 'Passiva', color: '#9bbf74' },
+  myth: { label: 'Mito', color: '#dcb765' },
+  single_use: { label: 'Uso Único', color: '#7cc2ab' },
+  descent: { label: 'Descendência', color: '#d98a4e' },
 }
 
 export function getAbilityGroup(ability) {

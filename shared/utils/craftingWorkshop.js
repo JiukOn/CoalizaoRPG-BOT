@@ -20,7 +20,7 @@ export function applyWeaponModification(weapon, modification) {
   return {
     updatedWeapon: { ...weapon, modifications: [modification.id] },
     success: true,
-    message: `🔧 **${weapon.name}** recebeu a modificação **${name}**.`,
+    message: `**${weapon.name}** recebeu a modificação **${name}**.`,
   }
 }
 
@@ -31,7 +31,7 @@ export function removeWeaponModification(weapon) {
   return {
     updatedWeapon: { ...weapon, modifications: [] },
     success: true,
-    message: `🔩 **${weapon.name}** ficou sem modificação.`,
+    message: `**${weapon.name}** ficou sem modificação.`,
   }
 }
 

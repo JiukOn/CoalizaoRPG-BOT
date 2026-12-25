@@ -1,6 +1,6 @@
 /* DomainPage.jsx — Domains/Ambients listing page */
 import { useState, useEffect, useMemo } from 'react'
-import { Map } from 'lucide-react'
+import { Map } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 
@@ -70,7 +70,7 @@ export default function DomainPage() {
                 </span>
                 {domain.type && (
                   <span style={{
-                    fontSize: '0.7rem',
+                    fontSize: '0.82rem',
                     fontWeight: 600,
                     padding: '2px 8px',
                     borderRadius: 99,

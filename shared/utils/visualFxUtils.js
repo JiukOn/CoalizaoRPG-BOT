@@ -90,17 +90,17 @@ export function drawImpactEffects(ctx, effects = [], zoom = 1) {
     if (fx.type === 'crit') {
       ctx.strokeStyle = `rgba(245, 158, 11, ${ringOpacity})`
       ctx.lineWidth = 3 / zoom
-      ctx.shadowColor = '#F59E0B'
+      ctx.shadowColor = '#dcb765'
       ctx.shadowBlur = 10
     } else if (fx.type === 'heal') {
       ctx.strokeStyle = `rgba(16, 185, 129, ${ringOpacity})`
       ctx.lineWidth = 2.5 / zoom
-      ctx.shadowColor = '#10B981'
+      ctx.shadowColor = '#9bbf74'
       ctx.shadowBlur = 8
     } else {
       ctx.strokeStyle = `rgba(56, 189, 248, ${ringOpacity})`
       ctx.lineWidth = 3 / zoom
-      ctx.shadowColor = '#38BDF8'
+      ctx.shadowColor = '#7cc2ab'
       ctx.shadowBlur = 10
     }
     ctx.stroke()
@@ -115,15 +115,15 @@ export function drawImpactEffects(ctx, effects = [], zoom = 1) {
 
       if (fx.type === 'crit') {
         ctx.fillStyle = `rgba(251, 191, 36, ${p.opacity})`
-        ctx.shadowColor = '#FBBF24'
+        ctx.shadowColor = '#dcb765'
         ctx.shadowBlur = 6
       } else if (fx.type === 'heal') {
         ctx.fillStyle = `rgba(52, 211, 153, ${p.opacity})`
-        ctx.shadowColor = '#34D399'
+        ctx.shadowColor = '#9bbf74'
         ctx.shadowBlur = 5
       } else {
         ctx.fillStyle = `rgba(96, 165, 250, ${p.opacity})`
-        ctx.shadowColor = '#60A5FA'
+        ctx.shadowColor = '#7cc2ab'
         ctx.shadowBlur = 6
       }
       ctx.fill()

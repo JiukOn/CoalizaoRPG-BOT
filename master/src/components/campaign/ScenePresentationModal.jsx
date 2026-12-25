@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Image as ImageIcon, Send, X, Plus, Sparkles, Eye } from 'lucide-react'
+import { Image as ImageIcon, Send, X, Plus, Sparkles, Eye } from '@shared/icons/index.jsx'
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
 import { generateUUID } from '@shared/utils/uuid.js'
 
@@ -102,7 +102,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(5px)',
       display: 'flex',
       alignItems: 'center',
@@ -113,13 +113,13 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 12,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 860,
         height: '80vh',
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: '0 20px 50px rgba(0,0,0,0.6)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6)',
         overflow: 'hidden',
       }}>
         {/* Header */}
@@ -131,12 +131,12 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
           alignItems: 'center',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ background: '#38BDF820', color: '#38BDF8', width: 32, height: 32, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ background: '#7cc2ab20', color: '#7cc2ab', width: 32, height: 32, borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <ImageIcon size={18} />
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)' }}>Teatro da Mente & Cenários Cinematográficos</h3>
-              <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>Apresente artes conceituais e panoramas em tela cheia para os jogadores</p>
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>Apresente artes conceituais e panoramas em tela cheia para os jogadores</p>
             </div>
           </div>
 
@@ -175,7 +175,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
                   style={{
                     background: isSelected ? 'var(--accent-subtle)' : 'var(--bg-primary)',
                     border: `1px solid ${isSelected ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
-                    borderRadius: 8,
+                    borderRadius: 2,
                     padding: 10,
                     cursor: 'pointer',
                     display: 'flex',
@@ -187,7 +187,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
                     {s.title}
                   </span>
                   {s.subtitle && (
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{s.subtitle}</span>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{s.subtitle}</span>
                   )}
                 </div>
               )
@@ -224,7 +224,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
                 />
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <input type="file" accept="image/*" onChange={handleImageUpload} className="input" style={{ flex: 1 }} />
-                  {newImage && <span style={{ fontSize: '0.75rem', color: '#10B981' }}>✓ Imagem carregada</span>}
+                  {newImage && <span style={{ fontSize: '0.82rem', color: '#9bbf74' }}>Imagem carregada</span>}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => setIsCreating(false)}>Cancelar</button>
@@ -237,7 +237,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
                   position: 'relative',
                   width: '100%',
                   height: 240,
-                  borderRadius: 8,
+                  borderRadius: 2,
                   overflow: 'hidden',
                   border: '1px solid var(--border-subtle)',
                   background: '#000',
@@ -250,7 +250,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
                   <div style={{
                     position: 'absolute',
                     inset: 0,
-                    background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%)',
+                    background: 'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 60%)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'flex-end',
@@ -258,14 +258,14 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
                   }}>
                     <h3 style={{ margin: 0, fontSize: '1.25rem', color: '#fff' }}>{selectedScene.title}</h3>
                     {selectedScene.subtitle && (
-                      <span style={{ fontSize: '0.8rem', color: '#94A3B8' }}>{selectedScene.subtitle}</span>
+                      <span style={{ fontSize: '0.82rem', color: '#c0b0a6' }}>{selectedScene.subtitle}</span>
                     )}
                   </div>
                 </div>
 
                 {selectedScene.description && (
-                  <div style={{ background: 'var(--bg-primary)', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border-subtle)' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Narração da Cena</span>
+                  <div style={{ background: 'var(--bg-primary)', padding: '12px 14px', borderRadius: 2, border: '1px solid var(--border-subtle)' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>Narração da Cena</span>
                     <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, fontStyle: 'italic' }}>
                       &ldquo;{selectedScene.description}&rdquo;
                     </p>

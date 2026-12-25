@@ -1,4 +1,4 @@
-import { Wrench, Plus, Trash2, X } from 'lucide-react'
+import { Wrench, Plus, Trash2, X } from '@shared/icons/index.jsx'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
 import { applyWeaponModification, getWeaponModificationOptions, removeWeaponModification } from '@shared/utils/craftingWorkshop.js'
@@ -30,7 +30,7 @@ export default function CraftingModal({
     sfx.init()
     if (!result.success) {
       sfx.play('combat_miss')
-      addLog?.(`⚠️ ${result.message}`)
+      addLog?.(`${result.message}`)
       return
     }
     sfx.play('turn_alert')
@@ -46,7 +46,7 @@ export default function CraftingModal({
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(4px)',
       display: 'flex',
       alignItems: 'center',
@@ -57,24 +57,24 @@ export default function CraftingModal({
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 520,
         padding: '20px 24px',
         display: 'flex',
         flexDirection: 'column',
         gap: 14,
-        boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.7)',
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'rgba(59, 130, 246, 0.15)',
-              color: '#3B82F6',
+              background: 'rgba(124, 194, 171, 0.15)',
+              color: '#7cc2ab',
               width: 36,
               height: 36,
-              borderRadius: 8,
+              borderRadius: 2,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -85,7 +85,7 @@ export default function CraftingModal({
               <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
                 Oficina de Armas
               </h3>
-              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Cada arma pode ter uma modificação. Combine com o Mestre antes.
               </span>
             </div>
@@ -106,7 +106,7 @@ export default function CraftingModal({
             <div style={{
               background: 'var(--bg-primary)',
               border: '1px solid var(--border-subtle)',
-              borderRadius: 8,
+              borderRadius: 2,
               padding: '10px 14px',
               display: 'flex',
               justifyContent: 'space-between',
@@ -114,9 +114,9 @@ export default function CraftingModal({
             }}>
               <div>
                 <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  ⚔️ {weapon.name}
+                  {weapon.name}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   Dano: {weapon.damage || 'não definido'} | Modificação: {current ? current.name['pt-br'] : 'nenhuma'}
                 </div>
               </div>
@@ -132,8 +132,8 @@ export default function CraftingModal({
                     key={mod.id}
                     style={{
                       background: 'var(--bg-primary)',
-                      border: isInstalled ? '1px solid #3B82F6' : '1px solid var(--border-subtle)',
-                      borderRadius: 8,
+                      border: isInstalled ? '1px solid #7cc2ab' : '1px solid var(--border-subtle)',
+                      borderRadius: 2,
                       padding: '8px 12px',
                       display: 'flex',
                       alignItems: 'center',
@@ -145,7 +145,7 @@ export default function CraftingModal({
                         <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                           {mod.name['pt-br']}
                         </div>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                           {mod.description['pt-br']}
                         </div>
                       </div>
@@ -155,7 +155,7 @@ export default function CraftingModal({
                       <button
                         className="btn btn-xs btn-ghost"
                         onClick={() => commit(removeWeaponModification(weapon))}
-                        style={{ color: '#EF4444', display: 'flex', alignItems: 'center', gap: 4 }}
+                        style={{ color: '#e4573d', display: 'flex', alignItems: 'center', gap: 4 }}
                       >
                         <Trash2 size={12} /> Remover
                       </button>

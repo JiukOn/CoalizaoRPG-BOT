@@ -14,7 +14,7 @@ export function calculateEncounterThreat(partyEntities = [], enemyEntities = [])
       ratio: 0,
       difficulty: 'trivial',
       label: 'Sem Heróis',
-      color: '#6B7280',
+      color: '#c0b0a6',
       description: 'Nenhum personagem de jogador presente.',
     }
   }
@@ -24,7 +24,7 @@ export function calculateEncounterThreat(partyEntities = [], enemyEntities = [])
       ratio: 0,
       difficulty: 'trivial',
       label: 'Pacífico',
-      color: '#10B981',
+      color: '#9bbf74',
       description: 'Nenhum inimigo ativo na mesa.',
     }
   }
@@ -52,7 +52,7 @@ export function calculateEncounterThreat(partyEntities = [], enemyEntities = [])
       ratio,
       difficulty: 'trivial',
       label: 'Trivial',
-      color: '#10B981',
+      color: '#9bbf74',
       description: 'Vitória garantida sem grande custo de recursos.',
     }
   } else if (ratio <= 1.0) {
@@ -60,7 +60,7 @@ export function calculateEncounterThreat(partyEntities = [], enemyEntities = [])
       ratio,
       difficulty: 'moderate',
       label: 'Moderado',
-      color: '#F59E0B',
+      color: '#dcb765',
       description: 'Desafio equilibrado para o grupo.',
     }
   } else if (ratio <= 1.4) {
@@ -76,7 +76,7 @@ export function calculateEncounterThreat(partyEntities = [], enemyEntities = [])
       ratio,
       difficulty: 'deadly',
       label: 'Mortal',
-      color: '#EF4444',
+      color: '#e4573d',
       description: 'Risco iminente de derrota.',
     }
   }

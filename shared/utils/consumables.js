@@ -32,17 +32,17 @@ export function consumeItem(entity, itemId, catalog) {
 
   if (!HEALING_TEST.has(known?.id)) {
     const effect = known?.description?.['pt-br']
-    return { changes, message: `🧪 usou **${item.name}**.${effect ? ` ${effect}` : ''} O Mestre aplica o efeito.` }
+    return { changes, message: `usou **${item.name}**.${effect ? ` ${effect}` : ''} O Mestre aplica o efeito.` }
   }
 
   const test = rollDice(1, 20)[0]
   if (test <= 10) {
-    return { changes, message: `🍵 usou **${item.name}**: teste [${test}], precisava passar de 10. Sem efeito.` }
+    return { changes, message: `usou **${item.name}**: teste [${test}], precisava passar de 10. Sem efeito.` }
   }
   const heal = rollDice(1, 4)[0] - 1
   const hp = Math.min(getMaxHp(entity), getCurrentHp(entity) + heal)
   return {
     changes: { ...changes, ...clearNearDeathOnHeal({ hp }) },
-    message: `🍵 usou **${item.name}**: teste [${test}], recuperou ${heal} de VIT (${hp}/${getMaxHp(entity)}).`,
+    message: `usou **${item.name}**: teste [${test}], recuperou ${heal} de VIT (${hp}/${getMaxHp(entity)}).`,
   }
 }

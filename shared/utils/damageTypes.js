@@ -1,11 +1,11 @@
 /* damageTypes.js — Damage types, resistances, vulnerabilities and affinities for Coalizão RPG */
 
 export const DAMAGE_TYPES = {
-  kinetic: { id: 'kinetic', label: 'Cinético / Balístico', icon: '💥', color: '#94A3B8' },
-  energy:  { id: 'energy',  label: 'Energia / Plasma',      icon: '⚡', color: '#38BDF8' },
-  fire:    { id: 'fire',    label: 'Fogo / Térmico',        icon: '🔥', color: '#EF4444' },
-  acid:    { id: 'acid',    label: 'Ácido / Químico',       icon: '🧪', color: '#10B981' },
-  sonic:   { id: 'sonic',   label: 'Sônico / Psíquico',     icon: '🧠', color: '#A855F7' },
+  kinetic: { id: 'kinetic', label: 'Cinético / Balístico', icon: 'area', color: '#c0b0a6' },
+  energy:  { id: 'energy',  label: 'Energia / Plasma',      icon: 'raio', color: '#7cc2ab' },
+  fire:    { id: 'fire',    label: 'Fogo / Térmico',        icon: 'fogo', color: '#e4573d' },
+  acid:    { id: 'acid',    label: 'Ácido / Químico',       icon: 'frasco', color: '#9bbf74' },
+  sonic:   { id: 'sonic',   label: 'Sônico / Psíquico',     icon: 'mente', color: '#b98ba6' },
 }
 
 /**
@@ -25,17 +25,17 @@ export function calculateDamageWithAffinities(rawDamage, damageType = 'kinetic',
   const vulnerabilities = Array.isArray(affinities?.vulnerabilities) ? affinities.vulnerabilities : []
 
   if (immunities.includes(damageType)) {
-    return { finalDamage: 0, multiplier: 0, affinityType: 'immunity', label: '🛡️ Imunidade (0 Dano)' }
+    return { finalDamage: 0, multiplier: 0, affinityType: 'immunity', label: 'Imunidade (0 Dano)' }
   }
 
   if (resistances.includes(damageType)) {
     const finalDamage = Math.max(1, Math.floor(rawDamage / 2))
-    return { finalDamage, multiplier: 0.5, affinityType: 'resistance', label: '🛡️ Resistência (Metade do Dano)' }
+    return { finalDamage, multiplier: 0.5, affinityType: 'resistance', label: 'Resistência (Metade do Dano)' }
   }
 
   if (vulnerabilities.includes(damageType)) {
     const finalDamage = rawDamage * 2
-    return { finalDamage, multiplier: 2, affinityType: 'vulnerability', label: '⚠️ Vulnerabilidade (Dano Dobrado)' }
+    return { finalDamage, multiplier: 2, affinityType: 'vulnerability', label: 'Vulnerabilidade (Dano Dobrado)' }
   }
 
   return { finalDamage: rawDamage, multiplier: 1, affinityType: 'none', label: 'Dano Normal' }

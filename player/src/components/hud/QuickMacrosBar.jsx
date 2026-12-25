@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
-import { Terminal, Plus, Trash2, X, Play } from 'lucide-react'
+import { Terminal, Plus, Trash2, X, Play } from '@shared/icons/index.jsx'
 import { generateUUID } from '@shared/utils/uuid.js'
 
 const DEFAULT_MACROS = [
-  { id: 'm1', label: 'Percepção', command: '/r 1d20+int [Teste de Percepção]', color: '#38BDF8' },
-  { id: 'm2', label: 'Furtividade', command: '/r 1d20+dex [Teste de Furtividade]', color: '#A855F7' },
-  { id: 'm3', label: 'Atletismo', command: '/r 1d20+frc [Teste de Atletismo]', color: '#F59E0B' },
+  { id: 'm1', label: 'Percepção', command: '/r 1d20+int [Teste de Percepção]', color: '#7cc2ab' },
+  { id: 'm2', label: 'Furtividade', command: '/r 1d20+dex [Teste de Furtividade]', color: '#b98ba6' },
+  { id: 'm3', label: 'Atletismo', command: '/r 1d20+frc [Teste de Atletismo]', color: '#dcb765' },
 ]
 
 export default function QuickMacrosBar({ onExecuteCommand }) {
@@ -19,7 +19,7 @@ export default function QuickMacrosBar({ onExecuteCommand }) {
   const [isEditing, setIsEditing] = useState(false)
   const [editLabel, setEditLabel] = useState('')
   const [editCommand, setEditCommand] = useState('')
-  const [editColor, setEditColor] = useState('#38BDF8')
+  const [editColor, setEditColor] = useState('#7cc2ab')
 
   useEffect(() => {
     try {
@@ -53,11 +53,11 @@ export default function QuickMacrosBar({ onExecuteCommand }) {
       gap: 6,
       background: 'var(--bg-secondary)',
       border: '1px solid var(--border-subtle)',
-      borderRadius: 8,
+      borderRadius: 2,
       padding: '4px 8px',
-      boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)',
     }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)', fontSize: '0.72rem', fontWeight: 600, paddingRight: 4, borderRight: '1px solid var(--border-subtle)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 600, paddingRight: 4, borderRight: '1px solid var(--border-subtle)' }}>
         <Terminal size={12} />
         <span>Macros</span>
       </div>
@@ -71,9 +71,9 @@ export default function QuickMacrosBar({ onExecuteCommand }) {
               background: `${macro.color}15`,
               border: `1px solid ${macro.color}55`,
               color: 'var(--text-primary)',
-              borderRadius: 6,
+              borderRadius: 2,
               padding: '2px 8px',
-              fontSize: '0.75rem',
+              fontSize: '0.82rem',
               fontWeight: 600,
               cursor: 'pointer',
               display: 'flex',
@@ -94,9 +94,9 @@ export default function QuickMacrosBar({ onExecuteCommand }) {
             background: 'none',
             border: '1px dashed var(--border-subtle)',
             color: 'var(--text-muted)',
-            borderRadius: 6,
+            borderRadius: 2,
             padding: '2px 6px',
-            fontSize: '0.72rem',
+            fontSize: '0.82rem',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -113,7 +113,7 @@ export default function QuickMacrosBar({ onExecuteCommand }) {
         <div style={{
           position: 'fixed',
           inset: 0,
-          background: 'rgba(0,0,0,0.7)',
+          background: 'rgba(0, 0, 0, 0.7)',
           backdropFilter: 'blur(4px)',
           display: 'flex',
           alignItems: 'center',
@@ -124,14 +124,14 @@ export default function QuickMacrosBar({ onExecuteCommand }) {
           <div style={{
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: 10,
+            borderRadius: 2,
             padding: '16px 20px',
             width: '100%',
             maxWidth: 420,
             display: 'flex',
             flexDirection: 'column',
             gap: 14,
-            boxShadow: '0 12px 30px rgba(0,0,0,0.6)',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.6)',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700 }}>Gerenciar Macros Rápidas</h4>
@@ -143,12 +143,12 @@ export default function QuickMacrosBar({ onExecuteCommand }) {
             {/* List existing */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 160, overflowY: 'auto' }}>
               {macros.map(m => (
-                <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 8px', background: 'var(--bg-primary)', borderRadius: 6 }}>
+                <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 8px', background: 'var(--bg-primary)', borderRadius: 2 }}>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: m.color }}>{m.label}</span>
-                    <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{m.command}</span>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 600, color: m.color }}>{m.label}</span>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{m.command}</span>
                   </div>
-                  <button onClick={() => handleDeleteMacro(m.id)} style={{ background: 'none', border: 'none', color: '#EF4444', cursor: 'pointer', padding: 2 }}>
+                  <button onClick={() => handleDeleteMacro(m.id)} style={{ background: 'none', border: 'none', color: '#e4573d', cursor: 'pointer', padding: 2 }}>
                     <Trash2 size={12} />
                   </button>
                 </div>
@@ -157,7 +157,7 @@ export default function QuickMacrosBar({ onExecuteCommand }) {
 
             {/* Create new */}
             <form onSubmit={handleAddMacro} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)' }}>Nova Macro:</span>
+              <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-muted)' }}>Nova Macro:</span>
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 6 }}>
                 <input
                   type="text"
@@ -170,7 +170,7 @@ export default function QuickMacrosBar({ onExecuteCommand }) {
                   type="color"
                   value={editColor}
                   onChange={e => setEditColor(e.target.value)}
-                  style={{ width: '100%', height: 34, border: 'none', borderRadius: 4, cursor: 'pointer', background: 'transparent' }}
+                  style={{ width: '100%', height: 34, border: 'none', borderRadius: 2, cursor: 'pointer', background: 'transparent' }}
                 />
               </div>
 

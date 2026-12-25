@@ -60,16 +60,16 @@ export function generateSessionMarkdownReport(tracker) {
 
   const dateStr = new Date(tracker.startTime).toLocaleDateString('pt-BR')
 
-  return `# 📜 Ata & Resumo da Sessão — ${dateStr}
+  return `# Ata & Resumo da Sessão — ${dateStr}
 
-## 📊 Estatísticas de Combate & Desempenho
+## Estatísticas de Combate & Desempenho
 - **Dano Total Infligido**: ${tracker.totalDamageDealt} pts
-- **Maior Golpe da Noite**: ${tracker.highestCrit.damage > 0 ? `${tracker.highestCrit.damage} de dano (${tracker.highestCrit.attacker || 'Alguém'} ➔ ${tracker.highestCrit.target || 'Inimigo'})` : 'Nenhum'}
+- **Maior Golpe da Noite**: ${tracker.highestCrit.damage > 0 ? `${tracker.highestCrit.damage} de dano (${tracker.highestCrit.attacker || 'Alguém'} → ${tracker.highestCrit.target || 'Inimigo'})` : 'Nenhum'}
 - **Total de Rolagens de Dados**: ${tracker.totalRollsCount}
-- **Acertos Críticos (Nat 20)**: 🎯 ${tracker.totalCritsCount}
-- **Falhas Críticas (Nat 1)**: 💀 ${tracker.totalFumblesCount}
+- **Acertos Críticos (Nat 20)**: ${tracker.totalCritsCount}
+- **Falhas Críticas (Nat 1)**: ${tracker.totalFumblesCount}
 
-## 🏆 Recompensas & Conquistas
+## Recompensas & Conquistas
 - **XP Total Distribuído**: ${tracker.totalXpAwarded} XP
 - **Créditos/Recursos Saqueados**: ${tracker.totalCreditsLooted} Cr$
 

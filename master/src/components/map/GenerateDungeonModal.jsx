@@ -1,6 +1,6 @@
 /* GenerateDungeonModal.jsx — Procedural Dungeon Generation Modal */
 import { useState } from 'react'
-import { Castle, Sparkles, Loader2 } from 'lucide-react'
+import { Castle, Sparkles, Loader2 } from '@shared/icons/index.jsx'
 
 export default function GenerateDungeonModal({ onGenerate, onClose }) {
   const [name, setName] = useState('Masmorra Subterrânea da Coalizão')
@@ -43,7 +43,7 @@ export default function GenerateDungeonModal({ onGenerate, onClose }) {
   return (
     <div
       style={{
-        position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)',
+        position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.75)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 300,
         backdropFilter: 'blur(4px)',
       }}
@@ -52,16 +52,16 @@ export default function GenerateDungeonModal({ onGenerate, onClose }) {
       <div
         style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 12, padding: 24, width: 420, maxWidth: '90vw',
+          borderRadius: 2, padding: 24, width: 420, maxWidth: '90vw',
           display: 'flex', flexDirection: 'column', gap: 16,
-          boxShadow: '0 16px 48px rgba(0,0,0,0.5)',
+          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.5)',
         }}
         onClick={e => e.stopPropagation()}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{
-            background: 'var(--accent-primary-subtle, rgba(155, 89, 232, 0.15))',
-            padding: 8, borderRadius: 8, color: 'var(--accent-primary)',
+            background: 'var(--accent-primary-subtle, rgba(185, 139, 166, 0.15))',
+            padding: 8, borderRadius: 2, color: 'var(--accent-primary)',
           }}>
             <Castle size={22} />
           </div>
@@ -69,7 +69,7 @@ export default function GenerateDungeonModal({ onGenerate, onClose }) {
             <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
               Gerador Procedural de Masmorras
             </h3>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
               Geração de salas, corredores e paredes de Linha de Visão via Python
             </span>
           </div>
@@ -77,8 +77,8 @@ export default function GenerateDungeonModal({ onGenerate, onClose }) {
 
         {error && (
           <div style={{
-            padding: '8px 12px', borderRadius: 6, fontSize: '0.8rem',
-            background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', border: '1px solid #EF4444',
+            padding: '8px 12px', borderRadius: 2, fontSize: '0.82rem',
+            background: 'rgba(228, 87, 61, 0.15)', color: '#e4573d', border: '1px solid #e4573d',
           }}>
             {error}
           </div>
@@ -86,7 +86,7 @@ export default function GenerateDungeonModal({ onGenerate, onClose }) {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
-            <label style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+            <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
               Nome da Masmorra
             </label>
             <input
@@ -100,7 +100,7 @@ export default function GenerateDungeonModal({ onGenerate, onClose }) {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
-              <label style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
                 Salas Mínimas: {minRooms}
               </label>
               <input
@@ -113,7 +113,7 @@ export default function GenerateDungeonModal({ onGenerate, onClose }) {
               />
             </div>
             <div>
-              <label style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'block', marginBottom: 4 }}>
                 Salas Máximas: {maxRooms}
               </label>
               <input
@@ -128,10 +128,10 @@ export default function GenerateDungeonModal({ onGenerate, onClose }) {
           </div>
 
           <div style={{
-            padding: '10px 14px', borderRadius: 8, background: 'var(--bg-tertiary)',
-            fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 4,
+            padding: '10px 14px', borderRadius: 2, background: 'var(--bg-tertiary)',
+            fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: 4,
           }}>
-            <div>✨ <strong>O que será gerado automaticamente:</strong></div>
+            <div><strong>O que será gerado automaticamente:</strong></div>
             <div>• Perímetros de paredes (LoS) e portas interativas</div>
             <div>• Tochas dinâmicas com raio de iluminação</div>
             <div>• Ponto de spawn para os heróis e monstros</div>

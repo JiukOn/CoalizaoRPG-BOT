@@ -1,6 +1,6 @@
 /* PhysicalTVModal.jsx — Tabletop Physical TV Calibration & Settings */
 import { useState } from 'react'
-import { Tv, Sliders, Check, Maximize2, ShieldCheck, EyeOff } from 'lucide-react'
+import { Tv, Sliders, Check, Maximize2, ShieldCheck, EyeOff } from '@shared/icons/index.jsx'
 import {
   calculatePhysicalGridScale,
   calculatePpiFromMeasurement,
@@ -38,7 +38,7 @@ export default function PhysicalTVModal({
   return (
     <div
       style={{
-        position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)',
+        position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.75)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 350,
         backdropFilter: 'blur(4px)',
       }}
@@ -47,9 +47,9 @@ export default function PhysicalTVModal({
       <div
         style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 12, padding: 24, width: 540, maxWidth: '94vw',
+          borderRadius: 2, padding: 24, width: 540, maxWidth: '94vw',
           display: 'flex', flexDirection: 'column', gap: 16,
-          boxShadow: '0 16px 48px rgba(0,0,0,0.6)',
+          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.6)',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -57,8 +57,8 @@ export default function PhysicalTVModal({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'var(--accent-primary-subtle, rgba(155, 89, 232, 0.15))',
-              padding: 8, borderRadius: 8, color: 'var(--accent-primary)',
+              background: 'var(--accent-primary-subtle, rgba(185, 139, 166, 0.15))',
+              padding: 8, borderRadius: 2, color: 'var(--accent-primary)',
             }}>
               <Tv size={22} />
             </div>
@@ -66,7 +66,7 @@ export default function PhysicalTVModal({
               <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
                 Modo TV & Grade Física (Mesa Presencial)
               </h3>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Calibre o grid digital para bater 1:1 com miniaturas físicas de plástico/metal
               </span>
             </div>
@@ -77,16 +77,16 @@ export default function PhysicalTVModal({
         {/* Ruler Calibration Section */}
         <div style={{
           background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 10,
+          borderRadius: 2, padding: 14, display: 'flex', flexDirection: 'column', gap: 10,
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-              📏 Régua Virtual de Calibração (200px)
+              Régua Virtual de Calibração (200px)
             </span>
             <button
               className="btn btn-ghost btn-xs"
               onClick={() => setUsePpiDirect(!usePpiDirect)}
-              style={{ fontSize: '0.72rem' }}
+              style={{ fontSize: '0.82rem' }}
             >
               <Sliders size={11} /> {usePpiDirect ? 'Usar Régua' : 'Digitar PPI Direto'}
             </button>
@@ -97,20 +97,20 @@ export default function PhysicalTVModal({
               {/* Visual 200px Calibration Bar */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
                 <div style={{
-                  width: 200, height: 16, background: 'linear-gradient(90deg, #9B59E8 0%, #3B82F6 100%)',
-                  borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: '#fff', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.5px',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+                  width: 200, height: 16, background: 'linear-gradient(90deg, #b98ba6 0%, #7cc2ab 100%)',
+                  borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  color: '#fff', fontSize: '0.82rem', fontWeight: 700, letterSpacing: '0.5px',
+                  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.3)',
                 }}>
                   BARRA DE 200 PIXELS
                 </div>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textAlign: 'center' }}>
                   Coloque uma régua física na tela da sua TV e meça a barra colorida acima em milímetros (mm).
                 </span>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: 1 }}>
+                <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', flex: 1 }}>
                   Comprimento Medido na TV:
                 </label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -122,13 +122,13 @@ export default function PhysicalTVModal({
                     onChange={e => setMeasuredMm(parseFloat(e.target.value) || 53)}
                     style={{ width: 70, height: 28, textAlign: 'center', fontSize: '0.82rem' }}
                   />
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>mm</span>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>mm</span>
                 </div>
               </div>
             </>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: 1 }}>
+              <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', flex: 1 }}>
                 PPI da Tela / TV:
               </label>
               <input
@@ -143,14 +143,14 @@ export default function PhysicalTVModal({
 
           {/* Miniature base size */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid var(--border-subtle)', paddingTop: 10 }}>
-            <label style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', flex: 1 }}>
+            <label style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', flex: 1 }}>
               Tamanho da Base da Miniatura:
             </label>
             <select
               className="input"
               value={miniSizeMm}
               onChange={e => setMiniSizeMm(parseFloat(e.target.value))}
-              style={{ width: 140, height: 28, fontSize: '0.78rem' }}
+              style={{ width: 140, height: 28, fontSize: '0.82rem' }}
             >
               <option value="25.4">Padrão: 25.4mm (1")</option>
               <option value="28">28mm (Heróico)</option>
@@ -177,14 +177,14 @@ export default function PhysicalTVModal({
 
         {/* Scale summary box */}
         <div style={{
-          background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)',
-          borderRadius: 8, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          background: 'rgba(155, 191, 116, 0.1)', border: '1px solid rgba(155, 191, 116, 0.3)',
+          borderRadius: 2, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#10B981', fontSize: '0.82rem', fontWeight: 600 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#9bbf74', fontSize: '0.82rem', fontWeight: 600 }}>
             <ShieldCheck size={16} />
             <span>Escala Calculada: <strong>{calculatedScale}x</strong> ({Math.round(currentPpi)} PPI)</span>
           </div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>1q digital = {miniSizeMm}mm real</span>
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>1q digital = {miniSizeMm}mm real</span>
         </div>
 
         {/* Actions */}

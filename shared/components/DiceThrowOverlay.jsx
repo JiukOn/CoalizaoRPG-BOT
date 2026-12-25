@@ -1,6 +1,6 @@
 /* DiceThrowOverlay.jsx — 3D animated dice throw projection overlay */
 import { useEffect, useState } from 'react'
-import { Sparkles } from 'lucide-react'
+import { Sparkles } from '@shared/icons/index.jsx'
 
 export default function DiceThrowOverlay({
   diceType = '1d20',
@@ -36,7 +36,7 @@ export default function DiceThrowOverlay({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'radial-gradient(circle, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.1) 70%, transparent 100%)',
+      background: 'radial-gradient(circle, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.1) 70%, transparent 100%)',
       opacity: phase === 'fading' ? 0 : 1,
       transition: 'opacity 0.25s ease',
     }}>
@@ -49,8 +49,8 @@ export default function DiceThrowOverlay({
         }
         @keyframes dicePop {
           0% { transform: scale(1); }
-          40% { transform: scale(1.35); filter: drop-shadow(0 0 25px rgba(251,191,36,0.9)); }
-          100% { transform: scale(1.1); filter: drop-shadow(0 0 12px rgba(251,191,36,0.6)); }
+          40% { transform: scale(1.35); filter: drop-shadow(0 0 25px rgba(220, 183, 101, 0.9)); }
+          100% { transform: scale(1.1); filter: drop-shadow(0 0 12px rgba(220, 183, 101, 0.6)); }
         }
       `}</style>
 
@@ -64,30 +64,29 @@ export default function DiceThrowOverlay({
         {/* Dice Shape */}
         <div style={{
           width: isD4 ? 80 : 90,
-          height: isD4 ? 80 : 90,
-          borderRadius: isD4 ? '16px' : '20px',
+          height: isD4 ? 80 : 100,
+          clipPath: isD4 ? 'none' : 'var(--hexagon)',
           background: isCrit
-            ? 'linear-gradient(135deg, #FBBF24 0%, #10B981 100%)'
+            ? 'linear-gradient(135deg, #dcb765 0%, #9bbf74 100%)'
             : isDisaster
-            ? 'linear-gradient(135deg, #EF4444 0%, #7F1D1D 100%)'
-            : 'linear-gradient(135deg, #9B59E8 0%, #6366F1 100%)',
+            ? 'linear-gradient(135deg, #e4573d 0%, #8d2f20 100%)'
+            : 'linear-gradient(135deg, #443640 0%, #241a20 100%)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           boxShadow: isCrit
-            ? '0 0 30px #FBBF24'
+            ? '0 0 30px #dcb765'
             : isDisaster
-            ? '0 0 30px #EF4444'
-            : '0 0 20px rgba(155,89,232,0.6)',
-          border: '3px solid rgba(255,255,255,0.4)',
+            ? '0 0 30px #e4573d'
+            : 'none',
           transform: isD4 ? 'rotate(45deg)' : 'none',
         }}>
           <span style={{
             fontSize: '2.4rem',
             fontWeight: 900,
-            fontFamily: 'var(--font-mono)',
+            fontFamily: 'var(--font-heading)',
             color: '#FFFFFF',
-            textShadow: '0 2px 8px rgba(0,0,0,0.8)',
+            textShadow: '0 2px 8px rgba(0, 0, 0, 0.8)',
             transform: isD4 ? 'rotate(-45deg)' : 'none',
           }}>
             {phase === 'rolling' ? (raw[0] || '?') : result}
@@ -100,16 +99,16 @@ export default function DiceThrowOverlay({
             display: 'flex',
             alignItems: 'center',
             gap: 6,
-            background: 'rgba(0,0,0,0.85)',
-            border: `1px solid ${isCrit ? '#FBBF24' : isDisaster ? '#EF4444' : 'var(--accent-primary)'}`,
+            background: 'rgba(0, 0, 0, 0.85)',
+            border: `1px solid ${isCrit ? '#dcb765' : isDisaster ? '#e4573d' : 'var(--accent-primary)'}`,
             padding: '4px 12px',
-            borderRadius: 20,
-            color: isCrit ? '#FBBF24' : isDisaster ? '#EF4444' : '#FFF',
+            borderRadius: 2,
+            color: isCrit ? '#dcb765' : isDisaster ? '#e4573d' : '#FFF',
             fontSize: '0.85rem',
             fontWeight: 700,
           }}>
             {isCrit && <Sparkles size={14} />}
-            <span>{diceType.toUpperCase()} ➔ {result} {isCrit ? '(CRÍTICO!)' : isDisaster ? '(DESASTRE!)' : ''}</span>
+            <span>{diceType.toUpperCase()} deu {result} {isCrit ? 'crítico!' : isDisaster ? 'desastre!' : ''}</span>
           </div>
         )}
       </div>

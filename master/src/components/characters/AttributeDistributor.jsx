@@ -1,5 +1,5 @@
 /* AttributeDistributor.jsx — Point buy system for 8 attributes */
-import { Minus, Plus } from 'lucide-react'
+import { Minus, Plus } from '@shared/icons/index.jsx'
 import { ATTRIBUTES, getBonus } from '../../utils/characterUtils'
 
 export default function AttributeDistributor({ attributes, onChange, totalPoints = 25, lockedAttrs = [] }) {
@@ -35,7 +35,7 @@ export default function AttributeDistributor({ attributes, onChange, totalPoints
               <div className="attr-info">
                 <span className="attr-abbr">{attr.abbr}</span>
                 <span className="attr-name">{attr.name}</span>
-                {isLocked && <span style={{ fontSize: '0.65rem', color: 'var(--color-danger)', marginLeft: 4 }}>bloqueado</span>}
+                {isLocked && <span style={{ fontSize: '0.82rem', color: 'var(--color-danger)', marginLeft: 4 }}>bloqueado</span>}
               </div>
 
               <div className="attr-controls">

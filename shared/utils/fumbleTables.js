@@ -7,7 +7,7 @@ export const FUMBLE_COMPLICATIONS = [
     title: 'Arma Emperrada / Superaquecida',
     desc: 'O mecanismo da arma trava. Requer 1 Ação Menor para desarmar e desobstruir antes de poder atirar novamente.',
     severity: 'Moderada',
-    color: '#F59E0B',
+    color: '#dcb765',
   },
   {
     id: 'loss_of_balance',
@@ -15,7 +15,7 @@ export const FUMBLE_COMPLICATIONS = [
     title: 'Perda Brutal de Equilíbrio',
     desc: 'O golpe passa no vazio e o combatente escorrega, caindo no chão e ficando com a condição Derrubado.',
     severity: 'Moderada',
-    color: '#EF4444',
+    color: '#e4573d',
   },
   {
     id: 'friendly_fire',
@@ -23,7 +23,7 @@ export const FUMBLE_COMPLICATIONS = [
     title: 'Ricochete / Fogo Amigo',
     desc: 'O projétil desvia num obstáculo e atinge um aliado a até 3m do alvo, causando metade do dano normal da arma.',
     severity: 'Grave',
-    color: '#DC2626',
+    color: '#e4573d',
   },
   {
     id: 'disarmed',
@@ -31,7 +31,7 @@ export const FUMBLE_COMPLICATIONS = [
     title: 'Arma Desarmada / Escorregou',
     desc: 'A força do impacto faz o cabo escapar das mãos. A arma cai a 1.5m de distância no chão.',
     severity: 'Moderada',
-    color: '#F59E0B',
+    color: '#dcb765',
   },
   {
     id: 'energy_backfire',
@@ -47,7 +47,7 @@ export const FUMBLE_COMPLICATIONS = [
     title: 'Ponto Cego Totalmente Exposto',
     desc: 'A guarda se abre completamente. O próximo ataque recebido antes do seu próximo turno terá Vantagem.',
     severity: 'Leve',
-    color: '#38BDF8',
+    color: '#7cc2ab',
   },
 ]
 

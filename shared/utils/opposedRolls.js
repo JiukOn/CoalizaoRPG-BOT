@@ -35,13 +35,13 @@ export function resolveOpposedCheck({
 
   if (diff > 0) {
     winner = 'attacker'
-    outcomeText = `⚔️ **${attackerName}** venceu a disputa contra **${defenderName}** por uma margem de +${diff}!`
+    outcomeText = `**${attackerName}** venceu a disputa contra **${defenderName}** por uma margem de +${diff}!`
   } else if (diff < 0) {
     winner = 'defender'
-    outcomeText = `🛡️ **${defenderName}** resistiu e superou a tentativa de **${attackerName}** por ${Math.abs(diff)} pontos!`
+    outcomeText = `**${defenderName}** resistiu e superou a tentativa de **${attackerName}** por ${Math.abs(diff)} pontos!`
   } else {
     winner = 'draw'
-    outcomeText = `⚖️ **Empate Tático!** Ambos obtiveram total de ${attackerTotal}.`
+    outcomeText = `**Empate Tático!** Ambos obtiveram total de ${attackerTotal}.`
   }
 
   return {

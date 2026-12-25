@@ -1,6 +1,6 @@
 /* BestiaryPage.jsx — Creature/Monster database page */
 import { useState, useEffect, useMemo } from 'react'
-import { Skull, Plus, Sparkles } from 'lucide-react'
+import { Skull, Plus, Sparkles } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import CreatureCard from '../components/entities/CreatureCard.jsx'

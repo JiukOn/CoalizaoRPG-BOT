@@ -8,15 +8,15 @@
 import { getBonus } from './characterUtils.js'
 
 export const DEFAULT_HOTBAR_SLOTS = [
-  { id: 1, key: '1', label: 'Ataque FRC', command: '/r 1d20+frc [Ataque FRC]', icon: 'swords', color: '#EF4444' },
-  { id: 2, key: '2', label: 'Disparo DEX', command: '/r 1d20+dex [Disparo DEX]', icon: 'crosshair', color: '#10B981' },
-  { id: 3, key: '3', label: 'Canalização INT', command: '/r 1d20+int [Magia INT]', icon: 'zap', color: '#3B82F6' },
-  { id: 4, key: '4', label: 'Teste RES', command: '/r 1d20+res [Defesa RES]', icon: 'shield', color: '#F59E0B' },
-  { id: 5, key: '5', label: 'Percepção PRE', command: '/r 1d20+pre [Percepção PRE]', icon: 'eye', color: '#8B5CF6' },
-  { id: 6, key: '6', label: 'Social CRM', command: '/r 1d20+crm [Lábia CRM]', icon: 'message-circle', color: '#EC4899' },
+  { id: 1, key: '1', label: 'Ataque FRC', command: '/r 1d20+frc [Ataque FRC]', icon: 'swords', color: '#e4573d' },
+  { id: 2, key: '2', label: 'Disparo DEX', command: '/r 1d20+dex [Disparo DEX]', icon: 'crosshair', color: '#9bbf74' },
+  { id: 3, key: '3', label: 'Canalização INT', command: '/r 1d20+int [Magia INT]', icon: 'zap', color: '#7cc2ab' },
+  { id: 4, key: '4', label: 'Teste RES', command: '/r 1d20+res [Defesa RES]', icon: 'shield', color: '#dcb765' },
+  { id: 5, key: '5', label: 'Percepção PRE', command: '/r 1d20+pre [Percepção PRE]', icon: 'eye', color: '#b98ba6' },
+  { id: 6, key: '6', label: 'Social CRM', command: '/r 1d20+crm [Lábia CRM]', icon: 'message-circle', color: '#b98ba6' },
   { id: 7, key: '7', label: 'Dano 2d4', command: '/r 2d4 [Dano]', icon: 'flame', color: '#F97316' },
-  { id: 8, key: '8', label: 'Dano 4d4', command: '/r 4d4 [Dano Pesado]', icon: 'skull', color: '#DC2626' },
-  { id: 9, key: '9', label: 'Rolagem D20', command: '/r 1d20 [Rolagem Livre]', icon: 'dices', color: '#6B7280' },
+  { id: 8, key: '8', label: 'Dano 4d4', command: '/r 4d4 [Dano Pesado]', icon: 'skull', color: '#e4573d' },
+  { id: 9, key: '9', label: 'Rolagem D20', command: '/r 1d20 [Rolagem Livre]', icon: 'dices', color: '#c0b0a6' },
 ]
 
 /**

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { Maximize2, Minimize2, ArrowLeft, Layers } from 'lucide-react'
+import { Maximize2, Minimize2, ArrowLeft, Layers } from '@shared/icons/index.jsx'
 import { db } from '@services/database.js'
 import PlayerMap from '@player/components/map/PlayerMap.jsx'
 
@@ -106,7 +106,7 @@ export default function TvDisplayPage({ onExitTvMode }) {
         display: 'flex',
         alignItems: 'center',
         gap: 12,
-        boxShadow: '0 8px 30px rgba(0,0,0,0.8)',
+        boxShadow: '0 8px 30px rgba(0, 0, 0, 0.8)',
         opacity: showControls ? 1 : 0,
         pointerEvents: showControls ? 'auto' : 'none',
         transition: 'opacity 0.3s ease',
@@ -116,7 +116,7 @@ export default function TvDisplayPage({ onExitTvMode }) {
           <button
             onClick={onExitTvMode}
             className="btn btn-ghost btn-sm"
-            style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#94A3B8', fontSize: '0.78rem' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#c0b0a6', fontSize: '0.82rem' }}
           >
             <ArrowLeft size={14} /> Voltar ao Painel
           </button>
@@ -130,7 +130,7 @@ export default function TvDisplayPage({ onExitTvMode }) {
               className="input"
               value={selectedMapId || ''}
               onChange={e => setSelectedMapId(Number(e.target.value))}
-              style={{ padding: '2px 8px', fontSize: '0.75rem', height: 26, background: 'rgba(0,0,0,0.5)' }}
+              style={{ padding: '2px 8px', fontSize: '0.82rem', height: 26, background: 'rgba(0, 0, 0, 0.5)' }}
             >
               {maps.map(m => (
                 <option key={m.id} value={m.id}>{m.name || `Mapa #${m.id}`}</option>

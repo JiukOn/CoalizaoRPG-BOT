@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Save, X } from 'lucide-react'
+import { Save, X } from '@shared/icons/index.jsx'
 import { db } from '../../services/database.js'
 import { useCampaign } from '../../context/CampaignContext.jsx'
 import { BASE_PERSONALITIES } from '@data/personalities/index'
@@ -106,7 +106,7 @@ export default function EntityForm({ entityType = 'npc', entity = null, onSave, 
           }}
         />
         {form.tokenImage && (
-          <img src={form.tokenImage} alt="Token" style={{ width: 40, height: 40, marginTop: 8, borderRadius: 4, objectFit: 'cover' }} />
+          <img src={form.tokenImage} alt="Token" style={{ width: 40, height: 40, marginTop: 8, borderRadius: 2, objectFit: 'cover' }} />
         )}
       </div>
 

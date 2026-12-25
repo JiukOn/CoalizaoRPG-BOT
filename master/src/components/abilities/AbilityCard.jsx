@@ -1,5 +1,5 @@
 /* AbilityCard.jsx — Ability display card with full details */
-import { Clock, Zap, Star, BookOpen } from 'lucide-react'
+import { Clock, Zap, Star, BookOpen } from '@shared/icons/index.jsx'
 import { ABILITY_GROUPS, formatRequirements, getAbilityClassName, getAbilityGroup } from '@shared/utils/abilityCatalog.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
@@ -29,14 +29,14 @@ export default function AbilityCard({ ability, onSelect, onContextMenu }) {
             {group === 'legacy' ? (getAbilityClassName(ability, locale) || catLabel) : ABILITY_GROUPS[ability.category]?.label || catLabel}
           </div>
         </div>
-        <span className="badge" style={{ background: `${color}18`, color, fontSize: '0.7rem', flexShrink: 0 }}>
+        <span className="badge" style={{ background: `${color}18`, color, fontSize: '0.82rem', flexShrink: 0 }}>
           {catLabel}
         </span>
       </div>
 
       {desc && (
         <p style={{
-          fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.4, marginTop: 6,
+          fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.4, marginTop: 6,
           display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
         }}>
           {desc}

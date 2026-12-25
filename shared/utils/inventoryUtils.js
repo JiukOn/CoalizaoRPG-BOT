@@ -35,21 +35,21 @@ export function getEncumbranceStatus(currentWeight = 0, maxWeight = 50) {
     return {
       status: 'light',
       label: 'Carga Leve',
-      color: '#10B981',
+      color: '#9bbf74',
       movementPenalty: 0,
     }
   } else if (ratio <= 1.0) {
     return {
       status: 'medium',
       label: 'Carga Pesada',
-      color: '#F59E0B',
+      color: '#dcb765',
       movementPenalty: 0,
     }
   } else {
     return {
       status: 'overburdened',
       label: 'Sobrecarga (-2m Deslocamento)',
-      color: '#EF4444',
+      color: '#e4573d',
       movementPenalty: 2,
     }
   }

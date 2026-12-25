@@ -1,5 +1,5 @@
 /* DiceHistory.jsx — Scrollable chronological dice roll history */
-import { Trash2 } from 'lucide-react'
+import { Trash2 } from '@shared/icons/index.jsx'
 
 const TYPE_COLORS = {
   critical: 'var(--color-critical)',
@@ -21,9 +21,9 @@ export default function DiceHistory({ history = [], onClear }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 12px', borderBottom: '1px solid var(--border-subtle)' }}>
-        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{history.length} rolagem(ns)</span>
+        <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{history.length} rolagem(ns)</span>
         {onClear && (
-          <button className="btn btn-ghost btn-sm" onClick={onClear} style={{ fontSize: '0.75rem' }}>
+          <button className="btn btn-ghost btn-sm" onClick={onClear} style={{ fontSize: '0.82rem' }}>
             <Trash2 size={12} /> Limpar
           </button>
         )}
@@ -54,16 +54,16 @@ export default function DiceHistory({ history = [], onClear }) {
                   {roll.count > 1 ? `${roll.count}${roll.diceType}` : roll.diceType}
                   {roll.modifier ? ` +${roll.modifier}` : ''}
                   {roll.results?.length > 1 && (
-                    <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginLeft: 4 }}>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem', marginLeft: 4 }}>
                       [{roll.results.map(r => r.value).join(', ')}]
                     </span>
                   )}
                 </div>
                 {mainResult && (
-                  <div style={{ color, fontSize: '0.72rem' }}>{mainResult.label}</div>
+                  <div style={{ color, fontSize: '0.82rem' }}>{mainResult.label}</div>
                 )}
               </div>
-              {time && <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem', flexShrink: 0 }}>{time}</span>}
+              {time && <span style={{ color: 'var(--text-muted)', fontSize: '0.82rem', flexShrink: 0 }}>{time}</span>}
             </div>
           )
         })}

@@ -55,7 +55,7 @@ export function buyItemFromMerchant(playerEntity, item) {
   return {
     updatedPlayer,
     success: true,
-    message: `🛒 Compra realizada: **${item.name}** por ${cost} ₾!`,
+    message: `Compra realizada: **${item.name}** por ${cost} ₾!`,
   }
 }
 
@@ -94,6 +94,6 @@ export function sellItemToMerchant(playerEntity, itemIndex, sellRate = 0.5) {
     updatedPlayer,
     success: true,
     earnedCredits,
-    message: `💰 Venda concluída: **${soldItem.name}** vendido por +${earnedCredits} ₾!`,
+    message: `Venda concluída: **${soldItem.name}** vendido por +${earnedCredits} ₾!`,
   }
 }

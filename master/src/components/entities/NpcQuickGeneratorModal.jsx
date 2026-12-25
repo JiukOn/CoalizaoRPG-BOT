@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Sparkles, Plus, RefreshCw, X, Shield, Swords, Heart, Zap, User } from 'lucide-react'
+import { Sparkles, Plus, RefreshCw, X, Shield, Swords, Heart, Zap, User } from '@shared/icons/index.jsx'
 import { generateUUID } from '@shared/utils/uuid.js'
 
 const ARCHETYPES = [
@@ -7,7 +7,7 @@ const ARCHETYPES = [
     id: 'guard',
     name: 'Guarda da Coalizão',
     icon: Shield,
-    color: '#3B82F6',
+    color: '#7cc2ab',
     baseHp: 24,
     baseEnr: 12,
     baseAc: 14,
@@ -20,7 +20,7 @@ const ARCHETYPES = [
     id: 'technomage',
     name: 'Tecnomago Renegado',
     icon: Zap,
-    color: '#8B5CF6',
+    color: '#b98ba6',
     baseHp: 18,
     baseEnr: 22,
     baseAc: 11,
@@ -33,7 +33,7 @@ const ARCHETYPES = [
     id: 'mercenary',
     name: 'Mercenário do Subsolo',
     icon: Swords,
-    color: '#F59E0B',
+    color: '#dcb765',
     baseHp: 22,
     baseEnr: 14,
     baseAc: 13,
@@ -46,7 +46,7 @@ const ARCHETYPES = [
     id: 'beast',
     name: 'Fera Mutante',
     icon: Heart,
-    color: '#EF4444',
+    color: '#e4573d',
     baseHp: 28,
     baseEnr: 8,
     baseAc: 12,
@@ -59,7 +59,7 @@ const ARCHETYPES = [
     id: 'informant',
     name: 'Informante / Plebeu',
     icon: User,
-    color: '#10B981',
+    color: '#9bbf74',
     baseHp: 12,
     baseEnr: 10,
     baseAc: 10,
@@ -159,7 +159,7 @@ export default function NpcQuickGeneratorModal({ isOpen, onClose, onAddEntity })
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: 'rgba(0,0,0,0.75)',
+      background: 'rgba(0, 0, 0, 0.75)',
       backdropFilter: 'blur(6px)',
       display: 'flex',
       alignItems: 'center',
@@ -170,12 +170,12 @@ export default function NpcQuickGeneratorModal({ isOpen, onClose, onAddEntity })
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 12,
+        borderRadius: 2,
         width: '100%',
         maxWidth: 580,
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: '0 16px 40px rgba(0,0,0,0.6)',
+        boxShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',
         overflow: 'hidden',
       }}>
         {/* Header */}
@@ -187,7 +187,7 @@ export default function NpcQuickGeneratorModal({ isOpen, onClose, onAddEntity })
           justifyContent: 'space-between',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sparkles size={20} style={{ color: '#F59E0B' }} />
+            <Sparkles size={20} style={{ color: '#dcb765' }} />
             <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Gerador Rápido de NPCs & Monstros</h3>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
@@ -199,7 +199,7 @@ export default function NpcQuickGeneratorModal({ isOpen, onClose, onAddEntity })
         <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* Archetype Selector */}
           <div>
-            <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 8 }}>
+            <label style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block', marginBottom: 8 }}>
               Escolha o Arquétipo:
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: 6 }}>
@@ -216,12 +216,12 @@ export default function NpcQuickGeneratorModal({ isOpen, onClose, onAddEntity })
                       alignItems: 'center',
                       gap: 4,
                       padding: '8px 4px',
-                      borderRadius: 6,
+                      borderRadius: 2,
                       border: isSel ? `2px solid ${arch.color}` : '1px solid var(--border-subtle)',
                       background: isSel ? `${arch.color}22` : 'var(--bg-primary)',
-                      color: isSel ? '#FFF' : 'var(--text-secondary)',
+                      color: isSel ? 'var(--on-accent)' : 'var(--text-secondary)',
                       cursor: 'pointer',
-                      fontSize: '0.72rem',
+                      fontSize: '0.82rem',
                       fontWeight: isSel ? 700 : 500,
                       textAlign: 'center',
                     }}
@@ -238,7 +238,7 @@ export default function NpcQuickGeneratorModal({ isOpen, onClose, onAddEntity })
           <div style={{
             background: 'var(--bg-tertiary)',
             border: '1px solid var(--border-subtle)',
-            borderRadius: 8,
+            borderRadius: 2,
             padding: 16,
             display: 'flex',
             flexDirection: 'column',
@@ -253,7 +253,7 @@ export default function NpcQuickGeneratorModal({ isOpen, onClose, onAddEntity })
                   onChange={e => setGeneratedNpc({ ...generatedNpc, name: e.target.value })}
                   style={{ fontWeight: 700, fontSize: '1rem', width: '100%', marginBottom: 4 }}
                 />
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                   {generatedNpc.title} · {generatedNpc.type === 'creature' ? 'Monstro/Criatura' : 'NPC Civil'}
                 </span>
               </div>
@@ -261,7 +261,7 @@ export default function NpcQuickGeneratorModal({ isOpen, onClose, onAddEntity })
                 className="btn btn-ghost btn-sm"
                 onClick={handleRegenerate}
                 title="Sortear novo nome e variações"
-                style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.72rem' }}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.82rem' }}
               >
                 <RefreshCw size={12} /> Sortear
               </button>
@@ -269,24 +269,24 @@ export default function NpcQuickGeneratorModal({ isOpen, onClose, onAddEntity })
 
             {/* Quick Stats Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-              <div style={{ background: 'var(--bg-primary)', padding: '6px 10px', borderRadius: 6, textAlign: 'center' }}>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Vida (HP)</span>
-                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#EF4444' }}>{generatedNpc.hp}/{generatedNpc.maxHp}</span>
+              <div style={{ background: 'var(--bg-primary)', padding: '6px 10px', borderRadius: 2, textAlign: 'center' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'block' }}>Vida (HP)</span>
+                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#e4573d' }}>{generatedNpc.hp}/{generatedNpc.maxHp}</span>
               </div>
-              <div style={{ background: 'var(--bg-primary)', padding: '6px 10px', borderRadius: 6, textAlign: 'center' }}>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Energia (ENR)</span>
-                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#3B82F6' }}>{generatedNpc.enr}/{generatedNpc.maxEnr}</span>
+              <div style={{ background: 'var(--bg-primary)', padding: '6px 10px', borderRadius: 2, textAlign: 'center' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'block' }}>Energia (ENR)</span>
+                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#7cc2ab' }}>{generatedNpc.enr}/{generatedNpc.maxEnr}</span>
               </div>
-              <div style={{ background: 'var(--bg-primary)', padding: '6px 10px', borderRadius: 6, textAlign: 'center' }}>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block' }}>Armadura (CA)</span>
-                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#10B981' }}>{generatedNpc.ac}</span>
+              <div style={{ background: 'var(--bg-primary)', padding: '6px 10px', borderRadius: 2, textAlign: 'center' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', display: 'block' }}>Armadura (CA)</span>
+                <span style={{ fontSize: '1rem', fontWeight: 700, color: '#9bbf74' }}>{generatedNpc.ac}</span>
               </div>
             </div>
 
             {/* Action preview */}
-            <div style={{ background: 'var(--bg-primary)', padding: '8px 12px', borderRadius: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>⚔️ {generatedNpc.actions[0]?.name}</span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{generatedNpc.actions[0]?.desc}</span>
+            <div style={{ background: 'var(--bg-primary)', padding: '8px 12px', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>{generatedNpc.actions[0]?.name}</span>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{generatedNpc.actions[0]?.desc}</span>
             </div>
           </div>
         </div>

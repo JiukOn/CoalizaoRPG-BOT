@@ -1,5 +1,5 @@
 /* ItemCard.jsx — Item display card with stats, DP bar, modifications */
-import { Swords, Shield, Package } from 'lucide-react'
+import { Swords, Shield, Package } from '@shared/icons/index.jsx'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
 import { getItemGroup } from '@shared/utils/itemTypes.js'
@@ -10,7 +10,7 @@ const RARITY_COLORS = {
   comum:       'var(--text-muted)',
   sentimental: 'var(--color-success)',
   especial:    'var(--color-warning)',
-  vivo:        '#34D399',
+  vivo:        '#9bbf74',
   mito:        'var(--color-critical)',
   amaldicoado:'var(--color-danger)',
 }
@@ -48,7 +48,7 @@ export default function ItemCard({ item, onSelect, onContextMenu }) {
           </div>
         </div>
         {rarity !== 'comum' && (
-          <span className="badge" style={{ background: `${rarityColor}18`, color: rarityColor, fontSize: '0.68rem' }}>
+          <span className="badge" style={{ background: `${rarityColor}18`, color: rarityColor, fontSize: '0.82rem' }}>
             {t(item.rarity)}
           </span>
         )}
@@ -70,7 +70,7 @@ export default function ItemCard({ item, onSelect, onContextMenu }) {
       {/* DP bar */}
       {item.dpMax > 0 && (
         <div style={{ marginTop: 6 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 3 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 3 }}>
             <span>Durabilidade</span>
             <span style={{ fontFamily: 'var(--font-mono)' }}>{item.dp ?? item.dpMax}/{item.dpMax} DP</span>
           </div>
@@ -90,7 +90,7 @@ export default function ItemCard({ item, onSelect, onContextMenu }) {
       {item.modifications?.length > 0 && (
         <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
           {item.modifications.map((mod, i) => (
-            <span key={i} className="badge" style={{ fontSize: '0.68rem', background: 'var(--accent-subtle)', color: 'var(--accent-primary)' }}>
+            <span key={i} className="badge" style={{ fontSize: '0.82rem', background: 'var(--accent-subtle)', color: 'var(--accent-primary)' }}>
               {t(MODIFICATION_NAMES.get(mod) || mod)}
             </span>
           ))}
@@ -105,7 +105,7 @@ export default function ItemCard({ item, onSelect, onContextMenu }) {
         return (
           <div style={{ marginTop: 6, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
             {entries.map(([attr, val]) => (
-              <span key={attr} className={`badge ${val > 0 ? 'badge-success' : 'badge-danger'}`} style={{ fontSize: '0.68rem' }}>
+              <span key={attr} className={`badge ${val > 0 ? 'badge-success' : 'badge-danger'}`} style={{ fontSize: '0.82rem' }}>
                 {val > 0 ? `+${val}` : val} {attr.toUpperCase()}
               </span>
             ))}

@@ -1,6 +1,6 @@
 /* AbilityList.jsx — Filterable list of abilities with category tabs */
 import { useState, useMemo } from 'react'
-import { Search, Zap } from 'lucide-react'
+import { Search, Zap } from '@shared/icons/index.jsx'
 import AbilityCard from './AbilityCard.jsx'
 import { ABILITY_GROUPS, getAbilityClassName, getAbilityGroup } from '@shared/utils/abilityCatalog.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'

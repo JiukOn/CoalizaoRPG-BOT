@@ -47,7 +47,7 @@ export function consumeHeroicPoint(entity, actionType = 'super_advantage') {
         enr: nextEnr,
       },
       success: true,
-      message: `⚡ Ponto Heroico gasto: Sobrecarga de Energia (+8 ENR ➔ ${nextEnr}/${maxEnr}).`,
+      message: `Ponto Heroico gasto: Sobrecarga de Energia (+8 ENR → ${nextEnr}/${maxEnr}).`,
     }
   }
 
@@ -58,6 +58,6 @@ export function consumeHeroicPoint(entity, actionType = 'super_advantage') {
       heroicPoints: newPoints,
     },
     success: true,
-    message: '⭐ Ponto Heroico ativado: Super-Vantagem na próxima rolagem (3d20)!',
+    message: 'Ponto Heroico ativado: Super-Vantagem na próxima rolagem (3d20)!',
   }
 }

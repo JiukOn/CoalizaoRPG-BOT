@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   Save, RefreshCw, CheckCircle2, ShieldAlert,
   HardDrive, Clock, FileCheck, Loader2
-} from 'lucide-react'
+} from '@shared/icons/index.jsx'
 
 export default function CampaignBackupsModal({ isOpen, onClose }) {
   const [backups, setBackups] = useState([])
@@ -62,7 +62,7 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
   return (
     <div
       style={{
-        position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)',
+        position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.75)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 350,
         backdropFilter: 'blur(4px)',
       }}
@@ -71,9 +71,9 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
       <div
         style={{
           background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
-          borderRadius: 12, padding: 24, width: 560, maxWidth: '92vw',
+          borderRadius: 2, padding: 24, width: 560, maxWidth: '92vw',
           display: 'flex', flexDirection: 'column', gap: 16,
-          boxShadow: '0 16px 48px rgba(0,0,0,0.6)',
+          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.6)',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -81,8 +81,8 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
-              background: 'var(--accent-primary-subtle, rgba(155, 89, 232, 0.15))',
-              padding: 8, borderRadius: 8, color: 'var(--accent-primary)',
+              background: 'var(--accent-primary-subtle, rgba(185, 139, 166, 0.15))',
+              padding: 8, borderRadius: 2, color: 'var(--accent-primary)',
             }}>
               <HardDrive size={22} />
             </div>
@@ -90,7 +90,7 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
               <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
                 Snapshots & Backups de Campanha
               </h3>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                 Gravação atômica segura anti-corrupção com verificação SHA-256
               </span>
             </div>
@@ -100,8 +100,8 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
 
         {error && (
           <div style={{
-            padding: '8px 12px', borderRadius: 6, fontSize: '0.8rem',
-            background: 'rgba(239, 68, 68, 0.15)', color: '#EF4444', border: '1px solid #EF4444',
+            padding: '8px 12px', borderRadius: 2, fontSize: '0.82rem',
+            background: 'rgba(228, 87, 61, 0.15)', color: '#e4573d', border: '1px solid #e4573d',
             display: 'flex', alignItems: 'center', gap: 6,
           }}>
             <ShieldAlert size={14} />
@@ -111,8 +111,8 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
 
         {successMsg && (
           <div style={{
-            padding: '8px 12px', borderRadius: 6, fontSize: '0.8rem',
-            background: 'rgba(16, 185, 129, 0.15)', color: '#10B981', border: '1px solid #10B981',
+            padding: '8px 12px', borderRadius: 2, fontSize: '0.82rem',
+            background: 'rgba(155, 191, 116, 0.15)', color: '#9bbf74', border: '1px solid #9bbf74',
             display: 'flex', alignItems: 'center', gap: 6,
           }}>
             <CheckCircle2 size={14} />
@@ -123,9 +123,9 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
         {/* Action Bar */}
         <div style={{
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          background: 'var(--bg-tertiary)', padding: '10px 14px', borderRadius: 8,
+          background: 'var(--bg-tertiary)', padding: '10px 14px', borderRadius: 2,
         }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
             Gera um arquivo <code>.vttpack</code> completo com mapas, fichas e histórico.
           </span>
           <button
@@ -142,7 +142,7 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
         {/* Backups List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)' }}>
               Snapshots Salvos em Disco ({backups.length})
             </span>
             <button
@@ -157,10 +157,10 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
 
           <div style={{
             maxHeight: 220, overflowY: 'auto', border: '1px solid var(--border-subtle)',
-            borderRadius: 8, background: 'var(--bg-primary)',
+            borderRadius: 2, background: 'var(--bg-primary)',
           }}>
             {backups.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
+              <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
                 Nenhum snapshot encontrado. Clique em "Criar Snapshot Agora" para salvar o estado atual.
               </div>
             ) : (
@@ -175,12 +175,12 @@ export default function CampaignBackupsModal({ isOpen, onClose }) {
                   >
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <FileCheck size={14} style={{ color: '#10B981' }} />
+                        <FileCheck size={14} style={{ color: '#9bbf74' }} />
                         <span style={{ fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-primary)' }}>
                           {b.filename}
                         </span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
                           <Clock size={11} /> {b.created_at ? new Date(b.created_at).toLocaleString() : 'Recente'}
                         </span>
