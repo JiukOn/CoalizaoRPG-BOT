@@ -5,18 +5,21 @@
     "en-us": "Ganlan Leather Dress"
   },
   "category": "vestments",
-  "type": "Vestimenta - Torso",
+  "type": "Vestimenta - Corpo",
   "description": {
     "pt-br": "Vestido de couro no estilo Ganlan. Concede +1 CRM.",
-    "en-us": "Vestido of leather no estilo Ganlan. Grants +1 CRM."
+    "en-us": "Ganlan-style leather dress. Grants +1 CRM."
   },
+  "rarity": "especial",
   "stats": {
     "crm": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 30,
   "weight": 2,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

@@ -2,19 +2,22 @@
   "id": "cogumelo_green",
   "name": {
     "pt-br": "Cogumelo Verde",
-    "en-us": "Cogumelo Green"
+    "en-us": "Green Mushroom"
   },
   "category": "consumables",
   "type": "Consumível",
   "description": {
     "pt-br": "Um cogumelo que adormece qualquer criatura de nível 1.",
-    "en-us": ""
+    "en-us": "A mushroom that puts any level 1 creature to sleep."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 1
+  "isCustom": false
 }

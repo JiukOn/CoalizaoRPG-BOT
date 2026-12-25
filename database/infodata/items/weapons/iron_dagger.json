@@ -7,14 +7,19 @@
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Uma adaga de tamanho médio, com durabilidade mediana. Causa 1d4 - 1 de dano. Possui a modificação Perfurador, aumentando sua capacidade de perfuração em +1 de dano. .",
-    "en-us": ""
+    "pt-br": "Uma adaga de tamanho médio, com durabilidade mediana. Causa 1d4 - 1 de dano. Possui a modificação Perfurador, aumentando sua capacidade de perfuração em +1 de dano.",
+    "en-us": "A medium-sized dagger with average durability. Deals 1d4 - 1 damage. Has the Piercer modification: Increases the item's piercing capacity. Raises piercing attack damage by +1. Exclusive to Piercing Weapons."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [
+    "piercer"
+  ],
   "price": 15,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 15,
   "isCustom": false
 }

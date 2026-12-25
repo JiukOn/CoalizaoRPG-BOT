@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Dente de uma criatura de fogo, imbuido de energia ignea. Material para armas ou encantamentos de fogo.",
+    "pt-br": "Dente de uma criatura de fogo, imbuído de energia ígnea. Material para armas ou encantamentos de fogo.",
     "en-us": "A tooth from a fire creature, imbued with fiery energy. Material for fire weapons or enchantments."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

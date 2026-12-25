@@ -2,22 +2,27 @@
   "id": "cabeca_ancestral",
   "name": {
     "pt-br": "Cabeça Ancestral",
-    "en-us": "Cabeca Ancestral"
+    "en-us": "Ancestral Head"
   },
   "category": "vestments",
   "type": "Vestimenta - Cabeça",
   "description": {
-    "pt-br": "O esqueleto de uma criatura mágica talhado como um capacete, que confere +2 ENR e +3 INT. Possui a modificação Vigoroso, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente. .",
-    "en-us": "The skeleton of a magical creature carved as a helmet, which grants +2 ENR e +3 INT. Has the modification Vigorous, allowing once per day a test (1d20 > 18) to permanently remove a level 1 or 2 psychological effect. ."
+    "pt-br": "O esqueleto de uma criatura mágica talhado como um capacete, que confere +2 ENR e +3 INT. Possui a modificação Vigoroso, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente.",
+    "en-us": "The skeleton of a magical creature carved into a helmet. Grants +3 INT and +2 ENR. Has the Vigorous modification: Once per day, the user can roll (1d20 > 18) to permanently remove a level 1 or 2 psychological effect. Applicable to miscellaneous Items and Vestments."
   },
+  "rarity": "comum",
   "stats": {
-    "int": 3,
-    "enr": 2
+    "enr": 2,
+    "int": 3
   },
-  "damage": "1d20",
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [
+    "vigorous"
+  ],
   "price": 20,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 20
+  "isCustom": false
 }

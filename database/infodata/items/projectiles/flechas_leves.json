@@ -2,19 +2,22 @@
   "id": "flechas_leves",
   "name": {
     "pt-br": "Flechas Leves",
-    "en-us": "Flechas Leves"
+    "en-us": "Light Arrows"
   },
   "category": "projectiles",
   "type": "Projetil",
   "description": {
     "pt-br": "Flechas projetadas para serem rápidas. Causam 1d4 de dano.",
-    "en-us": ""
+    "en-us": "Arrows designed to be fast. Deals 1d4 damage."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

@@ -1,20 +1,23 @@
 {
   "id": "sandalia",
   "name": {
-    "pt-br": "Sandalia",
+    "pt-br": "Sandália",
     "en-us": "Sandal"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pe",
+  "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Sandalias simples.",
-    "en-us": "Sandalias simples."
+    "pt-br": "Sandálias simples.",
+    "en-us": "Simple sandals."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 5,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

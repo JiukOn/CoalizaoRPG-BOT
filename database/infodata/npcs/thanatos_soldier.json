@@ -48,8 +48,8 @@
     "Right Hand": "dagger_thanatos",
     "Left Hand": "",
     "Hand Accessories": "",
-    "Legs": "calca_thanatos",
-    "Feet": "thanatos_shoes"
+    "Legs": "calca_da_thanatos",
+    "Feet": "sapato_da_thanatos"
   },
   "abilities": {
     "legacy": "juntos_somos_mais",

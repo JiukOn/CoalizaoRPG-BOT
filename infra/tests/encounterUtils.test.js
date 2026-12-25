@@ -34,11 +34,15 @@ describe('Encounter Threat & Loot Generator', () => {
 
   describe('generateLoot', () => {
     it('generates non-zero gold and enrCells', () => {
-      const loot = generateLoot(3, 'challenging')
+      const catalog = [
+        { id: 'pedra', name: { 'pt-br': 'Pedra' }, category: 'projectiles', rarity: 'comum' },
+        { id: 'colar', name: { 'pt-br': 'Colar do Abismo' }, category: 'vestments', rarity: 'mito' },
+      ]
+      const loot = generateLoot(3, 'challenging', catalog)
       expect(loot.gold).toBeGreaterThan(0)
       expect(loot.enrCells).toBeGreaterThan(0)
       expect(Array.isArray(loot.items)).toBe(true)
-      expect(loot.items.length).toBeGreaterThan(0)
+      expect(loot.items.map(item => item.name)).toEqual(['Pedra'])
     })
   })
 })

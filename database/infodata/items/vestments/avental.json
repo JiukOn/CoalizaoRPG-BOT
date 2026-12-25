@@ -5,16 +5,19 @@
     "en-us": "Apron"
   },
   "category": "vestments",
-  "type": "Vestimenta - Torso",
+  "type": "Vestimenta - Corpo",
   "description": {
     "pt-br": "Um avental de cozinha.",
-    "en-us": "Um avental de cozinha."
+    "en-us": "A kitchen apron."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [],
   "price": 5,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 3
+  "isCustom": false
 }

@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Uma pena curta e colorida de um Tuctuc. Usada em artesanato e confeccao de projeteis leves.",
+    "pt-br": "Uma pena curta e colorida de um Tuctuc. Usada em artesanato e confecção de projéteis leves.",
     "en-us": "A short, colorful feather from a Tuctuc. Used in crafting and light projectile making."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

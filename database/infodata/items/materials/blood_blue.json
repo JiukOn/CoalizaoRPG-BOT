@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Um fluido azul raro extraido de criaturas aquaticas. Usado como reagente em pocoes e encantamentos.",
+    "pt-br": "Um fluido azul raro extraído de criaturas aquáticas. Usado como reagente em poções e encantamentos.",
     "en-us": "A rare blue fluid extracted from aquatic creatures. Used as a reagent in potions and enchantments."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

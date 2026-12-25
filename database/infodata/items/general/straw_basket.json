@@ -5,16 +5,19 @@
     "en-us": "Straw Basket"
   },
   "category": "general",
-  "type": "Item Geral",
+  "type": "Item Diverso",
   "description": {
-    "pt-br": "Uma cesta de palha trancada.",
+    "pt-br": "Uma cesta de palha trançada.",
     "en-us": "A woven straw basket."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 4,
   "weight": 2,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

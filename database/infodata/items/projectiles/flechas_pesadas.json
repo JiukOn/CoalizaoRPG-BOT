@@ -2,19 +2,22 @@
   "id": "flechas_pesadas",
   "name": {
     "pt-br": "Flechas Pesadas",
-    "en-us": "Flechas Pesadas"
+    "en-us": "Heavy Arrows"
   },
   "category": "projectiles",
   "type": "Projetil",
   "description": {
     "pt-br": "Flechas que causam maior impacto. Causam 1d4 + 4 de dano.",
-    "en-us": ""
+    "en-us": "Arrows that cause greater impact. Deals 1d4 + 4 damage."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "1d4 + 4",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
   "price": 0,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

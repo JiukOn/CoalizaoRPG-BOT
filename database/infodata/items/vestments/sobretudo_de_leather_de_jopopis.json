@@ -5,19 +5,22 @@
     "en-us": "Jopopis Leather Overcoat"
   },
   "category": "vestments",
-  "type": "Vestimenta - Torso",
+  "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Sobretudo de couro no estilo Jopopis. Concede +1 RES e +1 DEX.",
-    "en-us": "Sobretudo of leather no estilo Jopopis. Grants +1 RES e +1 DEX."
+    "pt-br": "Sobretudo de couro no estilo Jopopis. Concede +1 DEX e +1 RES.",
+    "en-us": "Jopopis-style leather overcoat. Grants +1 DEX and +1 RES."
   },
+  "rarity": "especial",
   "stats": {
     "res": 1,
     "dex": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 35,
   "weight": 3,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

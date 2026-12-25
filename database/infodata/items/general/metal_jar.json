@@ -5,16 +5,19 @@
     "en-us": "Metal Jar"
   },
   "category": "general",
-  "type": "Item Geral",
+  "type": "Item Diverso",
   "description": {
-    "pt-br": "Uma jarra de metal para armazenar liquidos.",
+    "pt-br": "Uma jarra de metal para armazenar líquidos.",
     "en-us": "A metal jar for storing liquids."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 5,
   "weight": 2,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "Uma pena leve e reluzente de um Moriu. Usada em confeccao de flechas ou encantamentos de voo.",
+    "pt-br": "Uma pena leve e reluzente de um Moriu. Usada em confecção de flechas ou encantamentos de voo.",
     "en-us": "A light, shimmering feather from a Moriu. Used in arrow crafting or flight enchantments."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

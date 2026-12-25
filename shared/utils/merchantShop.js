@@ -1,27 +1,22 @@
 /* merchantShop.js — NPC merchant shops, catalog presets, buy/sell transactions */
 
-export const MERCHANT_CATALOGS = {
-  weaponsmith: {
-    id: 'weaponsmith',
-    name: 'Arsenal do Sindicato',
-    desc: 'Armas de fogo, lâminas reforçadas e munições militares.',
-    items: [
-      { id: 'item_knife', name: 'Faca Tática de Titânio', type: 'melee', damage: '1d6', cost: 45, weight: 1, icon: '🔪' },
-      { id: 'item_pistol', name: 'Pistola Pesada .45', type: 'ranged', damage: '1d8', cost: 120, weight: 2, ammoCapacity: 12, icon: '🔫' },
-      { id: 'item_rifle', name: 'Rifle de Assalto Cinético', type: 'ranged', damage: '1d10', cost: 280, weight: 4, ammoCapacity: 30, icon: '⚡' },
-      { id: 'item_ammo', name: 'Cartuchos de Munição (x20)', type: 'ammo', cost: 25, weight: 0.5, icon: '📦' },
-    ],
-  },
-  apothecary: {
-    id: 'apothecary',
-    name: 'Boticário Bioquímico',
-    desc: 'Estimulantes neurais, curativos rápidos e antídotos.',
-    items: [
-      { id: 'item_medkit', name: 'Kit Médico de Campo', type: 'consumable', healHp: 10, cost: 60, weight: 1, icon: '🩹' },
-      { id: 'item_stim', name: 'Estimulante de Adrenalina', type: 'consumable', healEnr: 8, cost: 50, weight: 0.5, icon: '🧪' },
-      { id: 'item_antidote', name: 'Soro Universal Anticontaminação', type: 'consumable', cost: 40, weight: 0.5, icon: '💉' },
-    ],
-  },
+import { isCommonLoot, toInventoryItem } from './itemTypes.js'
+
+const SHOPS = {
+  weaponsmith: { name: 'Ferreiro', desc: 'Armas e escudos.', categories: ['weapons', 'shields'] },
+  tailor: { name: 'Alfaiate', desc: 'Vestimentas para todas as partes do corpo.', categories: ['vestments'] },
+  general: { name: 'Feirante', desc: 'Itens diversos, mágicos e ferramentas.', categories: ['general'] },
+}
+
+export function buildMerchantCatalogs(items) {
+  return Object.fromEntries(Object.entries(SHOPS).map(([id, { categories, ...shop }]) => [id, {
+    id,
+    ...shop,
+    items: items
+      .filter(item => categories.includes(item.category) && isCommonLoot(item) && item.price > 0)
+      .map(toInventoryItem)
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+  }]))
 }
 
 /**
@@ -42,7 +37,7 @@ export function buyItemFromMerchant(playerEntity, item) {
     return {
       updatedPlayer: playerEntity,
       success: false,
-      message: `Créditos insuficientes! Você precisa de ${cost} Cr$ (Possui ${currentMoney} Cr$).`,
+      message: `Dinheiro insuficiente! Você precisa de ${cost} ₾ (Possui ${currentMoney} ₾).`,
     }
   }
 
@@ -60,7 +55,7 @@ export function buyItemFromMerchant(playerEntity, item) {
   return {
     updatedPlayer,
     success: true,
-    message: `🛒 Compra realizada: **${item.name}** por ${cost} Cr$!`,
+    message: `🛒 Compra realizada: **${item.name}** por ${cost} ₾!`,
   }
 }
 
@@ -99,6 +94,6 @@ export function sellItemToMerchant(playerEntity, itemIndex, sellRate = 0.5) {
     updatedPlayer,
     success: true,
     earnedCredits,
-    message: `💰 Venda concluída: **${soldItem.name}** vendido por +${earnedCredits} Cr$!`,
+    message: `💰 Venda concluída: **${soldItem.name}** vendido por +${earnedCredits} ₾!`,
   }
 }

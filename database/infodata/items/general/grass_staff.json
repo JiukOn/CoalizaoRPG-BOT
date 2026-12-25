@@ -1,0 +1,28 @@
+{
+  "id": "grass_staff",
+  "name": {
+    "pt-br": "Cajado de Grama",
+    "en-us": "Grass Staff"
+  },
+  "category": "general",
+  "type": "Item Mágico",
+  "description": {
+    "pt-br": "Um cajado leve, com bons bônus +1 PRE e +1 DEX. Possui a modificação Leve, conferindo uma agilidade surpreendente ao portador e concedendo +1 no dado em testes de ataque com PRE.",
+    "en-us": "A light staff with good bonuses. Grants +1 DEX and +1 PRE. Has the Lightweight modification: Exceptionally light, granting surprising agility to the carrier. Grants +1 to PRE attack test dice. Applicable only to Weapons."
+  },
+  "rarity": "especial",
+  "stats": {
+    "pre": 1,
+    "dex": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [
+    "lightweight"
+  ],
+  "price": 10,
+  "weight": 1,
+  "isCustom": false
+}

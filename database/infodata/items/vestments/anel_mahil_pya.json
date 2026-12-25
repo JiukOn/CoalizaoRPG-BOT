@@ -2,22 +2,27 @@
   "id": "anel_mahil_pya",
   "name": {
     "pt-br": "Anel Mahil Pya",
-    "en-us": "Anel Mahil Pya"
+    "en-us": "Mahil Pya Ring"
   },
   "category": "vestments",
   "type": "Vestimenta - Mãos / Acessório das Mãos",
   "description": {
-    "pt-br": "Um item Sentimental de alta durabilidade que confere +4 ENR e +2 RES. Possui a modificação Vigoroso, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente. .",
-    "en-us": "A Sentimental item of high durability which grants +4 ENR e +2 RES. Has the modification Vigorous, allowing once per day a test (1d20 > 18) to permanently remove a level 1 or 2 psychological effect. ."
+    "pt-br": "Um item Sentimental de alta durabilidade que confere +4 ENR e +2 RES. Possui a modificação Vigoroso, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente.",
+    "en-us": "A highly durable Sentimental item. Grants +2 RES and +4 ENR. Has the Vigorous modification: Once per day, the user can roll (1d20 > 18) to permanently remove a level 1 or 2 psychological effect. Applicable to miscellaneous Items and Vestments."
   },
+  "rarity": "sentimental",
   "stats": {
-    "res": 2,
-    "enr": 4
+    "enr": 4,
+    "res": 2
   },
-  "damage": "1d20",
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [
+    "vigorous"
+  ],
   "price": 20,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 20
+  "isCustom": false
 }

@@ -1,23 +1,28 @@
 {
   "id": "twin_daggers_water",
   "name": {
-    "pt-br": "Adagas Gemeas de Agua",
-    "en-us": "Water Twin Daggers"
+    "pt-br": "Adaga Gêmea (Água)",
+    "en-us": "Twin Dagger (Water)"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Um par de adagas infundidas com agua. Causa 1d4 + 1 de dano e concede +1 RES.",
-    "en-us": "A pair of water-infused daggers. Deals 1d4 + 1 damage and grants +1 RES."
+    "pt-br": "Item pequeno e leve de alta durabilidade, que conferem +4 FRC e +3 PRE. Causam 1d4 + 2 de dano. Possui a modificação Aquático, fazendo seus ataques adquirirem o elemento Água e poderem causar Afogamento.",
+    "en-us": "A small, light, highly durable item. Grants +4 FRC and +3 PRE. Deals 1d4 + 2 damage. Has the Aquatic modification: Offensive actions gain the Water element. Can cause the 'Drowning' effect if test (1d20 > 1d20 + target FRC) succeeds."
   },
+  "rarity": "especial",
   "stats": {
     "frc": 4,
     "pre": 3
   },
   "damage": "1d4 + 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 25,
+  "modifications": [
+    "aquatic"
+  ],
   "price": 30,
   "weight": 2,
-  "rarity": "especial",
-  "dp": 25,
   "isCustom": false
 }

@@ -1,0 +1,23 @@
+{
+  "id": "pavlova_slipper",
+  "name": {
+    "pt-br": "Sapatilha de Pavlova",
+    "en-us": "Pavlova's Slipper"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Um item Mito. Habilidade Mito: Grand Pas.",
+    "en-us": "A Myth item. Myth Ability: Grand Pas."
+  },
+  "rarity": "mito",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

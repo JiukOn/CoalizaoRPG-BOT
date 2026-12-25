@@ -1,0 +1,23 @@
+{
+  "id": "strength_potion",
+  "name": {
+    "pt-br": "Poção de Força",
+    "en-us": "Strength Potion"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
+    "en-us": "An item from the player sheets, not yet described in the rules."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

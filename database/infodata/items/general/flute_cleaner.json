@@ -1,20 +1,23 @@
 {
   "id": "flute_cleaner",
   "name": {
-    "pt-br": "Limpa-Flauta",
+    "pt-br": "Limpador de Flauta",
     "en-us": "Flute Cleaner"
   },
   "category": "general",
   "type": "Ferramenta",
   "description": {
-    "pt-br": "Um utensilio para limpar flautas e instrumentos de sopro.",
+    "pt-br": "Um utensílio para limpar flautas e instrumentos de sopro.",
     "en-us": "A tool for cleaning flutes and wind instruments."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 2,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

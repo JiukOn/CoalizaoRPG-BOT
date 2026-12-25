@@ -2,22 +2,26 @@
   "id": "estilingue",
   "name": {
     "pt-br": "Estilingue",
-    "en-us": "Estilingue"
+    "en-us": "Slingshot"
   },
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Capaz de lançar projéteis pequenos e confere +1 PRE. Distância Máxima de lançamento: 8 metros. Possui a modificação Leve, concedendo +1 no dado em testes de ataque com PRE. .",
-    "en-us": ""
+    "pt-br": "Capaz de lançar projéteis pequenos e confere +1 PRE. Distância Máxima de lançamento: 8 metros. Possui a modificação Leve, concedendo +1 no dado em testes de ataque com PRE.",
+    "en-us": "Able to launch small projectiles. Grants +1 PRE. Maximum launch distance: 8 meters. Has the Lightweight modification: Exceptionally light, granting surprising agility to the carrier. Grants +1 to PRE attack test dice. Applicable only to Weapons."
   },
+  "rarity": "comum",
   "stats": {
     "pre": 1
   },
   "damage": "",
+  "defense": null,
+  "range": "8m",
+  "dpMax": 10,
+  "modifications": [
+    "lightweight"
+  ],
   "price": 10,
   "weight": 1,
-  "rarity": "comum",
-  "dp": 10,
-  "range": "8m",
   "isCustom": false
 }

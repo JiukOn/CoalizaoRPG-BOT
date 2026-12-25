@@ -7,16 +7,19 @@
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Adaga cerimonial da guilda Thanatos. Concede +1 DEX e causa 1d4 + 1 de dano.",
-    "en-us": "Ceremonial dagger of the Thanatos guild. Grants +1 DEX and deals 1d4 + 1 damage."
+    "pt-br": "Adaga cerimonial da guilda Thanatos. Concede +1 DEX. Causa 1d4 + 1 de dano.",
+    "en-us": "Ceremonial dagger of the Thanatos guild. Grants +1 DEX. Deals 1d4 + 1 damage."
   },
+  "rarity": "especial",
   "stats": {
     "dex": 1
   },
   "damage": "1d4 + 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [],
   "price": 30,
   "weight": 1,
-  "rarity": "especial",
-  "dp": 20,
   "isCustom": false
 }

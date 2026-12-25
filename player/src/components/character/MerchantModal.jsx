@@ -1,8 +1,11 @@
 /* MerchantModal.jsx — Interactive NPC merchant shop modal for buying and selling equipment */
 import { useState } from 'react'
 import { Store, Coins, ShoppingCart, Tag, X, Plus, Sparkles, Check, ArrowRightLeft } from 'lucide-react'
-import { MERCHANT_CATALOGS, buyItemFromMerchant, sellItemToMerchant } from '@shared/utils/merchantShop.js'
+import { BASE_ITEMS } from '@data/items/index.js'
+import { buildMerchantCatalogs, buyItemFromMerchant, sellItemToMerchant } from '@shared/utils/merchantShop.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+
+const MERCHANT_CATALOGS = buildMerchantCatalogs(BASE_ITEMS)
 
 export default function MerchantModal({
   isOpen,
@@ -133,7 +136,7 @@ export default function MerchantModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Coins size={16} style={{ color: '#F59E0B' }} />
             <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#F59E0B' }}>
-              Seu Saldo: {currentCredits} Cr$
+              Seu Saldo: {currentCredits} ₾
             </span>
           </div>
 
@@ -192,8 +195,7 @@ export default function MerchantModal({
                     </div>
                     <div style={{ display: 'flex', gap: 8, fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                       {item.damage && <span style={{ color: '#EF4444' }}>⚔️ Dano: {item.damage}</span>}
-                      {item.healHp && <span style={{ color: '#10B981' }}>💚 Cura: +{item.healHp} HP</span>}
-                      {item.healEnr && <span style={{ color: '#3B82F6' }}>⚡ Energia: +{item.healEnr}</span>}
+                      {item.defense && <span style={{ color: '#3B82F6' }}>🛡️ Defesa: {item.defense}</span>}
                       <span>⚖️ {item.weight} kg</span>
                     </div>
                   </div>
@@ -205,7 +207,7 @@ export default function MerchantModal({
                   disabled={currentCredits < item.cost}
                   style={{ display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}
                 >
-                  <ShoppingCart size={11} /> {item.cost} Cr$
+                  <ShoppingCart size={11} /> {item.cost} ₾
                 </button>
               </div>
             ))
@@ -247,7 +249,7 @@ export default function MerchantModal({
                       onClick={() => handleSell(idx)}
                       style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#10B981' }}
                     >
-                      <Coins size={11} /> +{sellValue} Cr$
+                      <Coins size={11} /> +{sellValue} ₾
                     </button>
                   </div>
                 )

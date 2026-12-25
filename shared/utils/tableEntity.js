@@ -1,9 +1,8 @@
+import { getInventoryType } from './itemTypes.js'
 import { getEntityKind } from './entityKind.js'
 import { getCurrentHp, getMaxEnr, getMaxHp } from './attributeRules.js'
 import { parseDamageFormula } from './combatUtils.js'
 import { getEntityName, getI18nText } from './entityFormatting.js'
-
-const TYPE_BY_CATEGORY = { weapons: 'weapon', shields: 'shield', consumables: 'consumable' }
 
 function prettifyId(id) {
   const text = String(id).replace(/_/g, ' ').trim()
@@ -27,7 +26,7 @@ export function toInventoryList(inventory, itemsById = new Map()) {
       name: item ? getEntityName(item.name) : prettifyId(id),
       weight: Number(item?.weight) || 0,
       quantity: 1,
-      type: TYPE_BY_CATEGORY[item?.category] || 'misc',
+      type: getInventoryType(item),
       ...(item?.damage ? { damage: item.damage } : {}),
     })
   }

@@ -2,19 +2,24 @@
   "id": "capacete_rimu",
   "name": {
     "pt-br": "Capacete Rimu",
-    "en-us": "Capacete Rimu"
+    "en-us": "Rimu Helmet"
   },
   "category": "vestments",
   "type": "Vestimenta - Cabeça",
   "description": {
-    "pt-br": "Capacete resistente de couro alquimizado, moldado para alta proteção. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa. .",
-    "en-us": "Helmet resistente of alchemized leather, molded for high protection. Has the modification Fortificado, reforçando sua estrutura e grantsndo +1 no dado em testes de Defesa. ."
+    "pt-br": "Capacete resistente de couro alquimizado, moldado para alta proteção. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "en-us": "A tough helmet of alchemized leather, molded for high protection. Has the Fortified modification: Grants +1 to Defense test dice. Ideal for Vestments and Shields."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [
+    "fortified"
+  ],
   "price": 5,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

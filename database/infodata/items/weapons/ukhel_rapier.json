@@ -1,0 +1,23 @@
+{
+  "id": "ukhel_rapier",
+  "name": {
+    "pt-br": "Florete de Ukhel",
+    "en-us": "Ukhel's Rapier"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Um item Mito. Habilidade Mito: Olhar Divino.",
+    "en-us": "A Myth item. Myth Ability: Divine Gaze."
+  },
+  "rarity": "mito",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 50,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

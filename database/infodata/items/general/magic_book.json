@@ -1,22 +1,25 @@
 {
   "id": "magic_book",
   "name": {
-    "pt-br": "Livro Magico",
+    "pt-br": "Livro de Magia",
     "en-us": "Magic Book"
   },
   "category": "general",
-  "type": "Item Especial",
+  "type": "Item Diverso",
   "description": {
-    "pt-br": "Um livro imbuido de energia magica. Concede +1 ENR ao portador.",
-    "en-us": "A book imbued with magical energy. Grants +1 ENR to the bearer."
+    "pt-br": "Um livro imbuído de energia mágica. Concede +1 ENR.",
+    "en-us": "A book imbued with magical energy. Grants +1 ENR."
   },
+  "rarity": "especial",
   "stats": {
     "enr": 1
   },
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 25,
   "weight": 1,
-  "rarity": "especial",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

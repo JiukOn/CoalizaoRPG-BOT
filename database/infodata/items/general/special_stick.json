@@ -2,19 +2,24 @@
   "id": "special_stick",
   "name": {
     "pt-br": "Vareta",
-    "en-us": "Special Stick"
+    "en-us": "Wand"
   },
   "category": "general",
   "type": "Item Mágico",
   "description": {
-    "pt-br": "Uma vareta simples de baixa durabilidade. Possui a modificação Prático, cujo design otimiza a eficiência do usuário, concedendo 1 dado de vantagem em testes de criação ou reparo de itens quando este item é o principal utilizado na ação. .",
-    "en-us": ""
+    "pt-br": "Uma vareta simples de baixa durabilidade. Possui a modificação Prático, cujo design otimiza a eficiência do usuário, concedendo 1 dado de vantagem em testes de criação ou reparo de itens quando este item é o principal utilizado na ação.",
+    "en-us": "A simple wand with low durability. Has the Practical modification: Optimized design for efficiency. Grants 1 advantage die in item creation or repair tests when this item is the primary one used."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [
+    "practical"
+  ],
   "price": 5,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 10
+  "isCustom": false
 }

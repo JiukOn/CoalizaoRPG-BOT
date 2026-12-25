@@ -1,3 +1,4 @@
+import { isCommonLoot, toInventoryItem } from './itemTypes.js'
 /* encounterUtils.js — Encounter challenge rating calculator and post-combat loot generator */
 
 /**
@@ -87,7 +88,7 @@ export function calculateEncounterThreat(partyEntities = [], enemyEntities = [])
  * @param {'trivial'|'moderate'|'challenging'|'deadly'} threatTier Difficulty tier
  * @returns {{ gold: number, enrCells: number, items: Array<{ name: string, type: string, rarity: string, weight: number }> }}
  */
-export function generateLoot(enemyCount = 1, threatTier = 'moderate') {
+export function generateLoot(enemyCount = 1, threatTier = 'moderate', catalog = []) {
   const count = Math.max(1, enemyCount)
   const multipliers = {
     trivial: 1.0,
@@ -100,20 +101,10 @@ export function generateLoot(enemyCount = 1, threatTier = 'moderate') {
   const baseGold = Math.floor((Math.random() * 15 + 10) * count * mult)
   const baseEnr = Math.floor((Math.random() * 3 + 1) * count * (mult > 2 ? 2 : 1))
 
-  const ITEM_POOL = [
-    { name: 'Ampola de Estimulante Biótico (Cura 1d4+2 PV)', type: 'consumable', rarity: 'Comum', weight: 0.2 },
-    { name: 'Cartucho de Plasma Térmico (10 disparos)', type: 'ammo', rarity: 'Comum', weight: 0.5 },
-    { name: 'Micro-Injetor de Adrenalina (+2 em Testes de FRC por 3 turnos)', type: 'consumable', rarity: 'Incomum', weight: 0.1 },
-    { name: 'Célula de Energia de Alta Densidade (Recarrega 8 ENR)', type: 'consumable', rarity: 'Incomum', weight: 0.4 },
-    { name: 'Faca Tática de Nanocarbono (1d4+2 Cortante)', type: 'weapon', rarity: 'Incomum', weight: 0.8 },
-    { name: 'Chip de Criptografia Renegado (Pista de Missão)', type: 'misc', rarity: 'Raro', weight: 0.1 },
-    { name: 'Emissor de Escudo Gravitacional Portátil (+2 CA por 1 cena)', type: 'accessory', rarity: 'Raro', weight: 1.2 },
-  ]
-
   // Pick 1 to 3 items based on count and tier
   const itemCount = Math.min(4, Math.floor(Math.random() * 2 + (mult >= 2.5 ? 2 : 1)))
-  const shuffled = [...ITEM_POOL].sort(() => 0.5 - Math.random())
-  const selectedItems = shuffled.slice(0, itemCount)
+  const shuffled = catalog.filter(isCommonLoot).sort(() => 0.5 - Math.random())
+  const selectedItems = shuffled.slice(0, itemCount).map(toInventoryItem)
 
   return {
     gold: baseGold,

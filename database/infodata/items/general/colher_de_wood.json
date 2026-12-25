@@ -5,16 +5,19 @@
     "en-us": "Wooden Spoon"
   },
   "category": "general",
-  "type": "Item Geral",
+  "type": "Item Diverso",
   "description": {
     "pt-br": "Uma colher de madeira. Pode ser usada como arma improvisada.",
     "en-us": "A wooden spoon. Can be used as an improvised weapon."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
   "price": 1,
   "weight": 0,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 8
+  "isCustom": false
 }

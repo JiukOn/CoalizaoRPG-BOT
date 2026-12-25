@@ -1,20 +1,23 @@
 {
   "id": "calca",
   "name": {
-    "pt-br": "Calca",
+    "pt-br": "Calça",
     "en-us": "Pants"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pernas",
+  "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Uma calca simples.",
-    "en-us": "Uma calca simples."
+    "pt-br": "Uma calça simples.",
+    "en-us": "Simple pants."
   },
+  "rarity": "comum",
   "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 8,
   "weight": 1,
-  "rarity": "comum",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }

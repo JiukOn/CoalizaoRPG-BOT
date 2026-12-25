@@ -6,10 +6,18 @@
   },
   "category": "materials",
   "type": "Material",
-  "isCustom": false,
-  "dp": 1,
   "description": {
-    "pt-br": "A tromba poderosa de um Ganodonte, flexivel e resistente. Pode ser usada em armas ou ferramentas.",
+    "pt-br": "A tromba poderosa de um Ganodonte, flexível e resistente. Pode ser usada em armas ou ferramentas.",
     "en-us": "The powerful trunk of a Ganodonte, flexible and tough. Can be used in weapons or tools."
-  }
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
 }

@@ -5,18 +5,19 @@
     "en-us": "Silk Skirt"
   },
   "category": "vestments",
-  "type": "Vestimenta - Pernas",
+  "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Uma saia de seda. Concede +1 CRM.",
-    "en-us": "Uma saia de seda. Grants +1 CRM."
+    "pt-br": "Uma saia de seda.",
+    "en-us": "A silk skirt."
   },
-  "stats": {
-    "crm": 1
-  },
+  "rarity": "sentimental",
+  "stats": {},
   "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
   "price": 15,
   "weight": 1,
-  "rarity": "sentimental",
-  "isCustom": false,
-  "dp": 5
+  "isCustom": false
 }
