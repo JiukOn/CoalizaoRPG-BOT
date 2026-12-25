@@ -8,7 +8,7 @@ interface Copy {
   size_kb: number
 }
 
-const UNAVAILABLE = 'Este recurso precisa do motor em Python ligado. Para guardar a campanha, use Exportar campanha, na tela Campanha.'
+const UNAVAILABLE = 'O servidor não respondeu. Para guardar a campanha, use Exportar campanha, na tela Campanha.'
 
 async function fetchCopies(): Promise<Copy[]> {
   const response = await fetch('/api/engine/storage/backups')
@@ -42,7 +42,7 @@ export default function ServerCopies() {
       setCopies(await fetchCopies())
       setMessage('Cópia criada.')
     } catch {
-      setMessage('Não consegui criar a cópia. Confira se o motor em Python está ligado.')
+      setMessage('Não consegui criar a cópia. Confira se o servidor está ligado.')
     } finally {
       setSaving(false)
     }

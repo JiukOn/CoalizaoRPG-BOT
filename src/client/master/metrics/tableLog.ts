@@ -1,3 +1,5 @@
+import { logCombat, logDice } from '@master/services/telemetry.js'
+
 export interface DiceEntry {
   kind: 'dice'
   at: number
@@ -39,9 +41,11 @@ interface Attack {
   attacker?: string
   target?: string
   round?: number
+  attackType?: string
   attackRoll?: number | null
   hit?: boolean
   damage?: number
+  details?: string
 }
 
 const KEY = 'vtt_table_log'
@@ -88,12 +92,14 @@ export function toAttackEntry(attack: Attack, at: number): AttackEntry {
   }
 }
 
-export function recordDice(roll: DiceRoll) {
+export function recordDice(sessionCode: string, roll: DiceRoll & { modifier?: number }) {
   append(toDiceEntries(roll, Date.now()))
+  void logDice(sessionCode, roll)
 }
 
-export function recordAttack(attack: Attack) {
+export function recordAttack(sessionCode: string, attack: Attack) {
   append([toAttackEntry(attack, Date.now())])
+  void logCombat(sessionCode, attack as Required<Attack>)
 }
 
 export function getDay(at: number): string {

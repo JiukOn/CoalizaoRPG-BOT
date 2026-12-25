@@ -77,7 +77,7 @@ function App() {
   }, [])
 
   // Server context (for broadcasting game state to connected players)
-  const { status: serverStatus, broadcast } = useServer()
+  const { status: serverStatus, broadcast, sessionCode } = useServer()
   const serverOnline = serverStatus === WS_STATUS.CONNECTED
 
   // ── Entity handlers ────────────────────────────────────────────────────────
@@ -211,15 +211,16 @@ function App() {
   useEffect(() => {
     const onDice = (evt) => {
       const { data, from } = evt.detail || {}
-      if (data) recordDice({ ...data, author: from || data.author || data.playerName })
+      if (data) recordDice(sessionCode, { ...data, author: from || data.author || data.playerName })
     }
     const onCombat = (evt) => {
       const { data } = evt.detail || {}
       if (!data?.attackType) return
-      recordAttack({
+      recordAttack(sessionCode, {
         ...data,
         round: combatStateRef.current.round,
         target: data.defender,
+        details: data.summary,
       })
     }
     window.addEventListener('vtp:dice_roll', onDice)
@@ -228,7 +229,7 @@ function App() {
       window.removeEventListener('vtp:dice_roll', onDice)
       window.removeEventListener('vtp:combat_event', onCombat)
     }
-  }, [])
+  }, [sessionCode])
 
   // Broadcast full state whenever table changes or server comes online
   useEffect(() => {

@@ -5,6 +5,7 @@ import { getFinalAttribute } from '@rules/attributes.ts'
 import { isUnconscious } from '@rules/nearDeath.ts'
 import { classifyD20 } from '@rules/dice.ts'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { useServer } from '../../context/ServerContext.jsx'
 import { recordAttack } from '@client/master/metrics/tableLog.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
@@ -72,6 +73,7 @@ const ATTACK_TYPES = [
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function CombatResolver({ entities = [], onLogEntry, onApplyDamage }) {
+  const { sessionCode } = useServer()
   const [attackerId,    setAttackerId]    = useState('')
   const [defenderId,    setDefenderId]    = useState('')
   const [attackType,    setAttackType]    = useState('melee')
@@ -120,13 +122,14 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
         sfx.play('combat_miss')
       }
 
-      recordAttack({
+      recordAttack(sessionCode, {
         attacker: getI18nText(an),
         target: getI18nText(dn),
         attackType,
         attackRoll: res.attackRoll,
         hit: res.hit,
         damage: res.damage,
+        details: `${res.typeLabel}: ${res.attackTotal} vs Defesa ${res.defense}`,
       })
 
       setResult(res)

@@ -207,7 +207,7 @@ export default function ServerPage() {
               </>
             ) : (
               <>
-                <li>A mesa precisa do servidor ligado. Na pasta do projeto, rode <code>npm run server</code>.</li>
+                <li>A mesa precisa do servidor ligado. Na pasta do projeto, rode <code>npm start</code>.</li>
                 <li>Para jogar com alguém de fora da sua rede, use Hamachi, ZeroTier ou Tailscale.</li>
                 <li>O código muda quando o servidor é reiniciado.</li>
               </>

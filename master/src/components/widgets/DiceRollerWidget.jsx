@@ -2,6 +2,7 @@
 import { useState, useCallback } from 'react'
 import { rollDie, classifyD20, classifyD4 } from '@rules/dice.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+import { useServer } from '../../context/ServerContext.jsx'
 import { recordDice } from '@client/master/metrics/tableLog.ts'
 import { Dices, Sparkles, RotateCcw } from '@shared/icons/index.jsx'
 
@@ -17,6 +18,7 @@ const ATTR_SHORTCUTS = [
 ]
 
 export default function DiceRollerWidget({ onLogEntry }) {
+  const { sessionCode } = useServer()
   const [diceType, setDiceType] = useState('d20')
   const [diceCount, setDiceCount] = useState(1)
   const [modifier, setModifier] = useState(0)
@@ -62,14 +64,14 @@ export default function DiceRollerWidget({ onLogEntry }) {
       onLogEntry?.(entry)
     }
 
-    recordDice({
+    recordDice(sessionCode, {
       author: 'Mestre',
       diceType,
       raw: rolls.filter(r => r.used).slice(0, advantage !== 'none' && diceCount === 1 ? 1 : undefined).map(r => r.value),
       modifier: activeMod,
     })
     setResults(prev => [...rolls.map((r, i) => ({ ...r, id: Date.now() + i + Math.random(), modifier: activeMod })), ...prev].slice(0, 30))
-  }, [diceType, diceCount, modifier, advantage, onLogEntry])
+  }, [diceType, diceCount, modifier, advantage, onLogEntry, sessionCode])
 
   const getCardClass = (classification) => {
     const cl = classification?.toLowerCase().replace(/[!]/g, '') || ''
