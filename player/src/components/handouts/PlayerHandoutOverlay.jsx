@@ -1,5 +1,6 @@
 /* PlayerHandoutOverlay.jsx — Fullscreen cinematic handout viewer for players */
 import { X, Sparkles } from '@shared/icons/index.jsx'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 export default function PlayerHandoutOverlay({ handout, onClose }) {
   if (!handout) return null
@@ -8,17 +9,7 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
   const isClue = handout.type === 'clue'
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.85)',
-      backdropFilter: 'blur(8px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999,
-      padding: 16,
-    }}>
+    <DialogLayer label={handout.title} onClose={onClose}>
       <style>{`
         @keyframes handoutPop {
           0% { transform: scale(0.85) translateY(20px); opacity: 0; }
@@ -71,7 +62,8 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
           </div>
 
           <button
-            onClick={onClose}
+            aria-label="Fechar"
+          onClick={onClose}
             style={{
               background: 'rgba(0, 0, 0, 0.4)',
               border: '1px solid rgba(255, 255, 255, 0.2)',
@@ -125,6 +117,6 @@ export default function PlayerHandoutOverlay({ handout, onClose }) {
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

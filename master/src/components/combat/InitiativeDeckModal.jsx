@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Layers, Shuffle, Send, X, Sparkles, Shield, Zap, Glyph } from '@shared/icons/index.jsx'
 import { drawInitiativeCards, ACTION_CARDS } from '@shared/utils/initiativeDeck.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 export default function InitiativeDeckModal({
   isOpen,
@@ -29,17 +30,7 @@ export default function InitiativeDeckModal({
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(4px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999,
-      padding: 16,
-    }}>
+    <DialogLayer label="Cartas de iniciativa" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -77,7 +68,7 @@ export default function InitiativeDeckModal({
             </div>
           </div>
 
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} aria-label="Fechar">
             <X size={18} />
           </button>
         </div>
@@ -148,6 +139,6 @@ export default function InitiativeDeckModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

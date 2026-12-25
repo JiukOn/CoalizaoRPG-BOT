@@ -4,6 +4,8 @@ import { Glyph } from '../icons/index.jsx'
 
 const PanelsContext = createContext(null)
 const PHONE = '(max-width: 760px)'
+const FIRST_SPOT = { right: 16, top: 68 }
+const PANEL_ROOM = 540
 
 function readLayout(key) {
   try {
@@ -25,20 +27,29 @@ export function useIsPhone() {
   return phone
 }
 
-function findFreeSpot(id) {
-  const rects = [...document.querySelectorAll('.panel:not(.panel-hidden)')]
-    .filter(panel => panel.dataset.panel !== id)
-    .map(panel => panel.getBoundingClientRect())
-    .filter(rect => rect.right > window.innerWidth - 60 || rect.left > window.innerWidth / 2)
-  if (rects.length === 0) return { right: 16, top: 68 }
-  const left = Math.min(...rects.map(rect => rect.left))
-  return left > 540 ? { right: window.innerWidth - left + 10, top: 68 } : { right: 40, top: 112 }
+function findSpot(id, layout, openOrder) {
+  const docked = [...document.querySelectorAll('.panel:not(.panel-hidden)')]
+    .filter(panel => panel.dataset.panel !== id && layout[panel.dataset.panel]?.x == null)
+    .map(panel => ({ id: panel.dataset.panel, rect: panel.getBoundingClientRect() }))
+    .filter(({ rect }) => rect.left > 84)
+  if (docked.length === 0) return { spot: FIRST_SPOT }
+
+  const byAge = docked.toSorted((a, b) => openOrder.indexOf(a.id) - openOrder.indexOf(b.id))
+  const firstColumnBusy = docked.some(({ rect }) => rect.right > window.innerWidth - 60)
+  if (!firstColumnBusy) return { spot: FIRST_SPOT }
+
+  const left = Math.min(...docked.map(({ rect }) => rect.left))
+  if (left > PANEL_ROOM) return { spot: { right: window.innerWidth - left + 10, top: FIRST_SPOT.top } }
+
+  const newest = byAge.at(-1)
+  return { spot: layout[newest.id]?.spot || FIRST_SPOT, replaced: newest.id }
 }
 
 export function PanelsProvider({ storageKey, children }) {
   const [layout, setLayout] = useState(() => readLayout(storageKey))
   const [mapOnly, setMapOnly] = useState(false)
   const [front, setFront] = useState(null)
+  const openOrder = useRef([])
 
   useEffect(() => {
     try {
@@ -65,16 +76,19 @@ export function PanelsProvider({ storageKey, children }) {
 
   const open = useCallback((id) => {
     const phone = window.matchMedia(PHONE).matches
-    const spot = phone ? null : findFreeSpot(id)
+    const placed = layout[id]?.x != null || layout[id]?.mode === 'min'
+    const { spot, replaced } = phone || placed ? {} : findSpot(id, layout, openOrder.current)
+    openOrder.current = [...openOrder.current.filter(key => key !== id), id]
     setFront(id)
     setMapOnly(false)
     setLayout(prev => {
       const next = { ...prev }
       if (phone) Object.keys(next).forEach(key => { next[key] = { ...next[key], mode: 'closed' } })
-      next[id] = { ...prev[id], mode: 'open', ...(spot && prev[id]?.mode !== 'min' ? { spot } : {}) }
+      if (replaced) next[replaced] = { ...next[replaced], mode: 'closed' }
+      next[id] = { ...prev[id], mode: 'open', ...(spot ? { spot } : {}) }
       return next
     })
-  }, [])
+  }, [layout])
 
   const close = useCallback((id) => patch(id, { mode: 'closed' }), [patch])
   const minimize = useCallback((id) => patch(id, { mode: 'min' }), [patch])

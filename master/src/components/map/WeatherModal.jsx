@@ -1,6 +1,7 @@
 /* WeatherModal.jsx — Master modal to set ambient weather effects and particles on tactical maps */
 import { useState } from 'react'
 import { CloudRain, CloudSnow, Flame, CloudFog, Sun, Zap, X, Check } from '@shared/icons/index.jsx'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 const WEATHER_PRESETS = [
   { id: 'none', label: 'Céu Limpo', icon: Sun, color: '#dcb765', description: 'Sem efeitos climáticos ou partículas.' },
@@ -22,17 +23,7 @@ export default function WeatherModal({ isOpen, onClose, currentWeather = 'none',
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.7)',
-      backdropFilter: 'blur(4px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999,
-      padding: 16,
-    }}>
+    <DialogLayer label="Clima" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -57,7 +48,7 @@ export default function WeatherModal({ isOpen, onClose, currentWeather = 'none',
             </div>
           </div>
 
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} aria-label="Fechar">
             <X size={16} />
           </button>
         </div>
@@ -121,6 +112,6 @@ export default function WeatherModal({ isOpen, onClose, currentWeather = 'none',
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

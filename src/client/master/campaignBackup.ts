@@ -6,6 +6,7 @@ const CAMPAIGN_KEY = /^vt[tp][-_]/
 const DEVICE_KEYS = new Set([
   'vtp-is-master',
   'vtp_serverPort',
+  'vtp_server_port_choice',
   'vtp_relayUrl',
   'vtp_relayMode',
   'vtt_custom_server_url',

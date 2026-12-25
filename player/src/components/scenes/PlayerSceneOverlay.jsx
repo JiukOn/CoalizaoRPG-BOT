@@ -1,19 +1,15 @@
 /* PlayerSceneOverlay.jsx — Fullscreen cinematic scene / theater of the mind viewer for players */
 import { X, Sparkles } from '@shared/icons/index.jsx'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 export default function PlayerSceneOverlay({ scene, onClose }) {
   if (!scene) return null
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
+    <DialogLayer label={scene.title} onClose={onClose} style={{
       background: 'rgba(0, 0, 0, 0.94)',
-      backdropFilter: 'blur(10px)',
-      display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',
-      alignItems: 'center',
       zIndex: 99999,
       padding: '24px 32px',
       animation: 'fadeIn 0.3s ease-out',
@@ -43,6 +39,7 @@ export default function PlayerSceneOverlay({ scene, onClose }) {
         </div>
 
         <button
+          aria-label="Fechar"
           onClick={onClose}
           style={{
             background: 'rgba(255, 255, 255, 0.1)',
@@ -116,6 +113,6 @@ export default function PlayerSceneOverlay({ scene, onClose }) {
           </p>
         </div>
       )}
-    </div>
+    </DialogLayer>
   )
 }

@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Glyph } from '@shared/icons/index.jsx'
 import { EntityMark } from '@shared/components/TurnStrip.jsx'
+import { findServer, socketUrl } from '@client/serverAddress.ts'
+
+const pageServer = findServer(window.location)
 
 export default function PlayerLoginPage({ onConnect }) {
   // Step 1: Server Info
@@ -13,8 +16,8 @@ export default function PlayerLoginPage({ onConnect }) {
 
   // Mode: 'local' = LAN/VPN direct, 'relay' = online relay server, 'custom' = custom
   const [mode,        setMode]        = useState('local')
-  const [hostAddress, setHostAddress] = useState('localhost')
-  const [serverPort,  setServerPort]  = useState('3001')
+  const [hostAddress, setHostAddress] = useState(pageServer.host)
+  const [serverPort,  setServerPort]  = useState(pageServer.port)
   const [relayUrl,    setRelayUrl]    = useState('')
   const [customServerUrl, setCustomServerUrl] = useState('')
   const [showAdvanced, setShowAdvanced] = useState(false)
@@ -52,7 +55,7 @@ export default function PlayerLoginPage({ onConnect }) {
 
     // Auto-connect if code is provided via URL
     if (effectiveCode && effectiveCode.length === 6) {
-      const targetWs = effectiveServer || (serverParam ? serverParam : `ws://${window.location.hostname}:3001`)
+      const targetWs = effectiveServer || socketUrl(pageServer)
       setConnecting(true)
       const ws = new WebSocket(targetWs)
       const timeout = setTimeout(() => {
@@ -105,7 +108,7 @@ export default function PlayerLoginPage({ onConnect }) {
     if (mode === 'relay') {
       return relayUrl.trim()
     }
-    return `ws://${hostAddress.trim()}:${serverPort}`
+    return socketUrl({ ...pageServer, host: hostAddress.trim(), port: serverPort.trim() })
   }
 
   // Phase 1: Connect to server to fetch available characters

@@ -30,7 +30,7 @@ import { generateCode, getLocalIPs } from './sessionManager.js'
 import { initServerLogger, log } from './serverLogger.js'
 import { handleMasterMessage } from './masterHandlers.js'
 import { handlePlayerMessage } from './playerHandlers.js'
-import { isLocalAddress, isLocalRequest, requireLocal } from './localAccess.js'
+import { isLocalRequest, requireLocal } from './localAccess.js'
 import { createCampaignRoutes } from '../../src/server/campaignRoutes.ts'
 import { createEngineRoutes } from '../../src/server/engineRoutes.ts'
 import { loadCatalog } from '../../src/server/catalog.ts'
@@ -74,8 +74,7 @@ const server = http.createServer(app)
 const wss    = new WebSocketServer({ server, maxPayload: 100 * 1024 * 1024 })
 
 app.use('/api/campaign', createCampaignRoutes(DATA_DIR, MASTER_PASSWORD))
-app.use(express.json({ limit: '50mb' }))
-app.use(express.urlencoded({ extended: true, limit: '50mb' }))
+app.use(express.json({ limit: '1mb' }))
 
 // Serve static frontend (production build)
 if (fs.existsSync(DIST_DIR)) {
@@ -178,7 +177,7 @@ wss.on('connection', (ws, req) => {
   const clientId = randomUUID()
   ws.isAlive = true
   ws.on('pong', () => { ws.isAlive = true })
-  clients.set(clientId, { ws, role: 'unknown', isLocal: isLocalAddress(req.socket.remoteAddress) })
+  clients.set(clientId, { ws, role: 'unknown', isLocal: isLocalRequest(req) })
   log('debug', `[WS] New connection: ${clientId}`)
 
   ws.on('message', (raw) => {
@@ -200,7 +199,6 @@ wss.on('connection', (ws, req) => {
 
   ws.on('error', (err) => {
     log('error', `[WS] Client ${clientId} error: ${err.message}`)
-    clients.delete(clientId)
   })
 })
 
@@ -293,6 +291,14 @@ function broadcastToRole(role, payload) {
 }
 
 // ── Start ─────────────────────────────────────────────────────────────────────
+
+wss.once('error', (err) => {
+  const message = err.code === 'EADDRINUSE'
+    ? `A porta ${PORT} já está em uso. Feche o outro VTT aberto ou escolha outra porta com PORT.`
+    : `O servidor não conseguiu iniciar: ${err.message}`
+  log('error', `[Server] ${message}`)
+  process.exit(1)
+})
 
 server.listen(PORT, '0.0.0.0', () => {
   const ips = getLocalIPs()

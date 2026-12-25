@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Trees, Send, X, Glyph } from '@shared/icons/index.jsx'
 import { COALIZAO_BIOMES } from '@shared/utils/coalizaoBiomes.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 export default function BiomeModal({
   isOpen,
@@ -24,17 +25,7 @@ export default function BiomeModal({
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(4px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999,
-      padding: 16,
-    }}>
+    <DialogLayer label="Bioma" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -72,7 +63,7 @@ export default function BiomeModal({
             </div>
           </div>
 
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} aria-label="Fechar">
             <X size={18} />
           </button>
         </div>
@@ -157,6 +148,6 @@ export default function BiomeModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

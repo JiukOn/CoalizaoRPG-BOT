@@ -8,7 +8,7 @@ import AmbientSoundModal from '../audio/AmbientSoundModal.jsx'
 import HandoutModal from '../campaign/HandoutModal.jsx'
 import QuestLogModal from '../campaign/QuestLogModal.jsx'
 import ScenePresentationModal from '../campaign/ScenePresentationModal.jsx'
-import SessionRecapModal from '../campaign/SessionRecapModal.jsx'
+import SessionRecap from '@client/master/metrics/SessionRecap.tsx'
 import JournalModal from '../campaign/JournalModal.jsx'
 import InitiativeDeckModal from '../combat/InitiativeDeckModal.jsx'
 import GroupMovement from '@client/master/GroupMovement.tsx'
@@ -333,14 +333,10 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
       )}
 
       {recapModalOpen && (
-        <SessionRecapModal
-          isOpen={recapModalOpen}
+        <SessionRecap
+          online={serverOnline}
           onClose={() => setRecapModalOpen(false)}
-          onBroadcastRecap={(report) => {
-            if (serverOnline && broadcast) {
-              broadcast('chat_message', { text: report, sender: 'Mestre' })
-            }
-          }}
+          onSend={text => broadcast('chat_message', { text, sender: 'Mestre' })}
         />
       )}
 

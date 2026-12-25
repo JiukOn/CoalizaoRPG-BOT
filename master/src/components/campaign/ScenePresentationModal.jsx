@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Image as ImageIcon, Send, X, Plus, Sparkles, Eye } from '@shared/icons/index.jsx'
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
 import { generateUUID } from '@shared/utils/uuid.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 const REMOVED_PRESET_IDS = new Set(['s1', 's2', 's3', 's4'])
 
@@ -70,17 +71,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(5px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 9999,
-      padding: 20,
-    }}>
+    <DialogLayer label="Cenas" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -119,7 +110,7 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
             >
               <Plus size={14} /> Novo Cenário
             </button>
-            <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+            <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} aria-label="Fechar">
               <X size={18} />
             </button>
           </div>
@@ -261,6 +252,6 @@ export default function ScenePresentationModal({ isOpen, onClose, onBroadcastSce
           </div>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

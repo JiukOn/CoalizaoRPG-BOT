@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Target, CheckCircle2, Circle, Plus, Trash2, X, Award, Coins } from '@shared/icons/index.jsx'
 import { generateUUID } from '@shared/utils/uuid.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQuests, onBroadcastQuests }) {
   const [selectedId, setSelectedId] = useState(quests[0]?.id || null)
@@ -59,16 +60,7 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(6px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 999,
-    }}>
+    <DialogLayer label="Missões" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -93,7 +85,7 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
             <Target size={20} style={{ color: '#dcb765' }} />
             <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Quadro de Missões & Objetivos da Campanha</h3>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} aria-label="Fechar">
             <X size={20} />
           </button>
         </div>
@@ -329,6 +321,6 @@ export default function QuestLogModal({ isOpen, onClose, quests = [], onSaveQues
           </div>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

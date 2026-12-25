@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { Volume2, VolumeX, Radio, Sparkles, ShieldAlert, CloudRain, Trees, Castle, Beer, X } from '@shared/icons/index.jsx'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 const THEMES = [
   { id: 'none',    name: 'Silêncio / Desativado', icon: VolumeX,       desc: 'Nenhum som de fundo',           color: '#71717A' },
@@ -46,16 +47,7 @@ export default function AmbientSoundModal({ isOpen, onClose, onBroadcastTheme, c
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(0, 0, 0, 0.7)',
-      backdropFilter: 'blur(6px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 999,
-    }}>
+    <DialogLayer label="Som ambiente" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)',
         border: '1px solid var(--border-subtle)',
@@ -164,6 +156,6 @@ export default function AmbientSoundModal({ isOpen, onClose, onBroadcastTheme, c
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }

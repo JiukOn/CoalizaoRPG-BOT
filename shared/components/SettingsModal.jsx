@@ -7,6 +7,7 @@ import {
 import { useTheme } from '../context/ThemeContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 const ACCENT_PRESETS = [
   { id: 'amber',   name: 'Latão',     color: '#dcb765', glow: 'rgba(220, 183, 101, 0.3)' },
@@ -58,12 +59,7 @@ export default function SettingsModal({ isOpen, onClose }) {
   if (!isOpen) return null
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 10000,
-      background: 'rgba(0, 0, 0, 0.75)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      backdropFilter: 'blur(6px)',
-    }} onClick={onClose}>
+    <DialogLayer label="Configurações" onClose={onClose} closeOnBackdrop>
       <div
         onClick={e => e.stopPropagation()}
         style={{
@@ -92,7 +88,7 @@ export default function SettingsModal({ isOpen, onClose }) {
             <Settings size={20} color="var(--accent-primary)" />
             <span>Configurações Gerais</span>
           </div>
-          <button className="btn btn-ghost btn-icon" onClick={onClose} style={{ width: 28, height: 28 }}>
+          <button className="btn btn-ghost btn-icon" onClick={onClose} style={{ width: 28, height: 28 }} aria-label="Fechar">
             <X size={16} />
           </button>
         </div>
@@ -227,6 +223,6 @@ export default function SettingsModal({ isOpen, onClose }) {
         </div>
 
       </div>
-    </div>
+    </DialogLayer>
   )
 }

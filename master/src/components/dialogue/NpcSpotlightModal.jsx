@@ -4,6 +4,7 @@ import { MessageSquare, Send, X, User, Sparkles, Volume2 } from '@shared/icons/i
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { db } from '../../services/database.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
+import DialogLayer from '@shared/components/DialogLayer.jsx'
 
 export default function NpcSpotlightModal({
   isOpen,
@@ -58,12 +59,7 @@ export default function NpcSpotlightModal({
   }
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)', backdropFilter: 'blur(4px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      zIndex: 9999, padding: 16,
-    }}>
+    <DialogLayer label="Fala de NPC" onClose={onClose}>
       <div style={{
         background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)',
         borderRadius: 2, width: '100%', maxWidth: 540, padding: '20px 24px',
@@ -89,7 +85,7 @@ export default function NpcSpotlightModal({
               </span>
             </div>
           </div>
-          <button className="btn btn-ghost btn-icon" onClick={onClose} title="Fechar">
+          <button className="btn btn-ghost btn-icon" onClick={onClose} title="Fechar" aria-label="Fechar">
             <X size={18} />
           </button>
         </div>
@@ -191,6 +187,6 @@ export default function NpcSpotlightModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogLayer>
   )
 }
