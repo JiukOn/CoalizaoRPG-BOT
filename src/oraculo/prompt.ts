@@ -1,9 +1,10 @@
 import type { Catalogo } from '../core/catalogo.ts';
 import type { Ficha } from '../core/ficha.ts';
 import type { Acesso, BaseConhecimento } from './conhecimento.ts';
-import { fichaEmTexto } from './especialistas.ts';
+import { fichaEmTexto, vocabularioCompleto } from './especialistas.ts';
 import { consultarEspecialistas, orientacao, planejar, type Plano } from './orquestrador.ts';
 import type { Mensagem } from './provedores/tipos.ts';
+import { calculosDaFicha } from './requisitos.ts';
 
 export { entradasDoCatalogo, fichaEmTexto } from './especialistas.ts';
 
@@ -47,8 +48,11 @@ export async function montarPrompt(
   catalogo: Catalogo,
   e: EntradaPrompt,
 ): Promise<{ sistema: string; contexto: string; mensagens: Mensagem[]; plano: Plano }> {
-  const plano = planejar(base, e);
-  const blocos = plano.conversa ? [] : await consultarEspecialistas(plano, { base, catalogo });
+  const plano = planejar(base, { ...e, vocabulario: vocabularioCompleto(base, catalogo) });
+  const blocos =
+    plano.conversa || plano.semMaterial
+      ? []
+      : await consultarEspecialistas(plano, { base, catalogo });
 
   const partes = [base.persona];
   partes.push(
@@ -75,7 +79,7 @@ export async function montarPrompt(
 
   const ultima =
     e.ficha && !plano.conversa
-      ? `<ficha>\n${fichaEmTexto(e.ficha)}\n</ficha>\n\nPergunta: ${e.pergunta}`
+      ? `<ficha>\n${fichaEmTexto(e.ficha)}${plano.calculos ? `\n${calculosDaFicha(e.ficha)}` : ''}\n</ficha>\n\nPergunta: ${e.pergunta}`
       : e.pergunta;
   const historico = plano.continuacao
     ? compactarHistorico(e.historico)
