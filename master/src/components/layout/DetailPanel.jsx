@@ -57,7 +57,7 @@ export default function DetailPanel({ entity, onAddToTable, tableEntities = [], 
               <Section title="Furtividade" open={Boolean(onTable.stealth?.active)}>
                 <StealthControls key={onTable.tableId} entity={onTable} others={tableEntities} onUpdate={onUpdateTableEntity} onLog={onLog} />
               </Section>
-              <EquipmentWear entity={onTable} itemsById={ITEMS_BY_ID} onUpdate={onUpdateTableEntity} onLog={onLog} />
+              <EquipmentWear key={onTable.tableId} entity={onTable} others={tableEntities} itemsById={ITEMS_BY_ID} onUpdate={onUpdateTableEntity} onLog={onLog} />
             </>
           )}
         </>

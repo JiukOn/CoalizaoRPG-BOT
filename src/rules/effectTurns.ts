@@ -68,6 +68,15 @@ const RULES: Record<string, EffectRule> = {
   bleeding(state) {
     hurt(state, 1, 'Sangramento')
   },
+  burning(state) {
+    hurt(state, 1, 'Queimadura')
+  },
+  short_circuit(state) {
+    const roll = d4()
+    if (roll > 2) return
+    block(state, 'Curto')
+    state.messages.push(`Curto, 1d4 = ${roll}: fica paralisado neste turno.`)
+  },
   florescence(state) {
     hurt(state, d4(), 'Florada', 1)
     if (state.hp === 1) addEffect(state, LOCKED)
