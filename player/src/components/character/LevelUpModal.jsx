@@ -48,7 +48,7 @@ export default function LevelUpModal({
   }
 
   const handleFinish = () => {
-    onApply?.(preview)
+    onApply(allocatedPoints)
     onClose()
   }
 

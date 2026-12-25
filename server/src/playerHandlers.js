@@ -17,7 +17,7 @@ import { log } from './serverLogger.js'
 import { validatePlayerMessage } from '../../shared/schemas/wsMessages.js'
 import {
   applyEntityChanges, applyPlayerDamage, checkHeroPassword, filterPlayerChanges,
-  findEntityKey, findHero, ownsEntity, resolvePlayerAttack,
+  findEntityKey, findHero, listHeroes, ownsEntity, resolvePlayerAttack,
 } from '../../shared/utils/sessionRules.js'
 import { runPlayerAction } from '../../src/server/playerActions.ts'
 
@@ -62,23 +62,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         ws.send(JSON.stringify({ type: 'error', code: 'invalid_code', message: 'Código de campanha inválido.' }))
         return true
       }
-      let characters = []
-      if (ctx.cachedRoster && ctx.cachedRoster.length > 0) {
-        characters = ctx.cachedRoster.map(c => ({
-          id: c.id,
-          name: c.name,
-          classId: c.classId,
-          level: c.level,
-          avatar: c.avatar,
-          hasPassword: Boolean(c.password && c.password.trim().length > 0),
-        }))
-      } else if (ctx.cachedGameState?.order) {
-        characters = ctx.cachedGameState.order.map(e => ({
-          id: e.id || e.tableId,
-          name: e.name,
-          hasPassword: false,
-        }))
-      }
+      const characters = listHeroes(ctx.cachedRoster, ctx.cachedGameState)
       ws.send(JSON.stringify({ type: 'character_list', characters }))
       return true
     }

@@ -5,7 +5,7 @@ function readHero(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('vtp_tableEntities') ?? '[]')[0])
 }
 
-test('o jogador descansa, troca a arma e gasta um ponto, e o Mestre ativa uma aura', async ({ page, browser, request }) => {
+test('o jogador descansa, troca a arma, vende e gasta um ponto, e o Mestre ativa uma aura', async ({ page, browser, request }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await openMasterTable(page)
@@ -53,6 +53,20 @@ test('o jogador descansa, troca a arma e gasta um ponto, e o Mestre ativa uma au
   await expect.poll(async () => (await readHero(page)).weaponDamage).toBe('')
   const bag = (await readHero(page)).inventory.map((item: { name: string }) => item.name)
   expect(bag).toEqual(expect.arrayContaining(['Peitoral de Ossos', 'Bastão de Madeira']))
+
+  await player.getByRole('button', { name: 'Mercador' }).click()
+  const purse = async () => Number((await readHero(page)).money ?? 0)
+  const money = await purse()
+  await player.getByRole('button', { name: /^Vender/ }).click()
+  await player.getByRole('button', { name: /^\+\d+ ₾$/ }).first().click()
+  await expect.poll(purse).toBeGreaterThan(money)
+  await player.getByRole('button', { name: 'Fechar Loja' }).click()
+
+  await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Mapa' }).click()
+  await player.getByRole('button', { name: 'Vida e energia' }).click()
+  const { hp } = await readHero(page)
+  await player.getByRole('button', { name: 'Tirar 1 de Vida' }).click()
+  await expect.poll(async () => (await readHero(page)).hp).toBe(Math.max(0, hp - 1))
 
   await phone.close()
   expect(errors).toEqual([])

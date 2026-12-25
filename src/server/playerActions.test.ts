@@ -128,3 +128,68 @@ describe('ações do jogador no servidor', () => {
     expect(sent.self.map(({ type }) => type)).toEqual(['action_result', 'error'])
   })
 })
+
+describe('mudanças da ficha no servidor', () => {
+  it('mantém a vida entre zero e o máximo', () => {
+    const { act, hero } = setup()
+    act({ kind: 'vitals', field: 'hp', delta: 100 })
+    expect(hero().hp).toBe(10)
+    act({ kind: 'vitals', field: 'hp', delta: -100 })
+    expect(hero().hp).toBe(0)
+  })
+
+  it.each([
+    [{ xp: 5, level: 1 }, { frc: 3 }],
+    [{ xp: 30, level: 1 }, { frc: 9 }],
+  ])('recusa subir de nível com %j e %j', (stats, increases) => {
+    const { act, sent, hero } = setup(stats)
+    act({ kind: 'levelUp', increases })
+    expect(sent.self[0]!.code).toBe('action_refused')
+    expect(hero().level).toBe(1)
+  })
+
+  it('sobe de nível com o XP e os pontos certos', () => {
+    const { act, hero } = setup({ xp: 30, level: 1 })
+    act({ kind: 'levelUp', increases: { frc: 2, dex: 1 } })
+    expect(hero()).toMatchObject({ level: 2, xp: 10, attributes: { frc: 16, dex: 13 } })
+  })
+
+  it('cobra o preço do mercador e devolve metade na venda', () => {
+    const goods = [...catalog.goods.values()][0]! as { id: string; cost: number }
+    const { act, sent, hero } = setup({ money: goods.cost })
+    act({ kind: 'buy', itemId: goods.id })
+    expect(hero()).toMatchObject({ money: 0, inventory: [{ id: goods.id }] })
+    act({ kind: 'buy', itemId: goods.id })
+    expect(sent.self.at(-1)!.code).toBe('action_refused')
+    act({ kind: 'sell', index: 0, itemId: goods.id })
+    expect(hero()).toMatchObject({ money: Math.max(1, Math.floor(goods.cost / 2)), inventory: [] })
+  })
+
+  it('recusa mexer em um item que mudou de lugar na mochila', () => {
+    const { act, sent, hero } = setup({ inventory: [{ id: 'a', name: 'A', quantity: 1 }] })
+    act({ kind: 'dropItem', index: 0, itemId: 'b' })
+    expect(sent.self[0]!.code).toBe('action_refused')
+    act({ kind: 'setQuantity', index: 0, itemId: 'a', quantity: 4 })
+    expect(hero().inventory[0]!.quantity).toBe(4)
+    expect(sent.others).toEqual([])
+    expect(sent.host.some(({ text }) => text?.includes('de 1 para 4'))).toBe(true)
+  })
+
+  it('só usa habilidade que está na ficha e gasta a energia dela', () => {
+    const { act, sent, hero } = setup({ abilities: { active: { 1: 'energy_blade' } } })
+    act({ kind: 'skill', skillId: 'seismic_shockwave' })
+    expect(sent.self[0]!.code).toBe('action_refused')
+    act({ kind: 'skill', skillId: 'energy_blade' })
+    expect(hero()).toMatchObject({ enr: 2, effects: [{ id: 'energy_blade' }] })
+  })
+
+  it('veste, guarda e modifica a arma', () => {
+    const weapon = catalog.items.find(item => item.type === 'Arma' && item.damage)!
+    const { act, hero } = setup({ inventory: [{ id: weapon.id, name: 'Arma', damage: weapon.damage, type: 'weapon', quantity: 1 }] })
+    act({ kind: 'equip', index: 0, itemId: weapon.id! })
+    act({ kind: 'modifyWeapon', modificationId: 'sharpened' })
+    expect(hero()).toMatchObject({ inventory: [], weaponModifications: ['sharpened'] })
+    act({ kind: 'unequip', slot: 'Right Hand' })
+    expect(hero()).toMatchObject({ weaponDamage: '', inventory: [{ id: weapon.id }] })
+  })
+})

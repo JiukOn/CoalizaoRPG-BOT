@@ -14,7 +14,7 @@ function dice(...rolls: [number, number][]) {
   rolls.forEach(([value, faces]) => spy.mockReturnValueOnce((value - 0.5) / faces))
 }
 
-const spend = (entity: object) => castCoalizaoSkill(entity, 'energy_blade').updatedPlayer.enr as number
+const spend = (entity: Entity & { name?: string }) => castCoalizaoSkill(entity, 'energy_blade').updatedPlayer.enr as number
 const ids = (effects: { id?: string }[] | null) => effects?.map(effect => effect.id)
 const target: Entity = { attributes: { vit: 10, res: 20, frc: 30, dex: 10, int: 10, pre: 10, enr: 5 }, hp: 5 }
 

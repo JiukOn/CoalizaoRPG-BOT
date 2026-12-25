@@ -99,8 +99,8 @@ describe('relay', () => {
 
     player.send({ type: 'token_move', data: { id: 2, changes: { hp: 0 } } })
     expect((await player.next('error')).code).toBe('not_owner')
-    player.send({ type: 'token_move', data: { id: 1, changes: { hp: 7, password: 'hack' } } })
-    expect((await host.next('token_move')).data).toEqual({ id: 1, changes: { hp: 7 } })
+    player.send({ type: 'token_move', data: { id: 1, changes: { mapX: 7, hp: 99, password: 'hack' } } })
+    expect((await host.next('token_move')).data).toEqual({ id: 1, changes: { mapX: 7 } })
     player.send({ type: 'attack_request', data: { targetId: 2, attackType: 'melee' } })
     expect((await player.next('attack_result')).data.defender).toBe('Chefe')
 
@@ -109,6 +109,10 @@ describe('relay', () => {
     player.send({ type: 'player_action', data: { kind: 'roll', sides: 20 } })
     const { roll } = (await player.next('action_result')).data.lines[0]
     expect((await host.next('dice_roll')).data).toMatchObject({ playerName: 'Ana', result: roll.result })
+
+    host.send({ type: 'award_xp', data: { amount: 5 } })
+    expect((await host.next('token_move')).data).toEqual({ id: 1, changes: { xp: 5 } })
+    await player.next('award_xp')
   })
 
   it('lets a player resume over a stale connection', async () => {

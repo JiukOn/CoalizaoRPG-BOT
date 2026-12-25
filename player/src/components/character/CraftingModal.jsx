@@ -1,8 +1,8 @@
 import { Wrench, Plus, Trash2, X } from '@shared/icons/index.jsx'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
-import { applyWeaponModification, getWeaponModificationOptions, removeWeaponModification } from '@rules/weaponModifications.ts'
-import { changeEquipment, findEquippedWeapon } from '@rules/equipment.ts'
+import { getWeaponModificationOptions } from '@rules/weaponModifications.ts'
+import { findEquippedWeapon } from '@rules/equipment.ts'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 const OPTIONS = getWeaponModificationOptions(BASE_MODIFICATIONS)
@@ -13,9 +13,7 @@ export default function CraftingModal({
   isOpen,
   onClose,
   playerEntity,
-  onUpdatePlayer,
-  addLog,
-  wsSend,
+  onAction,
 }) {
   if (!isOpen || !playerEntity) return null
 
@@ -23,17 +21,10 @@ export default function CraftingModal({
   const weapon = equipped?.weapon
   const current = BASE_MODIFICATIONS.find(mod => mod.id === weapon?.modifications?.[0])
 
-  const commit = (result) => {
+  const modify = (modificationId) => {
     sfx.init()
-    if (!result.success) {
-      sfx.play('combat_miss')
-      addLog?.(`${result.message}`)
-      return
-    }
     sfx.play('turn_alert')
-    onUpdatePlayer?.(changeEquipment(playerEntity.equipment, equipped.slot, result.updatedWeapon, ITEMS_BY_ID))
-    addLog?.(result.message)
-    wsSend?.('chat_message', { text: result.message, timestamp: new Date().toISOString() })
+    onAction({ kind: 'modifyWeapon', modificationId })
   }
 
   return (
@@ -148,7 +139,7 @@ export default function CraftingModal({
                     {isInstalled ? (
                       <button
                         className="btn btn-xs btn-ghost"
-                        onClick={() => commit(removeWeaponModification(weapon))}
+                        onClick={() => modify(null)}
                         style={{ color: '#e4573d', display: 'flex', alignItems: 'center', gap: 4 }}
                       >
                         <Trash2 size={12} /> Remover
@@ -156,7 +147,7 @@ export default function CraftingModal({
                     ) : (
                       <button
                         className="btn btn-xs btn-primary"
-                        onClick={() => commit(applyWeaponModification(weapon, mod))}
+                        onClick={() => modify(mod.id)}
                         style={{ display: 'flex', alignItems: 'center', gap: 4 }}
                       >
                         <Plus size={12} /> {current ? 'Trocar' : 'Aplicar'}

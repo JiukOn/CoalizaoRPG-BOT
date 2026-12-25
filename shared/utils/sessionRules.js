@@ -19,19 +19,6 @@ const PUBLIC_FIELDS = [
 
 const PUBLIC_HERO_FIELDS = ['hp', 'maxHp', 'level', 'classId', 'nearDeath']
 
-const PLAYER_EDITABLE_FIELDS = new Set([
-  'mapX', 'mapY', 'hp', 'maxHp', 'enr', 'maxEnr', 'xp', 'level', 'attributes',
-  'equipment', 'weaponDamage', 'weaponModifications', 'inventory', 'credits', 'money',
-  'conditions', 'effects', 'tempModifiers',
-  'projectile', 'abilityUses',
-])
-
-const SPENDABLE_POINTS = new Set(['stylePoint', 'creativityPoint'])
-
-const canPlayerSet = (key, value) => PLAYER_EDITABLE_FIELDS.has(key)
-  || (SPENDABLE_POINTS.has(key) && value === false)
-  || (key === 'stealth' && value?.active === false)
-
 export function getEntityName(entity) {
   const name = entity?.name
   if (typeof name === 'string') return name
@@ -175,11 +162,21 @@ export function applyEntityChanges(gameState, id, changes) {
 }
 
 export function filterPlayerChanges(changes, entity) {
-  const immobile = isUnconscious(entity) || !canMove(entity)
-  return Object.fromEntries(
-    Object.entries(changes || {}).filter(([key, value]) =>
-      canPlayerSet(key, value) && !(immobile && (key === 'mapX' || key === 'mapY')))
-  )
+  if (isUnconscious(entity) || !canMove(entity)) return {}
+  return Object.fromEntries(Object.entries(pick(changes || {}, ['mapX', 'mapY'])).filter(([, value]) => Number.isFinite(value)))
+}
+
+export function listHeroes(roster, gameState) {
+  const heroes = roster?.length ? roster : Object.values(gameState?.entityMap || {}).filter(entity => getEntityKind(entity) === 'hero')
+  const unique = new Map(heroes.map(hero => [String(hero.id), hero]))
+  return [...unique.values()].map(hero => ({
+    id: hero.id,
+    name: getEntityName(hero),
+    classId: hero.classId,
+    level: hero.level,
+    avatar: hero.avatar,
+    hasPassword: String(hero.password || '').trim().length > 0,
+  }))
 }
 
 export function resolvePlayerAttack({ gameState, characterId, playerName, targetId, attackType }) {

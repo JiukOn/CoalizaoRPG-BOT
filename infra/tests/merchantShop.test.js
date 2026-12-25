@@ -16,41 +16,25 @@ describe('Merchant Shop & Economy System', () => {
     expect(catalogs.weaponsmith.items).toMatchObject([{ id: 'a', type: 'weapon', cost: 12, damage: '1d4 - 1' }])
   })
 
-  it('allows buying an item when player has enough credits', () => {
-    const player = { name: 'Aurelio', credits: 150, inventory: [] }
-    const knife = { id: 'knife', name: 'Faca', cost: 45 }
+  const knife = { id: 'knife', name: 'Faca', cost: 45 }
 
-    const res = buyItemFromMerchant(player, knife)
-
-    expect(res.success).toBe(true)
-    expect(res.updatedPlayer.credits).toBe(105)
-    expect(res.updatedPlayer.inventory.length).toBe(1)
-    expect(res.updatedPlayer.inventory[0].name).toBe('Faca')
+  it('buys an item and stacks equal ones', () => {
+    const { changes } = buyItemFromMerchant({ credits: 150, inventory: [] }, knife)
+    expect(changes).toMatchObject({ credits: 105, money: 105, inventory: [{ name: 'Faca' }] })
+    expect(buyItemFromMerchant(changes, knife).changes).toMatchObject({ money: 60, inventory: [{ id: 'knife', quantity: 2 }] })
   })
 
-  it('rejects purchase when player lacks credits', () => {
-    const poorPlayer = { name: 'Aurelio', credits: 20, inventory: [] }
-    const rifle = { id: 'rifle', name: 'Rifle', cost: 280 }
-
-    const res = buyItemFromMerchant(poorPlayer, rifle)
-
-    expect(res.success).toBe(false)
-    expect(res.message).toContain('Dinheiro insuficiente')
-    expect(poorPlayer.credits).toBe(20)
+  it('refuses a purchase without enough money', () => {
+    const { success, message, changes } = buyItemFromMerchant({ credits: 20, inventory: [] }, knife)
+    expect(success).toBe(false)
+    expect(message).toContain('Dinheiro insuficiente')
+    expect(changes).toEqual({})
   })
 
-  it('sells item from inventory for 50% value', () => {
-    const player = {
-      name: 'Aurelio',
-      credits: 50,
-      inventory: [{ id: 'knife', name: 'Faca', cost: 60 }],
-    }
-
-    const res = sellItemToMerchant(player, 0, 0.5)
-
-    expect(res.success).toBe(true)
-    expect(res.earnedCredits).toBe(30)
-    expect(res.updatedPlayer.credits).toBe(80)
-    expect(res.updatedPlayer.inventory.length).toBe(0)
+  it('sells one unit at a time for half the price', () => {
+    const { changes } = sellItemToMerchant({ credits: 50, inventory: [{ ...knife, quantity: 2 }] }, 0)
+    expect(changes).toMatchObject({ money: 72, inventory: [{ quantity: 1 }] })
+    expect(sellItemToMerchant(changes, 0).changes).toMatchObject({ money: 94, inventory: [] })
+    expect(sellItemToMerchant({ inventory: [] }, 0).success).toBe(false)
   })
 })

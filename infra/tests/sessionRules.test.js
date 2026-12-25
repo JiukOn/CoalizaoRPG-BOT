@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  applyPlayerDamage, checkHeroPassword, filterPlayerChanges, findEntityKey, findHero,
+  applyPlayerDamage, checkHeroPassword, filterPlayerChanges, findEntityKey, findHero, listHeroes,
   ownsEntity, resolvePlayerAttack, viewEntityChanges, viewGameState, viewMapState,
 } from '@shared/utils/sessionRules.js'
 import { getEntityKind, isSameRecord } from '@rules/entity.ts'
@@ -47,7 +47,15 @@ describe('sessionRules', () => {
   })
 
   it('drops fields a player cannot edit', () => {
-    expect(filterPlayerChanges({ hp: 1, password: 'x', id: 9, visionRadius: 30 })).toEqual({ hp: 1 })
+    expect(filterPlayerChanges({ mapX: 3, mapY: 'x', hp: 99, xp: 500, password: 'x' })).toEqual({ mapX: 3 })
+  })
+
+  it('lists only heroes at the door while the roster has not arrived', () => {
+    const gameState = makeState()
+    gameState.entityMap[4.5] = { ...ravi, tableId: 4.5, level: 3 }
+    expect(listHeroes([], gameState)).toMatchObject([{ id: 'ravi', level: 3, hasPassword: true }, { id: 'ana', hasPassword: true }])
+    expect(JSON.stringify(listHeroes([ravi], null))).not.toContain('4321')
+    expect(listHeroes(null, null)).toEqual([])
   })
 
   it('finds entities by table id or record id', () => {

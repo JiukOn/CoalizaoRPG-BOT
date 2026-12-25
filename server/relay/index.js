@@ -25,12 +25,12 @@ import { randomInt, randomUUID } from 'node:crypto'
 import { validateMasterMessage, validatePlayerMessage } from '../../shared/schemas/wsMessages.js'
 import {
   applyEntityChanges, applyPlayerDamage, checkHeroPassword, filterPlayerChanges,
-  findEntityKey, findHero, ownsEntity, resolvePlayerAttack,
+  findEntityKey, findHero, listHeroes, ownsEntity, resolvePlayerAttack,
 } from '../../shared/utils/sessionRules.js'
 import { applyMapPatch } from '../../src/rules/mapPatch.ts'
 import { playerActionMessageSchema } from '../../src/protocol/playerActions.ts'
 import { loadCatalog } from '../../src/server/catalog.ts'
-import { runPlayerAction } from '../../src/server/playerActions.ts'
+import { awardXp, runPlayerAction } from '../../src/server/playerActions.ts'
 import { createPlayerSync } from '../../src/server/playerSync.ts'
 
 const catalog = loadCatalog()
@@ -349,23 +349,7 @@ function handleMessage(clientId, ws, msg) {
         safeSend(ws, { type: 'error', code: 'invalid_code', message: 'Código de campanha inválido ou sala não existe.' })
         return
       }
-      let characters = []
-      if (room.cachedRoster && room.cachedRoster.length > 0) {
-        characters = room.cachedRoster.map(c => ({
-          id: c.id,
-          name: c.name,
-          classId: c.classId,
-          level: c.level,
-          avatar: c.avatar,
-          hasPassword: Boolean(c.password && c.password.trim().length > 0),
-        }))
-      } else if (room.cachedGameState?.order) {
-        characters = room.cachedGameState.order.map(e => ({
-          id: e.id || e.tableId,
-          name: e.name,
-          hasPassword: false,
-        }))
-      }
+      const characters = listHeroes(room.cachedRoster, room.cachedGameState)
       safeSend(ws, { type: 'character_list', characters })
       break
     }
@@ -460,7 +444,6 @@ function handleMessage(clientId, ws, msg) {
 
     case 'ambient_change':
     case 'handout_reveal':
-    case 'award_xp':
     case 'scene_reveal':
     case 'npc_dialogue':
     case 'weather_change': {
@@ -468,6 +451,14 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       if (!room) return
       relayToPlayers(room, { type: msg.type, data: msg.data })
+      break
+    }
+
+    case 'award_xp': {
+      const room = rooms.get(meta.roomCode)
+      if (meta.role !== 'host' || !room) return
+      awardXp({ gameState: room.cachedGameState, sync: room.sync, toHost: payload => safeSend(ws, payload) }, room.players.values(), msg.data.amount)
+      relayToPlayers(room, { type: 'award_xp', data: msg.data })
       break
     }
 

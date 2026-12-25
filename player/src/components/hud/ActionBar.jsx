@@ -6,7 +6,7 @@ import { Zap, Heart, FlaskConical, Shield, Sparkles, Glyph } from '@shared/icons
 import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { ATTRIBUTES, getBonus } from '@rules/attributes.ts'
 import { canAct as canEntityAct, getBlock } from '@rules/effects.ts'
-import { STEALTH_MODES, VISIBLE } from '@rules/stealth.ts'
+import { STEALTH_MODES } from '@rules/stealth.ts'
 import { findLauncher, getLoaded, listProjectiles } from '@rules/projectiles.ts'
 import { getTendencyName, toTendencyList } from '@shared/utils/tendencies.js'
 import InvestigationTray from '@client/player/InvestigationTray.tsx'
@@ -18,9 +18,6 @@ const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
 export default function ActionBar({
   entity,
-  playerName,
-  wsSend,
-  addLog,
   onAction,
   targetId = null,
   targetName = null,
@@ -79,13 +76,6 @@ export default function ActionBar({
   const loaded = getLoaded(entity) ?? (launcher ? projectiles[0] ?? null : null)
   const tendencies = toTendencyList(entity.tendencies)
 
-  const updateMe = (changes) => wsSend?.('token_move', { data: { id: entity.tableId || entity.id, changes } })
-
-  const tellTable = (text) => {
-    addLog(text)
-    wsSend?.('chat_message', { text, timestamp: new Date().toISOString() })
-  }
-
   const roll = (action) => {
     sfx.init()
     sfx.play('dice_roll')
@@ -113,52 +103,12 @@ export default function ActionBar({
     ? `${stealthLabel} (${stealth.score})${stealth.needsRetest ? ', role de novo' : ''}`
     : 'Furtividade'
 
-  const leaveStealth = () => {
-    updateMe({ stealth: VISIBLE })
-    tellTable(`**${playerName}** saiu da furtividade.`)
-  }
-
-  // ── Quick HP Adjust ────────────────────────────────────────────────────────
-  const adjustHp = (delta) => {
-    const nextHp = Math.max(0, Math.min(maxHp, hp + delta))
-    if (nextHp === hp) return
-    const isHeal = delta > 0
+  const changeVitals = (field, delta) => {
     sfx.init()
-    if (isHeal) sfx.play('turn_alert')
-    else sfx.play('combat_hit')
-
-    if (wsSend) {
-      wsSend('token_move', {
-        data: {
-          id: entity.tableId || entity.id,
-          changes: { hp: nextHp },
-        },
-      })
-      const logText = isHeal
-        ? `${playerName} recuperou +${delta} HP (${nextHp}/${maxHp})`
-        : `${playerName} sofreu ${delta} HP (${nextHp}/${maxHp})`
-      addLog(logText)
-      wsSend('chat_message', { text: logText, timestamp: new Date().toISOString() })
-    }
+    sfx.play(delta > 0 ? 'turn_alert' : 'combat_hit')
+    onAction({ kind: 'vitals', field, delta })
   }
 
-  // ── Quick ENR Adjust ───────────────────────────────────────────────────────
-  const adjustEnr = (delta) => {
-    const nextEnr = Math.max(0, Math.min(maxEnr, enr + delta))
-    if (nextEnr === enr) return
-    if (wsSend) {
-      wsSend('token_move', {
-        data: {
-          id: entity.tableId || entity.id,
-          changes: { enr: nextEnr },
-        },
-      })
-      const logText = `${playerName} ajustou Energia: ${nextEnr}/${maxEnr}`
-      addLog(logText)
-    }
-  }
-
-  // ── Quick Item Use ─────────────────────────────────────────────────────────
   const consumables = getConsumables(entity.inventory)
 
   const expanded = shown ?? canAct
@@ -195,14 +145,14 @@ export default function ActionBar({
             </div>
 
             {activeSubmenu === 'vida' && [
-              { label: 'Vida', value: hp, max: maxHp, change: adjustHp },
-              { label: 'Energia', value: enr, max: maxEnr, change: adjustEnr },
+              { label: 'Vida', value: hp, max: maxHp, field: 'hp' },
+              { label: 'Energia', value: enr, max: maxEnr, field: 'enr' },
             ].map(row => (
               <div key={row.label} className="rail-row">
                 <span>{row.label}: <strong style={{ color: 'var(--text-primary)' }}>{row.value} de {row.max}</strong></span>
                 <span style={{ display: 'flex', gap: 6 }}>
-                  <button className="btn btn-secondary btn-icon" onClick={() => row.change(-1)} aria-label={`Tirar 1 de ${row.label}`}><Glyph name="min" size={16} /></button>
-                  <button className="btn btn-secondary btn-icon" onClick={() => row.change(1)} aria-label={`Somar 1 em ${row.label}`}><Glyph name="mais" size={16} /></button>
+                  <button className="btn btn-secondary btn-icon" onClick={() => changeVitals(row.field, -1)} aria-label={`Tirar 1 de ${row.label}`}><Glyph name="min" size={16} /></button>
+                  <button className="btn btn-secondary btn-icon" onClick={() => changeVitals(row.field, 1)} aria-label={`Somar 1 em ${row.label}`}><Glyph name="mais" size={16} /></button>
                 </span>
               </div>
             ))}
@@ -249,7 +199,7 @@ export default function ActionBar({
                     <h2 style={{ fontSize: '1.3rem' }}>Projétil</h2>
                     <div className="tray-grid">
                       {projectiles.map(option => (
-                        <button key={option.id} className={`rail-choice ${loaded?.id === option.id ? 'is-on' : ''}`} aria-pressed={loaded?.id === option.id} onClick={() => updateMe({ projectile: entity.projectile?.id === option.id ? null : option })}>
+                        <button key={option.id} className={`rail-choice ${loaded?.id === option.id ? 'is-on' : ''}`} aria-pressed={loaded?.id === option.id} onClick={() => onAction({ kind: 'projectile', itemId: entity.projectile?.id === option.id ? null : option.id })}>
                           <Glyph name="distancia" /> <span>{option.name}<small>{option.damage}, {option.quantity} na mochila</small></span>
                         </button>
                       ))}
@@ -263,7 +213,7 @@ export default function ActionBar({
                       <Glyph name="fantasma" /> <span>{mode.label}<small>1d20 + {mode.attribute.toUpperCase()}</small></span>
                     </button>
                   ))}
-                  {stealth?.active && <button className="rail-choice" onClick={leaveStealth}><Glyph name="fechar" /> Sair da furtividade</button>}
+                  {stealth?.active && <button className="rail-choice" onClick={() => onAction({ kind: 'reveal' })}><Glyph name="fechar" /> Sair da furtividade</button>}
                 </div>
                 <h2 style={{ fontSize: '1.3rem' }}>Usar um item</h2>
                 <div className="tray-grid">

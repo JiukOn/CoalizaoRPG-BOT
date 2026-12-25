@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Store, Coins, ShoppingCart, Tag, X, Plus, Sparkles, Check, ArrowRightLeft, Glyph } from '@shared/icons/index.jsx'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { buildMerchantCatalogs, buyItemFromMerchant, sellItemToMerchant } from '@shared/utils/merchantShop.js'
+import { buildMerchantCatalogs, getSellValue } from '@shared/utils/merchantShop.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 const getItemGlyph = (item) => (item.type === 'weapon' ? 'corpo' : item.type === 'shield' ? 'ficha' : 'mochila')
@@ -13,9 +13,7 @@ export default function MerchantModal({
   isOpen,
   onClose,
   playerEntity,
-  onUpdatePlayer,
-  addLog,
-  wsSend,
+  onAction,
 }) {
   const [activeCatalogKey, setActiveCatalogKey] = useState('weaponsmith')
   const [activeMode, setActiveMode] = useState('buy') // 'buy' | 'sell'
@@ -26,55 +24,10 @@ export default function MerchantModal({
   const currentCredits = playerEntity.money ?? playerEntity.credits ?? 0
   const inventory = Array.isArray(playerEntity.inventory) ? playerEntity.inventory : []
 
-  const handleBuy = (item) => {
-    sfx.init()
-    const res = buyItemFromMerchant(playerEntity, item)
-
-    if (res.success) {
-      sfx.play('turn_alert')
-      onUpdatePlayer?.(res.updatedPlayer)
-      addLog?.(res.message)
-      if (wsSend) {
-        wsSend('token_move', {
-          data: {
-            id: playerEntity.tableId || playerEntity.id,
-            changes: {
-              credits: res.updatedPlayer.credits,
-              money: res.updatedPlayer.money,
-              inventory: res.updatedPlayer.inventory,
-            },
-          },
-        })
-        wsSend('chat_message', { text: res.message, timestamp: new Date().toISOString() })
-      }
-    } else {
-      sfx.play('combat_miss')
-      addLog?.(`${res.message}`)
-    }
-  }
-
-  const handleSell = (index) => {
+  const trade = (action) => {
     sfx.init()
     sfx.play('turn_alert')
-    const res = sellItemToMerchant(playerEntity, index, 0.5)
-
-    if (res.success) {
-      onUpdatePlayer?.(res.updatedPlayer)
-      addLog?.(res.message)
-      if (wsSend) {
-        wsSend('token_move', {
-          data: {
-            id: playerEntity.tableId || playerEntity.id,
-            changes: {
-              credits: res.updatedPlayer.credits,
-              money: res.updatedPlayer.money,
-              inventory: res.updatedPlayer.inventory,
-            },
-          },
-        })
-        wsSend('chat_message', { text: res.message, timestamp: new Date().toISOString() })
-      }
-    }
+    onAction(action)
   }
 
   return (
@@ -205,7 +158,7 @@ export default function MerchantModal({
 
                 <button
                   className="btn btn-xs btn-primary"
-                  onClick={() => handleBuy(item)}
+                  onClick={() => trade({ kind: 'buy', itemId: item.id })}
                   disabled={currentCredits < item.cost}
                   style={{ display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}
                 >
@@ -220,7 +173,7 @@ export default function MerchantModal({
               </div>
             ) : (
               inventory.map((item, idx) => {
-                const sellValue = Math.max(1, Math.floor((item.cost || 20) * 0.5))
+                const sellValue = getSellValue(item)
                 return (
                   <div
                     key={idx}
@@ -241,14 +194,14 @@ export default function MerchantModal({
                           {item.name}
                         </div>
                         <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                          Valor de Venda (50%)
+                          {(item.quantity ?? 1) > 1 ? `${item.quantity} na mochila, vende um por vez` : 'Metade do preço'}
                         </span>
                       </div>
                     </div>
 
                     <button
                       className="btn btn-xs btn-secondary"
-                      onClick={() => handleSell(idx)}
+                      onClick={() => trade({ kind: 'sell', index: idx, itemId: item.id })}
                       style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#9bbf74' }}
                     >
                       <Coins size={11} /> +{sellValue} ₾

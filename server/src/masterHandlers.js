@@ -15,6 +15,7 @@ import { log } from './serverLogger.js'
 import { validateMasterMessage } from '../../shared/schemas/wsMessages.js'
 import { applyEntityChanges } from '../../shared/utils/sessionRules.js'
 import { applyMapPatch } from '../../src/rules/mapPatch.ts'
+import { awardXp } from '../../src/server/playerActions.ts'
 
 /**
  * @param {object}   ctx              Shared server context
@@ -186,6 +187,11 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
     // ── Award XP to Players ───────────────────────────────────────────────────
     case 'award_xp': {
       if (client.role !== 'host') return true;
+      awardXp({
+        gameState: ctx.cachedGameState,
+        sync: ctx.sync,
+        toHost: payload => ctx.broadcastToRole('host', payload),
+      }, [...ctx.clients.values()].filter(c => c.role === 'player'), msg.data.amount);
       ctx.broadcastToRole('player', { type: 'award_xp', data: msg.data });
       return true;
     }

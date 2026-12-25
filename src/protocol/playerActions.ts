@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ATTRIBUTE_KEYS } from '../rules/attributes.ts'
 import type { RollClass } from '../rules/dice.ts'
+import { EQUIPMENT_SLOTS } from '../rules/equipment.ts'
 
 const MAX_DICE = 10
 const MAX_MODIFIER = 100
@@ -8,8 +9,12 @@ const MAX_MODIFIER = 100
 const id = z.string().max(80)
 const name = z.string().trim().min(1).max(60)
 const modifier = z.number().int().min(-MAX_MODIFIER).max(MAX_MODIFIER)
+const targetId = z.union([z.string(), z.number()]).nullish()
 const attribute = z.enum(ATTRIBUTE_KEYS)
 const mode = z.enum(['normal', 'advantage', 'disadvantage']).default('normal')
+const amount = z.number().int().min(1).max(999)
+const bagEntry = { index: z.number().int().min(0).max(999), itemId: id }
+const slot = z.enum(EQUIPMENT_SLOTS.map(({ key }) => key))
 const test = { mode, tendency: id.nullish() }
 
 export const playerActionSchema = z.discriminatedUnion('kind', [
@@ -28,7 +33,7 @@ export const playerActionSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('attack'),
     attackType: z.enum(['melee', 'ranged']),
-    targetId: z.union([z.string(), z.number()]).nullish(),
+    targetId,
     ...test,
   }),
   z.object({ kind: z.literal('move') }),
@@ -42,6 +47,25 @@ export const playerActionSchema = z.discriminatedUnion('kind', [
     defenderName: name,
     defenderBonus: modifier.default(0),
   }),
+  z.object({ kind: z.literal('vitals'), field: z.enum(['hp', 'enr']), delta: z.number().int().min(-100).max(100) }),
+  z.object({ kind: z.literal('point'), point: z.enum(['stylePoint', 'creativityPoint']) }),
+  z.object({ kind: z.literal('reveal') }),
+  z.object({ kind: z.literal('skill'), skillId: id, targetId }),
+  z.object({ kind: z.literal('levelUp'), increases: z.partialRecord(attribute, z.number().int().min(1).max(25)) }),
+  z.object({ kind: z.literal('projectile'), itemId: id.nullable() }),
+  z.object({ kind: z.literal('equip'), ...bagEntry }),
+  z.object({ kind: z.literal('unequip'), slot }),
+  z.object({
+    kind: z.literal('addItem'),
+    name,
+    weight: z.number().min(0).max(10000),
+    type: z.enum(['weapon', 'armor', 'shield', 'accessory', 'consumable', 'misc']),
+  }),
+  z.object({ kind: z.literal('setQuantity'), ...bagEntry, quantity: amount }),
+  z.object({ kind: z.literal('dropItem'), ...bagEntry }),
+  z.object({ kind: z.literal('buy'), itemId: id }),
+  z.object({ kind: z.literal('sell'), ...bagEntry }),
+  z.object({ kind: z.literal('modifyWeapon'), modificationId: id.nullable() }),
 ])
 
 export const playerActionMessageSchema = z.object({

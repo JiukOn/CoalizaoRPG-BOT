@@ -1,5 +1,3 @@
-/* merchantShop.js — NPC merchant shops, catalog presets, buy/sell transactions */
-
 import { isCommonLoot, toInventoryItem } from './itemTypes.js'
 
 const SHOPS = {
@@ -19,81 +17,37 @@ export function buildMerchantCatalogs(items) {
   }]))
 }
 
-/**
- * Purchases an item from merchant and transfers to player entity
- * @param {object} playerEntity
- * @param {object} item
- * @returns {{ updatedPlayer: object, success: boolean, message: string }}
- */
-export function buyItemFromMerchant(playerEntity, item) {
-  if (!playerEntity || !item) {
-    return { updatedPlayer: playerEntity, success: false, message: 'Dados de compra inválidos.' }
-  }
+const SELL_RATE = 0.5
+const UNKNOWN_COST = 20
 
-  const currentMoney = playerEntity.money ?? playerEntity.credits ?? 0
-  const cost = item.cost || 0
+const moneyOf = entity => Number(entity?.money ?? entity?.credits) || 0
+const bagOf = entity => (Array.isArray(entity?.inventory) ? entity.inventory : [])
+const amountOf = item => Number(item.quantity) || 1
+const refuse = message => ({ success: false, message, changes: {} })
 
-  if (currentMoney < cost) {
-    return {
-      updatedPlayer: playerEntity,
-      success: false,
-      message: `Dinheiro insuficiente! Você precisa de ${cost} ₾ (Possui ${currentMoney} ₾).`,
-    }
-  }
+const withMoney = (money, inventory) => ({ money, credits: money, inventory })
 
-  const updatedMoney = currentMoney - cost
-  const currentInventory = Array.isArray(playerEntity.inventory) ? [...playerEntity.inventory] : []
-  currentInventory.push({ ...item })
+const isSamePlainItem = item => entry => entry.id === item.id && !entry.modifications?.length && !item.modifications?.length && entry.dp == null
 
-  const updatedPlayer = {
-    ...playerEntity,
-    money: updatedMoney,
-    credits: updatedMoney,
-    inventory: currentInventory,
-  }
-
-  return {
-    updatedPlayer,
-    success: true,
-    message: `Compra realizada: **${item.name}** por ${cost} ₾!`,
-  }
+export function getSellValue(item) {
+  return Math.max(1, Math.floor((item.cost || UNKNOWN_COST) * SELL_RATE))
 }
 
-/**
- * Sells an item from player inventory back to merchant for credits
- * @param {object} playerEntity
- * @param {number} itemIndex
- * @param {number} sellRate Default 50% (0.5)
- * @returns {{ updatedPlayer: object, success: boolean, earnedCredits: number, message: string }}
- */
-export function sellItemToMerchant(playerEntity, itemIndex, sellRate = 0.5) {
-  if (!playerEntity || !Array.isArray(playerEntity.inventory)) {
-    return { updatedPlayer: playerEntity, success: false, earnedCredits: 0, message: 'Inventário inválido.' }
-  }
+export function buyItemFromMerchant(entity, item) {
+  const money = moneyOf(entity)
+  const cost = item.cost || 0
+  if (money < cost) return refuse(`Dinheiro insuficiente: ${item.name} custa ${cost} ₾, e você tem ${money} ₾.`)
+  const bag = bagOf(entity)
+  const index = bag.findIndex(isSamePlainItem(item))
+  const inventory = index === -1 ? [...bag, { ...item }] : bag.with(index, { ...bag[index], quantity: amountOf(bag[index]) + 1 })
+  return { success: true, changes: withMoney(money - cost, inventory), message: `comprou **${item.name}** por ${cost} ₾.` }
+}
 
-  const inventory = [...playerEntity.inventory]
-  if (itemIndex < 0 || itemIndex >= inventory.length) {
-    return { updatedPlayer: playerEntity, success: false, earnedCredits: 0, message: 'Item não encontrado.' }
-  }
-
-  const [soldItem] = inventory.splice(itemIndex, 1)
-  const baseCost = soldItem.cost || 20
-  const earnedCredits = Math.max(1, Math.floor(baseCost * sellRate))
-
-  const currentMoney = playerEntity.money ?? playerEntity.credits ?? 0
-  const updatedMoney = currentMoney + earnedCredits
-
-  const updatedPlayer = {
-    ...playerEntity,
-    money: updatedMoney,
-    credits: updatedMoney,
-    inventory,
-  }
-
-  return {
-    updatedPlayer,
-    success: true,
-    earnedCredits,
-    message: `Venda concluída: **${soldItem.name}** vendido por +${earnedCredits} ₾!`,
-  }
+export function sellItemToMerchant(entity, index) {
+  const bag = bagOf(entity)
+  const item = bag[index]
+  if (!item) return refuse('Esse item não está mais na sua mochila.')
+  const value = getSellValue(item)
+  const inventory = amountOf(item) > 1 ? bag.with(index, { ...item, quantity: amountOf(item) - 1 }) : bag.toSpliced(index, 1)
+  return { success: true, changes: withMoney(moneyOf(entity) + value, inventory), message: `vendeu **${item.name}** por ${value} ₾.` }
 }

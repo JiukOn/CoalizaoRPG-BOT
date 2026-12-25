@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { changeEquipment, changeOutfit, swapEquipment, findEquippedWeapon, findItemSlot, normalizeEquipment } from '@rules/equipment.ts'
 import { getWeaponDamage } from '@rules/combat.ts'
-import { filterPlayerChanges } from '../../shared/utils/sessionRules.js'
 
 const itemsById = new Map([
   ['club', { id: 'club', name: { 'pt-br': 'Porrete' }, type: 'Arma', damage: '1d4 + 1' }],
@@ -73,7 +72,4 @@ describe('equipamento', () => {
     expect(clothes.filter(item => !findItemSlot(item)).map(item => item.type)).toEqual([])
   })
 
-  it('deixa o jogador gastar pontos especiais, mas não ganhar', () => {
-    expect(filterPlayerChanges({ stylePoint: true, creativityPoint: false }, {})).toEqual({ creativityPoint: false })
-  })
 })

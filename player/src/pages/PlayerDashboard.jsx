@@ -33,12 +33,11 @@ import RestPanel from '@client/player/RestPanel.tsx'
 import SpecialPoints from '@client/player/SpecialPoints.tsx'
 import MerchantModal from '../components/character/MerchantModal.jsx'
 import CraftingModal from '../components/character/CraftingModal.jsx'
-import { getI18nText } from '@shared/utils/entityFormatting.js'
 import SkillShelf from '@shared/components/SkillShelf.jsx'
 import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
 import { calculateLevelProgress } from '@rules/level.ts'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { EQUIPMENT_SLOTS, swapEquipment, findItemSlot, normalizeEquipment, resolveItem } from '@rules/equipment.ts'
+import { findItemSlot } from '@rules/equipment.ts'
 import { findLauncher, getLoaded, listProjectiles } from '@rules/projectiles.ts'
 import { calculateCover } from '@shared/utils/coverUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
@@ -176,15 +175,11 @@ function PlayerTable({ session, onDisconnect }) {
   }, [ws, wsSend, addLog])
 
   const handleUseSkill = (skill) => {
-    const result = castCoalizaoSkill(myEntity, skill.id, getI18nText(targetedEntity?.name))
+    const { success, message } = castCoalizaoSkill(myEntity, skill.id)
     sfx.init()
-    sfx.play(result.success ? 'turn_alert' : 'combat_miss')
-    addLog(result.message)
-    if (!result.success) return result.message
-    if (Object.keys(result.changes).length > 0) {
-      wsSend('token_move', { data: { id: myEntity.tableId || myEntity.id, changes: result.changes } })
-    }
-    wsSend('chat_message', { text: result.message, timestamp: new Date().toISOString() })
+    sfx.play(success ? 'turn_alert' : 'combat_miss')
+    if (!success) return message
+    askTable({ kind: 'skill', skillId: skill.id, targetId: targetedEntity ? targetedEntity.tableId ?? targetedEntity.id : null })
     return `${skill.name} em ação. A mesa já foi avisada.`
   }
 
@@ -299,21 +294,6 @@ function PlayerTable({ session, onDisconnect }) {
           sfx.init()
           sfx.play('turn_alert')
           addLog(`**Recompensa do Encontro**: Você recebeu **+${msg.data.amount} XP**! ${msg.data.reason ? `(${msg.data.reason})` : ''}`)
-          setEntityMap(prev => {
-            const target = Object.values(prev).find(e => {
-              if (session.characterId && String(e.id) === String(session.characterId)) return true
-              if (e.tableId === playerId) return true
-              const baseName = typeof e.name === 'string' ? e.name : (e.name?.['pt-br'] || e.name?.['en-us'] || '')
-              const fullName = e.surname ? `${baseName} ${e.surname}`.trim() : baseName
-              const pTarget = playerName.toLowerCase().trim()
-              return baseName.toLowerCase() === pTarget || fullName.toLowerCase() === pTarget
-            })
-            if (!target) return prev
-            const key = target.tableId || target.id
-            const nextXp = (target.xp || 0) + (Number(msg.data.amount) || 0)
-            wsSend('token_move', { data: { id: key, changes: { xp: nextXp } } })
-            return { ...prev, [key]: { ...target, xp: nextXp } }
-          })
         }
         break
       case 'weather_change':
@@ -346,7 +326,7 @@ function PlayerTable({ session, onDisconnect }) {
       default:
         break
     }
-  }, [addLog, applySnapshot, session.characterId, playerId, playerName, wsSend])
+  }, [addLog, applySnapshot])
 
   useEffect(() => {
     if (!ws) return
@@ -454,9 +434,6 @@ function PlayerTable({ session, onDisconnect }) {
       {myEntity ? (
         <ActionBar
           entity={myEntity}
-          playerName={playerName}
-          wsSend={wsSend}
-          addLog={addLog}
           onAction={askTable}
           targetId={targetedEntity ? targetedEntity.tableId ?? targetedEntity.id : null}
           targetName={targetedEntity?.name}
@@ -481,7 +458,7 @@ function PlayerTable({ session, onDisconnect }) {
           ))}
         </div>
         <ErrorBoundary key={sheetTab}>
-          {sheetTab === 'ficha' && <TabFicha entity={myEntity} playerName={playerName} wsSend={wsSend} addLog={addLog} onAction={askTable} onOpenLevelUp={() => setLevelUpModalOpen(true)} onOpenRest={() => setRestModalOpen(true)} onOpenSkills={() => openPanel('habilidades')} />}
+          {sheetTab === 'ficha' && <TabFicha entity={myEntity} onAction={askTable} onOpenLevelUp={() => setLevelUpModalOpen(true)} onOpenRest={() => setRestModalOpen(true)} onOpenSkills={() => openPanel('habilidades')} />}
           {sheetTab === 'missoes' && <TabMissoes quests={quests} discoveredHandouts={discoveredHandouts} onOpenHandout={setActiveHandout} />}
           {sheetTab === 'notas' && <TabNotas notes={notes} onChange={handleNotesChange} />}
         </ErrorBoundary>
@@ -497,7 +474,7 @@ function PlayerTable({ session, onDisconnect }) {
 
       <Panel id="itens" title="Itens" icon="mochila" width={420}>
         <ErrorBoundary>
-          <TabItens entity={myEntity} wsSend={wsSend} addLog={addLog} onOpenMerchant={() => setMerchantModalOpen(true)} onOpenCrafting={() => setCraftingModalOpen(true)} />
+          <TabItens entity={myEntity} onAction={askTable} onOpenMerchant={() => setMerchantModalOpen(true)} onOpenCrafting={() => setCraftingModalOpen(true)} />
         </ErrorBoundary>
       </Panel>
 
@@ -506,7 +483,7 @@ function PlayerTable({ session, onDisconnect }) {
       </Panel>
 
       <Panel id="ataque" title="Ataque completo" icon="corpo" width={380}>
-        <TabCombate result={attackResult} onClearResult={() => setAttackResult(null)} myEntity={myEntity} entities={Object.values(entityMap)} wsSend={wsSend} playerName={playerName} onOpenSkills={() => openPanel('habilidades')} />
+        <TabCombate onAction={askTable} result={attackResult} onClearResult={() => setAttackResult(null)} myEntity={myEntity} entities={Object.values(entityMap)} wsSend={wsSend} playerName={playerName} onOpenSkills={() => openPanel('habilidades')} />
       </Panel>
 
       <Panel id="atalhos" title="Atalhos" icon="comando" width={380} keepMounted>
@@ -565,28 +542,10 @@ function PlayerTable({ session, onDisconnect }) {
           isOpen={levelUpModalOpen}
           onClose={() => setLevelUpModalOpen(false)}
           entity={myEntity}
-          onApply={(updated) => {
+          onApply={(increases) => {
             sfx.init()
             sfx.play('turn_alert')
-            if (wsSend) {
-              wsSend('token_move', {
-                data: {
-                  id: myEntity.tableId || myEntity.id,
-                  changes: {
-                    level: updated.level,
-                    xp: updated.xp,
-                    attributes: updated.attributes,
-                    maxHp: updated.maxHp,
-                    hp: updated.hp,
-                    maxEnr: updated.maxEnr,
-                    enr: updated.enr,
-                  },
-                },
-              })
-              const announce = `**Conquista Épica**: **${playerName}** subiu para o **Nível ${updated.level}**! (HP Max: ${updated.maxHp} | ENR Max: ${updated.maxEnr})`
-              addLog(announce)
-              wsSend('chat_message', { text: announce, timestamp: new Date().toISOString() })
-            }
+            askTable({ kind: 'levelUp', increases })
           }}
         />
       )}
@@ -607,22 +566,7 @@ function PlayerTable({ session, onDisconnect }) {
           isOpen={merchantModalOpen}
           onClose={() => setMerchantModalOpen(false)}
           playerEntity={myEntity}
-          onUpdatePlayer={(updated) => {
-            if (wsSend) {
-              wsSend('token_move', {
-                data: {
-                  id: myEntity.tableId || myEntity.id,
-                  changes: {
-                    credits: updated.credits,
-                    money: updated.money,
-                    inventory: updated.inventory,
-                  },
-                },
-              })
-            }
-          }}
-          addLog={addLog}
-          wsSend={wsSend}
+          onAction={askTable}
         />
       )}
 
@@ -632,18 +576,7 @@ function PlayerTable({ session, onDisconnect }) {
           isOpen={craftingModalOpen}
           onClose={() => setCraftingModalOpen(false)}
           playerEntity={myEntity}
-          onUpdatePlayer={(updated) => {
-            if (wsSend) {
-              wsSend('token_move', {
-                data: {
-                  id: myEntity.tableId || myEntity.id,
-                  changes: updated,
-                },
-              })
-            }
-          }}
-          addLog={addLog}
-          wsSend={wsSend}
+          onAction={askTable}
         />
       )}
 
@@ -670,7 +603,7 @@ function PlayerTable({ session, onDisconnect }) {
 const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 const ATTR_LABELS = { vit: 'VIT', dex: 'DEX', crm: 'CRM', frc: 'FRC', int: 'INT', res: 'RES', pre: 'PRE', enr: 'ENR' }
 
-function TabFicha({ entity, playerName, wsSend, addLog, onAction, onOpenLevelUp, onOpenRest, onOpenSkills }) {
+function TabFicha({ entity, onAction, onOpenLevelUp, onOpenRest, onOpenSkills }) {
   const tVal = (val) => {
     if (val == null) return ''
     if (typeof val === 'object') return val['pt-br'] || val['en-us'] || ''
@@ -848,12 +781,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onAction, onOpenLevelUp,
 
       <SpecialPoints
         entity={entity}
-        onSpend={(changes, message) => {
-          const text = `**${playerName}** ${message}`
-          wsSend('token_move', { data: { id: entity.tableId || entity.id, changes } })
-          wsSend('chat_message', { text, timestamp: new Date().toISOString() })
-          addLog(text)
-        }}
+        onSpend={point => onAction({ kind: 'point', point })}
       />
 
       {onOpenSkills && (
@@ -865,7 +793,7 @@ function TabFicha({ entity, playerName, wsSend, addLog, onAction, onOpenLevelUp,
   )
 }
 
-function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
+function TabItens({ entity, onAction, onOpenMerchant, onOpenCrafting }) {
   if (!entity) return <p className="text-muted">Seus itens aparecem quando o Mestre colocar seu herói na mesa.</p>
   const attrs = getFinalAttributes(entity)
 
@@ -880,20 +808,7 @@ function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
       <EquipmentSlots
         equipment={entity.equipment}
         itemsById={ITEMS_BY_ID}
-        onUnequipSlot={(slotKey) => {
-          const unequippedItem = resolveItem(normalizeEquipment(entity.equipment)[slotKey], ITEMS_BY_ID)
-          if (wsSend) {
-            wsSend('token_move', {
-              data: {
-                id: entity.tableId || entity.id,
-                changes: swapEquipment(entity, slotKey, null, ITEMS_BY_ID),
-              },
-            })
-          }
-          if (unequippedItem) {
-            addLog(`Desequipou **${unequippedItem.name}**`)
-          }
-        }}
+        onUnequipSlot={slot => onAction({ kind: 'unequip', slot })}
       />
 
       {/* Backpack & Inventory */}
@@ -901,57 +816,21 @@ function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
         items={entity.inventory || []}
         forceAttribute={attrs.frc}
         canEquip={item => findItemSlot(item, ITEMS_BY_ID) !== null}
-        onEquipItem={(item) => {
-          const slot = EQUIPMENT_SLOTS.find(option => option.key === findItemSlot(item, ITEMS_BY_ID))
-          if (!slot) return
-          if (wsSend) {
-            wsSend('token_move', {
-              data: {
-                id: entity.tableId || entity.id,
-                changes: swapEquipment(entity, slot.key, item, ITEMS_BY_ID),
-              },
-            })
-          }
+        onEquipItem={(item, index) => {
           sfx.init()
           sfx.play('turn_alert')
-          addLog(`Equipou **${item.name}** em *${slot.label}*`)
+          onAction({ kind: 'equip', index, itemId: item.id })
         }}
-        onUpdateQuantity={(itemId, quantity) => {
-          const curInv = entity.inventory || []
-          const nextInv = curInv.map(it => it.id === itemId ? { ...it, quantity } : it)
-          if (wsSend) {
-            wsSend('token_move', {
-              data: { id: entity.tableId || entity.id, changes: { inventory: nextInv } },
-            })
-          }
-        }}
-        onRemoveItem={(itemId) => {
-          const curInv = entity.inventory || []
-          const nextInv = curInv.filter(it => it.id !== itemId)
-          if (wsSend) {
-            wsSend('token_move', {
-              data: { id: entity.tableId || entity.id, changes: { inventory: nextInv } },
-            })
-          }
-          addLog('Item removido do inventário.')
-        }}
-        onAddItem={(newItem) => {
-          const curInv = entity.inventory || []
-          const nextInv = [...curInv, newItem]
-          if (wsSend) {
-            wsSend('token_move', {
-              data: { id: entity.tableId || entity.id, changes: { inventory: nextInv } },
-            })
-          }
-          addLog(`Adicionou **${newItem.name}** à mochila.`)
-        }}
+        onUpdateQuantity={(item, index, quantity) => onAction({ kind: 'setQuantity', index, itemId: item.id, quantity })}
+        onRemoveItem={(item, index) => onAction({ kind: 'dropItem', index, itemId: item.id })}
+        onAddItem={item => onAction({ kind: 'addItem', ...item })}
       />
     </div>
   )
 }
 
 // ── Tab: Combate ───────────────────────────────────────────────────────────────
-function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerName, onOpenSkills }) {
+function TabCombate({ result, onClearResult, myEntity, entities, onAction, wsSend, playerName, onOpenSkills }) {
   const [defenderId, setDefenderId] = useState('')
   const [attackType, setAttackType] = useState('melee')
 
@@ -963,7 +842,7 @@ function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerN
   function handleResolve() {
     if (!myEntity || !defenderId || isEmpty) return
     onClearResult()
-    if (needsProjectile) wsSend('token_move', { data: { id: myEntity.tableId || myEntity.id, changes: { projectile: firstProjectile } } })
+    if (needsProjectile) onAction({ kind: 'projectile', itemId: firstProjectile.id })
     wsSend('attack_request', { data: { targetId: defenderId, attackType } })
   }
 

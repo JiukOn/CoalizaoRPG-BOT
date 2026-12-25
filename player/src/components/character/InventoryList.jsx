@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Package, Plus, Trash2, Shield, Swords, PlusCircle, MinusCircle, AlertTriangle } from '@shared/icons/index.jsx'
 import { calculateTotalWeight, calculateMaxWeight, getEncumbranceStatus } from '@rules/carry.ts'
-import { generateUUID } from '@shared/utils/uuid.js'
 
 export default function InventoryList({
   items = [],
@@ -26,10 +25,8 @@ export default function InventoryList({
     e.preventDefault()
     if (!newItemName.trim()) return
     const newItem = {
-      id: generateUUID(),
       name: newItemName.trim(),
       weight: parseFloat(newItemWeight) || 0.5,
-      quantity: 1,
       type: newItemType,
     }
     if (onAddItem) onAddItem(newItem)
@@ -145,13 +142,13 @@ export default function InventoryList({
             Sua mochila está vazia.
           </div>
         ) : (
-          items.map(item => {
+          items.map((item, index) => {
             const isEquippable = canEquip(item)
             const itemTotalWeight = Math.round((item.weight || 0) * (item.quantity || 1) * 10) / 10
 
             return (
               <div
-                key={item.id || item.name}
+                key={`${index}-${item.id}`}
                 style={{
                   background: 'var(--bg-primary)',
                   border: '1px solid var(--border-subtle)',
@@ -175,7 +172,8 @@ export default function InventoryList({
                 {/* Quantity Controls */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <button
-                    onClick={() => onUpdateQuantity?.(item.id, Math.max(1, (item.quantity || 1) - 1))}
+                    onClick={() => onUpdateQuantity(item, index, (item.quantity || 1) - 1)}
+                    disabled={(item.quantity || 1) <= 1}
                     style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 2 }}
                     title="Diminuir"
                   >
@@ -185,7 +183,7 @@ export default function InventoryList({
                     {item.quantity || 1}
                   </span>
                   <button
-                    onClick={() => onUpdateQuantity?.(item.id, (item.quantity || 1) + 1)}
+                    onClick={() => onUpdateQuantity(item, index, (item.quantity || 1) + 1)}
                     style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 2 }}
                     title="Aumentar"
                   >
@@ -198,7 +196,7 @@ export default function InventoryList({
                   {isEquippable && onEquipItem && (
                     <button
                       className="btn btn-secondary btn-sm"
-                      onClick={() => onEquipItem(item)}
+                      onClick={() => onEquipItem(item, index)}
                       style={{ fontSize: '0.82rem', padding: '2px 8px', display: 'flex', alignItems: 'center', gap: 4 }}
                     >
                       {item.type === 'weapon' ? <Swords size={11} /> : <Shield size={11} />}
@@ -207,7 +205,7 @@ export default function InventoryList({
                   )}
                   {onRemoveItem && (
                     <button
-                      onClick={() => onRemoveItem(item.id)}
+                      onClick={() => onRemoveItem(item, index)}
                       style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4 }}
                       title="Remover"
                     >

@@ -1,6 +1,6 @@
 interface Props {
   entity: { stylePoint?: boolean; creativityPoint?: boolean }
-  onSpend: (changes: { stylePoint: false } | { creativityPoint: false }, message: string) => void
+  onSpend: (point: 'stylePoint' | 'creativityPoint') => void
 }
 
 export default function SpecialPoints({ entity, onSpend }: Props) {
@@ -12,7 +12,7 @@ export default function SpecialPoints({ entity, onSpend }: Props) {
           type="button"
           className="btn btn-secondary"
           title="Dá um dado de Vantagem a outro personagem próximo"
-          onClick={() => onSpend({ stylePoint: false }, 'usou o **Ponto de Estilo**: um dado de Vantagem para um alvo próximo.')}
+          onClick={() => onSpend('stylePoint')}
         >
           Usar Ponto de Estilo
         </button>
@@ -22,7 +22,7 @@ export default function SpecialPoints({ entity, onSpend }: Props) {
           type="button"
           className="btn btn-secondary"
           title="Dá um dado de Desvantagem a qualquer entidade"
-          onClick={() => onSpend({ creativityPoint: false }, 'usou o **Ponto de Criatividade**: um dado de Desvantagem para o alvo.')}
+          onClick={() => onSpend('creativityPoint')}
         >
           Usar Ponto de Criatividade
         </button>

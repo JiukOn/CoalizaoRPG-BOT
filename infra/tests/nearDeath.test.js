@@ -46,6 +46,6 @@ describe('Quase Morte', () => {
   it('blocks attacks and movement while unconscious', () => {
     const gameState = { entityMap: { h: fallen, m: { id: 'm', entityType: 'creature', vit: 4 } } }
     expect(resolvePlayerAttack({ gameState, characterId: 'h', playerName: 'H', targetId: 'm', attackType: 'melee' })).toBeNull()
-    expect(filterPlayerChanges({ mapX: 1, mapY: 2, inventory: [] }, fallen)).toEqual({ inventory: [] })
+    expect(filterPlayerChanges({ mapX: 1, mapY: 2, inventory: [] }, fallen)).toEqual({})
   })
 })
