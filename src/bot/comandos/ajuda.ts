@@ -21,6 +21,7 @@ export const ASSUNTOS = [
   'testes',
   'fichas',
   'combate',
+  'regras',
   'consulta',
   'oraculo',
   'mestre',
@@ -69,7 +70,8 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
         valor: [
           '🎲 **Testes:** rolagens, testes de atributo, investigação e furtividade',
           '📜 **Fichas:** ver, editar, criar e trocar de personagem',
-          '⚔️ **Combate:** ordem de iniciativa',
+          '⚔️ **Combate:** iniciativa, ataque, dano e esquiva',
+          '🧾 **Regras:** movimento, descanso, carga, durabilidade, aura e pontos especiais',
           '📚 **Consulta:** itens, habilidades, efeitos e listas',
           '🔮 **Oráculo:** perguntas sobre regras e história',
           '🛡️ **Mestre** e ⚙️ **Admin:** ferramentas de quem conduz a mesa',
@@ -106,7 +108,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
         valor: [
           '`/teste`: atributo contra uma dificuldade.',
           '`/investigar`: busca de pistas com Inteligência, Precisão, Carisma ou Resiliência. Dificuldade 8 é fácil, 12 comum, 16 complexa e 18 ou mais é oculta. Dados baixos podem trazer complicações, mesmo quando você acha algo.',
-          '`/furtividade`: você contra quem observa. Destreza enfrenta Precisão, Carisma enfrenta Inteligência e Precisão enfrenta Destreza. É preciso **superar** o observador; empate favorece quem vigia.',
+          '`/furtividade`: você contra quem observa (campo `observador`) ou contra a dificuldade do mestre (campo `dificuldade`). Contra alguém, Destreza enfrenta Precisão, Carisma enfrenta Inteligência e Precisão enfrenta Destreza. É preciso **superar** o observador; empate favorece quem vigia.',
           '`/rolar`: qualquer rolagem livre, como `3d6` ou `2d8+3`.',
         ].join('\n'),
       },
@@ -187,7 +189,72 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'No seu turno',
         valor:
-          'Você tem uma ação principal (atacar, usar habilidade ativa), uma ação cognitiva (analisar, procurar, manter foco) e uma ação de movimento. Para atacar, você e o alvo fazem um `/teste`, e o maior total vence: Força contra Força no corpo a corpo, Precisão contra Força à distância e Energia contra Resiliência nas habilidades energéticas.',
+          'Você tem uma ação principal (atacar, usar habilidade ativa), uma ação cognitiva (analisar, procurar, manter foco) e uma ação de movimento. Algumas habilidades dão ações a mais.',
+      },
+      {
+        nome: 'Ataque e esquiva',
+        valor: [
+          '`/atacar`: você e o alvo rolam 1d20 mais o bônus, e o ataque acerta se o seu total for maior.',
+          '**Corpo a corpo:** Força contra Força.',
+          '**À distância, ou lâmina cortante com precisão:** Precisão contra Força.',
+          '**Habilidade energética:** Energia contra Resiliência.',
+          '**Esquiva:** o alvo pode trocar a defesa por Destreza. Em ataque de área, antes ele faz um teste de movimentação curta para ver se consegue sair.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Dano e defesa',
+        valor:
+          'Acertou? Role o dano da arma ou habilidade e some os bônus. Desarmado, o dano é 1d4 mais metade do bônus de Força, arredondada para baixo. O alvo reduz o dano em até o bônus dele de Força (físico) ou Resiliência (energético).',
+      },
+    ],
+  },
+
+  regras: {
+    botao: 'Regras',
+    emoji: '🧾',
+    titulo: 'Regras do dia a dia',
+    descricao:
+      'O que acontece fora dos ataques. Os seus limites de carga, movimento e aura já aparecem calculados em `/ficha ver`, na página Atributos.',
+    campos: [
+      {
+        nome: 'Movimento',
+        valor: [
+          'Role **1d4**. O 1 é o pior resultado e o 4 é o melhor; no 2 e no 3, o mestre decide.',
+          '**Por turno:** de 4 metros até 4 vezes o bônus de Destreza, em metros.',
+          '**Por dia de viagem:** de 1 km até o bônus de Destreza, em quilômetros.',
+          '**Em grupo:** o 4 usa a maior Destreza do grupo e o 1 usa a menor.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Descanso (1d20)',
+        valor: [
+          'Recupera só os valores negativos que não vêm dos seus próprios itens e habilidades.',
+          '**1:** perde 1 de RES temporariamente, não recupera nada e sofre um efeito adverso.',
+          '**2 a 9:** recupera até 1 ponto de VIT e ENR. Até 4 horas.',
+          '**10 a 12:** recupera até 1 ponto em todos os atributos. Até 6 horas.',
+          '**13 a 19:** corta os negativos pela metade, com teste para efeitos psicológicos e doenças. Até 8 horas.',
+          '**20:** recupera tudo, remove um efeito psicológico sem teste e permite o teste de cura de doenças.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Carga e durabilidade',
+        valor: [
+          '**Carga:** 50 kg mais 20 kg por bônus de Força, se a mesa usar pesos. Item leve conta 5 kg, médio 10 kg e pesado 20 kg.',
+          '**Durabilidade:** um Desastre ao usar o item tira 1d4 da durabilidade dele. Um Crítico de quem ataca pode fazer o mesmo com a sua vestimenta ou escudo.',
+        ].join('\n'),
+      },
+      {
+        nome: 'Aura',
+        valor:
+          'Ativar por vontade própria custa 1d4 de XP. Dura 2 turnos, alcança 6 metros mais o seu nível e afeta todos por perto, inclusive aliados.',
+      },
+      {
+        nome: 'Pontos especiais',
+        valor: [
+          '**Estilo:** vem de boa interpretação e dá vantagem a outra pessoa, nunca a você. Pode se perder no fim do arco.',
+          '**Criatividade:** vem de soluções criativas e dá desvantagem a um alvo. Pode se perder no fim da próxima batalha.',
+          'Você só guarda um de cada por vez.',
+        ].join('\n'),
       },
     ],
   },

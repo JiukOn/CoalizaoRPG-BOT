@@ -182,6 +182,25 @@ export interface ResultadoFurtividade {
   falha: FalhaFurtividade | null;
 }
 
+function falhaFurtividade(natural: number): FalhaFurtividade | null {
+  if (natural === 1) return 'desastre';
+  if (natural <= 5) return 'ruim';
+  if (natural <= 9) return 'normal';
+  return null;
+}
+
+export interface ResultadoFurtividadeFixa extends ResultadoTeste {
+  falha: FalhaFurtividade | null;
+}
+
+export function furtividadeContraDificuldade(
+  entrada: EntradaTeste,
+  rng: Rng = rngPadrao,
+): ResultadoFurtividadeFixa {
+  const teste = testeAtributo(entrada, rng);
+  return { ...teste, falha: teste.sucesso ? null : falhaFurtividade(teste.rolagem.natural) };
+}
+
 /**
  * Furtividade contra um observador: o jogador precisa superar (não só igualar) o resultado do observador.
  * O 1 natural sempre falha e o 20 natural sempre passa.
@@ -198,14 +217,52 @@ export function furtividade(
   const sucesso =
     faixa.classe === 'critico' || (faixa.classe !== 'desastre' && totalJogador > totalObservador);
 
-  let falha: FalhaFurtividade | null = null;
-  if (!sucesso) {
-    if (jogador.natural === 1) falha = 'desastre';
-    else if (jogador.natural <= 5) falha = 'ruim';
-    else if (jogador.natural <= 9) falha = 'normal';
-  }
+  const falha = sucesso ? null : falhaFurtividade(jogador.natural);
 
   return { jogador, totalJogador, observador, totalObservador, sucesso, faixa, falha };
+}
+
+// ---------------------------------------------------------------------------
+// Ataque
+// ---------------------------------------------------------------------------
+
+export type TipoAtaque = 'corpo-a-corpo' | 'preciso' | 'distancia' | 'energetico';
+
+export const TIPOS_ATAQUE: Record<
+  TipoAtaque,
+  { nome: string; ataque: Atributo; defesa: Atributo }
+> = {
+  'corpo-a-corpo': { nome: 'Corpo a corpo', ataque: 'FRC', defesa: 'FRC' },
+  preciso: { nome: 'Lâmina cortante, com precisão', ataque: 'PRE', defesa: 'FRC' },
+  distancia: { nome: 'À distância', ataque: 'PRE', defesa: 'FRC' },
+  energetico: { nome: 'Habilidade energética', ataque: 'ENR', defesa: 'RES' },
+};
+
+export interface EntradaAtaque {
+  bonus: number;
+  bonusAlvo: number;
+  modo?: Modo;
+  modificador?: number;
+}
+
+export interface ResultadoAtaque {
+  atacante: RolagemD20;
+  totalAtacante: number;
+  alvo: RolagemD20;
+  totalAlvo: number;
+  acertou: boolean;
+  faixa: FaixaD20;
+}
+
+export function atacar(entrada: EntradaAtaque, rng: Rng = rngPadrao): ResultadoAtaque {
+  const atacante = rolarD20(entrada.modo ?? 'normal', rng);
+  const alvo = rolarD20('normal', rng);
+  const totalAtacante = atacante.natural + entrada.bonus + (entrada.modificador ?? 0);
+  const totalAlvo = alvo.natural + entrada.bonusAlvo;
+  const faixa = classificarD20(atacante.natural);
+  const acertou =
+    faixa.classe === 'critico' || (faixa.classe !== 'desastre' && totalAtacante > totalAlvo);
+  return { atacante, totalAtacante, alvo, totalAlvo, acertou, faixa };
 }
 
 // ---------------------------------------------------------------------------

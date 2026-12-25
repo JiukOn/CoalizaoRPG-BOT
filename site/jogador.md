@@ -35,7 +35,8 @@ Atributos, XP, nível, dinheiro e os demais campos são do mestre: peça a ele q
 | `/rolar`             | Rolagem livre, como `2d6+3`                                                |
 | `/teste`             | Teste de atributo com o seu bônus, contra a dificuldade que o mestre pedir |
 | `/investigar`        | Teste de investigação, com o nível de informação obtido                    |
-| `/furtividade`       | Teste de furtividade contra a percepção do alvo                            |
+| `/furtividade`       | Teste de furtividade contra quem observa ou contra uma dificuldade         |
+| `/atacar`            | Ataque contra um alvo: os dois rolam 1d20 e o maior total vence            |
 | `/iniciativa entrar` | Entra na ordem de combate (d20 + DEX)                                      |
 
 ## 4. Pergunte ao Oráculo
