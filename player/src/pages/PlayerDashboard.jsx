@@ -40,7 +40,7 @@ import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
 import { resolveOpposedCheck } from '@shared/utils/opposedRolls.js'
 import { calculateLevelProgress } from '@rules/level.ts'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { EQUIPMENT_SLOTS, changeEquipment, findItemSlot, normalizeEquipment, resolveItem } from '@rules/equipment.ts'
+import { EQUIPMENT_SLOTS, swapEquipment, findItemSlot, normalizeEquipment, resolveItem } from '@rules/equipment.ts'
 import { calculateCover } from '@shared/utils/coverUtils.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
@@ -916,7 +916,7 @@ function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
             wsSend('token_move', {
               data: {
                 id: entity.tableId || entity.id,
-                changes: changeEquipment(entity.equipment, slotKey, null, ITEMS_BY_ID),
+                changes: swapEquipment(entity, slotKey, null, ITEMS_BY_ID),
               },
             })
           }
@@ -938,7 +938,7 @@ function TabItens({ entity, wsSend, addLog, onOpenMerchant, onOpenCrafting }) {
             wsSend('token_move', {
               data: {
                 id: entity.tableId || entity.id,
-                changes: changeEquipment(entity.equipment, slot.key, item, ITEMS_BY_ID),
+                changes: swapEquipment(entity, slot.key, item, ITEMS_BY_ID),
               },
             })
           }

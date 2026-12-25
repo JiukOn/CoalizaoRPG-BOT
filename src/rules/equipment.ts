@@ -1,4 +1,8 @@
 import { getEntityName } from '../../shared/utils/entityFormatting.js'
+import { toInventoryItem } from '../../shared/utils/itemTypes.js'
+import { getCurrentHp, getMaxEnr, getMaxHp, mapAttributes } from './attributes.ts'
+import type { Attribute } from './attributes.ts'
+import type { Entity } from './entity.ts'
 
 export interface Item {
   id?: string
@@ -101,5 +105,57 @@ export function changeEquipment(
     equipment: next,
     weaponDamage: weapon?.damage ?? '',
     weaponModifications: weapon?.modifications ?? [],
+  }
+}
+
+export interface BagItem extends Item {
+  quantity?: number
+}
+
+export type Wearer = Entity & { equipment?: Equipment | null, inventory?: BagItem[] | null }
+
+function takeFromBag(bag: BagItem[], item: BagItem): BagItem[] {
+  const index = bag.includes(item) ? bag.indexOf(item) : bag.findIndex(entry => entry.id === item.id)
+  if (index === -1) return bag
+  const left = (Number(bag[index]!.quantity) || 1) - 1
+  return left > 0 ? bag.with(index, { ...bag[index]!, quantity: left }) : bag.toSpliced(index, 1)
+}
+
+function putInBag(bag: BagItem[], worn: Item | string, itemsById: ItemsById): BagItem[] {
+  const id = typeof worn === 'string' ? worn : worn.id
+  const isPlain = typeof worn === 'string' || !worn.modifications?.length
+  const index = isPlain ? bag.findIndex(entry => entry.id === id && !entry.modifications?.length) : -1
+  if (index !== -1) return bag.with(index, { ...bag[index]!, quantity: (Number(bag[index]!.quantity) || 1) + 1 })
+  if (typeof worn === 'object') return [...bag, { ...worn, quantity: 1 }]
+  const item = itemsById.get(worn)
+  return [...bag, item ? toInventoryItem(item) : { id: worn, name: worn, quantity: 1 }]
+}
+
+function itemStat(item: Item | string | null | undefined, key: Attribute, itemsById: ItemsById): number {
+  if (!item) return 0
+  const known = itemsById.get(typeof item === 'string' ? item : item.id ?? '') ?? (typeof item === 'object' ? item : null)
+  return Number((known?.stats as Partial<Record<Attribute, number>> | undefined)?.[key]) || 0
+}
+
+export function swapEquipment(wearer: Wearer, slot: EquipmentSlot, item: BagItem | null, itemsById: ItemsById) {
+  const worn = normalizeEquipment(wearer.equipment)[slot]
+  const bag = item ? takeFromBag(wearer.inventory ?? [], item) : wearer.inventory ?? []
+  const next = item ? { ...item, quantity: 1 } : null
+  const changes = {
+    ...changeEquipment(wearer.equipment, slot, next, itemsById),
+    inventory: worn ? putInBag(bag, worn, itemsById) : bag,
+    tempModifiers: mapAttributes(key => (
+      (Number(wearer.tempModifiers?.[key]) || 0) - itemStat(worn, key, itemsById) + itemStat(next, key, itemsById)
+    )),
+  }
+  const dressed = { ...wearer, ...changes } as Wearer
+  const maxHp = getMaxHp(dressed)
+  const maxEnr = getMaxEnr(dressed)
+  return {
+    ...changes,
+    maxHp,
+    hp: Math.min(getCurrentHp(wearer), maxHp),
+    maxEnr,
+    enr: Math.min(Number(wearer.enr ?? maxEnr), maxEnr),
   }
 }
