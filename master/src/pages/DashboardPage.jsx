@@ -291,10 +291,10 @@ export default function DashboardPage({ onSelectEntity, onEntityContextMenu, tab
                     />
                   </label>
                   <label style={{ fontSize: '0.82rem', display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ color: '#eab308' }}>AURA</span>
+                    <span style={{ color: '#dcb765' }}>AURA</span>
                     <input 
                       className="input" 
-                      style={{ padding: '2px 4px', fontSize: '0.82rem', height: '24px', borderColor: '#eab30855' }}
+                      style={{ padding: '2px 4px', fontSize: '0.82rem', height: '24px', borderColor: '#dcb76555' }}
                       type="text" 
                       value={entity.aura || ''} 
                       onChange={(e) => {

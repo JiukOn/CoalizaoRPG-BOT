@@ -5,6 +5,7 @@ import AttributeDistributor from './AttributeDistributor'
 import { createBlankCharacter, ATTRIBUTES, getBonus, getTotalPointsForLevel } from '../../utils/characterUtils'
 import { BASE_PERSONALITIES } from '@data/personalities/index'
 import { BASE_AURAS } from '@data/auras/index'
+import { getAbilityName } from '@shared/utils/abilityCatalog.js'
 import { CLASS_DATA } from '@data/classes/index'
 import db from '../../services/database'
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
@@ -112,6 +113,7 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
       multipliers: cd ? { ...cd.multipliers } : { vit:1, dex:1, crm:1, frc:1, int:1, res:1, pre:1, enr:1 },
       skill1Id: cd?.legacyAbilityId || '',
       skill2Id: '',
+      ...(editCharacter ? {} : { abilities: { legacy: cd?.legacyAbilityId || '', active: {}, passive: {}, myth: '' } }),
       // Lock ENR for Não Classificado
       attributes: cd?.lockEnr
         ? { ...prev.attributes, enr: 0 }
@@ -547,9 +549,9 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
             <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>{getI18nText(classData.name)}</span>
-            {classData.legacyAbilityName && (
+            {classData.legacyAbilityId && (
               <span style={{ fontSize: '0.82rem', background: 'var(--accent-subtle)', color: 'var(--accent-primary)', borderRadius: 2, padding: '2px 6px' }}>
-                Legado: {getI18nText(classData.legacyAbilityName)}
+                Legado: {getAbilityName(classData.legacyAbilityId)}
               </span>
             )}
             {isUnclassified && (
@@ -600,9 +602,9 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
         <div className="form-group form-group-full" style={{ marginBottom: 12 }}>
           <label className="input-label">
             2ª Habilidade Inicial
-            {classData.legacyAbilityName && (
+            {classData.legacyAbilityId && (
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginLeft: 6 }}>
-                (1ª: {classData.legacyAbilityName} — automática)
+                (1ª: {getAbilityName(classData.legacyAbilityId)}, automática)
               </span>
             )}
           </label>
@@ -614,7 +616,7 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
             <option value="">Selecione uma habilidade...</option>
             {classData.selectableAbilities.map(id => (
               <option key={id} value={id}>
-                {id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                {getAbilityName(id)}
               </option>
             ))}
           </select>
@@ -751,11 +753,11 @@ function StepReview({ character, classData, totalPoints }) {
           <div className="review-section">
             <h4 className="card-title">Habilidades Iniciais</h4>
             <div className="review-grid">
-              <ReviewField label="Legado (auto)" value={classData.legacyAbilityName || '—'} />
+              <ReviewField label="Legado (auto)" value={getAbilityName(classData.legacyAbilityId) || '—'} />
               <ReviewField
                 label="2ª Habilidade"
                 value={character.skill2Id
-                  ? character.skill2Id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+                  ? getAbilityName(character.skill2Id)
                   : '—'}
               />
             </div>

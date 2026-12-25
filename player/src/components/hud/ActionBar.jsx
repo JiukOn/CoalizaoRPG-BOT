@@ -30,12 +30,9 @@ export default function ActionBar({
 
   if (!entity) return null
 
-  const maxHp = entity.maxHp ?? entity.vitMax ?? (entity.attributes?.vit ? entity.attributes.vit * 2 : 20)
-  const hp = entity.hp ?? maxHp
+  const { hp, maxHp, enr, maxEnr } = entity
   const hpPercent = maxHp > 0 ? Math.max(0, Math.min(100, (hp / maxHp) * 100)) : 0
 
-  const maxEnr = entity.maxEnr ?? (entity.attributes?.enr ? entity.attributes.enr * 2 : 20)
-  const enr = entity.enr ?? maxEnr
   const enrPercent = maxEnr > 0 ? Math.max(0, Math.min(100, (enr / maxEnr) * 100)) : 0
 
   const attrs = entity.attributes || {}

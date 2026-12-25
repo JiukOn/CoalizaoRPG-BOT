@@ -1,15 +1,30 @@
 {
   "id": "flow_manipulation",
-  "name": { "pt-br": "Manipulação de Fluxo", "en-us": "Flow Manipulation" },
+  "name": {
+    "pt-br": "Manipulação de Fluxo",
+    "en-us": "Flow Manipulation"
+  },
   "description": {
-    "pt-br": "O usuário pode sentir a energia no ambiente em até 1km. Ao focar em um único ponto, aumenta o dano da munição somando ENR/4, mas ENR reduz a 0 após o uso. Usar segunda vez sem recuperação causa desmaio por 4 turnos.",
-    "en-us": "The user can sense energy in the environment up to 1km. By focusing on a single point, increases ammunition damage by ENR/4, but ENR reduces to 0 after use. Using a second time without recovery causes unconsciousness for 4 turns."
+    "pt-br": "O usuário pode sentir a energia no ambiente em até 1km, sem grande precisão. Ao focar essa energia em um único ponto, aumenta o dano da munição somando ENR/4, mas sua ENR é reduzida a 0 após o uso. Usar uma segunda vez sem se recuperar completamente causa desmaio por 4 turnos.",
+    "en-us": "The user can sense energy in the environment up to 1km away, without great precision. By focusing it on a single point, increases ammunition damage by ENR/4, but their ENR drops to 0 after use. Using it a second time without fully recovering causes fainting for 4 turns."
   },
   "category": "active",
-  "legacy": { "islegacy": true, "class_id": "flow_gunner" },
-  "myth": { "ismyth": false, "item_id": "" },
-  "succession": { "issuccession": false, "npc_id": "" },
-  "evolved": { "isevolved": false, "skill_id": "" },
+  "legacy": {
+    "islegacy": true,
+    "class_id": "flow_shooter"
+  },
+  "myth": {
+    "ismyth": false,
+    "item_id": ""
+  },
+  "succession": {
+    "issuccession": false,
+    "npc_id": ""
+  },
+  "evolved": {
+    "isevolved": false,
+    "skill_id": ""
+  },
   "single_use": false,
   "cost": "",
   "turns_duration": null,

@@ -1,5 +1,6 @@
 /* CreatureSheet.jsx — Full creature sheet display (Phase 11) */
 import { Skull, Zap, Shield, Package, Star } from '@shared/icons/index.jsx'
+import { getAbilityName } from '@shared/utils/abilityCatalog.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
 const ATTR_KEYS = ['vit', 'dex', 'crm', 'frc', 'int', 'res', 'pre', 'enr']
@@ -10,7 +11,7 @@ function getBonus(value) {
 }
 
 export default function CreatureSheet({ creature }) {
-  const { t } = useLanguage()
+  const { t, locale } = useLanguage()
 
   if (!creature) return null
 
@@ -136,7 +137,7 @@ export default function CreatureSheet({ creature }) {
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
                   {activeEntries.map(([slot, name]) => (
-                    <span key={slot} className="badge badge-warning">{name}</span>
+                    <span key={slot} className="badge badge-warning">{getAbilityName(name, locale)}</span>
                   ))}
                 </div>
               </div>
@@ -149,7 +150,7 @@ export default function CreatureSheet({ creature }) {
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
                   {passiveEntries.map(([slot, name]) => (
-                    <span key={slot} className="badge badge-info">{name}</span>
+                    <span key={slot} className="badge badge-info">{getAbilityName(name, locale)}</span>
                   ))}
                 </div>
               </div>

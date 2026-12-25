@@ -1,68 +1,30 @@
-/* coalizaoSkills.js — Canonical skills and legacy class abilities from the Coalizão RPG database */
+import { BASE_ABILITIES } from '@data/skills/index.js'
+import { getAbilityGroup, listAbilities } from './abilityCatalog.js'
+import { getI18nText } from './entityFormatting.js'
 
-export const COALIZAO_SKILLS = {
-  energy_blade: {
-    id: 'energy_blade',
-    name: 'Lâmina de Energia',
-    icon: 'raio',
-    element: 'void',
-    category: 'active',
-    enrCost: 1,
-    turnsDuration: 3,
-    desc: 'O usuário molda sua energia em uma lâmina de energia. Fornece +1 PRE e dano elemental por 3 turnos.',
-  },
-  seismic_shockwave: {
-    id: 'seismic_shockwave',
-    name: 'Onda de Choque Sísmica',
-    icon: 'area',
-    element: 'earth',
-    category: 'active',
-    enrCost: 2,
-    turnsDuration: 1,
-    desc: 'Golpeia o solo causando impacto em área. Inimigos a até 3m sofrem 1d8 de dano e devem superar teste de RES ou caem Derrubados.',
-  },
-  draconic_flames: {
-    id: 'draconic_flames',
-    name: 'Chamas Dracônicas',
-    icon: 'fogo',
-    element: 'fire',
-    category: 'active',
-    enrCost: 2,
-    turnsDuration: 2,
-    desc: 'Emite um sopro de chamas ardentes em cone de 4m. Causa 1d10 de dano de Fogo e queima por 2 turnos.',
-  },
-  thorn_barrier: {
-    id: 'thorn_barrier',
-    name: 'Barreira de Espinhos',
-    icon: 'madeira',
-    element: 'wood',
-    category: 'active',
-    enrCost: 1,
-    turnsDuration: 3,
-    desc: 'Ergue uma parede de raízes e espinhos grossos, concedendo Meia Cobertura (+2 Defesa) e causando 2 de dano a quem se aproximar.',
-  },
-  blade_skill: {
-    id: 'blade_skill',
-    name: 'Esgrima Avançada',
-    icon: 'corpo',
-    element: null,
-    category: 'legacy',
-    classId: 'swordsman',
-    enrCost: 1,
-    turnsDuration: 3,
-    desc: 'Ao utilizar lâminas, o usuário causa +1 de dano por 3 turnos (Habilidade Legado do Espadachim).',
-  },
-  aimed_shot: {
-    id: 'aimed_shot',
-    name: 'Tiro ao Alvo',
-    icon: 'alvo',
-    element: null,
-    category: 'legacy',
-    classId: 'archer',
-    enrCost: 1,
-    turnsDuration: 2,
-    desc: 'Aumenta 1 de dano a longa distância utilizando armas com munição por 2 turnos (Habilidade Legado do Arqueiro).',
-  },
+const GROUP_ICONS = { legacy: 'magia', active: 'raio', myth: 'estrela', single_use: 'pergaminho', descent: 'coroa' }
+
+function toCastable(ability) {
+  const group = getAbilityGroup(ability)
+  const energy = /^(\d+) ENR$/.exec(ability.cost || '')
+  return {
+    id: ability.id,
+    name: getI18nText(ability.name),
+    icon: GROUP_ICONS[group] || 'raio',
+    category: group,
+    enrCost: energy ? Number(energy[1]) : 0,
+    otherCost: energy ? '' : ability.cost || '',
+    turnsDuration: ability.turns_duration || 0,
+    desc: getI18nText(ability.description),
+  }
+}
+
+export const COALIZAO_SKILLS = Object.fromEntries(
+  BASE_ABILITIES.filter(ability => ability.category === 'active').map(ability => [ability.id, toCastable(ability)])
+)
+
+export function getCastableSkills(playerEntity) {
+  return listAbilities(playerEntity?.abilities).map(ability => COALIZAO_SKILLS[ability.id]).filter(Boolean)
 }
 
 /**
@@ -92,13 +54,15 @@ export function castCoalizaoSkill(playerEntity, skillId) {
 
   // Add active effect
   const activeEffects = Array.isArray(playerEntity.effects) ? [...playerEntity.effects] : []
-  activeEffects.push({
-    id: skill.id,
-    name: skill.name,
-    icon: skill.icon,
-    turnsRemaining: skill.turnsDuration || 1,
-    element: skill.element || null,
-  })
+  if (skill.turnsDuration > 0) {
+    activeEffects.push({
+      id: skill.id,
+      name: skill.name,
+      icon: skill.icon,
+      turnsRemaining: skill.turnsDuration,
+      element: null,
+    })
+  }
 
   const updatedPlayer = {
     ...playerEntity,
@@ -109,6 +73,6 @@ export function castCoalizaoSkill(playerEntity, skillId) {
   return {
     updatedPlayer,
     success: true,
-    message: `**${playerEntity.name || 'Herói'}** conjurou **${skill.name}** (-${cost} ENR → ${nextEnr} restantes)! *${skill.desc}*`,
+    message: `**${playerEntity.name || 'Herói'}** conjurou **${skill.name}** (gastou ${cost} ENR, restam ${nextEnr})! *${skill.desc}*`,
   }
 }

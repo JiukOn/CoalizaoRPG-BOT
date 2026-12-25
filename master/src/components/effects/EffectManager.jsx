@@ -18,7 +18,7 @@ const CAT_COLORS = {
   psicologicosPassivos:'#b98ba6',
   doencas:             '#e4573d',
   condicoes:           '#dcb765',
-  maldicoes:           '#FB923C',
+  maldicoes:           '#d98a4e',
   efeitosUnicos:       '#7cc2ab',
 }
 

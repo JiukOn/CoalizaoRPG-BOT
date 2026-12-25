@@ -1,26 +1,14 @@
 /* AbilityCard.jsx — Ability display card with full details */
 import { Clock, Zap, Star, BookOpen } from '@shared/icons/index.jsx'
+import { ABILITY_GROUPS, formatRequirements, getAbilityClassName, getAbilityGroup } from '@shared/utils/abilityCatalog.js'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 
-const CAT_COLORS = {
-  legado:      '#b98ba6',
-  ativa:       '#e4573d',
-  passiva:     '#9bbf74',
-  mito:        '#dcb765',
-  unica:       '#7cc2ab',
-  descendencia:'#FB923C',
-}
-
-const CAT_LABELS = {
-  legado: 'Legado', ativa: 'Ativa', passiva: 'Passiva',
-  mito: 'Mito', unica: 'Uso Único', descendencia: 'Descendência',
-}
-
 export default function AbilityCard({ ability, onSelect, onContextMenu }) {
-  const { t } = useLanguage()
-  const catKey = (ability.category || '').toLowerCase().replace(/\s/g, '')
-  const color = CAT_COLORS[catKey] || 'var(--accent-primary)'
-  const catLabel = CAT_LABELS[catKey] || ability.category
+  const { t, locale } = useLanguage()
+  const group = getAbilityGroup(ability)
+  const color = ABILITY_GROUPS[group]?.color || 'var(--accent-primary)'
+  const catLabel = ABILITY_GROUPS[group]?.label || group
+  const requirements = formatRequirements(ability, locale)
   const name = t(ability.name)
   const desc = t(ability.description)
 
@@ -38,7 +26,7 @@ export default function AbilityCard({ ability, onSelect, onContextMenu }) {
         <div style={{ flex: 1, overflow: 'hidden' }}>
           <div className="entity-card-name">{name}</div>
           <div className="entity-card-type">
-            {catKey === 'legado' ? (t(ability.classLink) || t(ability.class) || catLabel) : catLabel}
+            {group === 'legacy' ? (getAbilityClassName(ability, locale) || catLabel) : ABILITY_GROUPS[ability.category]?.label || catLabel}
           </div>
         </div>
         <span className="badge" style={{ background: `${color}18`, color, fontSize: '0.82rem', flexShrink: 0 }}>
@@ -65,8 +53,11 @@ export default function AbilityCard({ ability, onSelect, onContextMenu }) {
         {t(ability.duration) && t(ability.duration) !== '—' && (
           <span className="entity-stat"><span className="entity-stat-label"><Clock size={10} /></span>{t(ability.duration)}</span>
         )}
-        {(t(ability.req) || t(ability.requirements)) && (
-          <span className="entity-stat"><span className="entity-stat-label"><Star size={10} /></span>{t(ability.req) || t(ability.requirements)}</span>
+        {ability.turns_duration > 0 && (
+          <span className="entity-stat"><span className="entity-stat-label"><Clock size={10} /></span>{ability.turns_duration} turnos</span>
+        )}
+        {requirements && (
+          <span className="entity-stat"><span className="entity-stat-label"><Star size={10} /></span>{requirements}</span>
         )}
       </div>
     </div>

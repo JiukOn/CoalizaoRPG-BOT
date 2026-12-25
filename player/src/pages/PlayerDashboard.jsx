@@ -2,7 +2,7 @@
    Tabs: Dados | Iniciativa | Ficha | Combate | Mapa | Notas | Log
    Receives game state via WebSocket; sends dice rolls, token moves, notes.
 */
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useMemo, useState, useEffect, useRef, useCallback } from 'react'
 import {
   User, ChevronRight, Target, Scroll, CheckCircle2, Circle, Award, Coins, Moon, Sparkles, Settings, Glyph
 } from '@shared/icons/index.jsx'
@@ -10,6 +10,7 @@ import { rollDice, classifyD20, classifyD4 } from '../utils/diceRoller.js'
 import { getBonus } from '../utils/characterUtils.js'
 import { usePlayerConnection } from '../hooks/usePlayerConnection.js'
 import { DockButton, Panel, PanelsProvider, usePanels } from '@shared/components/Panels.jsx'
+import { withVitals } from '@shared/utils/vitals.js'
 import { getClassName } from '@shared/utils/catalogNames.js'
 import TurnStrip, { EntityMark } from '@shared/components/TurnStrip.jsx'
 import PlayerMap from '../components/map/PlayerMap.jsx'
@@ -113,7 +114,7 @@ function PlayerTable({ session, onDisconnect }) {
   }, [ws])
 
   // Local character data (from entityMap, keyed by characterId or playerName)
-  const myEntity = Object.values(entityMap).find(e => {
+  const heroRecord = Object.values(entityMap).find(e => {
     if (session.characterId && String(e.id) === String(session.characterId)) return true
     if (e.tableId === playerId) return true
     const baseName = typeof e.name === 'string' ? e.name : (e.name?.['pt-br'] || e.name?.['en-us'] || '')
@@ -121,6 +122,7 @@ function PlayerTable({ session, onDisconnect }) {
     const target = playerName.toLowerCase().trim()
     return baseName.toLowerCase() === target || fullName.toLowerCase() === target
   }) || null
+  const myEntity = useMemo(() => withVitals(heroRecord), [heroRecord])
 
   // Targeted entity
   const targetedEntity = targetedEntityId ? entityMap[targetedEntityId] || Object.values(entityMap).find(e => e.tableId === targetedEntityId || e.id === targetedEntityId) : null

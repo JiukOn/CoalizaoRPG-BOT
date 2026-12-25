@@ -6,6 +6,7 @@ import {
 } from '@shared/icons/index.jsx'
 import { ATTRIBUTES, getBonus } from '../../utils/characterUtils'
 import { BASE_AURAS, AURA_RULES } from '@data/auras/index'
+import { ABILITY_GROUPS, listAbilities } from '@shared/utils/abilityCatalog.js'
 import { getClassName, getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 
@@ -28,6 +29,8 @@ export default function CharacterSheet({ character, onUpdate }) {
     : 0
 
   const auraData = BASE_AURAS.find(a => a.id === character.aura || a.name === character.aura)
+
+  const abilities = listAbilities(character.abilities)
 
   function togglePoint(field) {
     onUpdate?.({ ...character, [field]: !character[field] })
@@ -174,13 +177,13 @@ export default function CharacterSheet({ character, onUpdate }) {
       {/* ── Abilities ───────────────────────────────────── */}
       <section className="cs-section">
         <h3 className="cs-section-title"><Sparkles size={16} /> Habilidades</h3>
-        {character.abilities?.length > 0 ? (
+        {abilities.length > 0 ? (
           <div className="cs-ability-list">
-            {character.abilities.map((ab, i) => (
+            {abilities.map((ab, i) => (
               <div key={i} className="cs-ability-item card">
                 <div className="cs-ability-name">{getI18nText(ab.name || ab)}</div>
                 {ab.description && <div className="cs-ability-desc text-muted">{getI18nText(ab.description)}</div>}
-                {ab.category && <span className="badge badge-accent">{getI18nText(ab.category)}</span>}
+                {ab.group && <span className="badge badge-accent">{ABILITY_GROUPS[ab.group]?.label || ab.group}</span>}
               </div>
             ))}
           </div>

@@ -5,7 +5,7 @@
    ============================================================ */
 
 import db from './database.js'
-import { applyIdAliases, mergeSeed, toBaseline } from './seedMerge.js'
+import { adoptAbilitySlots, applyIdAliases, mergeSeed, toBaseline } from './seedMerge.js'
 import { ID_ALIASES } from './idAliases.js'
 import { BASE_CREATURES } from '@data/creatures/index.js'
 import { BASE_ABILITIES } from '@data/skills/index.js'
@@ -21,7 +21,7 @@ import { BASE_AURAS } from '@data/auras/index.js'
 
 const SEED_VERSION_KEY = 'vtp-seed-version'
 const SEED_BASELINE_KEY = 'vtp-seed-baseline'
-const CURRENT_SEED_VERSION = '12.1.0'
+const CURRENT_SEED_VERSION = '12.2.0'
 
 /** Base sessions extracted from campaign reference documents */
 const BASE_SESSIONS = [
@@ -198,6 +198,7 @@ async function seedEditableTable(tableName, incoming, baselines, keepWithoutBase
   const kept = stored
     .filter(record => !replaced.has(String(record.id)))
     .map(record => applyIdAliases(record, ID_ALIASES))
+    .map(record => adoptAbilitySlots(record, incoming.find(item => String(item.id) === String(record.id))))
     .map(record => (baselines[tableName]
       ? record
       : repairZeroMultipliers(record, incoming.find(item => String(item.id) === String(record.id)))))

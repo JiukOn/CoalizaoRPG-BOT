@@ -11,7 +11,24 @@ export function applyIdAliases(record, aliases) {
   if (record.abilities) next.abilities = replace(record.abilities, aliases.skills)
   if (record.equipment) next.equipment = replace(record.equipment, aliases.items)
   if (record.inventory) next.inventory = replace(record.inventory, aliases.items)
+  if (record.classId) next.classId = replace(record.classId, aliases.classes || {})
   return next
+}
+
+function abilityIds(abilities) {
+  if (!abilities || typeof abilities !== 'object' || Array.isArray(abilities)) return []
+  return [
+    abilities.legacy,
+    ...Object.values(abilities.active || {}),
+    ...Object.values(abilities.passive || {}),
+    abilities.myth,
+  ].filter(Boolean).sort()
+}
+
+export function adoptAbilitySlots(record, seed) {
+  const own = abilityIds(record.abilities)
+  if (!seed || !own.length || own.join() !== abilityIds(seed.abilities).join()) return record
+  return { ...record, abilities: seed.abilities }
 }
 
 function isUntouched(record, baseline) {

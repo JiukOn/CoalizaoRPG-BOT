@@ -23,7 +23,7 @@ export const COALIZAO_BIOMES = {
     name: 'Deserto Tórrido da Coalizão',
     icon: 'sol',
     weather: 'none',
-    color: '#EAB308',
+    color: '#dcb765',
     desc: 'Calor escaldante e dunas instáveis. Movimentação rápida consome 1 ponto adicional de Energia (ENR).',
   },
   blue_stone_forest: {

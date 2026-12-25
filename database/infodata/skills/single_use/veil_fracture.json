@@ -1,19 +1,41 @@
 {
   "id": "veil_fracture",
-  "name": { "pt-br": "Fratura no Véu", "en-us": "Veil Fracture" },
+  "name": {
+    "pt-br": "Fratura no Véu",
+    "en-us": "Veil Fracture"
+  },
   "description": {
-    "pt-br": "O usuário dilacera a realidade criando uma ruptura dimensional de 10m. Por 2 turnos: todos os testes com dado de prejuízo, habilidades não podem ser usadas, entidades podem se manifestar. Ao fim: usuário perde acesso a habilidades por 1 dia. Requer Pergaminho de Fratura no Véu.",
-    "en-us": "The user tears reality creating a 10m dimensional rupture. For 2 turns: all tests with disadvantage die, skills cannot be used, entities may manifest briefly. At end: user loses skill access for 1 day. Requires Veil Fracture Scroll."
+    "pt-br": "O usuário dilacera a realidade ao seu redor, criando uma ruptura dimensional de 10m. Por 2 turnos: todos os testes são rolados com dado de prejuízo, nenhuma habilidade pode ser usada e entidades distintas podem se manifestar brevemente. Todos os envolvidos fazem um teste (1d20 > 14) e, se falharem, seus efeitos psicológicos se ativam; em um segundo teste (1d20 > 16), quem tiver sucesso pode ter uma visão do futuro ou do passado ligada ao que já conhece. Ao fim, o usuário perde o acesso a qualquer habilidade por 1 dia e todos os envolvidos fazem um teste (1d20 > 16); quem falhar recebe o status 'Medo'.",
+    "en-us": "The user tears the reality around them, creating a 10m dimensional rupture. For 2 turns: all tests are rolled with a penalty die, no skill can be used, and distinct entities may briefly manifest. Everyone involved makes a test (1d20 > 14) and, on failure, their psychological effects are triggered; on a second test (1d20 > 16), those who succeed may have a vision of the future or past linked to what they already know. At the end, the user loses access to any skill for 1 day and everyone involved makes a test (1d20 > 16); those who fail receive the 'Fear' status."
   },
   "category": "active",
-  "legacy": { "islegacy": false, "class_id": "" },
-  "myth": { "ismyth": false, "item_id": "" },
-  "succession": { "issuccession": false, "npc_id": "" },
-  "evolved": { "isevolved": false, "skill_id": "" },
+  "legacy": {
+    "islegacy": false,
+    "class_id": ""
+  },
+  "myth": {
+    "ismyth": false,
+    "item_id": ""
+  },
+  "succession": {
+    "issuccession": false,
+    "npc_id": ""
+  },
+  "evolved": {
+    "isevolved": false,
+    "skill_id": ""
+  },
   "single_use": true,
   "cost": "",
   "turns_duration": 2,
   "turns_cooldown": null,
-  "requirements": { "ENR": 6, "INT": 6 },
+  "requirements": {
+    "ENR": 6,
+    "INT": 6
+  },
+  "special_requirement": {
+    "pt-br": "Pergaminho de Fratura no Véu",
+    "en-us": "Veil Fracture Scroll"
+  },
   "isCustom": false
 }

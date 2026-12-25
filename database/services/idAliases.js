@@ -1,5 +1,11 @@
 export const ID_ALIASES = {
   skills: {
+    shield_of_vitality: 'vitality_shield',
+    song_of_dawn: 'dawn_song',
+    target_shot: 'aimed_shot',
+    tuning: 'attunement',
+    undefeated_courage: 'invincible_courage',
+    strength_de_bico: 'beak_strength',
     abalo_sismico: 'seismic_shockwave',
     aceleracao_divina: 'divine_acceleration',
     agricultura_rapida: 'rapid_farming',
@@ -53,5 +59,8 @@ export const ID_ALIASES = {
     cornara_glove: 'cornaira_glove',
     mara_almonds: 'maira_almonds',
     undino_roasted_meat: 'roasted_undino_meat',
+  },
+  classes: {
+    merchant: 'sales_person',
   },
 }
