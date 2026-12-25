@@ -362,7 +362,7 @@ describe('Oráculo: mestre e ficha', () => {
     dados.vinculos.aprovar(G, 'u1', 'Ravi', 'm');
     const s = servicos({
       oraculo: oraculo([]),
-      log: { warn: vi.fn() },
+      log: { warn: vi.fn(), info: vi.fn() },
       fichas: () => ({
         buscarFicha: () => Promise.reject(new ErroPlanilha('indisponivel', 'fora do ar')),
       }),

@@ -323,7 +323,7 @@ export class Oraculo {
   }
 
   /** Verifica espera e cota sem consumir. Lança ErroOraculo com a mensagem para o usuário. */
-  private verificarLimites(guildId: string, usuarioId: string): string {
+  verificarLimites(guildId: string, usuarioId: string): string {
     const agora = this.agora();
     const chaveUsuario = `${guildId}|${usuarioId}`;
     const ultima = this.ultimaPergunta.get(chaveUsuario);
@@ -353,18 +353,26 @@ export class Oraculo {
       papel: m.papel === 'usuario' ? ('usuario' as const) : ('assistente' as const),
       texto: m.texto,
     }));
-    const { sistema, mensagens, plano } = await montarPrompt(this.base, this.catalogo, {
+    const { sistema, contexto, mensagens, plano } = await montarPrompt(this.base, this.catalogo, {
       pergunta: p.texto,
       acesso: p.acesso,
       historico,
+      comImagem: p.imagem !== undefined,
       ...(p.ficha ? { ficha: p.ficha } : {}),
     });
-    const resposta = await provedor.gerar({
-      sistema,
-      mensagens,
-      maxTokens: Math.min(TOKENS_POR_TAMANHO[plano.tamanho], this.limites.maxTokens),
-      ...(p.imagem ? { imagem: p.imagem } : {}),
-    });
+    const resposta = await provedor
+      .gerar({
+        sistema,
+        contexto,
+        mensagens,
+        esforco: plano.esforco,
+        maxTokens: Math.min(TOKENS_POR_TAMANHO[plano.tamanho], this.limites.maxTokens),
+        ...(p.imagem ? { imagem: p.imagem } : {}),
+      })
+      .catch((erro: unknown) => {
+        this.usoDiario.set(chaveDia, Math.max(0, (this.usoDiario.get(chaveDia) ?? 1) - 1));
+        throw erro;
+      });
     // Rede de segurança: nenhum ID interno (H090, L020) chega ao jogador.
     const final = { ...resposta, texto: this.base.semCodigos(resposta.texto) };
     this.dados.memoria.adicionar(p.guildId, dono, 'usuario', p.texto);

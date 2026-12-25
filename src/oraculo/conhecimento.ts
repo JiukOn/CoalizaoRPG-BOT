@@ -41,9 +41,17 @@ export function termosDe(texto: string): string[] {
     .map((t) => (t.length > 4 && t.endsWith('s') && !t.endsWith('ss') ? t.slice(0, -1) : t));
 }
 
+export function raiz(termo: string): string {
+  const curto = termo.replace(
+    /(?:amento|imento|ando|endo|indo|ados?|adas?|idos?|idas?|ar|er|ir|ou|a|e|o)$/,
+    '',
+  );
+  return curto.length >= 5 ? curto : termo;
+}
+
 function contar(termos: string[]): Map<string, number> {
   const m = new Map<string, number>();
-  for (const t of termos) m.set(t, (m.get(t) ?? 0) + 1);
+  for (const t of termos.map(raiz)) m.set(t, (m.get(t) ?? 0) + 1);
   return m;
 }
 
@@ -147,6 +155,11 @@ export function dividir(corpo: string, max = 1500): string[] {
   return trechos;
 }
 
+const palavrasDe = (texto: string) =>
+  chaveBusca(texto)
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
 export class BaseConhecimento {
   readonly persona: string;
   readonly trechos: readonly Trecho[];
@@ -201,6 +214,7 @@ export class BaseConhecimento {
           participantes,
           texto: corpo,
         });
+      const raizes = new Set([...chave].map(raiz));
       for (const texto of dividir(corpo)) {
         const termos = contar([...termosDe(texto), ...chave, ...chave]);
         trechos.push({
@@ -211,7 +225,7 @@ export class BaseConhecimento {
           acesso: a.acesso,
           texto,
           termos,
-          palavrasChave: chave,
+          palavrasChave: raizes,
         });
       }
     }
@@ -253,6 +267,14 @@ export class BaseConhecimento {
       });
   }
 
+  eventosCitados(texto: string): Evento[] {
+    const alvo = ` ${palavrasDe(texto)} `;
+    return this.eventos.filter((e) => {
+      const titulo = palavrasDe(e.titulo.replace(/^Documento: /, ''));
+      return titulo.length > 5 && alvo.includes(` ${titulo} `);
+    });
+  }
+
   /** Personagens da história citados no texto, pelo nome, na ordem em que aparecem. */
   personagensCitados(texto: string): string[] {
     const alvo = ` ${chaveBusca(texto).replace(/[^a-z0-9]+/g, ' ')} `;
@@ -272,8 +294,9 @@ export class BaseConhecimento {
     acesso: Acesso,
     limiteCaracteres = 9000,
     filtro: (t: Trecho) => boolean = () => true,
+    corte = 0,
   ): Trecho[] {
-    const termos = [...new Set(termosDe(consulta))];
+    const termos = [...new Set(termosDe(consulta).map(raiz))];
     const n = this.trechos.length;
     const pontuados = this.trechos
       .filter((t) => (acesso === 'mestre' || t.acesso === 'publico') && filtro(t))
@@ -292,8 +315,10 @@ export class BaseConhecimento {
       .sort((a, b) => b.pontos - a.pontos);
 
     const escolhidos: Trecho[] = [];
+    const minimo = (pontuados[0]?.pontos ?? 0) * corte;
     let total = 0;
-    for (const { t } of pontuados) {
+    for (const { t, pontos } of pontuados) {
+      if (pontos < minimo) break;
       if (total + t.texto.length > limiteCaracteres) continue;
       escolhidos.push(t);
       total += t.texto.length;

@@ -1,11 +1,15 @@
 import { pedirJson } from './http.ts';
 import {
   ErroProvedor,
+  sistemaInteiro,
   type ModeloListado,
   type Pedido,
   type Provedor,
   type Resposta,
 } from './tipos.ts';
+
+const COM_NIVEL = /^gemini-(?:[3-9]|\d{2})(?:[.-](?!.*lite)|$)/;
+const semNivel = new Set<string>();
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -16,6 +20,12 @@ interface RespostaGemini {
   }[];
   promptFeedback?: { blockReason?: string };
   modelVersion?: string;
+  usageMetadata?: {
+    promptTokenCount?: number;
+    cachedContentTokenCount?: number;
+    candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
+  };
 }
 
 interface ListaGemini {
@@ -76,19 +86,37 @@ export class ProvedorGoogle implements Provedor {
           : []),
       ],
     }));
-    const r = await pedirJson<RespostaGemini>(
-      `${BASE}/models/${encodeURIComponent(this.modelo)}:generateContent`,
-      {
-        headers: this.cabecalhos,
-        sinal: p.sinal,
-        corpo: {
-          systemInstruction: { parts: [{ text: p.sistema }] },
-          contents,
-          generationConfig: { maxOutputTokens: p.maxTokens },
+    const pedir = (nivel?: string) =>
+      pedirJson<RespostaGemini>(
+        `${BASE}/models/${encodeURIComponent(this.modelo)}:generateContent`,
+        {
+          headers: this.cabecalhos,
+          sinal: p.sinal,
+          corpo: {
+            systemInstruction: { parts: [{ text: sistemaInteiro(p) }] },
+            contents,
+            generationConfig: {
+              maxOutputTokens: p.maxTokens,
+              ...(nivel ? { thinkingConfig: { thinkingLevel: nivel } } : {}),
+            },
+          },
         },
-      },
-      this.buscar,
-    );
+        this.buscar,
+      );
+    const nivel =
+      p.esforco && COM_NIVEL.test(this.modelo) && !semNivel.has(this.modelo)
+        ? p.esforco === 'baixo'
+          ? 'low'
+          : 'medium'
+        : undefined;
+    let r: RespostaGemini;
+    try {
+      r = await pedir(nivel);
+    } catch (erro) {
+      if (!nivel || !(erro instanceof ErroProvedor) || erro.tipo !== 'invalido') throw erro;
+      r = await pedir();
+      semNivel.add(this.modelo);
+    }
     if (r.promptFeedback?.blockReason) throw new ErroProvedor('recusado');
     const candidato = r.candidates?.[0];
     if (candidato?.finishReason === 'SAFETY' || candidato?.finishReason === 'PROHIBITED_CONTENT') {
@@ -104,6 +132,17 @@ export class ProvedorGoogle implements Provedor {
       texto,
       cortada: candidato?.finishReason === 'MAX_TOKENS',
       modelo: r.modelVersion ?? this.modelo,
+      ...(r.usageMetadata
+        ? {
+            uso: {
+              entrada: r.usageMetadata.promptTokenCount ?? 0,
+              cache: r.usageMetadata.cachedContentTokenCount ?? 0,
+              saida:
+                (r.usageMetadata.candidatesTokenCount ?? 0) +
+                (r.usageMetadata.thoughtsTokenCount ?? 0),
+            },
+          }
+        : {}),
     };
   }
 

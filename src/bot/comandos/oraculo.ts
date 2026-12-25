@@ -213,6 +213,8 @@ export const oraculoCmd: Comando = {
     // Cada pessoa pergunta com a própria chave de IA.
     if (!s.oraculo.provedorDo(i.user.id)) throw new ErroUsuario(SEM_CHAVE);
 
+    s.oraculo.verificarLimites(i.guildId, i.user.id);
+
     const pergunta = i.options.getString('pergunta', true);
     const anexo = i.options.getAttachment('imagem');
     await adiar(i, i.options.getBoolean('privado') ?? false);
@@ -240,6 +242,8 @@ export const oraculoCmd: Comando = {
       ...(ficha ? { ficha } : {}),
       ...(imagem ? { imagem } : {}),
     });
+
+    s.log.info('oráculo respondeu', { modelo: r.modelo, tentativas: r.tentativas, ...r.uso });
 
     // Respostas longas viram vários blocos (e, se preciso, mais de uma mensagem).
     const pedacos = partirResposta(r.texto);

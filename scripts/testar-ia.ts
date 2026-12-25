@@ -1,6 +1,6 @@
 /**
  * Testa as chaves de IA do .env com o mesmo seletor de modelos e os mesmos prompts do Oráculo.
- * No bot, cada servidor cadastra a própria chave com /configurar ia; este script é só para
+ * No bot, cada pessoa cadastra a própria chave com /ia chave; este script é só para
  * conferir credenciais localmente.
  *
  *   npm run ia:testar                 # testa todos os provedores com chave no .env
@@ -40,17 +40,32 @@ async function testar(
         `ordem de tentativa (${fila.length}): ${fila.slice(0, 8).join(' → ')}${fila.length > 8 ? ' …' : ''}`,
       );
     }
-    const { sistema, mensagens } = await montarPrompt(carregarConhecimento(), carregarCatalogo(), {
-      pergunta: PERGUNTA,
-      acesso: 'publico',
-      historico: [],
-    });
+    const { sistema, contexto, mensagens, plano } = await montarPrompt(
+      carregarConhecimento(),
+      carregarCatalogo(),
+      {
+        pergunta: PERGUNTA,
+        acesso: 'publico',
+        historico: [],
+      },
+    );
     const inicio = Date.now();
-    const r = await provedor.gerar({ sistema, mensagens, maxTokens: 4500 });
+    const r = await provedor.gerar({
+      sistema,
+      contexto,
+      mensagens,
+      esforco: plano.esforco,
+      maxTokens: 4500,
+    });
     console.log(
       `resposta de ${r.modelo} em ${Date.now() - inicio} ms, ${r.tentativas ?? 1} tentativa(s)${r.cortada ? ' (cortada)' : ''}:\n`,
     );
     console.log(r.texto);
+    if (r.uso) {
+      console.log(
+        `\ntokens: ${r.uso.entrada} de entrada (${r.uso.cache} do cache) e ${r.uso.saida} de saída`,
+      );
+    }
     return true;
   } catch (e) {
     const msg = e instanceof ErroProvedor ? `${e.tipo}: ${e.message}` : String(e);
