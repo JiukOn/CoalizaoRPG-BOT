@@ -101,7 +101,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Vantagem e desvantagem',
         valor:
-          'Com vantagem, o bot rola 2d20 e fica com o maior. Com desvantagem, fica com o menor. Escolha no campo `modo` de qualquer teste. O campo `modificador` soma bônus ou penalidades de itens, habilidades e condições.',
+          'Com vantagem, o bot rola 2d20 e fica com o maior. Com desvantagem, fica com o menor. Se o teste pede número baixo, como nas auras, o pior dado é o mais alto. Escolha no campo `modo` de qualquer teste. O campo `modificador` soma bônus ou penalidades de itens, habilidades e condições.',
       },
       {
         nome: 'Comandos',
@@ -246,7 +246,14 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Aura',
         valor:
-          'Ativar por vontade própria custa 1d4 de XP. Dura 2 turnos, alcança 6 metros mais o seu nível e afeta todos por perto, inclusive aliados.',
+          'Ativar por vontade própria custa 1d4 de XP. Dura 2 turnos, alcança 6 metros mais o seu nível e afeta todos por perto, inclusive aliados. Se ela se ativar sozinha, tirar mais de 12 no d20 evita complicações.',
+      },
+      {
+        nome: 'XP e frase de efeito',
+        valor: [
+          '**XP:** para subir de nível você precisa de 20 vezes o nível atual: 20 no nível 1, 40 no 2, 60 no 3 e assim por diante.',
+          '**Frase de efeito:** o mestre avalia a interpretação. Em geral, ela dá 1 ponto no valor final de um atributo, no turno logo depois de ser dita.',
+        ].join('\n'),
       },
       {
         nome: 'Pontos especiais',
