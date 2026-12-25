@@ -5,7 +5,6 @@ import { formatRequirements, getAbility, getAbilityGroup, getAbilityName, listAb
 import { adoptAbilitySlots } from '@services/seedMerge.js'
 
 const heroes = Object.values(import.meta.glob('../../database/infodata/heroes/*.json', { eager: true, import: 'default' }))
-const PENDING_HERO_SKILLS = ['nullification']
 const numbers = text => (text.match(/\d+(?:d\d+)?/g) || []).sort()
 
 describe('ability data', () => {
@@ -40,7 +39,7 @@ describe('ability data', () => {
       if (legacy) expect(getAbilityGroup(getAbility(legacy)), hero.id).toBe('legacy')
       if (myth) expect(getAbilityGroup(getAbility(myth)), hero.id).toBe('myth')
       Object.values(passive).filter(Boolean).forEach(id => expect(getAbility(id)?.category, id).toBe('passive'))
-      Object.values(active).filter(id => id && !PENDING_HERO_SKILLS.includes(id))
+      Object.values(active).filter(Boolean)
         .forEach(id => expect(getAbility(id)?.category, id).toBe('active'))
     }
   })
