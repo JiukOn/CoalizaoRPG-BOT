@@ -11,7 +11,9 @@
     "en-us": "A light shoe made of chimera leather, focused on long-distance mobility. Has the Backpacker modification: Grants improved agility on long journeys. Grants 1 advantage die on all long movement tests. Applicable to foot Vestments."
   },
   "rarity": "comum",
-  "stats": {},
+  "stats": {
+    "dex": 1
+  },
   "damage": "",
   "defense": null,
   "range": null,

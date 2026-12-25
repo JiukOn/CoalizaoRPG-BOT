@@ -1,0 +1,12 @@
+{
+  "id": "charm",
+  "name": {
+    "pt-br": "Lábia",
+    "en-us": "Charm"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

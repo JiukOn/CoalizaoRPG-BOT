@@ -1,0 +1,12 @@
+{
+  "id": "chemistry",
+  "name": {
+    "pt-br": "Química",
+    "en-us": "Chemistry"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

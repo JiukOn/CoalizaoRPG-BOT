@@ -1,0 +1,12 @@
+{
+  "id": "dance_fighting",
+  "name": {
+    "pt-br": "Luta Dançante",
+    "en-us": "Dance Fighting"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

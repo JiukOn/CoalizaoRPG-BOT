@@ -1,0 +1,12 @@
+{
+  "id": "arrogance",
+  "name": {
+    "pt-br": "Arrogância",
+    "en-us": "Arrogance"
+  },
+  "description": {
+    "pt-br": "Considera-se superior a todos, despreza opiniões alheias e subestima aliados e adversários.",
+    "en-us": "Considers themselves superior, dismisses other opinions and underestimates allies and foes."
+  },
+  "isCustom": false
+}

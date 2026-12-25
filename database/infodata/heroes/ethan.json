@@ -6,6 +6,7 @@
   },
   "age": 23,
   "level": 4,
+  "xp": 75,
   "classId": "bard",
   "species1": "human",
   "species2": "",
@@ -35,7 +36,7 @@
       "INT": 5,
       "RES": 2,
       "PRE": 2,
-      "ENR": 5
+      "ENR": 7
     },
     "stats_add": {
       "VIT": 0,
@@ -89,8 +90,8 @@
     "myth": ""
   },
   "history": {
-    "pt-br": "Gostava de jogar videogames, trabalhava como músico.",
-    "en-us": "Liked playing video games, worked as a musician."
+    "pt-br": "Gostava de jogar videogames, trabalhava como músico. Era um famoso flautista.",
+    "en-us": "Liked playing video games, worked as a musician. Was a famous flutist."
   },
   "auraId": "",
   "personalityId": "",
@@ -103,12 +104,16 @@
     "1": "bottle_with_water",
     "2": "flute_cleaner",
     "3": "black_market_coin",
-    "4": "teleport_scroll",
-    "5": "maira_almonds",
-    "6": "moriu_feather",
-    "7": "panguar_teeth",
-    "8": "iron_dagger",
-    "9": ""
+    "4": "oracle_scroll",
+    "5": {
+      "id": "maira_almonds",
+      "quantity": 40
+    },
+    "6": {
+      "id": "panguar_teeth",
+      "quantity": 42
+    },
+    "7": "moriu_feather"
   },
   "isCustom": false
 }

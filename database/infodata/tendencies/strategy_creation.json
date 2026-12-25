@@ -1,0 +1,12 @@
+{
+  "id": "strategy_creation",
+  "name": {
+    "pt-br": "Criação de Estratégias",
+    "en-us": "Strategy Creation"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

@@ -1,11 +1,12 @@
 {
   "id": "ouruen",
   "name": {
-    "pt-br": "Ouruen",
-    "en-us": "Ouruen"
+    "pt-br": "Ouruen Pacheco de Merlinda",
+    "en-us": "Ouruen Pacheco de Merlinda"
   },
   "age": 26,
   "level": 6,
+  "xp": 22,
   "classId": "recluse",
   "species1": "human",
   "species2": "",
@@ -44,7 +45,7 @@
       "FRC": 0,
       "INT": 0,
       "RES": 0,
-      "PRE": 0,
+      "PRE": 1,
       "ENR": 0
     },
     "stats_remove": {
@@ -64,7 +65,7 @@
     "Neck": "",
     "Chest": "silk_shirt",
     "Back": "",
-    "Right Hand": "",
+    "Right Hand": "chicote_de_couro",
     "Left Hand": "",
     "Hand Accessories": "",
     "Legs": "silk_pants",
@@ -100,15 +101,19 @@
     "attribute_id": "dex"
   },
   "inventory": {
-    "1": "nasal_serum",
+    "1": {
+      "id": "nasal_serum",
+      "quantity": 2
+    },
     "2": "videogame_controller",
-    "3": "roasted_undino_meat",
-    "4": "bati_fruit",
-    "5": "",
-    "6": "",
-    "7": "",
-    "8": "",
-    "9": ""
+    "3": {
+      "id": "roasted_undino_meat",
+      "quantity": 4
+    },
+    "4": {
+      "id": "bati_fruit",
+      "quantity": 5
+    }
   },
   "isCustom": false
 }

@@ -1,0 +1,12 @@
+{
+  "id": "creativity",
+  "name": {
+    "pt-br": "Criatividade",
+    "en-us": "Creativity"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

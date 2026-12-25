@@ -8,11 +8,13 @@ import { BASE_PERSONALITIES } from '@data/personalities/index'
 import { BASE_ITEMS } from '@data/items/index.js'
 import { EQUIPMENT_SLOTS, findItemSlot, normalizeEquipment, resolveItem } from '@shared/utils/equipment.js'
 import { BASE_AURAS } from '@data/auras/index'
+import { getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getAbilityName } from '@shared/utils/abilityCatalog.js'
 import { CLASS_DATA } from '@data/classes/index'
 import db from '../../services/database'
 import { compressToWebP } from '@shared/utils/imageCompressor.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { TENDENCY_OPTIONS, getTendencyName, toTendencyList } from '@shared/utils/tendencies.js'
 
 // ── Species data ──────────────────────────────────────────────────────────────
 
@@ -27,14 +29,6 @@ function getSecondaryOptions(primary) {
   const base = PRIMARY_SPECIES.filter(s => s !== 'Anjo' && s !== primary)
   return [...base, ...SECONDARY_SPECIES_EXTRA]
 }
-
-// ── Tendency options (Coalizão — grant advantage die) ────────────────────────
-
-const TENDENCY_OPTIONS = [
-  'Botânica', 'Estratégia', 'Forja', 'Alquimia', 'Culinária', 'Música',
-  'Religião', 'Artes Marciais', 'Caça', 'Furtividade', 'Diplomacia',
-  'Comércio', 'Medicina', 'Navegação', 'Herbalismo', 'História', 'Engenharia',
-]
 
 const STEP_LABELS = ['Identidade', 'Classe & Atributos', 'Equipamento', 'Revisão']
 
@@ -73,7 +67,9 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
         catchphrase: initialCatchphrase,
         attributes: editCharacter.attributes || blank.attributes,
         equipment: normalizeEquipment(editCharacter.equipment),
-        tendencies: editCharacter.tendencies || [],
+        speciesPrimary: editCharacter.speciesPrimary || getSpeciesName(editCharacter.species),
+        speciesSecondary: editCharacter.speciesSecondary || getSpeciesName(editCharacter.species2),
+        tendencies: toTendencyList(editCharacter.tendencies),
         alignments: editCharacter.alignments || [],
       }
     }
@@ -161,7 +157,7 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
     if (step === 1) {
       if (!character.classId) return false
       const used = Object.values(character.attributes || {}).reduce((s, v) => s + (Number(v) || 0), 0)
-      return used === totalPoints
+      return isEditing || used === totalPoints
     }
     return true
   }
@@ -172,7 +168,9 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
     try {
       const toSave = {
         ...character,
-        species: character.speciesPrimary || character.species, // keep legacy field
+        species: character.speciesPrimary && character.speciesPrimary !== getSpeciesName(editCharacter?.species)
+          ? character.speciesPrimary
+          : editCharacter?.species || character.species,
       }
       if (isEditing && character.id) {
         await db.characters.put(toSave)
@@ -396,7 +394,7 @@ function StepIdentity({ character, updateField, toggleTendency, onPrimarySpecies
         >
           <option value="">Selecione...</option>
           {BASE_PERSONALITIES.map(p => (
-            <option key={p.id} value={p.id}>{getI18nText(p.name)} — {getI18nText(p.description)}</option>
+            <option key={p.id} value={p.id}>{[getI18nText(p.name), getI18nText(p.description)].filter(Boolean).join(': ')}</option>
           ))}
         </select>
       </div>
@@ -420,14 +418,14 @@ function StepIdentity({ character, updateField, toggleTendency, onPrimarySpecies
       <div className="form-group form-group-full">
         <label className="input-label">Tendências (até 3) — concedem dado de vantagem</label>
         <div className="tendency-chips">
-          {TENDENCY_OPTIONS.map(t => (
+          {TENDENCY_OPTIONS.map(({ id, name }) => (
             <button
-              key={t}
+              key={id}
               type="button"
-              className={`btn btn-sm ${character.tendencies.includes(t) ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => toggleTendency(t)}
+              className={`btn btn-sm ${character.tendencies.includes(id) ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => toggleTendency(id)}
             >
-              {t}
+              {name}
             </button>
           ))}
         </div>
@@ -693,8 +691,8 @@ function StepReview({ character, classData, totalPoints }) {
           <ReviewField label="Idade" value={character.age} />
           <ReviewField label="Espécie Primária" value={character.speciesPrimary || '—'} />
           <ReviewField label="Espécie Secundária" value={character.speciesSecondary || 'Nenhuma'} />
-          <ReviewField label="Personalidade" value={personalityData?.name || '—'} />
-          <ReviewField label="Classe" value={classData?.name || character.classId || '—'} />
+          <ReviewField label="Personalidade" value={getI18nText(personalityData?.name) || '—'} />
+          <ReviewField label="Classe" value={getI18nText(classData?.name) || character.classId || '—'} />
           <ReviewField label="Senha de Acesso" value={character.password ? '' + character.password : 'Livre (sem senha)'} />
         </div>
 
@@ -702,7 +700,7 @@ function StepReview({ character, classData, totalPoints }) {
         {character.tendencies.length > 0 && (
           <div className="review-text">
             <span className="stat-label">Tendências</span>
-            <p>{character.tendencies.join(' · ')}</p>
+            <p>{character.tendencies.map(getTendencyName).join(' · ')}</p>
           </div>
         )}
 

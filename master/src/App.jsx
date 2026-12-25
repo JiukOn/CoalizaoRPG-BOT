@@ -422,7 +422,7 @@ function App() {
         <Modal
           isOpen={!!editingCharacter}
           onClose={() => setEditingCharacter(null)}
-          title={`Editar Personagem — ${editingCharacter.name || 'Herói'}`}
+          title={`Editar Personagem — ${getI18nText(editingCharacter.name) || 'Herói'}`}
         >
           <CharacterForm
             campaignId={editingCharacter.campaignId || 'coalizao'}

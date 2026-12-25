@@ -1,0 +1,25 @@
+{
+  "id": "running_sneakers",
+  "name": {
+    "pt-br": "Tênis de Corrida",
+    "en-us": "Running Sneakers"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
+    "en-us": "An item from the player sheets, not yet described in the rules."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "backpacker"
+  ],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

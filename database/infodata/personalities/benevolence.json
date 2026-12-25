@@ -1,0 +1,12 @@
+{
+  "id": "benevolence",
+  "name": {
+    "pt-br": "Benevolência",
+    "en-us": "Benevolence"
+  },
+  "description": {
+    "pt-br": "Põe o bem-estar dos outros em primeiro lugar, protege os mais fracos e busca justiça para todos.",
+    "en-us": "Puts the well-being of others first, protects the weak and seeks justice for all."
+  },
+  "isCustom": false
+}

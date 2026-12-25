@@ -6,6 +6,7 @@
   },
   "age": 19,
   "level": 3,
+  "xp": 43,
   "classId": "alchemist",
   "species1": "human",
   "species2": "",
@@ -102,13 +103,11 @@
   "inventory": {
     "1": "empty_becker",
     "2": "magic_book",
-    "3": "ammonia_sphere",
-    "4": "black_market_coin",
-    "5": "",
-    "6": "",
-    "7": "",
-    "8": "",
-    "9": ""
+    "3": {
+      "id": "ammonia_sphere",
+      "quantity": 3
+    },
+    "4": "black_market_coin"
   },
   "isCustom": false
 }

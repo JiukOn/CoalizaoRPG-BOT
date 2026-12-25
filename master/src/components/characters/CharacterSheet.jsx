@@ -11,6 +11,7 @@ import { BASE_AURAS, AURA_RULES } from '@data/auras/index'
 import { ABILITY_GROUPS, listAbilities } from '@shared/utils/abilityCatalog.js'
 import { getClassName, getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { toInventoryList } from '@shared/utils/tableEntity.js'
 import { getFinalAttribute } from '@shared/utils/attributeRules.js'
 import { calculateLevelProgress } from '@shared/utils/levelProgression.js'
 
@@ -28,6 +29,7 @@ export default function CharacterSheet({ character, onUpdate }) {
   const auraData = BASE_AURAS.find(a => a.id === character.aura || a.name === character.aura)
 
   const abilities = listAbilities(character.abilities)
+  const inventory = toInventoryList(character.inventory, ITEMS_BY_ID)
 
   function togglePoint(field) {
     onUpdate?.({ ...character, [field]: !character[field] })
@@ -215,9 +217,9 @@ export default function CharacterSheet({ character, onUpdate }) {
       {/* ── Inventory ───────────────────────────────────── */}
       <section className="cs-section">
         <h3 className="cs-section-title"><Package size={16} /> Inventário</h3>
-        {character.inventory?.length > 0 ? (
+        {inventory.length > 0 ? (
           <div className="cs-inventory-grid">
-            {character.inventory.map((item, i) => (
+            {inventory.map((item, i) => (
               <div key={i} className="cs-inv-item card">
                 <span>{getI18nText(item.name || item)}</span>
                 {item.quantity > 1 && <span className="badge badge-info">x{item.quantity}</span>}

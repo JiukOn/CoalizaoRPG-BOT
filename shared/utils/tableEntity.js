@@ -13,11 +13,13 @@ export function toInventoryList(inventory, itemsById = new Map()) {
   if (Array.isArray(inventory)) return inventory
   if (!inventory || typeof inventory !== 'object') return []
   const list = new Map()
-  for (const id of Object.values(inventory)) {
+  for (const entry of Object.values(inventory)) {
+    const id = typeof entry === 'string' ? entry : entry?.id
     if (typeof id !== 'string' || !id.trim()) continue
+    const quantity = Math.max(1, Number(entry.quantity) || 1)
     const known = list.get(id)
     if (known) {
-      known.quantity += 1
+      known.quantity += quantity
       continue
     }
     const item = itemsById.get(id)
@@ -25,7 +27,7 @@ export function toInventoryList(inventory, itemsById = new Map()) {
       id,
       name: item ? getEntityName(item.name) : prettifyId(id),
       weight: Number(item?.weight) || 0,
-      quantity: 1,
+      quantity,
       type: getInventoryType(item),
       ...(item?.damage ? { damage: item.damage } : {}),
       ...(item?.modifications?.length ? { modifications: item.modifications } : {}),
