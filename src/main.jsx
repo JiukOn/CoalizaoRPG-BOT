@@ -10,6 +10,7 @@ import { seedDatabase } from '@services/dataSeeder.js'
 import { initErrorLogger } from '@shared/utils/errorLogger.js'
 import PlayerLoginPage from '@player/pages/PlayerLoginPage.jsx'
 import PlayerDashboard from '@player/pages/PlayerDashboard.jsx'
+import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import '@shared/styles/index.css'
 
 // ── Initialize error capture before anything else ─────────────────────────────
@@ -86,7 +87,9 @@ function Root() {
 
   window.__reactRoot.render(
     <StrictMode>
-      <Root />
+      <ErrorBoundary>
+        <Root />
+      </ErrorBoundary>
     </StrictMode>
   )
 })()

@@ -32,8 +32,8 @@ function DomainPanel({ characters }) {
     if (!char) return 0
     const mult = char.multipliers || {}
     const attrs = char.attributes || {}
-    const intVal = Math.floor((attrs.int || 0) * (mult.int || 1))
-    const crmVal = Math.floor((attrs.crm || 0) * (mult.crm || 1))
+    const intVal = Math.floor((attrs.int || 0) * (mult.int ?? 1))
+    const crmVal = Math.floor((attrs.crm || 0) * (mult.crm ?? 1))
     return getBonus(intVal) + getBonus(crmVal)
   }
 
@@ -98,7 +98,7 @@ function DomainPanel({ characters }) {
                   <div style={{ fontSize: '1.4rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: availPC > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>{availPC}</div>
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', flex: 1 }}>
-                  PC = Bônus INT ({getBonus(Math.floor((leader.attributes?.int||0)*(leader.multipliers?.int||1)))}) + Bônus CRM ({getBonus(Math.floor((leader.attributes?.crm||0)*(leader.multipliers?.crm||1)))})
+                  PC = Bônus INT ({getBonus(Math.floor((leader.attributes?.int||0)*(leader.multipliers?.int??1)))}) + Bônus CRM ({getBonus(Math.floor((leader.attributes?.crm||0)*(leader.multipliers?.crm??1)))})
                 </div>
                 <button className="btn btn-sm btn-secondary" onClick={resetPC}>Resetar</button>
               </div>

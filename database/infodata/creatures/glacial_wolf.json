@@ -28,7 +28,7 @@
     "active": {
       "1": "bloodhound_sense",
       "2": "bite",
-      "3": "freeze",
+      "3": "freeze_skill",
       "4": "ice_resistance"
     },
     "passive": {

@@ -562,7 +562,7 @@ function StepClassAttributes({ character, classData, updateField, updateAttribut
           {/* Multiplier preview */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
             {ATTRIBUTES.map(attr => {
-              const mult = classData.multipliers[attr.key] || 1
+              const mult = classData.multipliers[attr.key] ?? 1
               const baseVal = character.attributes[attr.key] || 0
               const finalVal = Math.floor(baseVal * mult)
               const bonus = getBonus(finalVal)
@@ -728,7 +728,7 @@ function StepReview({ character, classData, totalPoints }) {
         <div className="review-attrs">
           {ATTRIBUTES.map(attr => {
             const base = character.attributes[attr.key] || 0
-            const mult = character.multipliers[attr.key] || 1
+            const mult = character.multipliers[attr.key] ?? 1
             const final_ = Math.floor(base * mult)
             const bonus = getBonus(final_)
             const isLocked = classData?.lockEnr && attr.key === 'enr'

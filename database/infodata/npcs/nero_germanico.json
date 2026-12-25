@@ -54,10 +54,10 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "corpo_flamejante",
-      "2": "chamas",
-      "3": "presa_que_mata",
-      "4": "beserk",
+      "1": "blazing_body",
+      "2": "flames",
+      "3": "killing_prey",
+      "4": "berserk",
       "5": "",
       "6": ""
     },

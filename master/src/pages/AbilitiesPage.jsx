@@ -22,6 +22,8 @@ export default function AbilitiesPage({ onSelectEntity, onEntityContextMenu }) {
       }
     }
     load()
+    window.addEventListener('vtp:data_changed', load)
+    return () => window.removeEventListener('vtp:data_changed', load)
   }, [])
 
   return (

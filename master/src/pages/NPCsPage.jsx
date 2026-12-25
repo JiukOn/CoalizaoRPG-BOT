@@ -38,7 +38,11 @@ export default function NPCsPage({ onSelectEntity, onEntityContextMenu }) {
     }
   }
 
-  useEffect(() => { loadNPCs() }, [])
+  useEffect(() => {
+    loadNPCs()
+    window.addEventListener('vtp:data_changed', loadNPCs)
+    return () => window.removeEventListener('vtp:data_changed', loadNPCs)
+  }, [])
 
   const locations = useMemo(() => {
     const locs = Array.from(new Set(npcs.map(npc => npc.location).filter(Boolean)))

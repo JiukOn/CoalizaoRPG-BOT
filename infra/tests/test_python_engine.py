@@ -3,7 +3,12 @@ test_python_engine.py — Suíte de Testes Unitários para o Python Intelligence
 Testa os geradores procedurais canônicos, o algoritmo A* de grid e o analytics.
 """
 
+import os
+import tempfile
 import unittest
+
+os.environ["VTT_DB_PATH"] = os.path.join(tempfile.mkdtemp(), "test.db")
+
 from server.engine.generators import (
     NPCGenerateRequest, generate_npc,
     EncounterBalanceRequest, balance_encounter
@@ -50,6 +55,22 @@ class TestPythonIntelligenceEngine(unittest.TestCase):
         self.assertEqual(res.average_level, 3)
         self.assertGreater(res.target_xp, 0)
         self.assertEqual(res.recommended_creature_count, 4)
+
+    def test_pathfinding_distance_and_wall_corners(self):
+        straight = find_route(RouteRequest(start=Coordinate(x=25, y=25), goal=Coordinate(x=125, y=25)))
+        self.assertEqual(straight.total_cost_cells, 2)
+        self.assertEqual(straight.total_distance_meters, 3.0)
+
+        walls = [WallSegment(x1=50, y1=0, x2=50, y2=50), WallSegment(x1=50, y1=50, x2=50, y2=100)]
+        around = find_route(RouteRequest(
+            start=Coordinate(x=25, y=25), goal=Coordinate(x=75, y=75), walls=walls
+        ))
+        self.assertTrue(around.found)
+        self.assertGreater(around.total_cost_cells, 2)
+
+    def test_save_entity_rejects_path_traversal(self):
+        with self.assertRaises(ValueError):
+            save_entity_atomic(SaveEntityRequest(folder="items", id="../../fora", data={"a": 1}))
 
     def test_pathfinding_direct_route(self):
         req = RouteRequest(

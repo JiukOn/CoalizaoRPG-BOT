@@ -54,8 +54,8 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "forja",
-      "2": "dedos_ageis",
+      "1": "forge_skill",
+      "2": "nimble_fingers",
       "3": "",
       "4": "",
       "5": "",

@@ -21,8 +21,13 @@
 import express from 'express'
 import http from 'http'
 import { WebSocketServer } from 'ws'
-import { randomUUID } from 'node:crypto'
+import { randomInt, randomUUID } from 'node:crypto'
 import { validateMasterMessage, validatePlayerMessage } from '../../shared/schemas/wsMessages.js'
+import {
+  applyEntityChanges, applyPlayerDamage, checkHeroPassword, filterPlayerChanges,
+  findEntityKey, findHero, ownsEntity, resolvePlayerAttack,
+  viewEntityChanges, viewGameState, viewMapState, viewTurnChange,
+} from '../../shared/utils/sessionRules.js'
 
 // ── Server setup ──────────────────────────────────────────────────────────────
 const app    = express()
@@ -50,6 +55,7 @@ function getOrCreateRoom(code) {
     rooms.set(code, {
       code,
       host: null,
+      hostToken: randomUUID(),
       players: new Map(),
       cachedGameState: null,
       cachedMapState:  null,
@@ -143,6 +149,7 @@ function onClientDisconnect(clientId) {
   if (!room) return
 
   if (role === 'host') {
+    if (room.host?.clientId !== clientId) return
     room.host = null
     // Notify all players in room that host disconnected
     for (const player of room.players.values()) {
@@ -184,7 +191,7 @@ function handleMessage(clientId, ws, msg) {
   if (!meta) return
 
   if (!msg || typeof msg !== 'object' || !msg.type) {
-    console.warn(`[Relay] Invalid payload from client ${clientId}:`, msg)
+    console.warn(`[Relay] Invalid payload from client ${clientId}: ${msg?.type}`)
     safeSend(ws, { type: 'error', message: 'Payload inválido.' })
     return
   }
@@ -201,7 +208,7 @@ function handleMessage(clientId, ws, msg) {
   }
 
   if (!isValid) {
-    console.warn(`[Relay] Invalid payload from client ${clientId}:`, msg)
+    console.warn(`[Relay] Invalid payload from client ${clientId}: ${msg?.type}`)
     safeSend(ws, { type: 'error', message: 'Payload inválido.' })
     return
   }
@@ -213,15 +220,18 @@ function handleMessage(clientId, ws, msg) {
     // If sessionCode provided and no room exists → use it; else generate new
     case 'host_auth':
     case 'host_hello': {
-      let code = msg.sessionCode?.toUpperCase()?.trim()
-      if (!code || !/^[A-Z0-9]{6}$/.test(code)) {
-        code = generateRelayCode()
+      const requested = msg.sessionCode?.toUpperCase()?.trim()
+      const code = /^[A-Z0-9]{6}$/.test(requested || '') ? requested : generateRelayCode()
+      const existing = rooms.get(code)
+
+      if (existing && existing.hostToken !== msg.hostToken) {
+        safeSend(ws, { type: 'error', code: 'room_taken', message: 'Já existe um Mestre nesta sala.' })
+        return
       }
 
-      // If this host was already in a room, remove from old room
-      if (meta.roomCode) {
+      if (meta.roomCode && meta.roomCode !== code) {
         const oldRoom = rooms.get(meta.roomCode)
-        if (oldRoom) oldRoom.host = null
+        if (oldRoom?.host?.clientId === clientId) oldRoom.host = null
         cleanupRoom(meta.roomCode)
       }
 
@@ -230,14 +240,18 @@ function handleMessage(clientId, ws, msg) {
         clearTimeout(room.orphanTimer)
         room.orphanTimer = null
       }
+      const replaced = room.host
       room.host = { clientId, ws, playerName: null, playerId: null }
+      if (replaced && replaced.clientId !== clientId) replaced.ws.close()
 
       meta.roomCode = code
       meta.role = 'host'
-      clients.set(clientId, meta)
 
       console.log(`[Relay] Host connected → room ${code}`)
-      ws.send(JSON.stringify({ type: 'host_welcome', sessionCode: code }))
+      safeSend(ws, { type: 'host_welcome', sessionCode: code, hostToken: room.hostToken })
+      for (const player of room.players.values()) {
+        safeSend(ws, { type: 'player_joined', playerName: player.playerName, playerId: player.playerId })
+      }
       break
     }
 
@@ -246,13 +260,13 @@ function handleMessage(clientId, ws, msg) {
       const code = msg.campaignCode?.toUpperCase()?.trim()
 
       if (!code || !rooms.has(code)) {
-        safeSend(ws, { type: 'error', message: 'Código de campanha inválido ou sala não existe.' })
+        safeSend(ws, { type: 'error', code: 'invalid_code', message: 'Código de campanha inválido ou sala não existe.' })
         return
       }
 
       const room = rooms.get(code)
       if (!room.host) {
-        safeSend(ws, { type: 'error', message: 'O Mestre ainda não está conectado. Tente novamente em alguns segundos.' })
+        safeSend(ws, { type: 'error', code: 'host_offline', message: 'O Mestre ainda não está conectado. Tente novamente em alguns segundos.' })
         return
       }
       if (!msg.playerName?.trim()) {
@@ -260,43 +274,55 @@ function handleMessage(clientId, ws, msg) {
         return
       }
 
-      // Limit to 8 players
-      if (room.players.size >= 8) {
-        safeSend(ws, { type: 'error', message: 'Sala cheia (máximo 8 jogadores).' })
+      const playerName = msg.playerName.trim()
+      const previous = msg.resumeToken
+        ? [...room.players.values()].find(p => p.resumeToken === msg.resumeToken)
+        : null
+      const others = [...room.players.values()].filter(p => p !== previous && p.clientId !== clientId)
+
+      if (others.length >= 8) {
+        safeSend(ws, { type: 'error', code: 'room_full', message: 'Sala cheia (máximo 8 jogadores).' })
         return
       }
 
-      if (room.cachedRoster && room.cachedRoster.length > 0) {
-        const targetHero = room.cachedRoster.find(c =>
-          (msg.characterId && String(c.id) === String(msg.characterId)) ||
-          c.name.toLowerCase() === msg.playerName.trim().toLowerCase()
-        )
-        if (targetHero && targetHero.password && targetHero.password.trim().length > 0) {
-          if (!msg.characterPassword || msg.characterPassword !== targetHero.password.trim()) {
-            safeSend(ws, { type: 'error', message: 'Senha incorreta para este personagem.' })
-            return
-          }
-        }
+      const hero = findHero(room.cachedRoster, room.cachedGameState, { characterId: msg.characterId, playerName })
+      if (hero && !checkHeroPassword(hero, msg.characterPassword)) {
+        safeSend(ws, { type: 'error', code: 'wrong_password', message: 'Senha incorreta para este personagem.' })
+        return
       }
 
-      const playerId = randomUUID()
-      const playerName = msg.playerName.trim()
+      const characterId = hero?.id ?? null
+      const alreadyOnline = others.some(p =>
+        p.playerName.toLowerCase() === playerName.toLowerCase() ||
+        (characterId != null && String(p.characterId) === String(characterId))
+      )
+      if (alreadyOnline) {
+        safeSend(ws, { type: 'error', code: 'already_online', message: 'Este personagem já está conectado na sessão.' })
+        return
+      }
 
-      room.players.set(clientId, { clientId, ws, playerName, playerId })
+      const playerId = previous?.playerId || randomUUID()
+      const resumeToken = randomUUID()
+      if (previous && previous.clientId !== clientId) {
+        room.players.delete(previous.clientId)
+        previous.ws.close()
+      }
+
+      room.players.set(clientId, { clientId, ws, playerName, playerId, characterId, resumeToken })
       meta.roomCode = code
       meta.role = 'player'
-      clients.set(clientId, meta)
 
       console.log(`[Relay] Player ${playerName} → room ${code} (${room.players.size}/8)`)
 
-      // Welcome + cached game/map state
       safeSend(ws, {
         type: 'welcome',
         playerId,
         playerName,
-        gameState: room.cachedGameState || null,
-        mapState:  room.cachedMapState  || null,
-        quests:    room.cachedQuests    || [],
+        characterId,
+        resumeToken,
+        gameState: viewGameState(room.cachedGameState, characterId),
+        mapState:  viewMapState(room.cachedMapState),
+        quests:    room.cachedQuests || [],
       })
 
       // Notify host
@@ -309,7 +335,7 @@ function handleMessage(clientId, ws, msg) {
       const code = msg.campaignCode?.toUpperCase()?.trim()
       const room = rooms.get(code)
       if (!room) {
-        safeSend(ws, { type: 'error', message: 'Código de campanha inválido ou sala não existe.' })
+        safeSend(ws, { type: 'error', code: 'invalid_code', message: 'Código de campanha inválido ou sala não existe.' })
         return
       }
       let characters = []
@@ -350,7 +376,7 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       if (!room) return
       room.cachedGameState = msg.data
-      relayToPlayers(room, { type: 'game_state', data: msg.data })
+      sendToPlayers(room, p => ({ type: 'game_state', data: viewGameState(msg.data, p.characterId) }))
       break
     }
 
@@ -360,7 +386,7 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       if (!room) return
       room.cachedMapState = msg.data
-      relayToPlayers(room, { type: 'map_update', data: msg.data })
+      relayToPlayers(room, { type: 'map_update', data: viewMapState(msg.data) })
       break
     }
 
@@ -368,13 +394,8 @@ function handleMessage(clientId, ws, msg) {
       if (meta.role !== 'host') return
       const room = rooms.get(meta.roomCode)
       if (!room) return
-      if (room.cachedGameState?.entityMap && msg.data?.id != null) {
-        const key = msg.data.id
-        if (room.cachedGameState.entityMap[key]) {
-          room.cachedGameState.entityMap[key] = { ...room.cachedGameState.entityMap[key], ...msg.data.changes }
-        }
-      }
-      relayToPlayers(room, { type: 'entity_update', data: msg.data })
+      const updated = applyEntityChanges(room.cachedGameState, msg.data.id, msg.data.changes)
+      if (updated) sendEntityChanges(room, updated, msg.data.changes)
       break
     }
 
@@ -387,7 +408,7 @@ function handleMessage(clientId, ws, msg) {
         if (msg.data.round != null) room.cachedGameState.round = msg.data.round
         if (msg.data.currentIndex != null) room.cachedGameState.currentIndex = msg.data.currentIndex
       }
-      relayToPlayers(room, { type: 'turn_change', data: msg.data })
+      sendToPlayers(room, p => ({ type: 'turn_change', data: viewTurnChange(msg.data, p.characterId) }))
       break
     }
 
@@ -513,34 +534,65 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       if (!room) return
       const player = room.players.get(clientId)
-      const entityId = msg.data?.id ?? msg.data?.entityId
-      const changes = msg.data?.changes ?? (msg.data?.x != null && msg.data?.y != null ? { mapX: msg.data.x, mapY: msg.data.y } : null)
-
-      if (entityId != null && changes && room.cachedGameState?.entityMap) {
-        if (room.cachedGameState.entityMap[entityId]) {
-          room.cachedGameState.entityMap[entityId] = { ...room.cachedGameState.entityMap[entityId], ...changes }
-        }
+      const key = findEntityKey(room.cachedGameState, msg.data?.id ?? msg.data?.entityId)
+      const entity = room.cachedGameState?.entityMap?.[key]
+      if (!ownsEntity(player?.characterId, entity)) {
+        safeSend(ws, { type: 'error', code: 'not_owner', message: 'Você só pode alterar o seu personagem.' })
+        return
       }
+      const changes = filterPlayerChanges(msg.data.changes ?? { mapX: msg.data.x, mapY: msg.data.y })
+      if (Object.keys(changes).length === 0) return
 
-      if (room.host) {
-        safeSend(room.host.ws, {
-          type: 'token_move',
-          data: entityId != null && changes ? { ...msg.data, id: entityId, changes } : msg.data,
-          from: player?.playerName,
-          playerId: player?.playerId,
-        })
-      }
+      const updated = applyEntityChanges(room.cachedGameState, key, changes)
+      safeSend(room.host?.ws, {
+        type: 'token_move',
+        data: { id: updated.entity.tableId ?? updated.entity.id, changes },
+        from: player.playerName,
+        playerId: player.playerId,
+      })
+      sendEntityChanges(room, updated, changes, clientId)
+      break
+    }
 
-      if (entityId != null && changes) {
-        for (const [cid, p] of room.players.entries()) {
-          if (cid !== clientId) {
-            safeSend(p.ws, {
-              type: 'entity_update',
-              data: { id: entityId, changes },
-            })
-          }
-        }
+    case 'attack_request': {
+      if (meta.role !== 'player') return
+      const room = rooms.get(meta.roomCode)
+      const player = room?.players.get(clientId)
+      if (!player) return
+      const result = resolvePlayerAttack({
+        gameState: room.cachedGameState,
+        characterId: player.characterId,
+        playerName: player.playerName,
+        ...msg.data,
+      })
+      if (!result) {
+        safeSend(ws, { type: 'error', code: 'invalid_attack', message: 'Ataque inválido: confira seu personagem e o alvo.' })
+        return
       }
+      const event = { type: 'combat_event', data: result, from: player.playerName, playerId: player.playerId }
+      safeSend(room.host?.ws, event)
+      sendToPlayers(room, p => (p === player ? { type: 'attack_result', data: result } : event))
+      break
+    }
+
+    case 'apply_damage': {
+      if (meta.role !== 'player') return
+      const room = rooms.get(meta.roomCode)
+      const player = room?.players.get(clientId)
+      if (!player) return
+      const result = applyPlayerDamage({ gameState: room.cachedGameState, playerName: player.playerName, ...msg.data })
+      if (!result) return
+      const entity = room.cachedGameState.entityMap[result.key]
+      safeSend(room.host?.ws, {
+        type: 'token_move',
+        data: { id: entity.tableId ?? entity.id, changes: result.changes },
+        from: player.playerName,
+        playerId: player.playerId,
+      })
+      sendEntityChanges(room, { key: result.key, entity }, result.changes)
+      const notice = { type: 'chat_message', sender: player.playerName, text: result.text, isWhisper: false, timestamp: new Date().toISOString() }
+      safeSend(room.host?.ws, notice)
+      relayToPlayers(room, notice)
       break
     }
 
@@ -550,8 +602,8 @@ function handleMessage(clientId, ws, msg) {
       if (!room) return
       safeSend(ws, {
         type: 'resync',
-        gameState: room.cachedGameState || null,
-        mapState: room.cachedMapState || null,
+        gameState: viewGameState(room.cachedGameState, room.players.get(clientId)?.characterId),
+        mapState: viewMapState(room.cachedMapState),
         quests: room.cachedQuests || [],
       })
       break
@@ -651,13 +703,28 @@ function relayToPlayers(room, payload) {
   }
 }
 
+function sendToPlayers(room, buildPayload, exceptId = null) {
+  for (const player of room.players.values()) {
+    if (player.clientId !== exceptId) safeSend(player.ws, buildPayload(player))
+  }
+}
+
+function sendEntityChanges(room, { key, entity }, changes, exceptId = null) {
+  for (const player of room.players.values()) {
+    if (player.clientId === exceptId) continue
+    const visible = viewEntityChanges(entity, changes, player.characterId)
+    if (Object.keys(visible).length === 0) continue
+    safeSend(player.ws, { type: 'entity_update', data: { id: key, changes: visible } })
+  }
+}
+
 const RELAY_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 function generateRelayCode(length = 6) {
   let code = ''
   for (let i = 0; i < length; i++) {
-    code += RELAY_CHARSET[Math.floor(Math.random() * RELAY_CHARSET.length)]
+    code += RELAY_CHARSET[randomInt(RELAY_CHARSET.length)]
   }
-  return code
+  return rooms.has(code) ? generateRelayCode(length) : code
 }
 
 // ── Start ─────────────────────────────────────────────────────────────────────

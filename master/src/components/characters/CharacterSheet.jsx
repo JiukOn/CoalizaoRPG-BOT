@@ -101,7 +101,7 @@ export default function CharacterSheet({ character, onUpdate }) {
         <div className="cs-attr-grid">
           {ATTRIBUTES.map(attr => {
             const base = character.attributes?.[attr.key] || 0
-            const mult = character.multipliers?.[attr.key] || 1
+            const mult = character.multipliers?.[attr.key] ?? 1
             const temp = character.tempModifiers?.[attr.key] || 0
             const final_ = Math.floor(base * mult) + temp
             const bonus = getBonus(final_)

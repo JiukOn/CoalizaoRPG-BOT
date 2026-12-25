@@ -9,6 +9,9 @@ import { useState } from 'react'
 import { Swords, Crosshair, Zap, ChevronRight, Check, X, AlertTriangle, RefreshCw } from 'lucide-react'
 import { resolveMeleeAttack, resolveRangedAttack, resolveMagicAttack } from '../../utils/combatUtils.js'
 import { rollDice, calculateBonus, classifyD20 } from '../../utils/diceRoller.js'
+import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { useServer } from '../../context/ServerContext.jsx'
+import { logCombat } from '../../services/telemetry.js'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -103,6 +106,7 @@ const ATTACK_TYPES = [
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function CombatResolver({ entities = [], onLogEntry, onApplyDamage }) {
+  const { sessionCode } = useServer()
   const [attackerId,    setAttackerId]    = useState('')
   const [defenderId,    setDefenderId]    = useState('')
   const [attackType,    setAttackType]    = useState('melee')
@@ -208,26 +212,15 @@ export default function CombatResolver({ entities = [], onLogEntry, onApplyDamag
         sfx.play('combat_miss')
       }
 
-      // Telemetria assíncrona não-bloqueante para o SQLite WAL
-      try {
-        fetch('/api/engine/db/log-combat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            session_code: 'LOCAL_SESSION',
-            round_number: 1,
-            attacker: an,
-            target: dn,
-            action_type: attackType,
-            dice_result: res.attackRoll || 10,
-            damage_dealt: res.hit ? (res.damageDealt || 0) : 0,
-            is_crit: res.attackRoll === 20,
-            details: `${res.typeLabel}: ${res.attackTotal} vs ${res.defendTotal}`,
-          }),
-        }).catch(() => {})
-      } catch {
-        // Ignorar se motor offline
-      }
+      logCombat(sessionCode, {
+        attacker: getI18nText(an),
+        target: getI18nText(dn),
+        attackType,
+        attackRoll: res.attackRoll,
+        hit: res.hit,
+        damage: res.damageDealt,
+        details: `${res.typeLabel}: ${res.attackTotal ?? res.formationTotal} vs ${res.defendTotal ?? 12}`,
+      })
 
       setResult(res)
       setRolling(false)

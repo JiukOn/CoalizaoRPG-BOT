@@ -54,16 +54,16 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "enraizar",
-      "2": "agricultura_rapida",
-      "3": "florescer",
-      "4": "abalo_sismico",
+      "1": "enroot",
+      "2": "rapid_farming",
+      "3": "flourish",
+      "4": "seismic_shockwave",
       "5": "",
       "6": ""
     },
     "passive": {
       "1": "elemental_wood_resistance",
-      "2": "barreira_de_vinhas",
+      "2": "vine_barrier",
       "3": "",
       "4": ""
     },

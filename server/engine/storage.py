@@ -4,6 +4,7 @@ Gravação atômica de arquivos JSON com proteção contra corrupção e criaç�
 """
 
 import os
+import re
 import json
 import zipfile
 import tempfile
@@ -49,7 +50,9 @@ class BackupResponse(BaseModel):
 
 def save_entity_atomic(req: SaveEntityRequest) -> SaveEntityResponse:
     folder_clean = req.folder.strip().lower()
-    id_clean = req.id.strip().replace("..", "").replace("/", "").replace("\\", "")
+    id_clean = req.id.strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,99}", id_clean):
+        raise ValueError("Identificador inválido.")
 
     if folder_clean not in ALLOWED_FOLDERS:
         raise ValueError(f"Pasta '{req.folder}' não permitida para gravação canônica.")
@@ -88,7 +91,7 @@ def save_entity_atomic(req: SaveEntityRequest) -> SaveEntityResponse:
 def create_campaign_backup(req: BackupRequest) -> BackupResponse:
     BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    clean_name = req.campaign_name.replace(" ", "_").replace("/", "")
+    clean_name = re.sub(r"[^\w-]+", "_", req.campaign_name)[:80] or "Campanha"
     backup_filename = f"{clean_name}_{timestamp}.vttpack"
     backup_path = BACKUPS_DIR / backup_filename
 

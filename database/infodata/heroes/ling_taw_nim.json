@@ -71,7 +71,7 @@
     "Feet": "cloth_shoes"
   },
   "abilities": {
-    "legacy": "hand_free_airt",
+    "legacy": "bare_hands_art",
     "active": {
       "1": "unbreakable_spirit",
       "2": "fabrication",

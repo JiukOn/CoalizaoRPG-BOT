@@ -73,12 +73,12 @@
   "abilities": {
     "legacy": "nullification",
     "active": {
-      "1": "carapace",
+      "1": "shell",
       "2": "contract",
       "3": "absolute_control",
       "4": "living_chronicle",
       "5": "psychic_fortress",
-      "6": "magic_book"
+      "6": "magic_book_skill"
     },
     "passive": {
       "1": "tuning",

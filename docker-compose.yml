@@ -21,6 +21,7 @@ services:
     environment:
       - PORT=3001
       - PYTHON_ENGINE_URL=http://engine:8000
+      - MASTER_PASSWORD=${MASTER_PASSWORD:?Defina MASTER_PASSWORD para iniciar a mesa}
     volumes:
       - ./server:/app/server
       - ./shared:/app/shared

@@ -5,6 +5,7 @@ import MainContent from './components/layout/MainContent.jsx'
 import BottomBar from './components/layout/BottomBar.jsx'
 import DetailPanel from './components/layout/DetailPanel.jsx'
 import ContextMenu from './components/ui/ContextMenu.jsx'
+import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import NpcSpotlightOverlay from '@shared/components/NpcSpotlightOverlay.jsx'
 
 import NpcQuickGeneratorModal from './components/entities/NpcQuickGeneratorModal.jsx'
@@ -15,6 +16,11 @@ import { useLocalStorage } from './hooks/index.js'
 import { useServer } from './context/ServerContext.jsx'
 import { WS_STATUS } from './hooks/useWebSocket.js'
 import { db } from '@services/database.js'
+import { getEntityKind, isSameRecord, KIND_TABLES } from '@shared/utils/entityKind.js'
+import { toTableEntity } from '@shared/utils/tableEntity.js'
+import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { logCombat, logDice } from './services/telemetry.js'
+import EntityForm from './components/entities/EntityForm.jsx'
 
 // Pages
 import DashboardPage    from './pages/DashboardPage.jsx'
@@ -43,6 +49,14 @@ const TABS = [
   { id: 'servidor',    label: 'Servidor',    icon: 'server' },
 ]
 
+async function loadItemsById() {
+  try {
+    return new Map((await db.items.toArray()).map(item => [item.id, item]))
+  } catch {
+    return new Map()
+  }
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState('mapa')
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -66,7 +80,7 @@ function App() {
   }, [])
 
   // Server context (for broadcasting game state to connected players)
-  const { status: serverStatus, broadcast } = useServer()
+  const { status: serverStatus, broadcast, sessionCode } = useServer()
   const serverOnline = serverStatus === WS_STATUS.CONNECTED
 
   // ── Entity handlers ────────────────────────────────────────────────────────
@@ -76,15 +90,16 @@ function App() {
     if (entity) setDetailPanelOpen(true)
   }
 
-  const handleAddToTable = (entity) => {
-    setTableEntities(prev => [...prev, { ...entity, tableId: Date.now() + Math.random() }])
+  const handleAddToTable = async (entity) => {
+    const prepared = toTableEntity(entity, await loadItemsById())
+    setTableEntities(prev => [...prev, { ...prepared, tableId: Date.now() + Math.random() }])
   }
 
   const handleUpdateTableEntity = useCallback((id, updates) => {
     let matchedCharId = null
     setTableEntities(prev => prev.map(e => {
       if (e.tableId === id || e.id === id) {
-        if (e.id != null && (e.classId || e.speciesPrimary || e.species || e.tendencies)) {
+        if (e.id != null && getEntityKind(e) === 'hero') {
           matchedCharId = e.id
         }
         return { ...e, ...updates }
@@ -107,42 +122,69 @@ function App() {
   }, [serverOnline, broadcast, setTableEntities])
 
   const [editingCharacter, setEditingCharacter] = useState(null)
+  const [editingEntity, setEditingEntity] = useState(null)
 
-  const handleEditEntity = (entity) => {
+  const handleEditEntity = async (entity) => {
     if (!entity) return
     // If it's a character/hero, open CharacterForm in edit mode
-    if (entity.classId || entity.speciesPrimary || entity.species || entity.tendencies) {
+    const kind = getEntityKind(entity)
+    if (kind === 'hero') {
       setEditingCharacter(entity)
+    } else if (kind === 'npc' || kind === 'creature') {
+      const stored = entity.id != null ? await db[KIND_TABLES[kind]].get(entity.id) : null
+      setEditingEntity({ kind, entity: stored || entity })
     } else {
       // For other entities, select and open DetailPanel
       handleSelectEntity(entity)
     }
   }
 
-  const handleDeleteEntity = async (entity) => {
-    if (!entity) return
+  const handleDeleteEntity = async (entity, kind) => {
+    const tableName = KIND_TABLES[kind]
+    if (!entity || !tableName || entity.id == null) return
+    if (!window.confirm(`Deletar "${getI18nText(entity.name)}"? Essa ação não pode ser desfeita.`)) return
     try {
-      // Remove from active combat table
-      setTableEntities(prev => prev.filter(e => e.tableId !== entity.tableId && e.id !== entity.id))
-      // If it exists in characters database, delete it
-      if (entity.id && db.characters) {
-        await db.characters.delete(entity.id).catch(() => {})
-        window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
+      await db[tableName].delete(entity.id)
+      if (KIND_TABLES[getEntityKind(entity)] === tableName) {
+        setTableEntities(prev => prev.filter(e => !isSameRecord(e, entity)))
       }
+      setSelectedEntity(prev => (prev === entity || isSameRecord(prev, entity) ? null : prev))
+      window.dispatchEvent(new CustomEvent('vtp:data_changed', { detail: { table: tableName } }))
+      if (tableName === 'characters') window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
     } catch (err) {
       console.error('Erro ao deletar entidade:', err)
     }
   }
 
-  const handleEntityContextMenu = (e, entity) => {
+  const contextMenuFor = (kind) => (e, entity) => {
+    e.preventDefault()
+    const isCatalog = kind === 'ability' || kind === 'item'
+    const typed = isCatalog ? entity : { ...entity, entityType: entity.entityType || kind }
+    setContextMenu({
+      position: { x: e.clientX, y: e.clientY },
+      options: [
+        { label: 'Ver Detalhes / Ficha', action: () => handleSelectEntity(typed) },
+        ...(isCatalog ? [] : [
+          { label: 'Adicionar à Mesa', action: () => handleAddToTable(typed) },
+          { label: 'Editar',           action: () => handleEditEntity(typed) },
+        ]),
+        { label: 'Deletar', action: () => handleDeleteEntity(typed, kind), danger: true },
+      ],
+    })
+  }
+
+  const handleTableContextMenu = (e, entity) => {
     e.preventDefault()
     setContextMenu({
       position: { x: e.clientX, y: e.clientY },
       options: [
         { label: 'Ver Detalhes / Ficha', action: () => handleSelectEntity(entity) },
-        { label: 'Adicionar à Mesa',     action: () => handleAddToTable(entity) },
         { label: 'Editar',               action: () => handleEditEntity(entity) },
-        { label: 'Deletar',              action: () => handleDeleteEntity(entity), danger: true },
+        {
+          label: 'Remover da Mesa',
+          action: () => setTableEntities(prev => prev.filter(item => item.tableId !== entity.tableId)),
+          danger: true,
+        },
       ],
     })
   }
@@ -178,6 +220,29 @@ function App() {
     return () => window.removeEventListener('vtp:token_move', handler)
   }, [handleUpdateTableEntity])
 
+  useEffect(() => {
+    const onDice = (evt) => {
+      const { data, from } = evt.detail || {}
+      if (data) logDice(sessionCode, { ...data, author: from || data.author || data.playerName })
+    }
+    const onCombat = (evt) => {
+      const { data } = evt.detail || {}
+      if (!data?.attackType) return
+      logCombat(sessionCode, {
+        ...data,
+        round: combatStateRef.current.round,
+        target: data.defender,
+        details: data.summary,
+      })
+    }
+    window.addEventListener('vtp:dice_roll', onDice)
+    window.addEventListener('vtp:combat_event', onCombat)
+    return () => {
+      window.removeEventListener('vtp:dice_roll', onDice)
+      window.removeEventListener('vtp:combat_event', onCombat)
+    }
+  }, [sessionCode])
+
   // Broadcast full state whenever table changes or server comes online
   useEffect(() => {
     if (!serverOnline) return
@@ -197,12 +262,14 @@ function App() {
   // ── Sync characters roster to server for player authentication & table sync ─
   const syncRoster = useCallback(async () => {
     try {
-      const heroes = await db.characters.toArray()
+      const itemsById = await loadItemsById()
+      const heroes = (await db.characters.toArray()).map(h => toTableEntity(h, itemsById))
       if (heroes.length > 0) {
         setTableEntities(prev => {
           let changed = false
           const next = prev.map(e => {
-            const hero = heroes.find(h => h.id != null && e.id === h.id)
+            if (typeof e.name !== 'string') changed = true
+            const hero = getEntityKind(e) === 'hero' && heroes.find(h => h.id != null && e.id === h.id)
             if (hero) {
               changed = true
               return {
@@ -214,7 +281,7 @@ function App() {
                 effects: e.effects ?? hero.effects,
               }
             }
-            return e
+            return typeof e.name === 'string' ? e : toTableEntity(e, itemsById)
           })
           return changed ? next : prev
         })
@@ -253,21 +320,21 @@ function App() {
   const renderPage = () => {
     switch (activeTab) {
       case 'mesa':
-        return <DashboardPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleEntityContextMenu} tableEntities={tableEntities} setTableEntities={setTableEntities} onUpdateTableEntity={handleUpdateTableEntity} />
+        return <DashboardPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleTableContextMenu} tableEntities={tableEntities} setTableEntities={setTableEntities} onUpdateTableEntity={handleUpdateTableEntity} />
       case 'mapa':
         return <MapPage tableEntities={tableEntities} setTableEntities={setTableEntities} />
       case 'personagens':
-        return <CharactersPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleEntityContextMenu} />
+        return <CharactersPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('hero')} />
       case 'npcs':
-        return <NPCsPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleEntityContextMenu} />
+        return <NPCsPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('npc')} />
       case 'bestiario':
-        return <BestiaryPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleEntityContextMenu} />
+        return <BestiaryPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('creature')} />
       case 'habilidades':
-        return <AbilitiesPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleEntityContextMenu} />
+        return <AbilitiesPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('ability')} />
       case 'itens':
-        return <ItemsPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleEntityContextMenu} />
+        return <ItemsPage onSelectEntity={handleSelectEntity} onEntityContextMenu={contextMenuFor('item')} />
       case 'campanha':
-        return <CampaignPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleEntityContextMenu} />
+        return <CampaignPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleTableContextMenu} />
       case 'dominios':
         return <DomainPage />
       case 'metricas':
@@ -275,7 +342,7 @@ function App() {
       case 'servidor':
         return <ServerPage />
       default:
-        return <DashboardPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleEntityContextMenu} />
+        return <DashboardPage onSelectEntity={handleSelectEntity} onEntityContextMenu={handleTableContextMenu} />
     }
   }
 
@@ -303,7 +370,7 @@ function App() {
           />
         )}
         <MainContent>
-          {renderPage()}
+          <ErrorBoundary key={activeTab}>{renderPage()}</ErrorBoundary>
         </MainContent>
         <DetailPanel
           isOpen={detailPanelOpen}
@@ -314,11 +381,13 @@ function App() {
           onUpdateTableEntity={handleUpdateTableEntity}
         />
       </div>
-      <BottomBar
-        tableEntities={tableEntities}
-        setTableEntities={setTableEntities}
-        onUpdateTableEntity={handleUpdateTableEntity}
-      />
+      <ErrorBoundary>
+        <BottomBar
+          tableEntities={tableEntities}
+          setTableEntities={setTableEntities}
+          onUpdateTableEntity={handleUpdateTableEntity}
+        />
+      </ErrorBoundary>
 
       {generatorModalOpen && (
         <NpcQuickGeneratorModal
@@ -342,6 +411,24 @@ function App() {
               window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
             }}
             onCancel={() => setEditingCharacter(null)}
+          />
+        </Modal>
+      )}
+
+      {editingEntity && (
+        <Modal
+          isOpen
+          onClose={() => setEditingEntity(null)}
+          title={`Editar: ${getI18nText(editingEntity.entity.name)}`}
+        >
+          <EntityForm
+            entityType={editingEntity.kind}
+            entity={editingEntity.entity}
+            onSave={() => {
+              setEditingEntity(null)
+              window.dispatchEvent(new CustomEvent('vtp:data_changed', { detail: { table: KIND_TABLES[editingEntity.kind] } }))
+            }}
+            onCancel={() => setEditingEntity(null)}
           />
         </Modal>
       )}

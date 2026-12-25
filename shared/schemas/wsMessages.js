@@ -4,12 +4,15 @@ import { z } from 'zod';
 export const HostHelloSchema = z.object({
   type: z.literal('host_hello'),
   sessionCode: z.string().optional(),
+  masterPassword: z.string().optional(),
+  hostToken: z.string().optional(),
 });
 
 export const HostAuthSchema = z.object({
   type: z.literal('host_auth'),
   sessionCode: z.string().optional(),
   masterPassword: z.string().optional(),
+  hostToken: z.string().optional(),
 });
 
 export const GameStateUpdateSchema = z.object({
@@ -74,6 +77,27 @@ export const JoinSchema = z.object({
   playerName: z.string().min(1).max(50),
   characterId: z.string().or(z.number()).optional(),
   characterPassword: z.string().optional(),
+  resumeToken: z.string().optional(),
+});
+
+export const AttackRequestSchema = z.object({
+  type: z.literal('attack_request'),
+  data: z.object({
+    targetId: z.string().or(z.number()),
+    attackType: z.enum(['melee', 'ranged', 'magic']),
+  }),
+});
+
+export const ApplyDamageSchema = z.object({
+  type: z.literal('apply_damage'),
+  data: z.object({
+    targetId: z.string().or(z.number()),
+    amount: z.number().int().min(1).max(100),
+  }),
+});
+
+export const NewCodeRequestSchema = z.object({
+  type: z.literal('new_code_request'),
 });
 
 export const GetCharactersSchema = z.object({
@@ -242,6 +266,7 @@ export const AwardInspirationSchema = z.object({
 export const masterMessageSchema = z.discriminatedUnion('type', [
   HostHelloSchema,
   HostAuthSchema,
+  NewCodeRequestSchema,
   GameStateUpdateSchema,
   MapUpdateSchema,
   EntityUpdateSchema,
@@ -268,6 +293,8 @@ export const playerMessageSchema = z.discriminatedUnion('type', [
   GetCharactersSchema,
   DiceRollSchema,
   TokenMoveSchema,
+  AttackRequestSchema,
+  ApplyDamageSchema,
   CombatEventSchema,
   NotesSaveSchema,
   PingSchema,

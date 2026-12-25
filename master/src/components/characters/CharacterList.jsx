@@ -38,6 +38,11 @@ export default function CharacterList({ campaignId, onSelectCharacter, onContext
     }
   }, [campaignId])
 
+  useEffect(() => {
+    window.addEventListener('vtp:roster_changed', reloadCharacters)
+    return () => window.removeEventListener('vtp:roster_changed', reloadCharacters)
+  }, [reloadCharacters])
+
   const filtered = characters.filter(c => {
     if (!search.trim()) return true
     const q = search.toLowerCase()

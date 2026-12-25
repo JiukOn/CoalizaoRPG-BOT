@@ -14,7 +14,7 @@
     "relay": "node server/relay/index.js",
     "relay:dev": "node --watch server/relay/index.js",
     "engine": "python -m uvicorn server.engine.main:app --port 8000 --reload",
-    "engine:start": "python -m uvicorn server.engine.main:app --host 0.0.0.0 --port 8000",
+    "engine:start": "python -m uvicorn server.engine.main:app --host 127.0.0.1 --port 8000",
     "validate:db": "python infra/scripts/validate_db.py",
     "stats": "python infra/scripts/export_stats.py",
     "launch": "python infra/scripts/launcher.py",
@@ -36,8 +36,8 @@
     "lucide-react": "^1.8.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "ws": "^8.20.0",
-    "zod": "^4.4.3"
+    "ws": "^8.23.0",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
@@ -45,10 +45,10 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^9.39.4",
-    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-hooks": "~7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
-    "vite": "^8.0.4",
+    "vite": "^8.2.0",
     "vitest": "^4.1.11"
   }
 }

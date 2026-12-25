@@ -12,6 +12,7 @@ import MapMarkerModal from '../components/map/MapMarkerModal.jsx'
 import GenerateDungeonModal from '../components/map/GenerateDungeonModal.jsx'
 import PhysicalTVModal from '../components/map/PhysicalTVModal.jsx'
 import { MARKER_TYPES } from '@shared/utils/mapMarkers.js'
+import { fetchTacticalPath } from '@shared/utils/pathfindingHelper.js'
 import { getCellsInBrushRadius, applyRevealBrush, applyHideBrush } from '@shared/utils/fogUtils.js'
 import { Sliders, Plus, Map, X, Zap } from 'lucide-react'
 import { db } from '../services/database.js'
@@ -311,6 +312,8 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
 
   // ── Measure ───────────────────────────────────────────────────────────────
   const [measurePts, setMeasurePts] = useState({ start: null, end: null })
+  const [measureRoute, setMeasureRoute] = useState(null)
+  const measureIdRef = useRef(0)
 
   // ── AoE Spell Templates ───────────────────────────────────────────────────
   const [aoeConfig, setAoeConfig]   = useState({ shape: 'circle', radiusMeters: 6, color: '#EF4444' })
@@ -627,6 +630,17 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       ctx.restore()
     }
 
+    if (measureRoute?.source === 'engine' && measureRoute.path.length > 1) {
+      ctx.save()
+      ctx.strokeStyle = '#10B981'
+      ctx.lineWidth = 4
+      ctx.lineJoin = 'round'
+      ctx.beginPath()
+      measureRoute.path.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
+      ctx.stroke()
+      ctx.restore()
+    }
+
     // Tactical Target Line (between selected token and targeted token)
     if (selectedTokenId && targetedTokenId && selectedTokenId !== targetedTokenId) {
       const source = tableEntities.find(en => en.tableId === selectedTokenId)
@@ -825,7 +839,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       const img = mapImageRef.current; const imgRatio = img.width / img.height; const canvasRatio = canvas.width / canvas.height; let drawW, drawH, drawX, drawY; if (imgRatio > canvasRatio) { drawH = canvas.height; drawW = img.width * (canvas.height / img.height); drawX = (canvas.width - drawW) / 2; drawY = 0; } else { drawW = canvas.width; drawH = img.height * (canvas.width / img.width); drawX = 0; drawY = (canvas.height - drawH) / 2; } ctx.drawImage(img, drawX, drawY, drawW, drawH);
       ctx.restore()
     }
-  }, [fogEnabled, revealedCells, drawPaths, currentPath, wallSegments, wallPreview, measurePts, gridConfig, tableEntities, selectedTokenId, targetedTokenId, activeAoe, dragWaypoints, activeTokenId])
+  }, [fogEnabled, revealedCells, drawPaths, currentPath, wallSegments, wallPreview, measurePts, measureRoute, gridConfig, tableEntities, selectedTokenId, targetedTokenId, activeAoe, dragWaypoints, activeTokenId])
 
   useEffect(() => { renderCanvasRef.current = renderCanvas }, [renderCanvas])
   useEffect(() => { renderCanvas() }, [renderCanvas])
@@ -1071,6 +1085,8 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
 
     if (e.shiftKey || activeTool === 'measure') {
       setInteractionKind('measure')
+      measureIdRef.current += 1
+      setMeasureRoute(null)
       setMeasurePts({ start: world, end: world })
       return
     }
@@ -1231,6 +1247,30 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
     }
   }
 
+  const showMeasuredRoute = async () => {
+    const measureId = measureIdRef.current
+    const { start, end } = measurePts
+    if (!start || !end) return
+    const route = await fetchTacticalPath({
+      startX: start.x,
+      startY: start.y,
+      endX: end.x,
+      endY: end.y,
+      gridSize: gridConfig.size,
+      offsetX: gridConfig.offsetX,
+      offsetY: gridConfig.offsetY,
+      walls: wallSegments,
+      metersPerSquare: METERS_PER_SQUARE,
+    })
+    if (measureIdRef.current !== measureId) return
+    setMeasureRoute(route)
+    setTimeout(() => {
+      if (measureIdRef.current !== measureId) return
+      setMeasurePts({ start: null, end: null })
+      setMeasureRoute(null)
+    }, 4000)
+  }
+
   const handleMouseUp = () => {
     if (interactionKind === 'draw' && currentPath?.points.length > 1) {
       setMapField('drawPaths', [...drawPaths, currentPath])
@@ -1242,7 +1282,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
       setWallStart(null); setWallPreview(null)
     }
     if (interactionKind === 'measure') {
-      setTimeout(() => setMeasurePts({ start: null, end: null }), 2000)
+      showMeasuredRoute()
     }
     setCurrentPath(null)
     setInteractionKind('none')
@@ -1317,7 +1357,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
           position: 'absolute', top: 0, left: 0, right: 0, height: TAB_BAR_H,
           display: 'flex', alignItems: 'center', gap: 4, padding: '0 8px',
           background: 'var(--bg-primary)', borderBottom: '1px solid var(--border-subtle)',
-          overflowX: 'auto', zIndex: 30,
+          overflowX: 'auto', zIndex: 15,
         }}>
           {maps.map(m => (
             <div
@@ -1383,7 +1423,7 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
 
       {/* ── Tool Toolbar ─────────────────────────────────────────────────── */}
       {!tvModeActive && (
-        <div style={{ position: 'absolute', top: TAB_BAR_H, left: 0, right: 0, zIndex: 20 }}>
+        <div style={{ position: 'absolute', top: TAB_BAR_H, left: 0, right: 0, zIndex: 14 }}>
           <MapToolbar
             activeTool={activeTool}
             onToolChange={setActiveTool}
@@ -1602,6 +1642,9 @@ export default function MapPage({ tableEntities = [], setTableEntities }) {
             border:'1px solid var(--accent-primary)',
           }}>
             📏 {distSquares.toFixed(1)} quadrados · {distMeters.toFixed(1)} m
+            {measureRoute?.source === 'engine' && (measureRoute.found
+              ? ` · 🧭 rota: ${measureRoute.squares} quadrados (${measureRoute.distanceMeters} m)`
+              : ' · 🚫 sem rota livre')}
           </div>
         )}
 

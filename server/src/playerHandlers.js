@@ -16,6 +16,15 @@ import path from 'path'
 import { randomUUID } from 'node:crypto'
 import { log } from './serverLogger.js'
 import { validatePlayerMessage } from '../../shared/schemas/wsMessages.js'
+import {
+  applyEntityChanges, applyPlayerDamage, checkHeroPassword, filterPlayerChanges,
+  findEntityKey, findHero, ownsEntity, resolvePlayerAttack, viewGameState, viewMapState,
+} from '../../shared/utils/sessionRules.js'
+
+function toFileName(name) {
+  const safe = name.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 60)
+  return safe.replace(/^_+$/, '') || 'jogador'
+}
 
 /**
  * @param {object}   ctx              Shared server context
@@ -36,7 +45,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
 
   const validation = validatePlayerMessage(msg)
   if (!validation.success) {
-    const playerTypes = ['join', 'get_characters', 'dice_roll', 'token_move', 'combat_event', 'notes_save', 'ping', 'resync_request', 'chat_message']
+    const playerTypes = ['join', 'get_characters', 'dice_roll', 'token_move', 'attack_request', 'apply_damage', 'combat_event', 'notes_save', 'ping', 'resync_request', 'chat_message']
     if (playerTypes.includes(msg.type)) {
       log('warn', `[WS] Invalid player message payload for ${msg.type}: ${JSON.stringify(validation.error?.issues)}`)
       ws.send(JSON.stringify({ type: 'error', message: 'Payload de mensagem inválido.' }))
@@ -50,7 +59,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
     // ── Pre-join: Get available characters ───────────────────────────────────
     case 'get_characters': {
       if (msg.campaignCode !== ctx.sessionCode) {
-        ws.send(JSON.stringify({ type: 'error', message: 'Código de campanha inválido.' }))
+        ws.send(JSON.stringify({ type: 'error', code: 'invalid_code', message: 'Código de campanha inválido.' }))
         return true
       }
       let characters = []
@@ -77,7 +86,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
     // ── Player joins the session ─────────────────────────────────────────────
     case 'join': {
       if (msg.campaignCode !== ctx.sessionCode) {
-        ws.send(JSON.stringify({ type: 'error', message: 'Código de campanha inválido.' }))
+        ws.send(JSON.stringify({ type: 'error', code: 'invalid_code', message: 'Código de campanha inválido.' }))
         return true
       }
       if (!msg.playerName?.trim()) {
@@ -85,54 +94,62 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         return true
       }
 
-      // Check player limit (8 max)
-      const currentPlayers = [...ctx.clients.values()].filter(c => c.role === 'player').length
-      if (currentPlayers >= 8) {
-        ws.send(JSON.stringify({ type: 'error', message: 'Sala cheia (máximo 8 jogadores).' }))
+      const playerName = msg.playerName.trim()
+      const players = [...ctx.clients.entries()].filter(([, c]) => c.role === 'player')
+      const previous = msg.resumeToken
+        ? players.find(([, c]) => c.resumeToken === msg.resumeToken)
+        : null
+      const others = players.filter(([cid]) => cid !== previous?.[0] && cid !== clientId)
+
+      if (others.length >= 8) {
+        ws.send(JSON.stringify({ type: 'error', code: 'room_full', message: 'Sala cheia (máximo 8 jogadores).' }))
         return true
       }
 
-      // Password verification if character has password set
-      if (ctx.cachedRoster && ctx.cachedRoster.length > 0) {
-        const targetHero = ctx.cachedRoster.find(c => 
-          (msg.characterId && String(c.id) === String(msg.characterId)) || 
-          c.name.toLowerCase() === msg.playerName.trim().toLowerCase()
-        )
-        if (targetHero && targetHero.password && targetHero.password.trim().length > 0) {
-          if (!msg.characterPassword || msg.characterPassword !== targetHero.password.trim()) {
-            log('warn', `[WS] Password mismatch for character ${msg.playerName} from client ${clientId}`)
-            ws.send(JSON.stringify({ type: 'error', message: 'Senha incorreta para este personagem.' }))
-            return true
-          }
-        }
+      const hostOnline = [...ctx.clients.values()].some(c => c.role === 'host')
+      if (!hostOnline && !ctx.cachedRoster?.length) {
+        ws.send(JSON.stringify({ type: 'error', code: 'host_offline', message: 'O Mestre ainda não está conectado. Tente novamente em alguns segundos.' }))
+        return true
       }
 
-      // Check if character is already in use by another active player
-      const alreadyOnline = [...ctx.clients.values()].some(c => 
-        c.role === 'player' && 
-        c.playerName.toLowerCase() === msg.playerName.trim().toLowerCase()
+      const hero = findHero(ctx.cachedRoster, ctx.cachedGameState, { characterId: msg.characterId, playerName })
+      if (hero && !checkHeroPassword(hero, msg.characterPassword)) {
+        log('warn', `[WS] Password mismatch for character ${playerName} from client ${clientId}`)
+        ws.send(JSON.stringify({ type: 'error', code: 'wrong_password', message: 'Senha incorreta para este personagem.' }))
+        return true
+      }
+
+      const characterId = hero?.id ?? null
+      const alreadyOnline = others.some(([, c]) =>
+        c.playerName.toLowerCase() === playerName.toLowerCase() ||
+        (characterId != null && String(c.characterId) === String(characterId))
       )
       if (alreadyOnline) {
-        log('warn', `[WS] Rejected duplicate join for character ${msg.playerName}`)
-        ws.send(JSON.stringify({ type: 'error', message: 'Este personagem já está conectado na sessão.' }))
+        log('warn', `[WS] Rejected duplicate join for character ${playerName}`)
+        ws.send(JSON.stringify({ type: 'error', code: 'already_online', message: 'Este personagem já está conectado na sessão.' }))
         return true
       }
 
-      const playerId = randomUUID()
+      const playerId = previous?.[1].playerId || client.playerId || randomUUID()
+      if (previous && previous[0] !== clientId) {
+        ctx.clients.delete(previous[0])
+        previous[1].ws.close()
+      }
       client.role = 'player'
-      client.playerName = msg.playerName.trim()
+      client.playerName = playerName
       client.playerId = playerId
-      client.characterId = msg.characterId || null
-      ctx.clients.set(clientId, client)
-      log('info', `[WS] Player authenticated & connected: ${client.playerName} (${playerId})`)
+      client.characterId = characterId
+      client.resumeToken = randomUUID()
+      log('info', `[WS] Player authenticated & connected: ${playerName} (${playerId})`)
 
-      // Send welcome + cached game state
       ws.send(JSON.stringify({
         type: 'welcome',
         playerId,
-        playerName: client.playerName,
-        gameState: ctx.cachedGameState || null,
-        mapState: ctx.cachedMapState || null,
+        playerName,
+        characterId,
+        resumeToken: client.resumeToken,
+        gameState: viewGameState(ctx.cachedGameState, characterId),
+        mapState: viewMapState(ctx.cachedMapState),
         quests: ctx.cachedQuests || [],
       }))
 
@@ -176,33 +193,66 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         log('warn', `[WS] Rejected ${msg.type} from non-player client ${clientId}`)
         return true
       }
-      // Normalize (entityId, x, y) into (id, changes) if needed
-      const entityId = msg.data?.id ?? msg.data?.entityId
-      const changes = msg.data?.changes ?? (msg.data?.x != null && msg.data?.y != null ? { mapX: msg.data.x, mapY: msg.data.y } : null)
-
-      if (entityId != null && changes && ctx.cachedGameState?.entityMap) {
-        if (ctx.cachedGameState.entityMap[entityId]) {
-          ctx.cachedGameState.entityMap[entityId] = { ...ctx.cachedGameState.entityMap[entityId], ...changes }
-        }
+      const requestedId = msg.data?.id ?? msg.data?.entityId
+      const key = findEntityKey(ctx.cachedGameState, requestedId)
+      const entity = ctx.cachedGameState?.entityMap?.[key]
+      if (!ownsEntity(client.characterId, entity)) {
+        log('warn', `[WS] Rejected token_move from ${client.playerName} on ${requestedId}`)
+        ws.send(JSON.stringify({ type: 'error', code: 'not_owner', message: 'Você só pode alterar o seu personagem.' }))
+        return true
       }
+      const changes = filterPlayerChanges(msg.data.changes ?? { mapX: msg.data.x, mapY: msg.data.y })
+      if (Object.keys(changes).length === 0) return true
 
+      const updated = applyEntityChanges(ctx.cachedGameState, key, changes)
+      const id = updated.entity.tableId ?? updated.entity.id
       ctx.broadcastToRole('host', {
-        type: msg.type,
-        data: entityId != null && changes ? { ...msg.data, id: entityId, changes } : msg.data,
+        type: 'token_move',
+        data: { id, changes },
         from: client.playerName,
         playerId: client.playerId,
       })
+      ctx.sendEntityChanges(updated, changes, clientId)
+      return true
+    }
 
-      if (entityId != null && changes) {
-        for (const [cid, c] of ctx.clients.entries()) {
-          if (c.role === 'player' && cid !== clientId && c.ws?.readyState === 1) {
-            c.ws.send(JSON.stringify({
-              type: 'entity_update',
-              data: { id: entityId, changes },
-            }))
-          }
-        }
+    case 'attack_request': {
+      if (client.role !== 'player') return true
+      const result = resolvePlayerAttack({
+        gameState: ctx.cachedGameState,
+        characterId: client.characterId,
+        playerName: client.playerName,
+        ...msg.data,
+      })
+      if (!result) {
+        ws.send(JSON.stringify({ type: 'error', code: 'invalid_attack', message: 'Ataque inválido: confira seu personagem e o alvo.' }))
+        return true
       }
+      const event = { type: 'combat_event', data: result, from: client.playerName, playerId: client.playerId }
+      ctx.broadcastToRole('host', event)
+      ctx.sendToPlayers(c => (c === client ? { type: 'attack_result', data: result } : event))
+      return true
+    }
+
+    case 'apply_damage': {
+      if (client.role !== 'player') return true
+      const result = applyPlayerDamage({
+        gameState: ctx.cachedGameState,
+        playerName: client.playerName,
+        ...msg.data,
+      })
+      if (!result) return true
+      const entity = ctx.cachedGameState.entityMap[result.key]
+      ctx.broadcastToRole('host', {
+        type: 'token_move',
+        data: { id: entity.tableId ?? entity.id, changes: result.changes },
+        from: client.playerName,
+        playerId: client.playerId,
+      })
+      ctx.sendEntityChanges({ key: result.key, entity }, result.changes)
+      const notice = { type: 'chat_message', sender: client.playerName, text: result.text, isWhisper: false, timestamp: new Date().toISOString() }
+      ctx.broadcastToRole('host', notice)
+      ctx.broadcastToRole('player', notice)
       return true
     }
 
@@ -244,7 +294,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         const dir = path.join(ctx.savesDir, code)
         fs.mkdirSync(dir, { recursive: true })
         fs.writeFileSync(
-          path.join(dir, `${name}_notes.json`),
+          path.join(dir, `${toFileName(name)}_notes.json`),
           JSON.stringify({
             playerName: name,
             sessionCode: code,
@@ -304,8 +354,8 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
       log('info', `[WS] Player ${client.playerName} requesting resync`)
       ws.send(JSON.stringify({
         type: 'resync',
-        gameState: ctx.cachedGameState || null,
-        mapState: ctx.cachedMapState || null,
+        gameState: viewGameState(ctx.cachedGameState, client.characterId),
+        mapState: viewMapState(ctx.cachedMapState),
         quests: ctx.cachedQuests || [],
         stateVersion: ctx.stateVersion || 0,
       }))

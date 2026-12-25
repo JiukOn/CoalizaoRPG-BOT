@@ -26,7 +26,7 @@ export default function PlayerLoginPage({ onConnect }) {
   const [characterPassword, setCharacterPassword] = useState('')
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
+    const params = new URLSearchParams(window.location.search || window.location.hash.split('?')[1] || '')
     const codeParam = params.get('code') || params.get('room')
     const nameParam = params.get('name')
     const serverParam = params.get('server')
@@ -253,7 +253,9 @@ export default function PlayerLoginPage({ onConnect }) {
           wsUrl,
           playerId:    msg.playerId,
           playerName:  playerName.trim(),
-          characterId: selectedCharacterId || activeChar?.id || null,
+          characterId: msg.characterId ?? (selectedCharacterId || activeChar?.id || null),
+          characterPassword: characterPassword.trim(),
+          resumeToken: msg.resumeToken,
           campaignCode,
           gameState:   msg.gameState  || null,
           mapState:    msg.mapState   || null,

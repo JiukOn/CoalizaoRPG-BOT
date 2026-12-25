@@ -54,12 +54,12 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "liderar",
-      "2": "stealth",
-      "3": "olhar_divino",
-      "4": "killing_fang",
+      "1": "lead_skill",
+      "2": "stealth_passive",
+      "3": "divine_gaze",
+      "4": "killing_prey",
       "5": "envenenamento_lacrino",
-      "6": "distorcer_aparencia"
+      "6": "warp_appearance"
     },
     "passive": {
       "1": "regeneration",

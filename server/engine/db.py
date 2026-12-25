@@ -12,7 +12,7 @@ from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
-DB_PATH = ROOT_DIR / "database" / "coalizao.db"
+DB_PATH = Path(os.environ.get("VTT_DB_PATH") or ROOT_DIR / "database" / "coalizao.db")
 
 class CombatLogEntry(BaseModel):
     session_code: str

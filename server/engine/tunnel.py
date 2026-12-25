@@ -64,8 +64,8 @@ def get_network_status(session_code: str = "V4QUMN", server_port: int = 5173, ws
     pub_ip = get_public_ip()
 
     master_url = f"http://localhost:{server_port}"
-    player_lan_url = f"http://{primary_ip}:{server_port}/#/player?code={session_code}&server=ws://{primary_ip}:{ws_port}"
-    player_remote_url = f"http://{pub_ip}:{server_port}/#/player?code={session_code}&server=ws://{pub_ip}:{ws_port}" if pub_ip else None
+    player_lan_url = f"http://{primary_ip}:{server_port}/player.html?code={session_code}&server=ws://{primary_ip}:{ws_port}"
+    player_remote_url = f"http://{pub_ip}:{server_port}/player.html?code={session_code}&server=ws://{pub_ip}:{ws_port}" if pub_ip else None
 
     instructions = [
         f"1. Para jogar na mesma rede Wi-Fi/LAN: envie o link '{player_lan_url}' para os jogadores.",

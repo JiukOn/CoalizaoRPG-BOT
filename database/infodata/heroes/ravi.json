@@ -71,12 +71,12 @@
     "Feet": "thanatos_shoes"
   },
   "abilities": {
-    "legacy": "stealth",
+    "legacy": "stealth_passive",
     "active": {
       "1": "flow_manipulation",
       "2": "weapon_modification",
       "3": "sharp_eyes",
-      "4": "killing_fang",
+      "4": "killing_prey",
       "5": "target_shot",
       "6": "energy_bow"
     },

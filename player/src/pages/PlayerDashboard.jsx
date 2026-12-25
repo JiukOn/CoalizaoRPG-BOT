@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { rollDice, classifyD20, classifyD4 } from '../utils/diceRoller.js'
 import { getBonus } from '../utils/characterUtils.js'
-import { resolveMeleeAttack, resolveRangedAttack, resolveMagicAttack } from '../utils/combatUtils.js'
+import { usePlayerConnection } from '../hooks/usePlayerConnection.js'
 import PlayerMap from '../components/map/PlayerMap.jsx'
 import ActionBar from '../components/hud/ActionBar.jsx'
 import RollCard from '@shared/components/RollCard.jsx'
@@ -22,6 +22,7 @@ import ActionHotbar from '@shared/components/ActionHotbar.jsx'
 import SettingsModal from '@shared/components/SettingsModal.jsx'
 import { generateUUID } from '@shared/utils/uuid.js'
 import EquipmentSlots from '../components/character/EquipmentSlots.jsx'
+import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import InventoryList from '../components/character/InventoryList.jsx'
 import QuickMacrosBar from '../components/hud/QuickMacrosBar.jsx'
 import VoiceStatusBar from '../components/hud/VoiceStatusBar.jsx'
@@ -54,11 +55,10 @@ const TABS = [
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function PlayerDashboard({ session, onDisconnect }) {
-  const { ws, playerName, playerId, gameState: initialGameState } = session
+  const { playerName, playerId, gameState: initialGameState } = session
 
   // ── State ─────────────────────────────────────────────────────────────────
   const [activeTab, setActiveTab]   = useState('dados')
-  const [wsStatus, setWsStatus]     = useState('connected')
   const [logEntries, setLogEntries] = useState([])
   const [notes, setNotes]           = useState('')
   const notesSaveTimer              = useRef(null)
@@ -88,6 +88,18 @@ export default function PlayerDashboard({ session, onDisconnect }) {
   const [activeDialogue, setActiveDialogue]       = useState(null)
   const [latencyMs, setLatencyMs]                 = useState(null)
   const pingTimestampRef                          = useRef(0)
+  const [attackResult, setAttackResult]           = useState(null)
+
+  const applySnapshot = useCallback((msg) => {
+    setOrder(msg.gameState?.order || [])
+    setRound(msg.gameState?.round || 1)
+    setCurrentIdx(msg.gameState?.currentIndex || 0)
+    setEntityMap(msg.gameState?.entityMap || {})
+    setMapData(msg.mapState || null)
+    setQuests(msg.quests || [])
+  }, [])
+
+  const { ws, status: wsStatus, leave } = usePlayerConnection(session, applySnapshot)
 
   useEffect(() => {
     if (!ws) return
@@ -153,23 +165,18 @@ export default function PlayerDashboard({ session, onDisconnect }) {
   }, [])
 
   const handleApplyDamage = useCallback((targetId, amount, targetName) => {
-    if (!targetId && !targetName) return
+    if ((!targetId && !targetName) || !(amount > 0)) return
     const target = Object.values(entityMap).find(e => e.tableId === targetId || e.id === targetId || e.name === targetName)
     if (!target) return
-    const currentHp = target.hp ?? 0
-    const nextHp = Math.max(0, currentHp - amount)
-    wsSend('token_move', {
+    wsSend('apply_damage', {
       data: {
-        id: target.tableId || target.id,
-        changes: { hp: nextHp },
+        targetId: target.tableId || target.id,
+        amount: Math.min(100, Math.max(1, Math.round(amount))),
       },
     })
     sfx.init()
     sfx.play('combat_hit')
-    const logText = `💥 ${playerName} causou ${amount} de dano a ${target.name} (HP: ${nextHp})`
-    addLog(logText)
-    wsSend('chat_message', { text: logText, timestamp: new Date().toISOString() })
-  }, [entityMap, wsSend, playerName, addLog])
+  }, [entityMap, wsSend])
 
   const handleServerMessage = useCallback((msg) => {
     switch (msg.type) {
@@ -196,15 +203,21 @@ export default function PlayerDashboard({ session, onDisconnect }) {
       case 'map_ping':
         setMapPings(prev => [...(prev || []), { id: Date.now() + Math.random(), ...msg.data, startTime: Date.now() }])
         break
+      case 'attack_result':
+        setAttackResult(msg.data)
+        addLog(`⚔️ ${msg.data.summary}`)
+        sfx.init()
+        sfx.play(msg.data.hit ? 'combat_hit' : 'combat_miss')
+        break
+      case 'error':
+        setAttackResult(null)
+        addLog(`⚠️ ${msg.message}`)
+        break
       case 'combat_event':
         addLog(`⚔️ ${msg.data?.summary || 'Evento de combate'}`)
         break
       case 'resync':
-        setOrder(msg.gameState?.order || [])
-        setRound(msg.gameState?.round || 1)
-        setCurrentIdx(msg.gameState?.currentIndex || 0)
-        setEntityMap(msg.gameState?.entityMap || {})
-        setMapData(msg.mapState || null)
+        applySnapshot(msg)
         addLog('🔄 Estado resincronizado com o servidor')
         break
       case 'ambient_change':
@@ -310,35 +323,19 @@ export default function PlayerDashboard({ session, onDisconnect }) {
       default:
         break
     }
-  }, [addLog, session.characterId, playerId, playerName, wsSend])
+  }, [addLog, applySnapshot, session.characterId, playerId, playerName, wsSend])
 
   useEffect(() => {
     if (!ws) return
     const onMessage = (evt) => {
       try {
         const m = JSON.parse(evt.data)
-        if (m.type === 'pong') return  // ignore keepalive responses
         handleServerMessage(m)
       } catch { /* ignore */ }
     }
-    const onClose = () => setWsStatus('disconnected')
-    const onError = () => setWsStatus('error')
-
     ws.addEventListener('message', onMessage)
-    ws.addEventListener('close', onClose)
-    ws.addEventListener('error', onError)
 
-    // Keepalive ping for relay (wss://) connections — prevents proxy idle-timeout
-    const keepalive = setInterval(() => {
-      if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'ping' }))
-    }, 25_000)
-
-    return () => {
-      ws.removeEventListener('message', onMessage)
-      ws.removeEventListener('close', onClose)
-      ws.removeEventListener('error', onError)
-      clearInterval(keepalive)
-    }
+    return () => ws.removeEventListener('message', onMessage)
   }, [ws, handleServerMessage])
 
   // ── Notes auto-save ───────────────────────────────────────────────────────
@@ -352,7 +349,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
 
   // ── Disconnect ────────────────────────────────────────────────────────────
   function handleDisconnect() {
-    ws?.close()
+    leave()
     onDisconnect()
   }
 
@@ -420,7 +417,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
             color: wsStatus === 'connected' ? 'var(--color-success)' : 'var(--color-danger)',
           }}>
             {wsStatus === 'connected' ? <Wifi size={12} /> : <WifiOff size={12} />}
-            {wsStatus === 'connected' ? `${latencyMs != null ? `${latencyMs}ms · ` : ''}Online` : 'Offline'}
+            {wsStatus === 'connected' ? `${latencyMs != null ? `${latencyMs}ms · ` : ''}Online` : wsStatus === 'reconnecting' ? 'Reconectando…' : 'Offline'}
           </span>
           <button
             className="btn btn-ghost btn-sm"
@@ -488,26 +485,27 @@ export default function PlayerDashboard({ session, onDisconnect }) {
               const rollStr = cmd.replace('/r ', '').trim()
               const match = rollStr.match(/^(\d+)d(4|20)([+-]\d+)?(\s*\[(.*)\])?$/i)
               if (match) {
-                const count = parseInt(match[1], 10) || 1
+                const count = Math.min(Math.max(parseInt(match[1], 10) || 1, 1), 10)
                 const sides = parseInt(match[2], 10) || 20
                 const mod = parseInt(match[3], 10) || 0
                 const label = match[5] || 'Macro'
-                const res = rollDice(sides, count)
-                const total = res.total + mod
-                const logMsg = `🎲 **${playerName}** rolou ${count}d${sides}${mod ? (mod > 0 ? `+${mod}` : mod) : ''} [${label}]: **${total}** (dados: ${res.rolls.join(', ')})`
-                addLog(logMsg, null, {
-                  roller: playerName,
-                  diceType: `${count}d${sides}`,
+                const rolls = rollDice(count, sides)
+                const total = rolls.reduce((sum, value) => sum + value, 0) + mod
+                const sign = mod ? (mod > 0 ? `+${mod}` : `${mod}`) : ''
+                const formula = `${count}d${sides}${sign}`
+                addLog(`🎲 **${playerName}** rolou ${formula} [${label}]: **${total}** (dados: ${rolls.join(', ')})`, null, {
+                  rollerName: playerName,
+                  diceType: formula,
                   result: total,
-                  raw: res.rolls,
+                  raw: rolls,
                   modifier: mod,
-                  label,
+                  note: label,
                 })
                 wsSend('dice_roll', {
                   data: {
                     diceType: `${count}d${sides}`,
                     result: total,
-                    raw: res.rolls,
+                    raw: rolls,
                     modifier: mod,
                     label,
                     author: playerName,
@@ -527,10 +525,11 @@ export default function PlayerDashboard({ session, onDisconnect }) {
         overflow: activeTab === 'mapa' ? 'hidden' : 'auto',
         padding: activeTab === 'mapa' ? 0 : 16,
       }}>
+        <ErrorBoundary key={activeTab}>
         {activeTab === 'dados'      && <TabDados      wsSend={wsSend} playerName={playerName} addLog={addLog} />}
         {activeTab === 'iniciativa' && <TabIniciativa order={order} round={round} currentIdx={currentIdx} playerName={playerName} />}
         {activeTab === 'ficha'      && <TabFicha      entity={myEntity} playerName={playerName} wsSend={wsSend} addLog={addLog} onOpenLevelUp={() => setLevelUpModalOpen(true)} onOpenRest={() => setRestModalOpen(true)} onOpenMerchant={() => setMerchantModalOpen(true)} onOpenCrafting={() => setCraftingModalOpen(true)} onOpenSkills={() => setSkillModalOpen(true)} />}
-        {activeTab === 'combate'    && <TabCombate    myEntity={myEntity} entities={Object.values(entityMap)} wsSend={wsSend} playerName={playerName} addLog={addLog} onOpenSkills={() => setSkillModalOpen(true)} />}
+        {activeTab === 'combate'    && <TabCombate    result={attackResult} onClearResult={() => setAttackResult(null)} myEntity={myEntity} entities={Object.values(entityMap)} wsSend={wsSend} playerName={playerName} onOpenSkills={() => setSkillModalOpen(true)} />}
         {activeTab === 'mapa'       && (
           <PlayerMap
             mapData={mapData}
@@ -549,6 +548,7 @@ export default function PlayerDashboard({ session, onDisconnect }) {
         {activeTab === 'missoes'    && <TabMissoes    quests={quests} discoveredHandouts={discoveredHandouts} onOpenHandout={setActiveHandout} />}
         {activeTab === 'notas'      && <TabNotas      notes={notes} onChange={handleNotesChange} />}
         {activeTab === 'log'        && <TabLog        entries={logEntries} wsSend={wsSend} playerName={playerName} addLog={addLog} onApplyDamage={handleApplyDamage} />}
+        </ErrorBoundary>
       </div>
 
       {/* Floating Action Bar HUD */}
@@ -1219,53 +1219,14 @@ function TabFicha({ entity, playerName, wsSend, addLog, onOpenLevelUp, onOpenRes
 }
 
 // ── Tab: Combate ───────────────────────────────────────────────────────────────
-function TabCombate({ myEntity, entities, wsSend, playerName, addLog, onOpenSkills }) {
+function TabCombate({ result, onClearResult, myEntity, entities, wsSend, playerName, onOpenSkills }) {
   const [defenderId, setDefenderId] = useState('')
   const [attackType, setAttackType] = useState('melee')
-  const [result, setResult]         = useState(null)
-  const [rolling, setRolling]       = useState(false)
-
-  function getAttr(entity, attr) {
-    if (!entity) return 0
-    const key = attr.toLowerCase()
-    return parseInt(entity.attributes?.[key] ?? entity[key] ?? 0) || 0
-  }
 
   function handleResolve() {
     if (!myEntity || !defenderId) return
-    const defender = entities.find(e => String(e.tableId || e.id) === String(defenderId))
-    if (!defender) return
-    setRolling(true)
-    setResult(null)
-
-    setTimeout(() => {
-      const aFRC = getAttr(myEntity, 'frc')
-      const aPRE = getAttr(myEntity, 'pre')
-      const aENR = getAttr(myEntity, 'enr')
-      const dFRC = getAttr(defender, 'frc')
-      const dDEX = getAttr(defender, 'dex')
-      const dRES = getAttr(defender, 'res')
-
-      let res
-      if (attackType === 'melee')  res = { ...resolveMeleeAttack(aFRC, dFRC), typeLabel: 'Corpo a Corpo' }
-      else if (attackType === 'ranged') res = { ...resolveRangedAttack(aPRE, dDEX), typeLabel: 'Distância' }
-      else res = { ...resolveMagicAttack(aPRE, aENR, dRES), typeLabel: 'Mágico' }
-
-      const [dmg] = rollDice(1, 4)
-      if (res.hit) res.damage = dmg
-
-      setResult({ ...res, defender })
-      const summary = res.hit
-        ? `${playerName} acertou ${defender.name} [${res.typeLabel}] — ${res.attackTotal} vs ${res.defendTotal} — 🗡️${dmg}`
-        : `${playerName} errou ${defender.name} [${res.typeLabel}] — ${res.attackTotal} vs ${res.defendTotal}`
-      addLog(`⚔️ ${summary}`)
-      wsSend('combat_event', { data: { summary, attacker: playerName, defender: defender.name } })
-      
-      sfx.init()
-      sfx.play(res.hit ? 'combat_hit' : 'combat_miss')
-      
-      setRolling(false)
-    }, 350)
+    onClearResult()
+    wsSend('attack_request', { data: { targetId: defenderId, attackType } })
   }
 
   const others = entities.filter(e => e.name?.toLowerCase() !== playerName.toLowerCase())
@@ -1278,7 +1239,7 @@ function TabCombate({ myEntity, entities, wsSend, playerName, addLog, onOpenSkil
 
       <div className="form-group" style={{ margin: 0 }}>
         <label className="input-label">Alvo</label>
-        <select className="input select" value={defenderId} onChange={e => { setDefenderId(e.target.value); setResult(null) }}>
+        <select className="input select" value={defenderId} onChange={e => { setDefenderId(e.target.value); onClearResult() }}>
           <option value="">— Selecione —</option>
           {others.map(e => (
             <option key={e.tableId || e.id} value={e.tableId || e.id}>{e.name}</option>
@@ -1292,7 +1253,7 @@ function TabCombate({ myEntity, entities, wsSend, playerName, addLog, onOpenSkil
             key={t.id}
             className={`btn btn-sm ${attackType === t.id ? 'btn-primary' : 'btn-ghost'}`}
             style={{ flex: 1 }}
-            onClick={() => { setAttackType(t.id); setResult(null) }}
+            onClick={() => { setAttackType(t.id); onClearResult() }}
           >
             {t.label}
           </button>
@@ -1312,9 +1273,9 @@ function TabCombate({ myEntity, entities, wsSend, playerName, addLog, onOpenSkil
       <button
         className="btn btn-primary"
         onClick={handleResolve}
-        disabled={!myEntity || !defenderId || rolling}
+        disabled={!myEntity || !defenderId}
       >
-        {rolling ? '⏳ Rolando…' : <><ChevronRight size={14} /> Resolver Ataque</>}
+        <ChevronRight size={14} /> Resolver Ataque
       </button>
 
       {result && (
@@ -1329,7 +1290,7 @@ function TabCombate({ myEntity, entities, wsSend, playerName, addLog, onOpenSkil
             {result.hit ? `💥 ACERTO! Dano: ${result.damage} (1d4)` : '🛡️ ERROU!'}
           </div>
           <div style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
-            {result.attackTotal} vs {result.defendTotal} [{result.typeLabel}]
+            {result.formed === false ? `Formação ${result.formationTotal} < 12` : `${result.attackTotal} vs ${result.defendTotal}`} [{result.typeLabel}]
           </div>
         </div>
       )}

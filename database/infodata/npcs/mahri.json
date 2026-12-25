@@ -54,7 +54,7 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "agricultura_rapida",
+      "1": "rapid_farming",
       "2": "envenenamento_ricino",
       "3": "",
       "4": "",
@@ -62,7 +62,7 @@
       "6": ""
     },
     "passive": {
-      "1": "memoria_perfeita",
+      "1": "perfect_memory",
       "2": "",
       "3": "",
       "4": ""

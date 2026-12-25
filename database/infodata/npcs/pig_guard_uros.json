@@ -54,8 +54,8 @@
   "abilities": {
     "legacy": "",
     "active": {
-      "1": "maos_pesadas",
-      "2": "arte_maos_livres",
+      "1": "heavy_hands",
+      "2": "bare_hands_art",
       "3": "",
       "4": "",
       "5": "",

@@ -46,8 +46,13 @@ coverage/
 Thumbs.db
 desktop.ini
 
+# Python
+__pycache__/
+*.pyc
+*.db-shm
+*.db-wal
+
 # Dev
-scripts/
 reference/
 saves/
 scratch/
