@@ -189,7 +189,7 @@ export const HandoutRevealSchema = z.object({
     title: z.string(),
     content: z.string(),
     type: z.string().optional(),
-    image: z.string().optional(),
+    image: z.string().nullish(),
     author: z.string().optional(),
   }),
 });
