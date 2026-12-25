@@ -187,7 +187,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'No seu turno',
         valor:
-          'Você tem uma ação principal (atacar, usar habilidade ativa), uma ação cognitiva (analisar, procurar, manter foco) e uma ação de movimento. Para atacar, faça um `/teste` contra a defesa do alvo: Força contra Força no corpo a corpo, Precisão contra Força à distância e Energia contra Resiliência nas habilidades energéticas.',
+          'Você tem uma ação principal (atacar, usar habilidade ativa), uma ação cognitiva (analisar, procurar, manter foco) e uma ação de movimento. Para atacar, você e o alvo fazem um `/teste`, e o maior total vence: Força contra Força no corpo a corpo, Precisão contra Força à distância e Energia contra Resiliência nas habilidades energéticas.',
       },
     ],
   },
