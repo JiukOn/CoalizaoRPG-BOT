@@ -26,8 +26,9 @@ import { validateMasterMessage, validatePlayerMessage } from '../../shared/schem
 import {
   applyEntityChanges, applyPlayerDamage, checkHeroPassword, filterPlayerChanges,
   findEntityKey, findHero, ownsEntity, resolvePlayerAttack,
-  viewEntityChanges, viewGameState, viewMapState, viewTurnChange,
 } from '../../shared/utils/sessionRules.js'
+import { applyMapPatch } from '../../src/rules/mapPatch.ts'
+import { createPlayerSync } from '../../src/server/playerSync.ts'
 
 // ── Server setup ──────────────────────────────────────────────────────────────
 const app    = express()
@@ -52,7 +53,7 @@ const rooms = new Map()
 
 function getOrCreateRoom(code) {
   if (!rooms.has(code)) {
-    rooms.set(code, {
+    const room = {
       code,
       host: null,
       hostToken: randomUUID(),
@@ -61,7 +62,13 @@ function getOrCreateRoom(code) {
       cachedMapState:  null,
       cachedRoster:    [],
       cachedQuests:    [],
+    }
+    room.sync = createPlayerSync({
+      players: () => room.players.values(),
+      gameState: () => room.cachedGameState,
+      mapState: () => room.cachedMapState,
     })
+    rooms.set(code, room)
   }
   return rooms.get(code)
 }
@@ -320,8 +327,7 @@ function handleMessage(clientId, ws, msg) {
         playerName,
         characterId,
         resumeToken,
-        gameState: viewGameState(room.cachedGameState, characterId),
-        mapState:  viewMapState(room.cachedMapState),
+        ...room.sync.snapshot(room.players.get(clientId)),
         quests:    room.cachedQuests || [],
       })
 
@@ -376,7 +382,7 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       if (!room) return
       room.cachedGameState = msg.data
-      sendToPlayers(room, p => ({ type: 'game_state', data: viewGameState(msg.data, p.characterId) }))
+      room.sync.sendState()
       break
     }
 
@@ -386,7 +392,15 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       if (!room) return
       room.cachedMapState = msg.data
-      relayToPlayers(room, { type: 'map_update', data: viewMapState(msg.data) })
+      room.sync.sendMap()
+      break
+    }
+
+    case 'map_patch': {
+      const room = rooms.get(meta.roomCode)
+      if (meta.role !== 'host' || !room?.cachedMapState) return
+      room.cachedMapState = applyMapPatch(room.cachedMapState, msg.data)
+      room.sync.sendMapPatch(msg.data)
       break
     }
 
@@ -395,7 +409,7 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       if (!room) return
       const updated = applyEntityChanges(room.cachedGameState, msg.data.id, msg.data.changes)
-      if (updated) sendEntityChanges(room, updated, msg.data.changes)
+      if (updated) room.sync.sendEntityChanges(updated, msg.data.changes)
       break
     }
 
@@ -408,7 +422,7 @@ function handleMessage(clientId, ws, msg) {
         if (msg.data.round != null) room.cachedGameState.round = msg.data.round
         if (msg.data.currentIndex != null) room.cachedGameState.currentIndex = msg.data.currentIndex
       }
-      sendToPlayers(room, p => ({ type: 'turn_change', data: viewTurnChange(msg.data, p.characterId) }))
+      room.sync.sendTurnChange(msg.data)
       break
     }
 
@@ -533,7 +547,7 @@ function handleMessage(clientId, ws, msg) {
         from: player.playerName,
         playerId: player.playerId,
       })
-      sendEntityChanges(room, updated, changes, clientId)
+      room.sync.sendEntityChanges(updated, changes, room.players.get(clientId))
       break
     }
 
@@ -572,7 +586,7 @@ function handleMessage(clientId, ws, msg) {
         from: player.playerName,
         playerId: player.playerId,
       })
-      sendEntityChanges(room, { key: result.key, entity }, result.changes)
+      room.sync.sendEntityChanges({ key: result.key, entity }, result.changes)
       const notice = { type: 'chat_message', sender: player.playerName, text: result.text, isWhisper: false, timestamp: new Date().toISOString() }
       safeSend(room.host?.ws, notice)
       relayToPlayers(room, notice)
@@ -585,8 +599,7 @@ function handleMessage(clientId, ws, msg) {
       if (!room) return
       safeSend(ws, {
         type: 'resync',
-        gameState: viewGameState(room.cachedGameState, room.players.get(clientId)?.characterId),
-        mapState: viewMapState(room.cachedMapState),
+        ...room.sync.snapshot(room.players.get(clientId)),
         quests: room.cachedQuests || [],
       })
       break
@@ -689,15 +702,6 @@ function relayToPlayers(room, payload) {
 function sendToPlayers(room, buildPayload, exceptId = null) {
   for (const player of room.players.values()) {
     if (player.clientId !== exceptId) safeSend(player.ws, buildPayload(player))
-  }
-}
-
-function sendEntityChanges(room, { key, entity }, changes, exceptId = null) {
-  for (const player of room.players.values()) {
-    if (player.clientId === exceptId) continue
-    const visible = viewEntityChanges(entity, changes, player.characterId)
-    if (Object.keys(visible).length === 0) continue
-    safeSend(player.ws, { type: 'entity_update', data: { id: key, changes: visible } })
   }
 }
 

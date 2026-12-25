@@ -1,4 +1,4 @@
-import { MAP_WIDTH, MAP_HEIGHT } from './visionUtils.js'
+import { MAP_WIDTH, MAP_HEIGHT } from '../../src/rules/vision.ts'
 
 export async function fetchTacticalPath({
   startX,

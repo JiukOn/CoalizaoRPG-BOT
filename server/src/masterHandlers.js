@@ -13,9 +13,8 @@
 
 import { log } from './serverLogger.js'
 import { validateMasterMessage } from '../../shared/schemas/wsMessages.js'
-import {
-  applyEntityChanges, viewGameState, viewMapState, viewTurnChange,
-} from '../../shared/utils/sessionRules.js'
+import { applyEntityChanges } from '../../shared/utils/sessionRules.js'
+import { applyMapPatch } from '../../src/rules/mapPatch.ts'
 
 /**
  * @param {object}   ctx              Shared server context
@@ -37,7 +36,7 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
   const validation = validateMasterMessage(msg)
   if (!validation.success) {
     // If it's a known master message type with invalid payload, reject it
-    const masterTypes = ['host_hello', 'host_auth', 'game_state_update', 'map_update', 'entity_update', 'turn_change', 'combat_event', 'session_snapshot', 'chat_message']
+    const masterTypes = ['host_hello', 'host_auth', 'game_state_update', 'map_update', 'map_patch', 'entity_update', 'turn_change', 'combat_event', 'session_snapshot', 'chat_message']
     if (masterTypes.includes(msg.type)) {
       log('warn', `[WS] Invalid master message payload for ${msg.type}: ${JSON.stringify(validation.error?.issues)}`)
       ws.send(JSON.stringify({ type: 'error', message: 'Payload de mensagem inválido.' }))
@@ -78,7 +77,7 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
         return true
       }
       ctx.setCachedGameState(msg.data)
-      ctx.sendToPlayers(c => ({ type: 'game_state', data: viewGameState(msg.data, c.characterId) }))
+      ctx.sync.sendState()
       return true
     }
 
@@ -90,7 +89,14 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
         return true
       }
       ctx.setCachedMapState(msg.data)
-      ctx.broadcastToRole('player', { type: msg.type, data: viewMapState(msg.data) })
+      ctx.sync.sendMap()
+      return true
+    }
+
+    case 'map_patch': {
+      if (client.role !== 'host' || !ctx.cachedMapState) return true
+      ctx.setCachedMapState(applyMapPatch(ctx.cachedMapState, msg.data))
+      ctx.sync.sendMapPatch(msg.data)
       return true
     }
 
@@ -102,7 +108,7 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
         return true
       }
       const updated = applyEntityChanges(ctx.cachedGameState, msg.data.id, msg.data.changes)
-      if (updated) ctx.sendEntityChanges(updated, msg.data.changes)
+      if (updated) ctx.sync.sendEntityChanges(updated, msg.data.changes)
       return true
     }
 
@@ -117,7 +123,7 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
         if (msg.data.round != null) ctx.cachedGameState.round = msg.data.round
         if (msg.data.currentIndex != null) ctx.cachedGameState.currentIndex = msg.data.currentIndex
       }
-      ctx.sendToPlayers(c => ({ type: msg.type, data: viewTurnChange(msg.data, c.characterId) }))
+      ctx.sync.sendTurnChange(msg.data)
       return true
     }
 

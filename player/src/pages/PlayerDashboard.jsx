@@ -46,6 +46,7 @@ import { sfx } from '@shared/utils/sfxPlayer.js'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
 import { dynamicMusic } from '@shared/utils/ambientMusicSynth.js'
 import { parseChatMessage } from '@shared/utils/chatParser.js'
+import { applyMapPatch } from '@rules/mapPatch.ts'
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 
@@ -216,6 +217,9 @@ function PlayerTable({ session, onDisconnect }) {
         break
       case 'map_update':
         setMapData(msg.data)
+        break
+      case 'map_patch':
+        setMapData(prev => (prev ? applyMapPatch(prev, msg.data) : prev))
         break
       case 'map_ping':
         setMapPings(prev => [...(prev || []), { id: Date.now() + Math.random(), ...msg.data, startTime: Date.now() }])

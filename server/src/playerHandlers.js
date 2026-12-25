@@ -18,7 +18,7 @@ import { log } from './serverLogger.js'
 import { validatePlayerMessage } from '../../shared/schemas/wsMessages.js'
 import {
   applyEntityChanges, applyPlayerDamage, checkHeroPassword, filterPlayerChanges,
-  findEntityKey, findHero, ownsEntity, resolvePlayerAttack, viewGameState, viewMapState,
+  findEntityKey, findHero, ownsEntity, resolvePlayerAttack,
 } from '../../shared/utils/sessionRules.js'
 
 function toFileName(name) {
@@ -148,8 +148,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         playerName,
         characterId,
         resumeToken: client.resumeToken,
-        gameState: viewGameState(ctx.cachedGameState, characterId),
-        mapState: viewMapState(ctx.cachedMapState),
+        ...ctx.sync.snapshot(client),
         quests: ctx.cachedQuests || [],
       }))
 
@@ -212,7 +211,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         from: client.playerName,
         playerId: client.playerId,
       })
-      ctx.sendEntityChanges(updated, changes, clientId)
+      ctx.sync.sendEntityChanges(updated, changes, client)
       return true
     }
 
@@ -250,7 +249,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         from: client.playerName,
         playerId: client.playerId,
       })
-      ctx.sendEntityChanges({ key: result.key, entity }, result.changes)
+      ctx.sync.sendEntityChanges({ key: result.key, entity }, result.changes)
       const notice = { type: 'chat_message', sender: client.playerName, text: result.text, isWhisper: false, timestamp: new Date().toISOString() }
       ctx.broadcastToRole('host', notice)
       ctx.broadcastToRole('player', notice)
@@ -340,8 +339,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
       log('info', `[WS] Player ${client.playerName} requesting resync`)
       ws.send(JSON.stringify({
         type: 'resync',
-        gameState: viewGameState(ctx.cachedGameState, client.characterId),
-        mapState: viewMapState(ctx.cachedMapState),
+        ...ctx.sync.snapshot(client),
         quests: ctx.cachedQuests || [],
         stateVersion: ctx.stateVersion || 0,
       }))

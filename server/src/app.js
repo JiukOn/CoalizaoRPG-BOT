@@ -31,7 +31,7 @@ import { initServerLogger, log } from './serverLogger.js'
 import { handleMasterMessage } from './masterHandlers.js'
 import { handlePlayerMessage } from './playerHandlers.js'
 import { isLocalAddress, isLocalRequest, requireLocal } from './localAccess.js'
-import { viewEntityChanges } from '../../shared/utils/sessionRules.js'
+import { createPlayerSync } from '../../src/server/playerSync.ts'
 import { initAutoSave, saveSnapshot } from './autoSave.js'
 
 // ── Paths ─────────────────────────────────────────────────────────────────────
@@ -285,14 +285,11 @@ function sendToPlayers(buildPayload, exceptId = null) {
   }
 }
 
-function sendEntityChanges({ key, entity }, changes, exceptId = null) {
-  for (const [cid, client] of clients.entries()) {
-    if (client.role !== 'player' || cid === exceptId || client.ws.readyState !== 1) continue
-    const visible = viewEntityChanges(entity, changes, client.characterId)
-    if (Object.keys(visible).length === 0) continue
-    client.ws.send(JSON.stringify({ type: 'entity_update', data: { id: key, changes: visible } }))
-  }
-}
+const sync = createPlayerSync({
+  players: () => [...clients.values()].filter(client => client.role === 'player'),
+  gameState: () => cachedGameState,
+  mapState: () => cachedMapState,
+})
 
 // ── Shared context for handlers ───────────────────────────────────────────────
 
@@ -313,7 +310,7 @@ function getHandlerContext() {
     authorizeHost,
     renewSessionCode,
     sendToPlayers,
-    sendEntityChanges,
+    sync,
     getStateVersion: () => stateVersion,
     savesDir: SAVES_DIR,
     setCachedGameState: (data) => { cachedGameState = data; stateVersion++ },
