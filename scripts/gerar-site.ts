@@ -9,8 +9,10 @@ import { COMANDOS } from '../src/bot/comandos/index.ts';
 import { carregarCatalogo } from '../src/core/catalogo.ts';
 import { tiposEfeito, tiposHabilidade, tiposItem } from '../src/core/data/schemas.ts';
 
+import { formatarRegra, lerRegras } from './regras.ts';
+
 const SAIDA = new URL('../site/referencia/', import.meta.url);
-mkdirSync(SAIDA, { recursive: true });
+mkdirSync(new URL('regras/', SAIDA), { recursive: true });
 
 /** Texto vindo dos dados: sem HTML, sem interpolação do Vue e sem quebrar tabelas. */
 function t(texto: string | null | undefined): string {
@@ -31,6 +33,14 @@ function escrever(nome: string, titulo: string, corpo: string[]): void {
 }
 
 const catalogo = carregarCatalogo();
+
+for (const p of lerRegras()) {
+  escrever(
+    `regras/${p.slug}.md`,
+    p.titulo,
+    formatarRegra(p, (x) => t(x).replace(/([*_`])/g, '\\$1')),
+  );
+}
 
 // --- Habilidades ---
 {

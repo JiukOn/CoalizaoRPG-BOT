@@ -1,3 +1,4 @@
+import { lerRegras } from '../../scripts/regras.ts';
 import { defineConfig } from 'vitepress';
 
 const REPO = 'https://github.com/JiukOn/CoalizaoRPG-BOT';
@@ -45,6 +46,11 @@ export default defineConfig({
           { text: 'Instalar em um servidor', link: '/instalar' },
           { text: 'Oráculo e chaves de IA', link: '/ia' },
         ],
+      },
+      {
+        text: 'Regras do jogo',
+        collapsed: true,
+        items: lerRegras().map((r) => ({ text: r.titulo, link: `/referencia/regras/${r.slug}` })),
       },
       {
         text: 'Referência',

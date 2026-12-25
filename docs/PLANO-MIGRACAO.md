@@ -1,5 +1,7 @@
 # Plano de migração e melhoria — Bot Coalizão
 
+> **Documento histórico.** Ele registra o plano original, e parte das decisões abaixo mudou. Para saber como o bot funciona hoje, veja o [README](../README.md) e o [guia de hospedagem](DEPLOY.md).
+
 > **Atualização (2026-12-09):** a hospedagem escolhida foi uma **VM Linux** na Azure (Standard_B2ats_v2, Ubuntu 24.04, Node 26), ou seja, o plano B da seção 9 virou o principal. A fase 0 (protótipo em Functions) foi dispensada. O bot novo usa conexão de gateway (discord.js) com slash commands; as fases de núcleo, planilha, armazenamento (SQLite em disco no lugar do Table Storage), comandos, Oráculo/BYOK e site continuam valendo.
 
 Escrito em 2026-12-09. Estado de partida: bot discord.js com prefixo `!`, um commit, rodando localmente, fichas em Google Sheets, Oráculo em Gemini com prompt único de ~39 mil tokens.
