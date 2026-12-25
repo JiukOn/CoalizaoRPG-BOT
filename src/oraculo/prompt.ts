@@ -1,7 +1,7 @@
 import type { Catalogo } from '../core/catalogo.ts';
 import type { Ficha } from '../core/ficha.ts';
 import type { Acesso, BaseConhecimento } from './conhecimento.ts';
-import { fichaEmTexto, vocabularioCompleto } from './especialistas.ts';
+import { fichaEmTexto, semDescricaoNaFicha, vocabularioCompleto } from './especialistas.ts';
 import { consultarEspecialistas, orientacao, planejar, type Plano } from './orquestrador.ts';
 import type { Mensagem } from './provedores/tipos.ts';
 import { calculosDaFicha } from './requisitos.ts';
@@ -76,6 +76,12 @@ export async function montarPrompt(
     contexto.push('<informacoes>\nNada foi encontrado sobre esta pergunta.\n</informacoes>');
   }
   contexto.push(orientacao(plano));
+  const semDescricao = e.ficha && !plano.conversa ? semDescricaoNaFicha(catalogo, e.ficha) : [];
+  if (semDescricao.length) {
+    contexto.push(
+      `<orientacao>\nEstes nomes estão na ficha, mas o material do jogo não tem a descrição deles: ${semDescricao.join(', ')}. Se a pergunta tocar neles, diga só que ainda não há descrição e que o mestre pode explicar. Não deduza o que fazem pelo nome, pela classe ou pela história.\n</orientacao>`,
+    );
+  }
 
   const ultima =
     e.ficha && !plano.conversa

@@ -189,3 +189,18 @@ describe('ficha como contexto', () => {
     expect((await pedir('como funciona a aura?', [], f)).ultima).not.toContain('Pontos de base');
   });
 });
+
+describe('nomes da ficha sem descrição', () => {
+  it('avisa para não deduzir o que fazem', async () => {
+    const ficha = fichaCom({}, { habilidades: ['Acorde', 'Sopro Inventado'], efeito: 'Medo' });
+    const { contexto } = await pedir('o que minhas habilidades fazem?', [], ficha);
+    expect(contexto).toContain('não tem a descrição deles: Sopro Inventado.');
+  });
+
+  it('não acrescenta nada quando tudo está no catálogo', async () => {
+    const ficha = fichaCom({}, { habilidades: ['Acorde', 'Anulação'], efeito: 'Impulsividade' });
+    const { contexto } = await pedir('o que minhas habilidades fazem?', [], ficha);
+    expect(contexto).not.toContain('não tem a descrição deles');
+    expect(contexto).toContain('anular maldições');
+  });
+});
