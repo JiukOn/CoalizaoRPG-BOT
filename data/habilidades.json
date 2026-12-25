@@ -978,5 +978,12 @@
     "descricao": "O usuário é capaz de acelerar e controlar complexamente as moléculas liquidas transformando-as em vapor ou gas, podendo preencher o ambiente de forma imperceptível com o vapor ou gas de um liquido a sua disposicão se o teste (1d20 > 14) for bem sucedido.",
     "peculiaridades": "Descendência: Lucrezia Borgia",
     "requisitos": null
+  },
+  {
+    "tipo": "ATIVA",
+    "nome": "Anulação",
+    "descricao": "O usuário pode anular maldições com o uso de um dado. O Mestre define o dado e o resultado necessário.",
+    "peculiaridades": null,
+    "requisitos": "A combinar com o Mestre"
   }
 ]

@@ -107,6 +107,17 @@ export function entradasDoCatalogo(catalogo: Catalogo, consulta: string, ficha?:
     .map((r) => r.texto);
 }
 
+export function semDescricaoNaFicha(catalogo: Catalogo, ficha: Ficha): string[] {
+  const nomes = [ficha.legado, ...ficha.habilidades, ...(ficha.efeito ?? '').split(/[,;/]/)];
+  return [
+    ...new Set(
+      nomes
+        .map((n) => limpar(n ?? ''))
+        .filter((n) => palavras(n).length >= 4 && !entradasDoCatalogo(catalogo, n).length),
+    ),
+  ];
+}
+
 interface Registro {
   nomes: string[];
   grupo: string;

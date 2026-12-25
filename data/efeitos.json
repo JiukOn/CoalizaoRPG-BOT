@@ -214,5 +214,17 @@
     "nome": "Restrição",
     "tipo": "Maldição",
     "descricao": "O afetado deve jogar um dado de prejuízo em qualquer uso de habilidade."
+  },
+  {
+    "id": 37,
+    "nome": "Bipolaridade",
+    "tipo": "Psicológico Passivo",
+    "descricao": "Em alguns casos, o afetado age de forma contrária à que agiria normalmente, podendo ser maléfico a si mesmo ou a outras pessoas."
+  },
+  {
+    "id": 38,
+    "nome": "Impulsividade",
+    "tipo": "Psicológico Passivo",
+    "descricao": "O afetado tende a agir por impulso, sem pensar muito antes."
   }
 ]
