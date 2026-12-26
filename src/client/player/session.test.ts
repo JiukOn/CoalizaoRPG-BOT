@@ -18,9 +18,9 @@ describe('mesa vista pelo jogador', () => {
     expect(changeTable(withMap, patch).mapData).toEqual({ gridConfig: { size: 50 }, fogEnabled: true, revealedCells: ['1,1'] })
   })
 
-  it('volta ao estado do servidor quando reconecta, sem perder o clima', () => {
-    const rainy = changeTable(table, { type: 'weather_change', weather: 'rain' })
-    expect(changeTable(rainy, { type: 'resync', snapshot: {} })).toEqual({ ...openTable({}), weather: 'rain' })
+  it('volta ao estado do servidor quando reconecta, sem o que ficou velho', () => {
+    const changed = changeTable(table, { type: 'quest_update', quests: [] })
+    expect(changeTable(changed, { type: 'resync', snapshot: {} })).toEqual(openTable({}))
   })
 
   it('acha o herói pela ficha e, sem ela, pelo nome completo', () => {

@@ -5,7 +5,7 @@ import { generateUUID } from '@shared/utils/uuid.js'
 import type { ActionReport, PlayerActionInput, RestReport } from '../../protocol/playerActions.ts'
 import { playSound } from '../sound.ts'
 import type { LogEntry } from './chat.ts'
-import type { Ping } from './map/PingLayer.tsx'
+import type { Ping } from '../map/PingLayer.tsx'
 import type { Scene } from './SceneView.tsx'
 import { changeTable, openTable, type PlayerSession, type TableChange, type TableSnapshot } from './session.ts'
 import { useConnection } from './useConnection.ts'
@@ -44,10 +44,9 @@ interface Dialogue {
 type Mood = Parameters<typeof dynamicMusic.setMood>[0]
 
 type ServerMessage =
-  | Exclude<TableChange, { type: 'resync' | 'weather_change' | 'turn_change' }>
+  | Exclude<TableChange, { type: 'resync' | 'turn_change' }>
   | { type: 'resync' } & TableSnapshot
   | { type: 'turn_change', data: Extract<TableChange, { type: 'turn_change' }>['data'] & { currentEntityName?: string } }
-  | { type: 'weather_change', data: { weather: string } }
   | { type: 'map_ping', data: Omit<Ping, 'startTime'> }
   | { type: 'action_result', data: ActionReport }
   | { type: 'attack_result', data: AttackResult }
@@ -122,9 +121,6 @@ export function useTable(session: PlayerSession) {
         change(message)
         report(`Rodada ${message.data.round}: vez de ${message.data.currentEntityName || 'alguém'}.`)
         playSound('turn_alert')
-        break
-      case 'weather_change':
-        change({ type: 'weather_change', weather: message.data.weather })
         break
       case 'quest_update':
         change(message)

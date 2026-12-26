@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type RefObject } from 'react'
+import { useCallback } from 'react'
 import { METERS_PER_SQUARE } from '../../../rules/pathfinding.ts'
 import { paintPath, paintWall, type DrawnPath, type DrawnWall } from '../../map/drawings.ts'
 import Layer, { type Paint } from '../../map/Layer.tsx'
@@ -18,7 +18,7 @@ interface Movement {
 }
 
 interface Props {
-  surfaceRef: RefObject<HTMLElement | null>
+  size: Size
   view: View
   gridSize: number
   path: DrawnPath | null
@@ -71,18 +71,7 @@ function paintMovement(ctx: CanvasRenderingContext2D, { points, range }: Movemen
   paintBadge(ctx, { x: last.x, y: last.y - gridSize / 2 - 24 / zoom }, `${String(meters).replace('.', ',')} m`, color, zoom)
 }
 
-export default function Intent({ surfaceRef, view, gridSize, path, wall, measure, route, target, area, caught, movement }: Props) {
-  const [size, setSize] = useState<Size>({ width: 0, height: 0 })
-
-  useEffect(() => {
-    if (!surfaceRef.current) return
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setSize({ width: Math.floor(entry.contentRect.width), height: Math.floor(entry.contentRect.height) })
-    })
-    observer.observe(surfaceRef.current)
-    return () => observer.disconnect()
-  }, [surfaceRef])
-
+export default function Intent({ size, view, gridSize, path, wall, measure, route, target, area, caught, movement }: Props) {
   const paint = useCallback<Paint>((ctx, zoom) => {
     if (path) paintPath(ctx, path, zoom)
     if (wall) paintWall(ctx, wall, zoom)

@@ -219,13 +219,6 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
       return true;
     }
 
-    // ── Dynamic Weather Change ────────────────────────────────────────────────
-    case 'weather_change': {
-      if (client.role !== 'host') return true;
-      ctx.broadcastToRole('player', { type: 'weather_change', data: msg.data });
-      return true;
-    }
-
     // ── Chat Messages ─────────────────────────────────────────────────────────
     case 'chat_message': {
       if (client.role !== 'host') return false;

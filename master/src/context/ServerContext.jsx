@@ -16,7 +16,7 @@ import { useWebSocket, WS_STATUS } from '@shared/hooks/useWebSocket.js'
 import { useLocalStorage } from '@shared/hooks/index.js'
 import { findServer, socketUrl } from '@client/serverAddress.ts'
 
-const ServerContext = createContext(null)
+const ServerContext = createContext(/** @type {any} */ (null))
 
 // Same charset as server/sessionManager.js — used for local code generation in relay mode
 const CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'

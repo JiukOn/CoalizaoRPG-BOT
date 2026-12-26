@@ -456,8 +456,7 @@ function handleMessage(clientId, ws, msg) {
     case 'ambient_change':
     case 'handout_reveal':
     case 'scene_reveal':
-    case 'npc_dialogue':
-    case 'weather_change': {
+    case 'npc_dialogue': {
       if (meta.role !== 'host') return
       const room = rooms.get(meta.roomCode)
       if (!room) return

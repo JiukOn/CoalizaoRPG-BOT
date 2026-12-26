@@ -31,6 +31,9 @@ export interface Entity extends Partial<AttributeValues> {
   turnBlock?: TurnBlock | null
   stealth?: StealthState
   inventory?: unknown
+  size?: unknown
+  conditions?: string[]
+  mountId?: string | number | null
   projectile?: Projectile | null
   abilityUses?: AbilityUses
   classId?: string

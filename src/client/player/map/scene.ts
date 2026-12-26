@@ -1,17 +1,19 @@
 import { drawGlyph } from '@shared/icons/index.jsx'
 import { getEntityInitials } from '@shared/utils/entityFormatting.js'
-import { MARKER_TYPES } from '@shared/utils/mapMarkers.js'
 import { getEntityKind, type Entity } from '../../../rules/entity.ts'
 import { coverMap } from '../../../rules/mapImage.ts'
+import { tokenScale } from '../../../rules/size.ts'
 import { MAP_HEIGHT, MAP_WIDTH, type Grid, type Token } from '../../../rules/vision.ts'
 import type { DrawnPath, DrawnWall } from '../../map/drawings.ts'
+import { CONDITION_COLORS } from '../../map/conditions.ts'
+import { getMarkerType } from '../../map/markers.ts'
 import { paintRing } from '../../map/marks.ts'
+import { placeOf } from '../../map/tokens.ts'
 import type { Point } from '../../map/view.ts'
 
 export interface MapEntity extends Entity, Token {
   name?: string
   elevation?: number
-  conditions?: string[]
 }
 
 export interface TextLabel extends Point {
@@ -36,6 +38,7 @@ export interface PlayerMapData {
   markers?: Marker[] | null
   revealedCells?: string[] | null
   fogEnabled?: boolean
+  weather?: string
 }
 
 type Outline = [number, number][]
@@ -47,14 +50,6 @@ const TOKENS: Record<string, { outline: Outline, color: string }> = {
   npc: { color: '#dcb765', outline: [[-0.5, -0.82], [0.82, -0.82], [0.82, 0.5], [0.5, 0.82], [-0.82, 0.82], [-0.82, -0.5]] },
   creature: { color: '#e4573d', outline: [[0, -1], [1, 0], [0, 1], [-1, 0]] },
 }
-const CONDITION_COLORS: Record<string, string> = {
-  bleeding: '#e4573d', poisoned: '#9bbf74', burning: '#dcb765',
-  frozen: '#7cc2ab', stunned: '#dcb765', blessed: '#b98ba6',
-  invisible: '#c0b0a6', frightened: '#b98ba6', prone: '#c0b0a6',
-  concentrating: '#7cc2ab', shielded: '#7cc2ab', exhausted: '#c0b0a6',
-}
-
-export const placeOf = (token: Token): Point => ({ x: token.mapX ?? 0, y: token.mapY ?? 0 })
 
 export function paintGround(ctx: CanvasRenderingContext2D, picture: HTMLImageElement | null) {
   ctx.fillStyle = '#3a2d34'
@@ -99,7 +94,7 @@ export function paintLabel(ctx: CanvasRenderingContext2D, { x, y, text, color = 
 }
 
 export function paintMarker(ctx: CanvasRenderingContext2D, { x, y, type, title }: Marker) {
-  const { icon, color } = (MARKER_TYPES as Record<string, { icon: string, color: string }>)[type] ?? MARKER_TYPES.secret
+  const { icon, color } = getMarkerType(type)
   ctx.beginPath()
   ctx.arc(x, y, 14, 0, Math.PI * 2)
   ctx.fillStyle = PLATE
@@ -118,7 +113,8 @@ function trace(ctx: CanvasRenderingContext2D, outline: Outline, radius: number) 
 export function paintToken(ctx: CanvasRenderingContext2D, entity: MapEntity, gridSize: number, zoom: number, isMine: boolean) {
   const { x, y } = placeOf(entity)
   const { outline, color } = TOKENS[getEntityKind(entity) ?? 'npc'] ?? TOKENS.npc!
-  const radius = gridSize / 2
+  const size = gridSize * tokenScale(entity.size)
+  const radius = size / 2
   ctx.save()
   ctx.translate(x, y)
   trace(ctx, outline, radius)
@@ -128,10 +124,10 @@ export function paintToken(ctx: CanvasRenderingContext2D, entity: MapEntity, gri
   ctx.fillStyle = PLATE
   ctx.fill()
   ctx.fillStyle = BONE
-  ctx.font = `600 ${gridSize * 0.52}px "Grenze Gotisch", serif`
+  ctx.font = `600 ${size * 0.52}px "Grenze Gotisch", serif`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(getEntityInitials(entity.name), 0, gridSize * 0.03)
+  ctx.fillText(getEntityInitials(entity.name), 0, size * 0.03)
   ctx.globalAlpha = 0.7
   entity.conditions?.forEach((condition, index) => {
     paintRing(ctx, { x: 0, y: 0 }, radius + 6 + index * 4, CONDITION_COLORS[condition] ?? '#FFFFFF', 2 / zoom)

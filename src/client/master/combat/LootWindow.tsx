@@ -21,10 +21,8 @@ interface Props {
 const LEVELS = Object.entries(THREAT_LABELS) as [ThreatLevel, string][]
 const MAX_ENEMIES = 20
 
-const describeCells = (cells: number) => (cells === 1 ? '1 Célula de Energia' : `${cells} Células de Energia`)
-
-function describe({ money, cells, items }: Loot) {
-  return [`${money} ₾`, describeCells(cells), ...items.map(({ name }) => getEntityName(name))].join(', ')
+function describe({ money, items }: Loot) {
+  return [`${money} ₾`, ...items.map(({ name }) => getEntityName(name))].join(', ')
 }
 
 export default function LootWindow({ beings, threat, onUpdate, onLog, onAnnounce, onClose }: Props) {
@@ -66,7 +64,6 @@ export default function LootWindow({ beings, threat, onUpdate, onLog, onAnnounce
         </div>
         <ul className={styles.loot}>
           <li><strong>{loot.money} ₾</strong></li>
-          <li>{describeCells(loot.cells)}</li>
           {loot.items.map((item, index) => <li key={`${index}-${item.id}`}>{getEntityName(item.name)}</li>)}
         </ul>
         <label>
@@ -76,7 +73,7 @@ export default function LootWindow({ beings, threat, onUpdate, onLog, onAnnounce
             {heroes.map(({ tableId, name }) => <option key={tableId} value={tableId}>{getEntityName(name)}</option>)}
           </select>
         </label>
-        {hero && <p className="text-muted">O dinheiro e os itens entram na ficha. As células de energia, anote à parte.</p>}
+        {hero && <p className="text-muted">O dinheiro e os itens entram na ficha.</p>}
         <div className={styles.fields}>
           <button type="button" className="btn btn-secondary" onClick={() => reroll(enemies, level)}>Sortear de novo</button>
           <button type="button" className="btn btn-primary" onClick={deliver}>{hero ? 'Entregar' : 'Anunciar'}</button>

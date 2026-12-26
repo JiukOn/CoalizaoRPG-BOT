@@ -4,17 +4,19 @@ import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { getEntityKind } from '../../../rules/entity.ts'
 import type { TableBeing, UpdateBeing } from './being.ts'
 import Effects from './Effects.tsx'
+import Marks from './Marks.tsx'
 import styles from './Table.module.css'
 
 interface Props {
   beings: TableBeing[]
+  firstId?: number
   onUpdate: UpdateBeing
   onAnnounce: (message: string) => void
   onClose: () => void
 }
 
-export default function Conditions({ beings, onUpdate, onAnnounce, onClose }: Props) {
-  const [chosenId, setChosenId] = useState(beings[0]?.tableId)
+export default function Conditions({ beings, firstId, onUpdate, onAnnounce, onClose }: Props) {
+  const [chosenId, setChosenId] = useState(firstId ?? beings[0]?.tableId)
   const being = beings.find(({ tableId }) => tableId === chosenId) ?? beings[0]
 
   return (
@@ -29,6 +31,7 @@ export default function Conditions({ beings, onUpdate, onAnnounce, onClose }: Pr
                 {beings.map(({ tableId, name }) => <option key={tableId} value={tableId}>{getEntityName(name)}</option>)}
               </select>
             </label>
+            <Marks marked={being.conditions ?? []} onChange={conditions => onUpdate(being.tableId, { conditions })} />
             <Effects
               being={being}
               onChange={(effects, message) => {

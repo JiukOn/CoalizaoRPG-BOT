@@ -5,7 +5,7 @@ import { useBattle } from '@client/master/combat/useBattle.ts'
 import Dock from '@client/master/table/Dock.tsx'
 import SheetPanel from '@client/master/table/SheetPanel.tsx'
 import { usePanels } from '@shared/components/Panels.jsx'
-import ContextMenu from './components/ui/ContextMenu.jsx'
+import ContextMenu from '@client/master/ContextMenu.tsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import NpcSpotlightOverlay from '@shared/components/NpcSpotlightOverlay.jsx'
 
@@ -25,13 +25,13 @@ import BeingForm from '@client/master/beings/BeingForm.tsx'
 import HeroForm from '@client/master/beings/HeroForm.tsx'
 
 // Pages
-import MapPage          from './pages/MapPage.jsx'
+import MapPage from '@client/master/map/MapPage.tsx'
 import { BestiaryPage, HeroesPage, NpcsPage } from '@client/master/catalog/BeingPages.tsx'
 import { AbilitiesPage, ItemsPage, PlacesPage } from '@client/master/catalog/ReferencePages.tsx'
 import CampaignPage from '@client/master/campaign/CampaignPage.tsx'
 import ServerPage from '@client/master/connection/ServerPage.tsx'
 import MetricsPage from '@client/master/metrics/MetricsPage.tsx'
-import TvDisplayPage    from './pages/TvDisplayPage.jsx'
+import TellyScreen from '@client/master/map/TellyScreen.tsx'
 
 const TABS = [
   { id: 'mapa',        label: 'Mapa',        icon: 'mapa' },
@@ -183,7 +183,7 @@ function App() {
           { label: 'Adicionar à Mesa', action: () => handleAddToTable(typed) },
           { label: 'Editar',           action: () => handleEditEntity(typed) },
         ]),
-        { label: 'Excluir', action: () => handleDeleteEntity(typed, kind), danger: true },
+        { label: 'Excluir', action: () => handleDeleteEntity(typed, kind), isDanger: true },
       ],
     })
   }
@@ -306,7 +306,7 @@ function App() {
   const renderPage = () => {
     switch (activeTab) {
       case 'mapa':
-        return <MapPage tableEntities={tableEntities} setTableEntities={setTableEntities} headerSlot={headerSlot} mapOnly={mapOnly} onOpenSheet={handleSelectEntity} onFocusToken={setFocusedTokenId} />
+        return <MapPage beings={tableEntities} onChangeBeings={setTableEntities} onUpdate={handleUpdateTableEntity} headerSlot={headerSlot} isBare={mapOnly} onOpenSheet={handleSelectEntity} onFocus={setFocusedTokenId} />
       case 'personagens':
         return <HeroesPage {...beingHandlers('hero')} />
       case 'npcs':
@@ -333,7 +333,7 @@ function App() {
   const onMap = activeTab === 'mapa'
 
   if (isTvMode) {
-    return <TvDisplayPage tableEntities={tableEntities} onExitTvMode={() => setIsTvMode(false)} />
+    return <TellyScreen beings={tableEntities} onLeave={() => setIsTvMode(false)} />
   }
 
   return (

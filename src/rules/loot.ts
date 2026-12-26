@@ -5,7 +5,6 @@ import { randomInt, type Random } from './random.ts'
 
 export interface Loot {
   money: number
-  cells: number
   items: BagItem[]
 }
 
@@ -25,7 +24,6 @@ export function generateLoot(enemies: number, threat: ThreatLevel, catalog: Item
   const { multiplier, items: [least, most] } = REWARD[threat]
   return {
     money: Math.floor(randomInt(10, 24, random) * enemies * multiplier),
-    cells: randomInt(1, 3, random) * enemies * (multiplier > 2 ? 2 : 1),
     items: pickSome(catalog.filter(isCommonLoot), randomInt(least, most, random), random).map(toInventoryItem) as BagItem[],
   }
 }

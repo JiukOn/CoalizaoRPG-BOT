@@ -72,7 +72,6 @@ export interface TableState {
   entityMap: Record<string, TableEntity>
   mapData: PlayerMapData | null
   quests: Quest[]
-  weather: string
 }
 
 export type TableChange =
@@ -83,7 +82,6 @@ export type TableChange =
   | { type: 'map_update', data: PlayerMapData | null }
   | { type: 'map_patch', data: MapPatch }
   | { type: 'quest_update', quests: Quest[] }
-  | { type: 'weather_change', weather: string }
 
 const openGame = (game?: GameSnapshot | null) => ({
   order: game?.order ?? [],
@@ -93,13 +91,13 @@ const openGame = (game?: GameSnapshot | null) => ({
 })
 
 export function openTable({ gameState, mapState, quests }: TableSnapshot): TableState {
-  return { ...openGame(gameState), mapData: mapState ?? null, quests: quests ?? [], weather: 'none' }
+  return { ...openGame(gameState), mapData: mapState ?? null, quests: quests ?? [] }
 }
 
 export function changeTable(state: TableState, change: TableChange): TableState {
   switch (change.type) {
     case 'resync':
-      return { ...openTable(change.snapshot), weather: state.weather }
+      return openTable(change.snapshot)
     case 'game_state':
       return { ...state, ...openGame(change.data) }
     case 'turn_change': {
@@ -117,8 +115,6 @@ export function changeTable(state: TableState, change: TableChange): TableState 
       return { ...state, mapData: applyMapPatch(state.mapData as unknown as MapState, change.data) as unknown as PlayerMapData }
     case 'quest_update':
       return { ...state, quests: change.quests }
-    case 'weather_change':
-      return { ...state, weather: change.weather }
   }
 }
 

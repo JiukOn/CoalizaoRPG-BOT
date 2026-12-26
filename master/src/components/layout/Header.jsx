@@ -12,10 +12,8 @@ import Speech from '@client/master/story/Speech.tsx'
 import Journal from '@client/master/story/Journal.tsx'
 import { QUESTS_KEY, readList } from '@client/master/story/stored.ts'
 import SessionRecap from '@client/master/metrics/SessionRecap.tsx'
-import InitiativeDeckModal from '../combat/InitiativeDeckModal.jsx'
 import GroupMovement from '@client/master/GroupMovement.tsx'
 import AuraActivation from '@client/master/AuraActivation.tsx'
-import BiomeModal from '../map/BiomeModal.jsx'
 import Conditions from '@client/master/table/Conditions.tsx'
 import { useServer } from '../../context/ServerContext.jsx'
 import { db } from '@services/database.js'
@@ -34,10 +32,8 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
   const [sceneModalOpen, setSceneModalOpen] = useState(false)
   const [recapModalOpen, setRecapModalOpen] = useState(false)
   const [journalModalOpen, setJournalModalOpen] = useState(false)
-  const [initDeckModalOpen, setInitDeckModalOpen] = useState(false)
   const [groupMovementOpen, setGroupMovementOpen] = useState(false)
   const [auraModalOpen, setAuraModalOpen] = useState(false)
-  const [biomeModalOpen, setBiomeModalOpen] = useState(false)
   const [conditionModalOpen, setConditionModalOpen] = useState(false)
   const [spotlightModalOpen, setSpotlightModalOpen] = useState(false)
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
@@ -117,10 +113,8 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
     {
       title: 'Tática',
       items: [
-        { label: 'Baralho de iniciativa', icon: 'camadas', run: () => setInitDeckModalOpen(true) },
         { label: 'Auras', icon: 'magia', run: () => setAuraModalOpen(true) },
         { label: 'Movimento do grupo', icon: 'passos', run: () => setGroupMovementOpen(true) },
-        { label: 'Biomas e clima', icon: 'madeira', run: () => setBiomeModalOpen(true) },
         { label: 'Condições e efeitos', icon: 'ficha', run: () => setConditionModalOpen(true) },
         ...(onOpenGenerator ? [{ label: 'Gerar NPC', icon: 'bestiario', run: onOpenGenerator }] : []),
       ],
@@ -290,18 +284,6 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
 
       {journalModalOpen && <Journal onClose={() => setJournalModalOpen(false)} />}
 
-      {initDeckModalOpen && (
-        <InitiativeDeckModal
-          isOpen={initDeckModalOpen}
-          onClose={() => setInitDeckModalOpen(false)}
-          onBroadcastRoundCards={(summary) => {
-            if (serverOnline && broadcast) {
-              broadcast('chat_message', { text: summary, sender: 'Mestre' })
-            }
-          }}
-        />
-      )}
-
       {groupMovementOpen && (
         <GroupMovement
           entities={tableEntities}
@@ -320,19 +302,6 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
           onAnnounce={(summary) => {
             if (serverOnline && broadcast) {
               broadcast('chat_message', { text: summary, sender: 'Mestre' })
-            }
-          }}
-        />
-      )}
-
-      {biomeModalOpen && (
-        <BiomeModal
-          isOpen={biomeModalOpen}
-          onClose={() => setBiomeModalOpen(false)}
-          onSelectBiome={(biome, summary) => {
-            if (serverOnline && broadcast) {
-              broadcast('weather_change', { weather: biome.weather })
-              broadcast('chat_message', { text: summary, sender: 'Narrador' })
             }
           }}
         />

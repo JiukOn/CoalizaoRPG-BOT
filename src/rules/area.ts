@@ -17,6 +17,8 @@ export interface Area extends Point {
 }
 
 const HALF_CONE = Math.PI / 4
+const CONE_SLACK = 0.15
+const BODY_SHARE = 0.75
 
 export function distanceToLeave(area: Area, point: Point, gridSize: number): number {
   const dx = point.x - area.x
@@ -31,6 +33,19 @@ export function distanceToLeave(area: Area, point: Point, gridSize: number): num
     cone: [area.radiusPx - distance, distance * Math.sin(HALF_CONE - Math.atan2(aside, along))],
   }[area.shape]
   return Math.round(Math.max(0, Math.min(...exits)) / gridSize * METERS_PER_SQUARE * 10) / 10
+}
+
+export function isInArea(area: Area, point: Point, gridSize: number, scale = 1): boolean {
+  const dx = point.x - area.x
+  const dy = point.y - area.y
+  const angle = area.angle ?? 0
+  const distance = Math.hypot(dx, dy)
+  const along = Math.cos(angle) * dx + Math.sin(angle) * dy
+  const aside = Math.abs(Math.cos(angle) * dy - Math.sin(angle) * dx)
+  const body = gridSize / 2 * scale * BODY_SHARE
+  if (area.shape === 'line') return along >= -body && along <= area.radiusPx + body && aside <= gridSize / 2 + body
+  if (distance > area.radiusPx + body) return false
+  return area.shape === 'circle' || distance < body || Math.atan2(aside, along) <= HALF_CONE + CONE_SLACK
 }
 
 export function escapeArea(target: Entity, metersToLeave: number, attackTotal: number): { escaped: boolean; message: string } {

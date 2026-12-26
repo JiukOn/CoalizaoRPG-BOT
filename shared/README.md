@@ -16,7 +16,6 @@ shared/
 │   ├── coverUtils.js             # Detecção de cobertura tática (Meia, 3/4, Total)
 │   ├── stealthUtils.js           # Furtividade vs Percepção Passiva
 │   ├── ammoTracker.js            # Contador de munição e recargas
-│   ├── initiativeDeck.js         # Baralho de iniciativa tática
 ├── audio/                        # Sintetizadores procedurais Web Audio API
 │   ├── sfxPlayer.js              # Efeitos sonoros (dados, acertos, erros, alertas)
 │   └── ambientSynth.js           # Trilhas sonoras atmosféricas contínuas

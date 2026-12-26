@@ -8,7 +8,7 @@ import SkillShelf from '@shared/components/SkillShelf.jsx'
 import TurnStrip from '@shared/components/TurnStrip.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
 import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
-import { calculateCover } from '@shared/utils/coverUtils.js'
+import { calculateCover } from '../../rules/cover.ts'
 import { withVitals } from '@shared/utils/vitals.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { METERS_PER_SQUARE } from '../../rules/pathfinding.ts'
@@ -22,7 +22,7 @@ import HandoutView from './HandoutView.tsx'
 import ItemsTab from './ItemsTab.tsx'
 import LevelUp from './LevelUp.tsx'
 import PlayerMap from './map/PlayerMap.tsx'
-import { placeOf } from './map/scene.ts'
+import { placeOf } from '../map/tokens.ts'
 import Merchant from './Merchant.tsx'
 import QuestsTab from './QuestsTab.tsx'
 import RestPanel from './RestPanel.tsx'
@@ -63,7 +63,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
   const { playerName } = session
   const { open: openPanel, close: closePanel, modeOf } = usePanels()
   const {
-    table: { order, round, currentIndex, entityMap, mapData, quests, weather },
+    table: { order, round, currentIndex, entityMap, mapData, quests },
     status, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
     send, act, report, leave, measureLatency, setPings, setHandout, setScene, setDialogue, setDiceThrow, setAttackResult, setRestReport, clearLog,
   } = useTable(session)
@@ -161,7 +161,6 @@ function PlayerTable({ session, onDisconnect }: Props) {
             playerName={playerName}
             targetedEntityId={targetId}
             onSelectTarget={id => setAimedId(current => (current === id ? null : id))}
-            weather={weather}
           />
         </ErrorBoundary>
       </div>

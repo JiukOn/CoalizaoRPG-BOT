@@ -3,18 +3,19 @@ import { Glyph } from '@shared/icons/index.jsx'
 import { getAttributeBonus } from '../../../rules/attributes.ts'
 import { movementRange } from '../../../rules/movement.ts'
 import { METERS_PER_SQUARE } from '../../../rules/pathfinding.ts'
-import { MAP_HEIGHT, MAP_WIDTH, cellAt, computeSight, isTokenVisible, litCellsOnMap, type Grid } from '../../../rules/vision.ts'
+import { MAP_HEIGHT, MAP_WIDTH, cellAt, computeSight, isTokenVisible, litCellsOnMap } from '../../../rules/vision.ts'
 import { paintPath, paintWall } from '../../map/drawings.ts'
 import { paintFog, shadeCells } from '../../map/fog.ts'
 import Layer, { type Paint } from '../../map/Layer.tsx'
 import { middle, moveColor, paintBadge, paintLine, paintRing, paintTarget } from '../../map/marks.ts'
+import { isOverToken, placeOf, snapToGrid } from '../../map/tokens.ts'
 import { centerOn, middleOf, toMap, zoomAround, type Point, type Size, type View } from '../../map/view.ts'
-import PingLayer, { type Ping } from './PingLayer.tsx'
-import WeatherLayer from './WeatherLayer.tsx'
-import { paintGrid, paintGround, paintLabel, paintMarker, paintToken, placeOf, type MapEntity, type PlayerMapData } from './scene.ts'
+import PingLayer, { type Ping } from '../../map/PingLayer.tsx'
+import WeatherLayer from '../../map/WeatherLayer.tsx'
+import { paintGrid, paintGround, paintLabel, paintMarker, paintToken, type MapEntity, type PlayerMapData } from './scene.ts'
 import { useExplored } from './useExplored.ts'
 import { useMapImage } from './useMapImage.ts'
-import { usePointers } from './usePointers.ts'
+import { usePointers } from '../../map/usePointers.ts'
 
 type Id = string | number
 
@@ -30,7 +31,6 @@ interface Props {
   targetedEntityId?: Id | null
   onSelectTarget?: (id: Id) => void
   wsSend?: (type: string, payload: object) => void
-  weather?: string
 }
 
 const CLOSEST = 4
@@ -46,20 +46,9 @@ const START_VIEW = { x: 0, y: 0, zoom: 1 }
 const idOf = (entity: MapEntity): Id => entity.tableId || entity.id || ''
 const limitZoom = (zoom: number) => Math.min(CLOSEST, Math.max(FARTHEST, zoom))
 
-function isOver(point: Point, entity: MapEntity, gridSize: number) {
-  const place = placeOf(entity)
-  return Math.abs(point.x - place.x) <= gridSize / 2 && Math.abs(point.y - place.y) <= gridSize / 2
-}
-
-function snap({ x, y }: Point, { size, offsetX = 0, offsetY = 0 }: Grid): Point {
-  const column = Math.floor((x - offsetX) / size)
-  const row = Math.floor((y - offsetY) / size)
-  return { x: (column + 0.5) * size + offsetX, y: (row + 0.5) * size + offsetY }
-}
-
 export default function PlayerMap({
   mapData, imageAddress, myEntity: hero, party = NOBODY, entityMap, pings = NO_PINGS, onPingsChange, playerName = 'Jogador',
-  targetedEntityId = null, onSelectTarget, wsSend, weather = 'none',
+  targetedEntityId = null, onSelectTarget, wsSend,
 }: Props) {
   const myEntity = hero ?? null
   const surfaceRef = useRef<HTMLDivElement>(null)
@@ -70,7 +59,7 @@ export default function PlayerMap({
   const [destination, setDestination] = useState<Point | null>(null)
 
   const picture = useMapImage(imageAddress)
-  const { id: mapId, gridConfig: grid, wallSegments, drawPaths, textLabels, markers, revealedCells, fogEnabled } = mapData ?? {}
+  const { id: mapId, gridConfig: grid, wallSegments, drawPaths, textLabels, markers, revealedCells, fogEnabled, weather = 'none' } = mapData ?? {}
   const entities = useMemo(() => Object.values(entityMap), [entityMap])
   const sight = useMemo(() => {
     const lit = litCellsOnMap(mapData, entities)
@@ -185,22 +174,22 @@ export default function PlayerMap({
   const gestures = usePointers({
     onPress(point) {
       const place = toMap(view, point)
-      if (grid && myEntity && isOver(place, myEntity, grid.size)) {
+      if (grid && myEntity && isOverToken(place, myEntity, grid.size)) {
         setPress('token')
         return
       }
-      const clicked = grid && others.find(entity => isOver(place, entity, grid.size))
+      const clicked = grid && others.find(entity => isOverToken(place, entity, grid.size))
       if (clicked) onSelectTarget?.(idOf(clicked))
       else setPress('pan')
     },
     onDrag(point, moved) {
-      if (press === 'token' && grid) setDestination(snap(toMap(view, point), grid))
+      if (press === 'token' && grid) setDestination(snapToGrid(toMap(view, point), grid))
       if (press === 'pan') setView(current => ({ ...current, x: current.x + moved.x, y: current.y + moved.y }))
     },
     onRelease(point) {
       if (press === 'token' && grid && myEntity) {
-        const arrival = snap(toMap(view, point), grid)
-        const start = snap(placeOf(myEntity), grid)
+        const arrival = snapToGrid(toMap(view, point), grid)
+        const start = snapToGrid(placeOf(myEntity), grid)
         if (arrival.x !== start.x || arrival.y !== start.y) {
           wsSend?.('token_move', { data: { id: idOf(myEntity), changes: { mapX: arrival.x, mapY: arrival.y } } })
         }
