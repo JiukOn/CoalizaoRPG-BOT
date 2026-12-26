@@ -386,7 +386,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Ligar o VTT ao Discord',
         valor:
-          '`/mesa conectar`: dá um código para colar na aba Servidor do VTT, uma vez só. Depois, o bot encontra a mesa sozinho e publica as rolagens públicas no canal escolhido. Rolagens secretas ficam só no VTT. `/mesa desconectar` desfaz a ligação.',
+          '`/mesa conectar`: dá um código para colar na aba Servidor do VTT, uma vez só. Depois, o bot encontra a mesa sozinho e publica as rolagens públicas no canal escolhido. Rolagens secretas ficam só no VTT. `/mesa desconectar` desfaz a ligação.\nNa mesma aba do VTT, em **Fichas da planilha**, dá para ligar cada herói à ficha dele. O que muda de um lado aparece no outro, e as mudanças vindas do VTT entram em `/ficha historico`.',
       },
       {
         nome: 'Jogar como um personagem',

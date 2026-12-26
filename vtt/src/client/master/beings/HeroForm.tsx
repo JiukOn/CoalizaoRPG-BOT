@@ -54,10 +54,18 @@ function toRecord(draft: HeroDraft, hero: StoredBeing | null, campaignId: string
   return record
 }
 
+const openDraft = (hero: StoredBeing | null) => toHeroDraft(hero, { toSpeciesId, toTendencies: toTendencyList as (value: unknown) => string[] })
+
+function keepNewer(record: StoredBeing, hero: StoredBeing, latest: StoredBeing, campaignId: string | number): StoredBeing {
+  const before = toRecord(openDraft(hero), hero, campaignId)
+  const edited = Object.entries(record).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key]))
+  return { ...toRecord(openDraft(latest), latest, campaignId), ...Object.fromEntries(edited) }
+}
+
 export default function HeroForm({ campaignId, hero, onSave, onCancel }: Props) {
   const isNew = !hero
   const [page, setPage] = useState<Page>('identity')
-  const [draft, setDraft] = useState(() => toHeroDraft(hero, { toSpeciesId, toTendencies: toTendencyList as (value: unknown) => string[] }))
+  const [draft, setDraft] = useState(() => openDraft(hero))
   const [alignment, setAlignment] = useState('')
   const [failed, setFailed] = useState(false)
   const change = (changes: Partial<HeroDraft>) => setDraft(current => ({ ...current, ...changes }))
@@ -69,7 +77,10 @@ export default function HeroForm({ campaignId, hero, onSave, onCancel }: Props) 
     try {
       const record = toRecord(draft, hero, campaignId)
       if (record.id == null) await getTable('characters').add({ ...record, createdAt: new Date().toISOString() })
-      else await getTable('characters').put(record as CatalogRecord)
+      else {
+        const latest = await getTable('characters').get(record.id)
+        await getTable('characters').put((hero && latest ? keepNewer(record, hero, latest, campaignId) : record) as CatalogRecord)
+      }
       window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
       onSave()
     } catch (error) {

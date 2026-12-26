@@ -1,3 +1,4 @@
+import { lerItem } from '@coalizao/compartilhado/ficha.ts';
 import { ATRIBUTOS, bonusDe, valorFinal, type Atributo } from '../core/atributos.ts';
 import type {
   Equipamento,
@@ -187,9 +188,7 @@ function lerEquipamento(
 
 /** "Peixes (12)" → { nome: "Peixes", quantidade: 12 }. */
 export function lerItemInventario(textoItem: string): ItemInventario {
-  const m = /^(.*\S)\s*\((\d+)\)$/.exec(textoItem);
-  if (m?.[1] && m[2]) return { texto: textoItem, nome: m[1], quantidade: Number(m[2]) };
-  return { texto: textoItem, nome: textoItem, quantidade: 1 };
+  return { texto: textoItem, ...lerItem(textoItem) };
 }
 
 function lerInventario(l: LeitorBloco): ItemInventario[] {

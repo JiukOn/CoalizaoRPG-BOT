@@ -5,6 +5,7 @@ import sheet from '../catalog/Sheet.module.css'
 import DiscordLink from './DiscordLink.tsx'
 import Invitation from './Invitation.tsx'
 import ServerCopies from './ServerCopies.tsx'
+import SheetLinks from './SheetLinks.tsx'
 import styles from './ServerPage.module.css'
 import { useServer, type ServerStatus } from './useServer.ts'
 
@@ -61,6 +62,7 @@ export default function ServerPage() {
         </section>
       )}
       {isOnline && <DiscordLink />}
+      {isOnline && <SheetLinks />}
       <div>
         {isOnline && <Section title="Conexão"><ConnectionForm /></Section>}
         <Section title="Precisa de ajuda para conectar?" open={!isOnline}>

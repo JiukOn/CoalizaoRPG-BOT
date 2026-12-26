@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto'
-import type { MensagemDaMesa } from '@coalizao/compartilhado/mensagens.ts'
+import type { FichasDoBot, MensagemDaMesa } from '@coalizao/compartilhado/mensagens.ts'
 import type { WebSocket } from 'ws'
 import type { InternetStatus } from '../protocol/internet.ts'
 import type { MapState } from '../rules/mapPatch.ts'
@@ -74,6 +74,7 @@ export function createRoom(setup: Setup) {
     mapState: null as MapState | null,
     roster: [] as TableEntity[],
     quests: [] as object[],
+    sheets: null as FichasDoBot | null,
 
     players: () => inRole('player'),
     hosts: () => inRole('host'),
@@ -109,6 +110,10 @@ export function createRoom(setup: Setup) {
         jogadores: inRole('player').map(({ playerName }) => playerName),
       } satisfies MensagemDaMesa
       for (const bot of inRole('bot')) send(bot, state)
+    },
+
+    showSheets(host?: Client) {
+      if (host && room.sheets) send(host, { ...room.sheets, recomecar: true })
     },
 
     tellRoll(quem: string, texto: string) {

@@ -6,6 +6,7 @@ on:
     paths: &pastas
       - 'vtt/**'
       - 'compartilhado/**'
+      - 'src/vtt/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/vtt.yml'

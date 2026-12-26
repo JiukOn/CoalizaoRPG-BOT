@@ -33,6 +33,15 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
     case 'discord_opens_internet':
       if (client.isLocal) room.discord.setOpensInternet(message.isOn)
       break
+    case 'bot_ficha_atual':
+      if (client !== room.hosts()[0]) break
+      for (const bot of room.bots()) room.send(bot, message)
+      break
+    case 'bot_ficha_ligar':
+    case 'bot_ficha_desligar':
+    case 'bot_ficha_decidir':
+      for (const bot of room.bots()) room.send(bot, message)
+      break
     case 'game_state_update':
       room.gameState = message.data
       room.sync.sendState()

@@ -1,4 +1,4 @@
-import type { Bilhete, MensagemDaMesa, MensagemDoBot } from '@coalizao/compartilhado/mensagens.ts'
+import type { Bilhete, MensagemDaMesa, MensagemDoBot, MudancaDoBot, FichasDoBot } from '@coalizao/compartilhado/mensagens.ts'
 import { novoDesafio, provaConfere, provar } from '@coalizao/compartilhado/ligacao.ts'
 import { findHeroByCharacter } from './heroes.ts'
 import { log } from './log.ts'
@@ -39,7 +39,17 @@ export function answerBotAtDoor(room: Room, client: Client, message: MessageOf<'
   room.tellDiscord()
 }
 
-export function answerBot(room: Room, client: Client, { pedido, personagem }: MessageOf<'bot_entrada'>) {
+export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada'> | FichasDoBot | MudancaDoBot) {
+  if (message.type === 'bot_fichas') {
+    room.sheets = message
+    return room.toHost(message)
+  }
+  if (message.type === 'bot_ficha_mudar') {
+    const [host] = room.hosts()
+    if (host) room.send(host, message)
+    return
+  }
+  const { pedido, personagem } = message
   const answer = (result: Omit<Bilhete, 'type' | 'pedido'>) => room.send(client, { type: 'bot_bilhete', pedido, ...result } satisfies Bilhete)
   if (room.hosts().length === 0 && room.roster.length === 0) return answer({ situacao: 'sem_mestre' })
   const hero = findHeroByCharacter(room.roster, room.gameState, personagem)

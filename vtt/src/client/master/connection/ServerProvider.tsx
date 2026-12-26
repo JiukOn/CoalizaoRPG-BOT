@@ -1,3 +1,4 @@
+import type { FichaDaMesa, FichasDoBot } from '@coalizao/compartilhado/mensagens.ts'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DiscordStatus } from '../../../protocol/discord.ts'
 import type { InternetStatus } from '../../../protocol/internet.ts'
@@ -12,7 +13,7 @@ import { ServerContext, type Broadcast, type ConnectedPlayer, type Server, type 
 const CLOSED = 0
 const NO_INTERNET: InternetStatus = { state: 'closed' }
 const NO_DISCORD: DiscordStatus = { isPaired: false, isBotHere: false, opensInternet: false }
-const TABLE_EVENTS = new Set(['dice_roll', 'token_move', 'combat_event', 'chat_message', 'map_ping'])
+const TABLE_EVENTS = new Set(['dice_roll', 'token_move', 'combat_event', 'chat_message', 'map_ping', 'bot_ficha_mudar'])
 
 const url = socketUrl(findServer(window.location))
 
@@ -32,6 +33,7 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
   const [players, setPlayers] = useState<ConnectedPlayer[]>([])
   const [internet, setInternet] = useState(NO_INTERNET)
   const [discord, setDiscord] = useState(NO_DISCORD)
+  const [sheets, setSheets] = useState<FichasDoBot | null>(null)
   const connection = useRef<Connection | null>(null)
   const code = useRef('')
   const lastMap = useRef<MapState | null>(null)
@@ -67,7 +69,11 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
     } else if (type === 'internet_status') {
       setInternet(message.internet as InternetStatus)
     } else if (type === 'discord_status') {
-      setDiscord(message.discord as DiscordStatus)
+      const next = message.discord as DiscordStatus
+      setDiscord(next)
+      if (!next.isBotHere) setSheets(null)
+    } else if (type === 'bot_fichas') {
+      setSheets(message as unknown as FichasDoBot)
     } else if (type === 'player_joined') {
       const joined = { id: String(message.playerId), name: String(message.playerName) }
       setPlayers(current => [...current.filter(({ id }) => id !== joined.id), joined])
@@ -88,6 +94,7 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
       setIsMaster(false)
       setPlayers([])
       setInternet(NO_INTERNET)
+      setSheets(null)
     }
     queueMicrotask(() => {
       if (!isCurrent) return
@@ -116,6 +123,8 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
     if (isSent && type === 'map_patch' && lastMap.current) lastMap.current = applyMapPatch(lastMap.current, content as MapPatch)
     return isSent
   }, [])
+
+  const sendSheet = useCallback(({ type, ...content }: FichaDaMesa) => connection.current?.send(type, content) ?? false, [])
 
   useWakeLock(players.length > 0 || internet.state === 'open')
 
@@ -149,8 +158,10 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
     pairDiscord: code => { connection.current?.send('discord_pair', { code }) },
     unpairDiscord: () => { connection.current?.send('discord_unpair') },
     setDiscordOpensInternet: isOn => { connection.current?.send('discord_opens_internet', { isOn }) },
+    sheets,
+    sendSheet,
     broadcast,
-  }), [status, sessionCode, addresses, players, refusal, internet, discord, broadcast, introduce])
+  }), [status, sessionCode, addresses, players, refusal, internet, discord, sheets, sendSheet, broadcast, introduce])
 
   return <ServerContext.Provider value={server}>{children}</ServerContext.Provider>
 }

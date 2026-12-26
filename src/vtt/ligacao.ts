@@ -14,6 +14,7 @@ import {
   mensagemDaMesaSchema,
   type Bilhete,
   type EstadoDaMesa,
+  type FichaDaMesa,
   type MensagemDoBot,
 } from '@coalizao/compartilhado/mensagens.ts';
 import WebSocket from 'ws';
@@ -24,12 +25,14 @@ const REPETIR_ENDERECO_MS = 60_000;
 const APRESENTAR_MS = 15_000;
 const SILENCIO_MS = 45_000;
 const BILHETE_MS = 8_000;
-const MAX_MENSAGEM = 64 * 1024;
+const MAX_MENSAGEM = 256 * 1024;
 
 export interface OpcoesLigacao {
   mesa: Pareamento;
   log: Log;
   aoRolar(quem: string, texto: string): void;
+  aoMudar?(aberta: MesaAberta | null): void;
+  aoReceberFicha?(m: FichaDaMesa): void;
   buscar?: Buscar;
   conferirMs?: number;
   enderecoValido?: (endereco: string) => boolean;
@@ -97,7 +100,7 @@ export class LigacaoVtt {
     });
   }
 
-  private enviar(m: MensagemDoBot): void {
+  enviar(m: MensagemDoBot): void {
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(m));
   }
 
@@ -180,11 +183,14 @@ export class LigacaoVtt {
           if (!this.aberta) log.info('mesa do VTT ligada', { mesa: mesa.mesa });
           const { codigo, mestre, jogadores } = m;
           this.aberta = { endereco, codigo, mestre, jogadores };
+          this.o.aoMudar?.(this.aberta);
           adiarSilencio();
         } else if (m.type === 'bot_rolagem') {
           if (this.aberta) this.o.aoRolar(m.quem, m.texto);
-        } else {
+        } else if (m.type === 'bot_bilhete') {
           this.pedidos.get(m.pedido)?.(m);
+        } else if (this.aberta) {
+          this.o.aoReceberFicha?.(m);
         }
       });
       ws.on('close', () => {
@@ -195,6 +201,7 @@ export class LigacaoVtt {
         }
         this.aberta = null;
         this.ws = null;
+        this.o.aoMudar?.(null);
         for (const concluir of [...this.pedidos.values()]) concluir(null);
         resolver();
       });

@@ -42,6 +42,7 @@ function welcomeHost(room: Room, client: Client, { sessionCode, masterPassword }
   })
   room.tellMissed(client)
   room.tellBots()
+  room.showSheets(client)
 }
 
 function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {

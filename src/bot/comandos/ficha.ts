@@ -301,6 +301,12 @@ async function criar(i: Interacao, s: Servicos): Promise<void> {
 }
 
 /** Uma linha legível do histórico: quem fez o quê, em qual ficha. */
+interface MudancaRegistrada {
+  nome: string;
+  de: unknown;
+  para: unknown;
+}
+
 export function descreverRegistro(r: {
   acao: string;
   alvo: string | null;
@@ -323,6 +329,17 @@ export function descreverRegistro(r: {
         (NOME_COLUNA as Partial<Record<string, string>>)[comoTexto(d.coluna)] ?? 'uma coluna';
       return `mudou ${col} de ${atr} em ${alvo} para ${texto(d.para)}`;
     }
+    case 'vtt.ficha': {
+      const mudancas = Array.isArray(d.mudancas) ? (d.mudancas as MudancaRegistrada[]) : [];
+      const lista = mudancas.map(
+        (m) => `${seguro(m.nome)} de "${texto(m.de)}" para "${texto(m.para)}"`,
+      );
+      return `recebeu do VTT em ${alvo}: ${cortar(lista.join('; '), 600)}`;
+    }
+    case 'vtt.ficha.ligar':
+      return `ligou ${alvo} ao herói ${texto(d.heroi)} do VTT`;
+    case 'vtt.ficha.desligar':
+      return `desligou ${alvo} do VTT`;
     case 'ficha.criar':
       return `criou a ficha ${alvo}`;
     case 'vinculo.entrar':

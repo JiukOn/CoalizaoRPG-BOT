@@ -24,6 +24,7 @@ import MapPage from './map/MapPage.tsx'
 import TellyScreen from './map/TellyScreen.tsx'
 import MetricsPage from './metrics/MetricsPage.tsx'
 import { useTableLog } from './metrics/useTableLog.ts'
+import { useSheetSync } from './sheets/useSheetSync.ts'
 import Dock from './table/Dock.tsx'
 import SheetPanel, { type Shown } from './table/SheetPanel.tsx'
 import { useBeings } from './table/useBeings.ts'
@@ -55,6 +56,7 @@ export default function MasterScreen() {
   const latestBattle = useRef(battle)
 
   useTableLog(sessionCode, battle.round)
+  useSheetSync()
 
   useEffect(() => {
     if (latestBattle.current === battle) return

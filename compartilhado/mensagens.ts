@@ -16,6 +16,54 @@ export const pedidoDeEntradaSchema = z.object({
   personagem: texto,
 });
 
+const heroi = z.string().min(1).max(100);
+const campo = z.string().min(1).max(300);
+const valor = z.union([z.string().max(2500), z.number(), z.null()]);
+const lado = z.enum(['planilha', 'vtt']);
+
+export const fichasDoBotSchema = z.object({
+  type: z.literal('bot_fichas'),
+  recomecar: z.boolean(),
+  abas: z.array(texto).max(300),
+  ligadas: z
+    .array(
+      z.object({
+        heroi,
+        nome: texto,
+        aba: texto,
+        problema: z.string().max(500).optional(),
+        duvidas: z.array(z.object({ campo, planilha: valor, vtt: valor })),
+        recusas: z.array(z.object({ campo, lado, valor, motivo: z.string().max(300) })),
+      }),
+    )
+    .max(50),
+});
+
+export const mudancaDoBotSchema = z.object({
+  type: z.literal('bot_ficha_mudar'),
+  heroi,
+  mudancas: z.array(z.object({ campo, de: valor, para: valor })),
+});
+
+export const mensagemDoBotSchema = z.discriminatedUnion('type', [
+  pedidoDeEntradaSchema,
+  fichasDoBotSchema,
+  mudancaDoBotSchema,
+]);
+
+export const fichaDaMesaSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('bot_ficha_ligar'), heroi, nome: texto, aba: texto }),
+  z.object({ type: z.literal('bot_ficha_desligar'), heroi }),
+  z.object({
+    type: z.literal('bot_ficha_atual'),
+    heroi,
+    nome: texto,
+    campos: z.record(campo, valor),
+    recusas: z.array(z.object({ campo, valor })).optional(),
+  }),
+  z.object({ type: z.literal('bot_ficha_decidir'), heroi, escolhas: z.record(campo, lado) }),
+]);
+
 const estado = {
   codigo: z.string().regex(/^[A-Z0-9]{6}$/),
   mestre: z.boolean(),
@@ -37,12 +85,17 @@ export const mensagemDaMesaSchema = z.discriminatedUnion('type', [
     heroi: texto.optional(),
     bilhete: texto.optional(),
   }),
+  ...fichaDaMesaSchema.options,
 ]);
 
 export type MensagemDaMesa = z.infer<typeof mensagemDaMesaSchema>;
 export type EstadoDaMesa = Omit<Extract<MensagemDaMesa, { type: 'bot_mesa' }>, 'type'>;
 export type Bilhete = Extract<MensagemDaMesa, { type: 'bot_bilhete' }>;
+export type FichaDaMesa = z.infer<typeof fichaDaMesaSchema>;
+export type FichasDoBot = z.infer<typeof fichasDoBotSchema>;
+export type FichaLigada = FichasDoBot['ligadas'][number];
+export type MudancaDoBot = z.infer<typeof mudancaDoBotSchema>;
 export type MensagemDoBot =
   | z.infer<typeof olaDoBotSchema>
   | z.infer<typeof provaDoBotSchema>
-  | z.infer<typeof pedidoDeEntradaSchema>;
+  | z.infer<typeof mensagemDoBotSchema>;

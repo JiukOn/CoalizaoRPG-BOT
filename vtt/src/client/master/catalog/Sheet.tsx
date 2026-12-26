@@ -1,3 +1,4 @@
+import { ANOTACOES } from '@coalizao/compartilhado/ficha.ts'
 import type { ReactNode } from 'react'
 import { BASE_AURAS, AURA_RULES } from '@data/auras/index.ts'
 import { BASE_ITEMS } from '@data/items/index.ts'
@@ -103,6 +104,7 @@ export default function Sheet({ entity, onUpdate }: { entity: CatalogRecord, onU
   const benefit = getI18nText(entity.possibleBenefit)
   const harm = getI18nText(entity.possibleHarm)
   const catchphrase = getCatchphrase(entity)
+  const notes = (entity.sheetNotes ?? {}) as Record<string, string | undefined>
 
   return (
     <div className={styles.sheet}>
@@ -134,6 +136,7 @@ export default function Sheet({ entity, onUpdate }: { entity: CatalogRecord, onU
           ['Tamanho', getSizeName(entity.size)],
           ['Núcleo', getSizeName(entity.coreSize)],
           ['Dieta', getDietName(entity.diet)],
+          ...Object.entries(ANOTACOES).map(([key, label]): [string, string | undefined] => [label, notes[key]]),
           ['Ouris', !(isHero && onUpdate) && getMoney(entity) > 0 && formatNumber(getMoney(entity))],
         ]}
       />

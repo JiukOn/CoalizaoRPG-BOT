@@ -4,7 +4,7 @@ import { COMANDOS } from './bot/comandos/index.ts';
 import { esperarDiscord } from './bot/conexao.ts';
 import { registrarComandos } from './bot/registro.ts';
 import { criarRoteador } from './bot/roteador.ts';
-import { criarServicos, planilhaDoServidor } from './bot/servicos.ts';
+import { criarServicos, planilhaDoServidor, type Servicos } from './bot/servicos.ts';
 import { LigacoesVtt } from './vtt/ligacoes.ts';
 import { carregarEnv } from './config/env.ts';
 import { carregarCatalogo } from './core/catalogo.ts';
@@ -51,8 +51,16 @@ if (env.DISCORD_GUILD_ID === undefined) {
 if (env.NODE_ENV === 'production' && env.ALLOWED_GUILD_IDS.length === 0) {
   log.warn('ALLOWED_GUILD_IDS vazio: o bot aceita qualquer servidor que o adicionar');
 }
-const mesasVtt = new LigacoesVtt({ mesas: dados.mesas, log });
-const servicos = criarServicos({ env, log, catalogo, dados, oraculo, mesasVtt });
+const mesasVtt = new LigacoesVtt({
+  mesas: dados.mesas,
+  log,
+  fichas: {
+    pares: dados.fichasVtt,
+    auditoria: dados.auditoria,
+    repositorio: (guildId) => servicos.fichas(guildId),
+  },
+});
+const servicos: Servicos = criarServicos({ env, log, catalogo, dados, oraculo, mesasVtt });
 const roteador = criarRoteador(COMANDOS, servicos);
 
 const client = new Client({

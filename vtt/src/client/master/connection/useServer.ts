@@ -1,3 +1,4 @@
+import type { FichaDaMesa, FichasDoBot } from '@coalizao/compartilhado/mensagens.ts'
 import { createContext, useContext } from 'react'
 import type { DiscordStatus } from '../../../protocol/discord.ts'
 import type { InternetStatus } from '../../../protocol/internet.ts'
@@ -30,6 +31,8 @@ export interface Server {
   pairDiscord: (code: string) => void
   unpairDiscord: () => void
   setDiscordOpensInternet: (isOn: boolean) => void
+  sheets: FichasDoBot | null
+  sendSheet: (message: FichaDaMesa) => boolean
   broadcast: Broadcast
 }
 

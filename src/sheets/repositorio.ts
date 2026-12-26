@@ -198,6 +198,31 @@ export class RepositorioFichas {
     }
   }
 
+  async lerFichas(nomes: readonly string[]): Promise<Map<string, Ficha | Error>> {
+    const lidas = new Map<string, Ficha | Error>();
+    const abas: { nome: string; aba: string }[] = [];
+    for (const nome of nomes) {
+      const aba = await this.encontrarAba(nome);
+      if (aba) abas.push({ nome, aba });
+      else lidas.set(nome, new ErroPlanilha('nao-encontrada', `Não encontrei a ficha "${nome}".`));
+    }
+    if (!abas.length) return lidas;
+    try {
+      const grades = await this.api.lerIntervalos(abas.map((a) => intervalo(a.aba, INTERVALO_ABA)));
+      for (const [n, { nome, aba }] of abas.entries())
+        lidas.set(nome, lerFicha(aba, grades[n] ?? []));
+      return lidas;
+    } catch (erro) {
+      if (!(erro instanceof ErroPlanilha) || erro.tipo !== 'invalido') throw erro;
+      this.cacheAbas.invalidar();
+    }
+    for (const { nome } of abas) {
+      const ficha = await this.buscarFicha(nome).catch((e: unknown) => e as Error);
+      lidas.set(nome, ficha);
+    }
+    return lidas;
+  }
+
   private lerAba(aba: string): Promise<Ficha> {
     return this.cacheFichas.obter(aba, async () => {
       const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_ABA)]);
@@ -319,6 +344,7 @@ export class RepositorioFichas {
     return this.emFila(aba, async () => {
       const [grade] = await this.api.lerIntervalos([intervalo(aba, INTERVALO_ABA)]);
       const { escritas, resultado } = planejar(grade ?? []);
+      if (!escritas.length) return resultado;
       try {
         await this.api.escreverCelulas(
           escritas.map((e) => ({ intervalo: intervalo(aba, e.celula), valor: e.valor })),

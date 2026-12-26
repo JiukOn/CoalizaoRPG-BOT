@@ -1,6 +1,6 @@
 import type { Server } from 'node:http'
 import { WebSocketServer, type WebSocket } from 'ws'
-import { pedidoDeEntradaSchema } from '@coalizao/compartilhado/mensagens.ts'
+import { mensagemDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
 import { doorMessageSchema, hostMessageSchema, playerMessageSchema } from '../protocol/messages.ts'
 import { answerAtDoor } from './doorMessages.ts'
 import { answerBot } from './botMessages.ts'
@@ -25,7 +25,7 @@ function parse(text: string): unknown {
 function answer(room: Room, client: Client, content: unknown) {
   if (client.role === 'host') answerHost(room, client, hostMessageSchema.parse(content))
   else if (client.role === 'player') answerPlayer(room, client, playerMessageSchema.parse(content))
-  else if (client.role === 'bot') answerBot(room, client, pedidoDeEntradaSchema.parse(content))
+  else if (client.role === 'bot') answerBot(room, client, mensagemDoBotSchema.parse(content))
   else answerAtDoor(room, client, doorMessageSchema.parse(content))
 }
 
@@ -61,9 +61,12 @@ export function acceptConnections(server: Server, room: Room) {
     ws.on('error', error => log('warn', `Conexão com problema: ${error.message}`))
     ws.on('close', () => {
       if (!room.clients.delete(client) || client.role === 'unknown') return
-      if (client.role === 'bot') return room.tellDiscord()
+      if (client.role === 'bot') {
+        if (room.bots().length === 0) room.sheets = null
+        return room.tellDiscord()
+      }
       room.tellBots()
-      if (client.role === 'host') return
+      if (client.role === 'host') return room.showSheets(room.hosts()[0])
       const { playerName, playerId } = client
       log('info', `${playerName} saiu da mesa.`)
       room.toHost({ type: 'player_left', playerName, playerId })

@@ -1,4 +1,4 @@
-import { olaDoBotSchema, provaDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
+import { fichaDaMesaSchema, olaDoBotSchema, provaDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
 import { z } from 'zod'
 import type { Entity } from '../rules/entity.ts'
 import { playerActionMessageSchema } from './playerActions.ts'
@@ -65,6 +65,7 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('discord_pair'), code: z.string().max(2000) }),
   z.object({ type: z.literal('discord_unpair') }),
   z.object({ type: z.literal('discord_opens_internet'), isOn: z.boolean() }),
+  ...fichaDaMesaSchema.options,
   z.object({ type: z.literal('game_state_update'), data: z.object({ ...turn, entityMap: z.record(z.string(), entity) }) }),
   z.object({ type: z.literal('map_update'), data: content }),
   z.object({ type: z.literal('map_patch'), data: z.object({ fields: content, revealed: z.array(z.string()), hidden: z.array(z.string()) }) }),

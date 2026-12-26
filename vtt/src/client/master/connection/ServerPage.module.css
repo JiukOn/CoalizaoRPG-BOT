@@ -148,3 +148,42 @@
     font-size: 3rem;
   }
 }
+
+.sheets {
+  display: grid;
+  gap: 22px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheets h3 {
+  font-size: 1.15rem;
+}
+
+.choices {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+.choices th,
+.choices td {
+  padding: 4px 8px 4px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.choices button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-top: 14px;
+}

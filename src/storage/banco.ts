@@ -198,6 +198,18 @@ export const MIGRACOES: readonly string[] = [
   ) STRICT;
   CREATE INDEX entradas_vtt_mesa ON entradas_vtt (mesa_id, criado_em);
   `,
+  `
+  CREATE TABLE fichas_vtt (
+    mesa_id    TEXT NOT NULL REFERENCES mesas_vtt (id) ON DELETE CASCADE,
+    heroi      TEXT NOT NULL,
+    nome       TEXT NOT NULL,
+    aba        TEXT NOT NULL,
+    memoria    TEXT NOT NULL,
+    criado_em  INTEGER NOT NULL,
+    PRIMARY KEY (mesa_id, heroi),
+    UNIQUE (mesa_id, aba)
+  ) STRICT;
+  `,
 ];
 
 export type Banco = DatabaseSync;

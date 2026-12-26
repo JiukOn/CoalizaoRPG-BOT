@@ -46,6 +46,12 @@ Um servidor só atende a casa e a internet. Há três caminhos:
 
 É uma vez só. A mesa passa a abrir para a internet sozinha quando você liga o VTT (dá para desmarcar), e o bot a encontra mesmo quando o link muda. As rolagens públicas aparecem no canal escolhido, e cada jogador entra com `/mesa entrar`, direto no próprio herói. O nome do herói precisa ser igual ao da ficha. Rolagens secretas e sussurros não saem do VTT.
 
+### Fichas da planilha
+
+Com o bot na mesa, a aba **Servidor** mostra **Fichas da planilha**. Escolha o herói, a aba dele e clique em **Ligar ficha**. No começo, o VTT mostra o que está diferente, e você escolhe qual lado vale. A planilha não muda antes disso.
+
+Depois, atributos, habilidades, inventário, equipamento, XP, dinheiro e textos vão de um lado para o outro sozinhos, em alguns segundos. Se o mesmo campo mudar nos dois lados, ou se mais de 15 campos mudarem de uma vez, o VTT pergunta antes. Vida atual, efeitos, posição no mapa e o item das costas ficam só no VTT. O valor removido da Vitalidade fica só na planilha.
+
 A ligação fica em `data/discord.json`. Não compartilhe esse arquivo nem o código. Com o bot desligado, o VTT funciona normalmente.
 
 ### Se algo cair

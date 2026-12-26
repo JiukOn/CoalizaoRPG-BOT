@@ -1,3 +1,4 @@
+import { escreverItem } from '@coalizao/compartilhado/ficha.ts';
 import type { Xp } from '../core/ficha.ts';
 import { chaveBusca } from '../core/text.ts';
 import { celula, enderecoA1, texto, type Grade } from './grade.ts';
@@ -34,7 +35,7 @@ export interface Edicao<R> {
   resultado: R;
 }
 
-const DIVISOR = ' · ';
+export const DIVISOR = ' · ';
 const VAZIO = new Set(MARCADORES_VAZIO);
 const VAZIO_INVENTARIO = new Set([...MARCADORES_VAZIO, ...MARCADORES_INVENTARIO]);
 const VAZIO_HABILIDADE = new Set([...MARCADORES_VAZIO, ...MARCADORES_HABILIDADE]);
@@ -55,7 +56,7 @@ interface Espaco {
   quantidade: number;
 }
 
-function espacos(grade: Grade): { ocupados: Espaco[]; livres: string[] } {
+export function espacos(grade: Grade): { ocupados: Espaco[]; livres: string[] } {
   conferir(grade, 'A', INVENTARIO.linhaRotulo, INVENTARIO.rotulo);
   const ocupados: Espaco[] = [];
   const livres: string[] = [];
@@ -68,11 +69,6 @@ function espacos(grade: Grade): { ocupados: Espaco[]; livres: string[] } {
     }
   }
   return { ocupados, livres };
-}
-
-function formatarItem(nome: string, quantidade: number): string {
-  if (quantidade === 1 && lerItemInventario(nome).nome === nome) return nome;
-  return `${nome} (${quantidade})`;
 }
 
 function procurarItem(ocupados: Espaco[], pedido: string): Espaco {
@@ -119,7 +115,7 @@ export function adicionarItem(
   }
   const nome = igual?.nome ?? lido.nome;
   return {
-    escritas: [{ celula: destino, valor: formatarItem(nome, total) }],
+    escritas: [{ celula: destino, valor: escreverItem(nome, total) }],
     resultado: { nome, quantidade: somar, total },
   };
 }
@@ -137,12 +133,12 @@ export function removerItem(
   }
   const total = item.quantidade - quantidade;
   return {
-    escritas: [{ celula: item.celula, valor: total ? formatarItem(item.nome, total) : '' }],
+    escritas: [{ celula: item.celula, valor: total ? escreverItem(item.nome, total) : '' }],
     resultado: { nome: item.nome, quantidade, total },
   };
 }
 
-function lerSlot(grade: Grade, slot: SlotEquipamento) {
+export function lerSlot(grade: Grade, slot: SlotEquipamento) {
   const { linha, rotulo } = EQUIPAMENTO_PRINCIPAL[slot];
   conferir(grade, COLUNAS_EQUIPAMENTO.rotulo, linha, rotulo);
   const ler = (coluna: string) => {
@@ -201,7 +197,7 @@ export function guardarItem(grade: Grade, slot: SlotEquipamento): Edicao<ItemEqu
     escritas: [
       {
         celula: destino,
-        valor: formatarItem(igual?.nome ?? completo, (igual?.quantidade ?? 0) + 1),
+        valor: escreverItem(igual?.nome ?? completo, (igual?.quantidade ?? 0) + 1),
       },
       { celula: lugar.nome.celula, valor: '' },
       { celula: lugar.atributo.celula, valor: '' },
@@ -211,7 +207,7 @@ export function guardarItem(grade: Grade, slot: SlotEquipamento): Edicao<ItemEqu
   };
 }
 
-function linhasDeHabilidade(grade: Grade) {
+export function linhasDeHabilidade(grade: Grade) {
   conferir(grade, HABILIDADES.coluna, HABILIDADES.linhaRotulo, HABILIDADES.rotulo);
   const linhas: { celula: string; texto: string; legado: boolean }[] = [];
   const { primeiraLinha, ultimaLinha }: { primeiraLinha: number; ultimaLinha: number } =
@@ -260,7 +256,7 @@ export interface Recompensa {
   podeSubir: boolean;
 }
 
-function lerCampo(grade: Grade, campo: CampoPrincipal): { celula: string; texto: string } {
+export function lerCampo(grade: Grade, campo: CampoPrincipal): { celula: string; texto: string } {
   const { rotulo, valor } = CAMPOS_PRINCIPAL[campo];
   conferir(grade, rotulo.coluna, rotulo.linha, rotulo.texto);
   const t = texto(grade, valor.coluna, valor.linha);
