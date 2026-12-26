@@ -11,7 +11,6 @@ import NpcSpotlightOverlay from '@shared/components/NpcSpotlightOverlay.jsx'
 
 import NpcGenerator from '@client/master/NpcGenerator.tsx'
 import Modal from './components/common/Modal.jsx'
-import CharacterForm from './components/characters/CharacterForm.jsx'
 
 import { useLocalStorage } from './hooks/index.js'
 import { useServer } from './context/ServerContext.jsx'
@@ -22,7 +21,8 @@ import { toTableEntity } from '@shared/utils/tableEntity.js'
 import { clearNearDeathOnHeal } from '@rules/nearDeath.ts'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { recordAttack, recordDice } from '@client/master/metrics/tableLog.ts'
-import EntityForm from './components/entities/EntityForm.jsx'
+import BeingForm from '@client/master/beings/BeingForm.tsx'
+import HeroForm from '@client/master/beings/HeroForm.tsx'
 
 // Pages
 import MapPage          from './pages/MapPage.jsx'
@@ -141,19 +141,18 @@ function App() {
     if (serverOnline) broadcast('turn_change', { ...battle, currentEntityName: battle.order[battle.currentIndex]?.name || '' })
   }, [battle, serverOnline, broadcast])
 
-  const [editingCharacter, setEditingCharacter] = useState(null)
-  const [editingEntity, setEditingEntity] = useState(null)
+  const [editing, setEditing] = useState(null)
 
   const handleEditEntity = async (entity) => {
-    if (!entity) return
-    // If it's a character/hero, open CharacterForm in edit mode
     const kind = getEntityKind(entity)
-    if (kind === 'hero') {
-      setEditingCharacter(entity)
-    } else if (kind === 'npc' || kind === 'creature') {
-      const stored = entity.id != null ? await db[KIND_TABLES[kind]].get(entity.id) : null
-      setEditingEntity({ kind, entity: stored || entity })
-    }
+    if (!kind) return
+    const stored = entity.id != null ? await db[KIND_TABLES[kind]].get(entity.id) : null
+    setEditing({ kind, entity: stored || entity })
+  }
+
+  const finishEditing = () => {
+    if (editing.kind !== 'hero') window.dispatchEvent(new CustomEvent('vtp:data_changed', { detail: { table: KIND_TABLES[editing.kind] } }))
+    setEditing(null)
   }
 
   const handleDeleteEntity = async (entity, kind) => {
@@ -379,39 +378,11 @@ function App() {
         />
       )}
 
-      {editingCharacter && (
-        <Modal
-          isOpen={!!editingCharacter}
-          onClose={() => setEditingCharacter(null)}
-          title={`Editar ${getI18nText(editingCharacter.name) || 'herói'}`}
-        >
-          <CharacterForm
-            campaignId={editingCharacter.campaignId || 'coalizao'}
-            editCharacter={editingCharacter}
-            onSave={() => {
-              setEditingCharacter(null)
-              window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
-            }}
-            onCancel={() => setEditingCharacter(null)}
-          />
-        </Modal>
-      )}
-
-      {editingEntity && (
-        <Modal
-          isOpen
-          onClose={() => setEditingEntity(null)}
-          title={`Editar: ${getI18nText(editingEntity.entity.name)}`}
-        >
-          <EntityForm
-            entityType={editingEntity.kind}
-            entity={editingEntity.entity}
-            onSave={() => {
-              setEditingEntity(null)
-              window.dispatchEvent(new CustomEvent('vtp:data_changed', { detail: { table: KIND_TABLES[editingEntity.kind] } }))
-            }}
-            onCancel={() => setEditingEntity(null)}
-          />
+      {editing && (
+        <Modal isOpen onClose={() => setEditing(null)} title={`Editar ${getI18nText(editing.entity.name)}`}>
+          {editing.kind === 'hero'
+            ? <HeroForm campaignId={editing.entity.campaignId || 'coalizao'} hero={editing.entity} onSave={finishEditing} onCancel={() => setEditing(null)} />
+            : <BeingForm kind={editing.kind} being={editing.entity} onSave={finishEditing} onCancel={() => setEditing(null)} />}
         </Modal>
       )}
 

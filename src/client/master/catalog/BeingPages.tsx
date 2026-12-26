@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import CharacterForm from '@master/components/characters/CharacterForm.jsx'
-import EntityForm from '@master/components/entities/EntityForm.jsx'
 import { useCampaign } from '@master/context/CampaignContext.jsx'
 import Modal from '@shared/components/Modal.jsx'
 import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
 import { getClassName, getPersonalityName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
+import BeingForm from '../beings/BeingForm.tsx'
+import HeroForm from '../beings/HeroForm.tsx'
 import ClassEvolution, { canEvolve } from '../ClassEvolution.tsx'
 import CreatureForge from '../CreatureForge.tsx'
 import type { CreatureRecord } from '../acervo.ts'
@@ -114,9 +114,9 @@ export function HeroesPage({ onContextMenu, ...handlers }: BeingPageProps) {
         )}
       />
       <Modal isOpen={creating} onClose={() => setCreating(false)} title="Novo herói">
-        <CharacterForm
+        <HeroForm
           campaignId={campaignId}
-          editCharacter={null}
+          hero={null}
           onSave={() => { setCreating(false); void reload() }}
           onCancel={() => setCreating(false)}
         />
@@ -160,7 +160,7 @@ export function NpcsPage({ onContextMenu, ...handlers }: BeingPageProps) {
         )}
       />
       <Modal isOpen={creating} onClose={() => setCreating(false)} title="Novo NPC">
-        <EntityForm entityType="npc" onSave={() => { setCreating(false); void reload() }} onCancel={() => setCreating(false)} />
+        <BeingForm kind="npc" onSave={() => { setCreating(false); void reload() }} onCancel={() => setCreating(false)} />
       </Modal>
     </>
   )
@@ -204,7 +204,7 @@ export function BestiaryPage({ onContextMenu, ...handlers }: BeingPageProps) {
         )}
       />
       <Modal isOpen={creating} onClose={() => setCreating(false)} title="Nova criatura">
-        <EntityForm entityType="creature" onSave={() => { setCreating(false); void reload() }} onCancel={() => setCreating(false)} />
+        <BeingForm kind="creature" onSave={() => { setCreating(false); void reload() }} onCancel={() => setCreating(false)} />
       </Modal>
       {forging && <CreatureForge creatures={(records ?? []) as unknown as CreatureRecord[]} onClose={() => setForging(false)} onSave={saveForged} />}
     </>

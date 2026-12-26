@@ -212,6 +212,8 @@ export default function Sheet({ entity, onUpdate }: { entity: CatalogRecord, onU
             <p>Alcance de {6 + (Number(entity.level) || 1)} m. Duração: {AURA_RULES.duration}</p>
           </Section>
         )}
+        {getI18nText(entity.appearance) && <Section title="Aparência"><Lead text={entity.appearance} /></Section>}
+        {getI18nText(entity.notes) && <Section title="Notas do Mestre"><Lead text={entity.notes} /></Section>}
         {getI18nText(entity.history) && <Section title="História"><Lead text={entity.history} /></Section>}
       </div>
     </div>

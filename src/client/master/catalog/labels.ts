@@ -17,6 +17,7 @@ const LOCATIONS = new Map([
     return [place.id, AMBIENT_NAMES.get(toKey(name)) ?? name]
   }),
 ])
+export const PLACE_OPTIONS = [...LOCATIONS].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 const ELEMENT_NAMES = new Map((ELEMENTS as Named[]).map(element => [element.id, getI18nText(element.name)]))
 
 const SIZES: Record<string, string> = {
