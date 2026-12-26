@@ -5,7 +5,7 @@ import { getAttributeBonus } from '../../rules/attributes.ts'
 import { rollDice } from '../../rules/dice.ts'
 import { getEntityKind } from '../../rules/entity.ts'
 import type { Entity } from '../../rules/entity.ts'
-import { groupMovement } from '../../rules/movement.ts'
+import { getTravelBonus, groupMovement } from '../../rules/movement.ts'
 import styles from './Generators.module.css'
 
 type TableEntity = Entity & { tableId: number; name: string | object | null }
@@ -27,7 +27,7 @@ export default function GroupMovement({ entities, onClose, onAnnounce }: Props) 
 
   function roll(kind: 'short' | 'long') {
     const d4 = rollDice(1, 4)[0]!
-    const { meters, kilometers } = groupMovement(d4, group.map(entity => getAttributeBonus(entity, 'dex')))
+    const { meters, kilometers } = groupMovement(d4, group.map(entity => getAttributeBonus(entity, 'dex')), Math.max(0, ...group.map(getTravelBonus)))
     const message = `Movimento ${kind === 'short' ? 'curto' : 'longo'} do grupo: 1d4 = ${d4}, até ${kind === 'short' ? `${meters} m no turno` : `${kilometers} km no dia`}.`
     setResult(message)
     onAnnounce(`${message} ${group.map(entity => getEntityName(entity.name)).join(', ')}.`)

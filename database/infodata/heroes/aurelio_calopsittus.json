@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Comigo ninguém cai!",
     "en-us": "Nobody falls on my watch!",
-    "attribute_id": "frc"
+    "attribute_id": "frc",
+    "value": 1
   },
   "inventory": {
     "1": "silver_beak",

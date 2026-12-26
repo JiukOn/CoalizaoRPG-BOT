@@ -7,12 +7,12 @@
   "category": "projectiles",
   "type": "Projetil",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Flechas comuns. Causam 1d4 de dano.",
+    "en-us": "Ordinary arrows. They deal 1d4 damage."
   },
   "rarity": "comum",
   "stats": {},
-  "damage": "",
+  "damage": "1d4",
   "defense": null,
   "range": null,
   "dpMax": null,

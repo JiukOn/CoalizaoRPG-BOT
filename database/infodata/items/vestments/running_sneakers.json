@@ -7,8 +7,8 @@
   "category": "vestments",
   "type": "Vestimenta - Pé",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Um par de tênis de corrida.",
+    "en-us": "A pair of running sneakers."
   },
   "rarity": "comum",
   "stats": {},
@@ -19,7 +19,7 @@
   "modifications": [
     "backpacker"
   ],
-  "price": 0,
+  "price": 10,
   "weight": 0,
   "isCustom": false
 }

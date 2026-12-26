@@ -8,7 +8,7 @@ import {
   rollAttack, rollAttribute, rollDispute, rollFreely, rollHiding, rollInvestigation, rollMove, rollRest, rollTravel, useItem,
 } from './playerRolls.ts'
 import {
-  addItem, buy, changeVitals, chooseProjectile, dropItem, equip, leaveStealth, levelUp, modifyWeapon, sell, setQuantity, spendPoint, unequip, useSkill,
+  addItem, buy, changeVitals, chooseProjectile, dropItem, equip, leaveStealth, levelUp, modifyWeapon, sayCatchphrase, sell, setQuantity, spendPoint, unequip, useSkill,
 } from './playerSheet.ts'
 import type { GameState, PlayerSync } from './playerSync.ts'
 
@@ -24,7 +24,7 @@ interface Channel extends Table, Announcer {
 }
 
 const WITHOUT_HERO: PlayerAction['kind'][] = ['roll', 'opposed']
-const NEEDS_ACTION: PlayerAction['kind'][] = ['investigate', 'stealth', 'attack', 'move', 'travel', 'item', 'vitals', 'skill']
+const NEEDS_ACTION: PlayerAction['kind'][] = ['investigate', 'stealth', 'attack', 'move', 'travel', 'item', 'vitals', 'skill', 'catchphrase']
 
 function resolveWithHero(context: Context, action: PlayerAction): Resolution {
   switch (action.kind) {
@@ -40,6 +40,7 @@ function resolveWithHero(context: Context, action: PlayerAction): Resolution {
     case 'roll': return rollFreely(context, action)
     case 'vitals': return changeVitals(context, action)
     case 'point': return spendPoint(context, action)
+    case 'catchphrase': return sayCatchphrase(context, action)
     case 'reveal': return leaveStealth(context)
     case 'skill': return useSkill(context, action)
     case 'levelUp': return levelUp(context, action)

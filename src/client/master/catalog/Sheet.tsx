@@ -5,8 +5,10 @@ import { Glyph } from '@shared/icons/index.jsx'
 import { ABILITY_GROUPS, listAbilities } from '@shared/utils/abilityCatalog.js'
 import { getPersonalityName, getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { getMoney, setMoney } from '@shared/utils/money.js'
 import { toInventoryList } from '@shared/utils/tableEntity.js'
 import { ATTRIBUTE_KEYS, getBonus, getFinalAttribute, getMaxHp } from '../../../rules/attributes.ts'
+import { getCatchphrase } from '../../../rules/catchphrase.ts'
 import { getEntityKind } from '../../../rules/entity.ts'
 import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem } from '../../../rules/equipment.ts'
 import type { Equipment, Item } from '../../../rules/equipment.ts'
@@ -100,11 +102,11 @@ export default function Sheet({ entity, onUpdate }: { entity: CatalogRecord, onU
   const maxHp = getMaxHp(entity)
   const benefit = getI18nText(entity.possibleBenefit)
   const harm = getI18nText(entity.possibleHarm)
-  const catchphrase = getI18nText(entity.catchphrase)
+  const catchphrase = getCatchphrase(entity)
 
   return (
     <div className={styles.sheet}>
-      {catchphrase && <p className={styles.quote}>{catchphrase}</p>}
+      {catchphrase && <p className={styles.quote}>{catchphrase.text} (+{catchphrase.value} {catchphrase.attribute?.toUpperCase() ?? 'à escolha'})</p>}
       <Lead text={entity.description} />
 
       <dl className={styles.attributes}>
@@ -132,7 +134,7 @@ export default function Sheet({ entity, onUpdate }: { entity: CatalogRecord, onU
           ['Tamanho', getSizeName(entity.size)],
           ['Núcleo', getSizeName(entity.coreSize)],
           ['Dieta', getDietName(entity.diet)],
-          ['Ouris', Number(entity.ouris) > 0 && formatNumber(Number(entity.ouris))],
+          ['Ouris', !(isHero && onUpdate) && getMoney(entity) > 0 && formatNumber(getMoney(entity))],
         ]}
       />
 
@@ -149,6 +151,13 @@ export default function Sheet({ entity, onUpdate }: { entity: CatalogRecord, onU
             </label>
           ))}
         </fieldset>
+      )}
+
+      {isHero && onUpdate && (
+        <label>
+          <span className="input-label">Ouris</span>
+          <input className="input" type="number" min={0} value={getMoney(entity)} onChange={event => onUpdate(setMoney(Math.max(0, Math.floor(Number(event.target.value) || 0))))} />
+        </label>
       )}
 
       {(benefit || harm) && (

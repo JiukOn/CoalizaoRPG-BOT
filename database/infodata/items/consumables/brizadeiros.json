@@ -7,8 +7,8 @@
   "category": "consumables",
   "type": "Consumível",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Doces que relaxam a mente. Concedem +2 no teste para encerrar um efeito psicológico e -1 PRE por 2 turnos.",
+    "en-us": "Sweets that relax the mind. They grant +2 to the test to end a psychological effect and -1 PRE for 2 turns."
   },
   "rarity": "comum",
   "stats": {},
@@ -17,7 +17,7 @@
   "range": null,
   "dpMax": null,
   "modifications": [],
-  "price": 0,
+  "price": 5,
   "weight": 0,
   "isCustom": false
 }

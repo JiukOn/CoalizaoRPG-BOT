@@ -13,7 +13,6 @@ export interface Projectile {
 type MaybeEntity = Entity | null | undefined
 
 const HANDS: EquipmentSlot[] = ['Right Hand', 'Left Hand']
-const PLAIN_BOW = 'simple_bow'
 const ENERGY = 'energia'
 const POISONED = 'rosas_forger'
 const DEFAULT_DAMAGE = '1d4'
@@ -27,7 +26,7 @@ export function findLauncher(entity: MaybeEntity, itemsById: ItemsById): { slot:
     const item = resolveItem(worn[slot], itemsById)
     const known = itemsById.get(item?.id ?? '')
     if (!item || item.dp === 0 || known?.type !== 'Arma' || known.damage) continue
-    if (known.range || known.id === PLAIN_BOW) return { slot, item, range: Number.parseFloat(String(known.range)) || null }
+    if (known.range) return { slot, item, range: Number.parseFloat(String(known.range)) || null }
   }
   return null
 }

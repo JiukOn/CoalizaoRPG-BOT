@@ -1,0 +1,23 @@
+{
+  "id": "cloth_doll",
+  "name": {
+    "pt-br": "Boneco de Pano",
+    "en-us": "Cloth Doll"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um boneco costurado à mão.",
+    "en-us": "A hand-sewn doll."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 5,
+  "weight": 2,
+  "isCustom": false
+}

@@ -7,8 +7,8 @@
   "category": "vestments",
   "type": "Vestimenta - Rosto",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Um bico de prata, usado sobre o rosto.",
+    "en-us": "A silver beak, worn over the face."
   },
   "rarity": "especial",
   "stats": {},
@@ -19,7 +19,7 @@
   "modifications": [
     "armored"
   ],
-  "price": 0,
+  "price": 200,
   "weight": 0,
   "isCustom": false
 }

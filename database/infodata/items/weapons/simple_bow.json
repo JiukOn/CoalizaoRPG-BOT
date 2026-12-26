@@ -7,8 +7,8 @@
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Um arco simples, com alcance de 8 m. Concede +1 PRE.",
+    "en-us": "A simple bow with a range of 8 m. Grants +1 PRE."
   },
   "rarity": "comum",
   "stats": {
@@ -16,10 +16,10 @@
   },
   "damage": "",
   "defense": null,
-  "range": null,
+  "range": "8m",
   "dpMax": 5,
   "modifications": [],
-  "price": 0,
+  "price": 100,
   "weight": 0,
   "isCustom": false
 }

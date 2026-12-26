@@ -19,5 +19,11 @@
     "enr": 2.5
   },
   "legacyAbilityId": "evoke_energy",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "summoner"
+    ]
+  },
   "isCustom": false
 }

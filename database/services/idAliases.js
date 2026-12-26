@@ -91,5 +91,6 @@ export const ID_ALIASES = {
   },
   classes: {
     merchant: 'sales_person',
+    shadow_leal: 'loyal_shadow',
   },
 }

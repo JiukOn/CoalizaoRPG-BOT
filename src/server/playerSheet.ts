@@ -1,13 +1,15 @@
 import { buyItemFromMerchant, sellItemToMerchant } from '../../shared/utils/merchantShop.js'
+import { getMoney, refusePrice, setMoney } from '../../shared/utils/money.js'
 import { getEntityName } from '../../shared/utils/sessionRules.js'
 import { randomUUID } from 'node:crypto'
 import type { Attribute } from '../rules/attributes.ts'
+import { speak } from '../rules/catchphrase.ts'
 import { EQUIPMENT_SLOTS, changeEquipment, findEquippedWeapon, findItemSlot, normalizeEquipment, resolveItem, swapEquipment } from '../rules/equipment.ts'
 import type { BagItem } from '../rules/equipment.ts'
 import { applyLevelUp, calculateLevelProgress, getLevelPoints } from '../rules/level.ts'
 import { listProjectiles } from '../rules/projectiles.ts'
 import { VISIBLE } from '../rules/stealth.ts'
-import { applyWeaponModification, removeWeaponModification } from '../rules/weaponModifications.ts'
+import { MODIFICATION_PRICE, applyWeaponModification, removeWeaponModification } from '../rules/weaponModifications.ts'
 import { bold, findTarget } from './actionContext.ts'
 import type { ActionOf, Context, Hero, Outcome, Resolution } from './actionContext.ts'
 
@@ -50,6 +52,15 @@ export function changeVitals(context: Context, { field, delta }: ActionOf<'vital
 export function spendPoint(context: Context, { point }: ActionOf<'point'>): Resolution {
   if (!context.hero[point]) return { refusal: 'Você não tem mais esse ponto.' }
   return tell(context, POINTS[point], { [point]: false })
+}
+
+export function sayCatchphrase(context: Context, { attribute }: ActionOf<'catchphrase'>): Resolution {
+  const { hero, gameState } = context
+  const current = gameState?.order?.[gameState.currentIndex ?? 0]
+  if (!current) return { refusal: 'A frase de efeito só vale em combate.' }
+  if (String(current.id) !== String(hero.tableId ?? hero.id)) return { refusal: 'A frase de efeito só pode ser dita no seu turno.' }
+  const { refusal, changes, message } = speak(hero, attribute)
+  return refusal === undefined ? tell(context, `falou: ${message}`, changes) : { refusal }
 }
 
 export function leaveStealth(context: Context): Resolution {
@@ -137,9 +148,18 @@ export function modifyWeapon(context: Context, { modificationId }: ActionOf<'mod
   const { hero, catalog: { itemsById, modifications } } = context
   const equipped = findEquippedWeapon(hero.equipment, itemsById)
   if (!equipped) return { refusal: 'Equipe uma arma antes de abrir a oficina.' }
+  const price = modificationId === null ? 0 : MODIFICATION_PRICE
+  const refusal = refusePrice(hero, 'A modificação', price)
+  if (refusal) return { refusal }
   const { success, message, updatedWeapon } = modificationId === null
     ? removeWeaponModification(equipped.weapon)
     : applyWeaponModification(equipped.weapon, modifications.find(({ id }) => id === modificationId))
   if (!success) return { refusal: message }
-  return { lines: [{ text: message }], changes: changeEquipment(hero.equipment, equipped.slot, updatedWeapon!, itemsById) }
+  return {
+    lines: [{ text: price > 0 ? `${message} Custou ${price} ₾.` : message }],
+    changes: {
+      ...changeEquipment(hero.equipment, equipped.slot, updatedWeapon!, itemsById),
+      ...(price > 0 ? setMoney(getMoney(hero) - price) : {}),
+    },
+  }
 }

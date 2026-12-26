@@ -19,5 +19,11 @@
     "enr": 0.5
   },
   "legacyAbilityId": "shadow_crawl",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "shadow"
+    ]
+  },
   "isCustom": false
 }

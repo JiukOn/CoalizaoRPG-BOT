@@ -7,8 +7,8 @@
   "category": "consumables",
   "type": "Consumível",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Uma poção que dobra o dano do próximo ataque, feito até o fim do próximo turno.",
+    "en-us": "A potion that doubles the damage of the next attack, made by the end of the next turn."
   },
   "rarity": "comum",
   "stats": {},
@@ -17,7 +17,7 @@
   "range": null,
   "dpMax": null,
   "modifications": [],
-  "price": 0,
+  "price": 50,
   "weight": 0,
   "isCustom": false
 }

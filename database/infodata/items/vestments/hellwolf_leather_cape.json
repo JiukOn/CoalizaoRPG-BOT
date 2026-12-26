@@ -7,8 +7,8 @@
   "category": "vestments",
   "type": "Vestimenta - Pescoço",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Uma capa feita com o couro de um Lobo Infernal.",
+    "en-us": "A cape made from the leather of a Hellwolf."
   },
   "rarity": "comum",
   "stats": {},
@@ -19,7 +19,7 @@
   "modifications": [
     "fireproof"
   ],
-  "price": 0,
+  "price": 15,
   "weight": 0,
   "isCustom": false
 }

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Save, User, Sliders, CheckCircle, Plus, X, S
 import AttributeDistributor from './AttributeDistributor'
 import { createBlankCharacter } from '@shared/utils/blankCharacter.js'
 import { ATTRIBUTES, calculateFinalValue, getBonus } from '@rules/attributes.ts'
+import { getCatchphrase } from '@rules/catchphrase.ts'
 import { getTotalPointsForLevel } from '@rules/level.ts'
 import { BASE_PERSONALITIES } from '@data/personalities/index'
 import { BASE_ITEMS } from '@data/items/index.js'
@@ -67,6 +68,8 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
         appearance: initialAppearance,
         backstory: initialBackstory,
         catchphrase: initialCatchphrase,
+        catchphraseAttribute: getCatchphrase(editCharacter)?.attribute || '',
+        catchphraseValue: getCatchphrase(editCharacter)?.value || 1,
         attributes: editCharacter.attributes || blank.attributes,
         equipment: normalizeEquipment(editCharacter.equipment),
         speciesPrimary: editCharacter.speciesPrimary || getSpeciesName(editCharacter.species),
@@ -177,8 +180,17 @@ export default function CharacterForm({ campaignId, onSave, onCancel, editCharac
         character.equipment,
         ITEMS_BY_ID,
       )
+      const { catchphraseAttribute, catchphraseValue, ...sheet } = dressed
+      const phrase = character.catchphrase.trim()
+      const sameText = phrase === getI18nText(editCharacter?.catchphrase)
       const toSave = {
-        ...dressed,
+        ...sheet,
+        catchphrase: phrase && {
+          'pt-br': phrase,
+          'en-us': (sameText && editCharacter?.catchphrase?.['en-us']) || phrase,
+          attribute_id: catchphraseAttribute || '',
+          value: catchphraseValue || 1,
+        },
         species: character.speciesPrimary && character.speciesPrimary !== getSpeciesName(editCharacter?.species)
           ? character.speciesPrimary
           : editCharacter?.species || character.species,
@@ -518,6 +530,15 @@ function StepIdentity({ character, updateField, toggleTendency, onPrimarySpecies
           onChange={e => updateField('catchphrase', e.target.value)}
           placeholder='"Uma frase marcante do personagem..."'
         />
+        {character.catchphrase && (
+          <div className="flex gap-sm" style={{ marginTop: 8 }}>
+            <select className="input select" aria-label="Atributo da frase" value={character.catchphraseAttribute || ''} onChange={e => updateField('catchphraseAttribute', e.target.value)}>
+              <option value="">Coringa, escolhe ao falar</option>
+              {ATTRIBUTES.map(({ key, name }) => <option key={key} value={key}>{name}</option>)}
+            </select>
+            <input className="input" type="number" min={1} max={5} aria-label="Bônus da frase" value={character.catchphraseValue || 1} onChange={e => updateField('catchphraseValue', Number(e.target.value) || 1)} />
+          </div>
+        )}
       </div>
     </div>
   )

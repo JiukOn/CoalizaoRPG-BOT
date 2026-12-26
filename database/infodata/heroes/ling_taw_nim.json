@@ -99,7 +99,8 @@
   "catchphrase": {
     "pt-br": "palavras sagradas não tem valor sem ação",
     "en-us": "sacred words have no value without action",
-    "attribute_id": "res"
+    "attribute_id": "res",
+    "value": 1
   },
   "inventory": {
     "1": "bandages",

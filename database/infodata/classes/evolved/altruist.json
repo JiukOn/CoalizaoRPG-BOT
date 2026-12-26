@@ -1,7 +1,7 @@
 {
   "id": "altruist",
   "name": {
-    "pt-br": "Altruista",
+    "pt-br": "Altruísta",
     "en-us": "Altruist"
   },
   "description": {
@@ -19,5 +19,11 @@
     "enr": 1
   },
   "legacyAbilityId": "invincible_courage",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "guardian"
+    ]
+  },
   "isCustom": false
 }

@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Cai Dentro!",
     "en-us": "Dive In!",
-    "attribute_id": "frc"
+    "attribute_id": "frc",
+    "value": 1
   },
   "inventory": {
     "1": "pink_pen",

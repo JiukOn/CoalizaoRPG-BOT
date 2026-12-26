@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Rebelião também é arte!",
     "en-us": "Rebellion is art too!",
-    "attribute_id": "int"
+    "attribute_id": "int",
+    "value": 1
   },
   "inventory": {
     "1": "blue_ink_refill",

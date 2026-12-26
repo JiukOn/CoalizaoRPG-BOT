@@ -1,0 +1,29 @@
+{
+  "id": "maestro",
+  "name": {
+    "pt-br": "Maestro",
+    "en-us": "Maestro"
+  },
+  "description": {
+    "pt-br": "Um bardo que rege o campo de batalha. Sua música deixa de ser um presente para um só e passa a mover o grupo inteiro.",
+    "en-us": "A bard who conducts the battlefield. Their music stops being a gift for one and starts moving the whole group."
+  },
+  "multipliers": {
+    "vit": 1.5,
+    "dex": 2,
+    "crm": 2.5,
+    "frc": 1,
+    "int": 1.5,
+    "res": 1,
+    "pre": 1.5,
+    "enr": 1
+  },
+  "legacyAbilityId": "symphony",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "bard"
+    ]
+  },
+  "isCustom": false
+}

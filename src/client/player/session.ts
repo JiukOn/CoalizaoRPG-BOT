@@ -19,6 +19,7 @@ export interface TableEntity extends Entity, MapEntity {
   inventory?: BagEntry[]
   money?: number
   credits?: number
+  ouris?: number
   stylePoint?: boolean
   creativityPoint?: boolean
 }

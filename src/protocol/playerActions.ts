@@ -49,6 +49,7 @@ export const playerActionSchema = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('vitals'), field: z.enum(['hp', 'enr']), delta: z.number().int().min(-100).max(100) }),
   z.object({ kind: z.literal('point'), point: z.enum(['stylePoint', 'creativityPoint']) }),
+  z.object({ kind: z.literal('catchphrase'), attribute: attribute.optional() }),
   z.object({ kind: z.literal('reveal') }),
   z.object({ kind: z.literal('skill'), skillId: id, targetId }),
   z.object({ kind: z.literal('levelUp'), increases: z.partialRecord(attribute, z.number().int().min(1).max(25)) }),

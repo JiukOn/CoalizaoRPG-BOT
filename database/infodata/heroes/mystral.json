@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Eu Avisei!",
     "en-us": "I told you so!",
-    "attribute_id": "int"
+    "attribute_id": "int",
+    "value": 1
   },
   "inventory": {
     "1": "wine_bottle",

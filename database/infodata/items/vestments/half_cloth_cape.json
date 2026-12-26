@@ -7,8 +7,8 @@
   "category": "vestments",
   "type": "Vestimenta - Pescoço",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Uma capa curta de pano, que cobre um dos ombros.",
+    "en-us": "A short cloth cape that covers one shoulder."
   },
   "rarity": "comum",
   "stats": {},
@@ -17,7 +17,7 @@
   "range": null,
   "dpMax": 1,
   "modifications": [],
-  "price": 0,
+  "price": 8,
   "weight": 0,
   "isCustom": false
 }

@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Curvem-se ao prota seus lixo!",
     "en-us": "Bow to the protagonist, you trash!",
-    "attribute_id": "dex"
+    "attribute_id": "dex",
+    "value": 1
   },
   "inventory": {
     "1": {

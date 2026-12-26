@@ -3,6 +3,12 @@ import type { Attribute } from './attributes.ts'
 import { rollDice } from './dice.ts'
 import type { Entity } from './entity.ts'
 
+export interface TestBonus {
+  attribute?: Attribute
+  action?: TestAction
+  value: number
+}
+
 export interface ActiveEffect {
   id?: string
   name?: string | object
@@ -12,6 +18,9 @@ export interface ActiveEffect {
   turnsActive?: number
   turnsAtZero?: number
   triggered?: boolean
+  attributes?: Losses
+  tests?: TestBonus[]
+  calms?: { value: number; effect?: string; once?: boolean }
   [key: string]: unknown
 }
 
@@ -87,8 +96,8 @@ export function effectName(effect: ActiveEffect): string {
 }
 
 export function getEffectLoss(entity: MaybeEntity, attribute: Attribute): number {
-  return getEffects(entity).reduce((total, { id = '', triggered }) => (
-    total + (LASTING_LOSSES[id]?.[attribute] ?? 0) + (triggered ? TRIGGERED_LOSSES[id]?.[attribute] ?? 0 : 0)
+  return getEffects(entity).reduce((total, { id = '', triggered, attributes }) => (
+    total - (attributes?.[attribute] ?? 0) + (LASTING_LOSSES[id]?.[attribute] ?? 0) + (triggered ? TRIGGERED_LOSSES[id]?.[attribute] ?? 0 : 0)
   ), 0)
 }
 
@@ -119,10 +128,14 @@ function listTestModifiers(entity: MaybeEntity, attribute: Attribute, action: Te
     const aura = AURA_MODIFIERS[id]
     return aura ? [{ name: `Aura ${aura.name}`, value: aura.modifier(attribute, action) }] : []
   })
+  const fromTests = getEffects(entity).flatMap(effect => (effect.tests ?? [])
+    .filter(bonus => (bonus.attribute ?? attribute) === attribute && (bonus.action ?? action) === action)
+    .map(({ value }) => ({ name: effectName(effect), value })))
   return [
     { name: 'Fraqueza', value: attribute === 'frc' && hasEffect(entity, 'weakness') ? -2 : 0 },
     { name: 'Náusea', value: attribute === 'pre' && hasEffect(entity, 'nausea') ? -2 : 0 },
     ...fromAuras,
+    ...fromTests,
   ].filter(({ value }) => value !== 0)
 }
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BASE_ITEMS } from '@data/items/index.js'
 import Modal from '@shared/components/Modal.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
+import { getMoney } from '@shared/utils/money.js'
 import { buildMerchantCatalogs, getSellValue } from '@shared/utils/merchantShop.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { playSound } from '../sound.ts'
@@ -40,7 +41,7 @@ export default function Merchant({ entity, onAction, onClose }: Props) {
   const [shopId, setShopId] = useState(SHOPS[0]?.id)
   const [isSelling, setIsSelling] = useState(false)
   const shop = SHOPS.find(({ id }) => id === shopId)
-  const money = Number(entity.money ?? entity.credits) || 0
+  const money = getMoney(entity)
   const bag = entity.inventory ?? []
 
   const trade = (action: PlayerActionInput) => {

@@ -1,0 +1,34 @@
+{
+  "id": "great_deal",
+  "name": {
+    "pt-br": "Grande Negócio",
+    "en-us": "Great Deal"
+  },
+  "description": {
+    "pt-br": "Uma vez por sessão, o usuário negocia com um dado de Vantagem.",
+    "en-us": "Once per session, the user negotiates with an Advantage die."
+  },
+  "category": "active",
+  "legacy": {
+    "islegacy": true,
+    "class_id": "magnate"
+  },
+  "myth": {
+    "ismyth": false,
+    "item_id": ""
+  },
+  "succession": {
+    "issuccession": false,
+    "npc_id": ""
+  },
+  "evolved": {
+    "isevolved": false,
+    "skill_id": ""
+  },
+  "single_use": true,
+  "cost": "",
+  "turns_duration": null,
+  "turns_cooldown": null,
+  "requirements": {},
+  "isCustom": false
+}

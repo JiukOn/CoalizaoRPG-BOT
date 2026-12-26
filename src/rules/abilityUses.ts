@@ -3,6 +3,7 @@ import type { Entity } from './entity.ts'
 export interface AbilityUse {
   cooldown?: number
   spent?: boolean
+  said?: boolean
 }
 
 export type AbilityUses = Record<string, AbilityUse>
@@ -28,6 +29,7 @@ export function passCooldowns(entity: MaybeEntity): AbilityUses | null {
   return Object.fromEntries(uses.flatMap(([id, use]) => {
     if (use.spent) return [[id, use]]
     const cooldown = (use.cooldown ?? 0) - 1
+    if (use.said) return [[id, { said: true, ...(cooldown > 0 ? { cooldown } : {}) }]]
     return cooldown > 0 ? [[id, { cooldown }]] : []
   }))
 }

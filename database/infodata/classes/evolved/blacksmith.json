@@ -19,5 +19,11 @@
     "enr": 0.5
   },
   "legacyAbilityId": "forge_skill",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "technologist"
+    ]
+  },
   "isCustom": false
 }
