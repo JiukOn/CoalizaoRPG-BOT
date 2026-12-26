@@ -16,6 +16,7 @@ import { sfx } from '@shared/utils/sfxPlayer.js'
 
 const ITEMS_BY_ID = new Map(BASE_ITEMS.map(item => [item.id, item]))
 
+/** @param {any} props */
 export default function ActionBar({
   entity,
   onAction,

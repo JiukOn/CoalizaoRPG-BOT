@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Sparkles } from '@shared/icons/index.jsx'
 
+/** @param {any} props */
 export default function DiceThrowOverlay({
   diceType = '1d20',
   result = 20,

@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Glyph } from '../icons/index.jsx'
 
-const PanelsContext = createContext(null)
+const PanelsContext = createContext(/** @type {any} */ (null))
 const PHONE = '(max-width: 760px)'
 const FIRST_SPOT = { right: 16, top: 68 }
 const PANEL_ROOM = 540
@@ -122,6 +122,7 @@ export function usePanels() {
   return ctx
 }
 
+/** @param {any} props */
 export function Panel({ id, title, icon, width = 380, height, side = 'right', keepMounted = false, children }) {
   const { layout, front, setFront, mapOnly, open, close, minimize, patch, modeOf } = usePanels()
   const phone = useIsPhone()
@@ -202,6 +203,7 @@ export function Panel({ id, title, icon, width = 380, height, side = 'right', ke
   )
 }
 
+/** @param {any} props */
 export function DockButton({ id, icon, label, badge }) {
   const { modeOf, toggle } = usePanels()
   const mode = modeOf(id)

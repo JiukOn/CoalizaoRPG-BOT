@@ -1,0 +1,211 @@
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { ambientSynth } from '@shared/utils/ambientSynth.js'
+import { dynamicMusic } from '@shared/utils/ambientMusicSynth.js'
+import { generateUUID } from '@shared/utils/uuid.js'
+import type { ActionReport, PlayerActionInput, RestReport } from '../../protocol/playerActions.ts'
+import { playSound } from '../sound.ts'
+import type { LogEntry } from './chat.ts'
+import type { Ping } from './map/PingLayer.tsx'
+import { changeTable, openTable, type PlayerSession, type TableChange, type TableSnapshot } from './session.ts'
+import { useConnection } from './useConnection.ts'
+
+export interface Handout {
+  id: string
+  title: string
+  type?: string
+  content?: string
+  author?: string
+}
+
+export interface AttackResult {
+  hit: boolean
+  damage: number
+  damageFormula: string
+  damageBonus: number
+  defense: number
+  attackTotal: number
+  typeLabel: string
+  summary: string
+}
+
+interface DiceThrow {
+  diceType?: string
+  result: number
+  raw?: number[]
+}
+
+interface Dialogue {
+  speakerName: string
+  text: string
+}
+
+type Mood = Parameters<typeof dynamicMusic.setMood>[0]
+
+type ServerMessage =
+  | Exclude<TableChange, { type: 'resync' | 'weather_change' | 'turn_change' }>
+  | { type: 'resync' } & TableSnapshot
+  | { type: 'turn_change', data: Extract<TableChange, { type: 'turn_change' }>['data'] & { currentEntityName?: string } }
+  | { type: 'weather_change', data: { weather: string } }
+  | { type: 'map_ping', data: Omit<Ping, 'startTime'> }
+  | { type: 'action_result', data: ActionReport }
+  | { type: 'attack_result', data: AttackResult }
+  | { type: 'error', message: string }
+  | { type: 'combat_event', data?: { summary?: string } }
+  | { type: 'ambient_change', data?: { theme?: Parameters<typeof ambientSynth.play>[0], volume?: number } }
+  | { type: 'ambient_music_change', mood?: Mood, data?: { mood?: Mood } }
+  | { type: 'dice_roll', data: DiceThrow }
+  | { type: 'handout_reveal', data: Handout }
+  | { type: 'scene_reveal', data: { title: string } }
+  | { type: 'award_xp', data: { amount: number, reason?: string } }
+  | { type: 'npc_dialogue', data?: Dialogue } & Partial<Dialogue>
+  | { type: 'pong' }
+  | { type: 'chat_message', sender: string, text: string, isWhisper?: boolean, target?: string }
+
+type NewEntry = LogEntry extends infer Entry ? Entry extends LogEntry ? Omit<Entry, 'id' | 'time'> : never : never
+
+const LOG_LIMIT = 100
+
+export function useTable(session: PlayerSession) {
+  const [table, change] = useReducer(changeTable, session, openTable)
+  const [log, setLog] = useState<LogEntry[]>([])
+  const [pings, setPings] = useState<Ping[]>([])
+  const [handouts, setHandouts] = useState<Handout[]>([])
+  const [handout, setHandout] = useState<Handout | null>(null)
+  const [scene, setScene] = useState<{ title: string } | null>(null)
+  const [dialogue, setDialogue] = useState<Dialogue | null>(null)
+  const [diceThrow, setDiceThrow] = useState<DiceThrow | null>(null)
+  const [attackResult, setAttackResult] = useState<AttackResult | null>(null)
+  const [restReport, setRestReport] = useState<RestReport | null>(null)
+  const [latency, setLatency] = useState<number | null>(null)
+  const pingedAt = useRef(0)
+
+  const write = useCallback((entry: NewEntry) => {
+    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+    setLog(entries => [...entries, { ...entry, id: generateUUID(), time }].slice(-LOG_LIMIT))
+  }, [])
+  const report = useCallback((text: string) => write({ kind: 'event', text }), [write])
+
+  const { ws, status, leave } = useConnection(session, snapshot => change({ type: 'resync', snapshot }))
+
+  const send = useCallback((type: string, payload: object = {}) => {
+    if (ws.readyState !== WebSocket.OPEN) return false
+    ws.send(JSON.stringify({ type, ...payload }))
+    return true
+  }, [ws])
+
+  const act = useCallback((action: PlayerActionInput) => {
+    if (!send('player_action', { data: action })) report('Sem conexão com a mesa. Tente de novo quando ela voltar.')
+  }, [send, report])
+
+  const measureLatency = useCallback(() => {
+    pingedAt.current = Date.now()
+    send('ping', { timestamp: pingedAt.current })
+  }, [send])
+
+  const receive = useCallback((message: ServerMessage) => {
+    switch (message.type) {
+      case 'game_state':
+      case 'entity_update':
+      case 'map_update':
+      case 'map_patch':
+        change(message)
+        break
+      case 'resync': {
+        const { gameState, mapState, quests } = message
+        change({ type: 'resync', snapshot: { gameState, mapState, quests } })
+        report('Mesa atualizada com o servidor.')
+        break
+      }
+      case 'turn_change':
+        change(message)
+        report(`Rodada ${message.data.round}: vez de ${message.data.currentEntityName || 'alguém'}.`)
+        playSound('turn_alert')
+        break
+      case 'weather_change':
+        change({ type: 'weather_change', weather: message.data.weather })
+        break
+      case 'quest_update':
+        change(message)
+        report('O Mestre atualizou as missões.')
+        break
+      case 'map_ping':
+        setPings(current => [...current, { ...message.data, startTime: Date.now() }])
+        break
+      case 'action_result':
+        for (const { text, roll } of message.data.lines) write(roll ? { kind: 'roll', roll } : { kind: 'event', text })
+        if (message.data.rest) setRestReport(message.data.rest)
+        break
+      case 'attack_result':
+        setAttackResult(message.data)
+        report(message.data.summary)
+        playSound(message.data.hit ? 'combat_hit' : 'combat_miss')
+        break
+      case 'error':
+        setAttackResult(null)
+        report(message.message)
+        break
+      case 'combat_event':
+        if (message.data?.summary) report(message.data.summary)
+        break
+      case 'ambient_change':
+        ambientSynth.play(message.data?.theme)
+        if (message.data?.volume !== undefined) ambientSynth.setVolume(message.data.volume)
+        break
+      case 'ambient_music_change': {
+        const mood = message.mood ?? message.data?.mood
+        if (mood) dynamicMusic.setMood(mood)
+        break
+      }
+      case 'dice_roll':
+        setDiceThrow(message.data)
+        break
+      case 'handout_reveal':
+        setHandout(message.data)
+        setHandouts(known => [...known.filter(({ id }) => id !== message.data.id), message.data])
+        report(`O Mestre revelou o documento **${message.data.title}**.`)
+        playSound('turn_alert')
+        break
+      case 'scene_reveal':
+        setScene(message.data)
+        report(`O Mestre apresentou o cenário **${message.data.title}**.`)
+        playSound('turn_alert')
+        break
+      case 'award_xp':
+        report(`Você recebeu **${message.data.amount} XP**${message.data.reason ? ` (${message.data.reason})` : ''}.`)
+        playSound('turn_alert')
+        break
+      case 'npc_dialogue': {
+        const { speakerName, text } = message.data ?? message
+        if (!speakerName || !text) break
+        setDialogue(message.data ?? { ...message, speakerName, text })
+        report(`**${speakerName}**: "${text}"`)
+        playSound('notification')
+        break
+      }
+      case 'pong':
+        setLatency(Date.now() - pingedAt.current)
+        break
+      case 'chat_message': {
+        const { sender, text, isWhisper, target } = message
+        write({ kind: 'chat', sender, text, isWhisper, target })
+      }
+    }
+  }, [report, write])
+
+  useEffect(() => {
+    const listen = ({ data }: MessageEvent<string>) => receive(JSON.parse(data))
+    ws.addEventListener('message', listen)
+    return () => ws.removeEventListener('message', listen)
+  }, [ws, receive])
+
+  useEffect(() => {
+    const timer = setInterval(measureLatency, 5000)
+    return () => clearInterval(timer)
+  }, [measureLatency])
+
+  return {
+    table, status, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
+    send, act, report, leave, measureLatency, setPings, setHandout, setScene, setDialogue, setDiceThrow, setAttackResult, setRestReport,
+    clearLog: () => setLog([]),
+  }
+}

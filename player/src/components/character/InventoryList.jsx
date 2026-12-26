@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Package, Plus, Trash2, Shield, Swords, PlusCircle, MinusCircle, AlertTriangle } from '@shared/icons/index.jsx'
 import { calculateTotalWeight, calculateMaxWeight, getEncumbranceStatus } from '@rules/carry.ts'
 
+/** @param {any} props */
 export default function InventoryList({
   items = [],
   forceAttribute = 0,

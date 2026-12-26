@@ -3,6 +3,7 @@ import Portrait from './Portrait.jsx'
 import { getEntityName } from '../utils/entityFormatting.js'
 import { getEntityKind } from '../../src/rules/entity.ts'
 
+/** @param {any} props */
 export function EntityMark({ entity, name, size = 36 }) {
   const kind = getEntityKind(entity) || 'npc'
   return (
@@ -14,6 +15,7 @@ export function EntityMark({ entity, name, size = 36 }) {
   )
 }
 
+/** @param {any} props */
 export default function TurnStrip({ order = [], currentIndex = 0, round = 1, entities = [], meId = null, onNext, onOpen }) {
   if (order.length === 0) return null
   const start = Math.min(Math.max(0, currentIndex), order.length - 1)

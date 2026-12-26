@@ -35,6 +35,7 @@ import { createCampaignRoutes } from '../../src/server/campaignRoutes.ts'
 import { createEngineRoutes } from '../../src/server/engineRoutes.ts'
 import { loadCatalog } from '../../src/server/catalog.ts'
 import { answerMapImage } from '../../src/server/mapImage.ts'
+import { createPlayerNotes } from '../../src/server/playerNotes.ts'
 import { createPlayerSync } from '../../src/server/playerSync.ts'
 import { initAutoSave, saveSnapshot } from './autoSave.js'
 
@@ -217,6 +218,7 @@ function sendToPlayers(buildPayload, exceptId = null) {
 }
 
 const catalog = loadCatalog()
+const playerNotes = createPlayerNotes(path.join(DATA_DIR, 'anotacoes'), SAVES_DIR)
 
 const sync = createPlayerSync({
   players: () => [...clients.values()].filter(client => client.role === 'player'),
@@ -248,7 +250,7 @@ function getHandlerContext() {
     sync,
     catalog,
     getStateVersion: () => stateVersion,
-    savesDir: SAVES_DIR,
+    playerNotes,
     setCachedGameState: (data) => { cachedGameState = data; stateVersion++ },
     setCachedMapState:  (data) => { cachedMapState = data; stateVersion++ },
     setCachedRoster:    (roster) => { cachedRoster = roster },

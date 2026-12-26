@@ -15,7 +15,7 @@ import SyncNotice from '@client/master/sync/SyncNotice.tsx'
 import StorageNotice from '@client/master/StorageNotice.tsx'
 import { initErrorLogger } from '@shared/utils/errorLogger.js'
 import PlayerLoginPage from '@player/pages/PlayerLoginPage.jsx'
-import PlayerDashboard from '@player/pages/PlayerDashboard.jsx'
+import PlayerScreen from '@client/player/PlayerScreen.tsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import '@shared/styles/index.css'
 import '@shared/styles/layout.css'
@@ -51,7 +51,7 @@ function PlayerApp() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <PlayerDashboard session={session} onDisconnect={() => setSession(null)} />
+        <PlayerScreen session={session} onDisconnect={() => setSession(null)} />
       </LanguageProvider>
     </ThemeProvider>
   )

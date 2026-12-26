@@ -264,6 +264,7 @@ export default function PlayerLoginPage({ onConnect }) {
           gameState:   msg.gameState  || null,
           mapState:    msg.mapState   || null,
           quests:      msg.quests     || [],
+          notes:       msg.notes      || '',
         })
       })
     } catch (err) {

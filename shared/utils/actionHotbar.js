@@ -10,7 +10,7 @@ import { getAttributeBonus, getBonus } from '../../src/rules/attributes.ts'
 export const DEFAULT_HOTBAR_SLOTS = [
   { id: 1, key: '1', label: 'Ataque FRC', command: '/r 1d20+frc [Ataque FRC]', icon: 'swords', color: '#e4573d' },
   { id: 2, key: '2', label: 'Disparo DEX', command: '/r 1d20+dex [Disparo DEX]', icon: 'crosshair', color: '#9bbf74' },
-  { id: 3, key: '3', label: 'Canalização INT', command: '/r 1d20+int [Magia INT]', icon: 'zap', color: '#7cc2ab' },
+  { id: 3, key: '3', label: 'Canalização INT', command: '/r 1d20+int [Canalização INT]', icon: 'zap', color: '#7cc2ab' },
   { id: 4, key: '4', label: 'Teste RES', command: '/r 1d20+res [Defesa RES]', icon: 'shield', color: '#dcb765' },
   { id: 5, key: '5', label: 'Percepção PRE', command: '/r 1d20+pre [Percepção PRE]', icon: 'eye', color: '#b98ba6' },
   { id: 6, key: '6', label: 'Social CRM', command: '/r 1d20+crm [Lábia CRM]', icon: 'message-circle', color: '#b98ba6' },

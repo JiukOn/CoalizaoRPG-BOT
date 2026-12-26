@@ -68,6 +68,7 @@ function getOrCreateRoom(code) {
       cachedMapState:  null,
       cachedRoster:    [],
       cachedQuests:    [],
+      notes:           new Map(),
     }
     room.sync = createPlayerSync({
       players: () => room.players.values(),
@@ -343,6 +344,7 @@ function handleMessage(clientId, ws, msg) {
         resumeToken,
         ...room.sync.snapshot(room.players.get(clientId)),
         quests:    room.cachedQuests || [],
+        notes:     room.notes.get(playerName) || '',
       })
 
       // Notify host
@@ -593,6 +595,7 @@ function handleMessage(clientId, ws, msg) {
       const room = rooms.get(meta.roomCode)
       if (!room?.host) return
       const player = room.players.get(clientId)
+      if (player) room.notes.set(player.playerName, msg.notes ?? '')
       safeSend(room.host.ws, {
         type: 'notes_received',
         playerName: player?.playerName,

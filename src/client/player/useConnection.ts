@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { PlayerSession, TableSnapshot } from './session.ts'
+
+export type ConnectionStatus = 'connected' | 'reconnecting' | 'error'
 
 const BASE_DELAY_MS = 1500
 const MAX_DELAY_MS = 30000
-const FATAL_CODES = new Set(['wrong_password'])
 
-export function usePlayerConnection(session, onResync) {
+export function useConnection(session: PlayerSession, onResync: (snapshot: TableSnapshot) => void) {
   const [ws, setWs] = useState(session.ws)
-  const [status, setStatus] = useState('connected')
+  const [status, setStatus] = useState<ConnectionStatus>('connected')
   const onResyncRef = useRef(onResync)
   const resumeTokenRef = useRef(session.resumeToken)
   const leavingRef = useRef(false)
@@ -14,8 +16,8 @@ export function usePlayerConnection(session, onResync) {
   useEffect(() => { onResyncRef.current = onResync }, [onResync])
 
   useEffect(() => {
-    let socket = null
-    let timer = null
+    let socket: WebSocket | null = null
+    let timer: ReturnType<typeof setTimeout> | undefined
     let delay = BASE_DELAY_MS
     let stopped = false
 
@@ -29,8 +31,8 @@ export function usePlayerConnection(session, onResync) {
     const connect = () => {
       let joined = false
       let fatal = false
-      socket = new WebSocket(session.wsUrl)
-      const current = socket
+      const current = new WebSocket(session.wsUrl)
+      socket = current
 
       current.onopen = () => {
         current.send(JSON.stringify({
@@ -42,18 +44,17 @@ export function usePlayerConnection(session, onResync) {
           resumeToken: resumeTokenRef.current || undefined,
         }))
       }
-      current.onmessage = (evt) => {
+      current.onmessage = ({ data }) => {
         if (joined) return
-        let msg
-        try { msg = JSON.parse(evt.data) } catch { return }
-        if (msg.type === 'welcome') {
+        const message = JSON.parse(data)
+        if (message.type === 'welcome') {
           joined = true
-          resumeTokenRef.current = msg.resumeToken
+          resumeTokenRef.current = message.resumeToken
           setWs(current)
           setStatus('connected')
-          onResyncRef.current?.(msg)
-        } else if (msg.type === 'error') {
-          fatal = FATAL_CODES.has(msg.code)
+          onResyncRef.current(message)
+        } else if (message.type === 'error') {
+          fatal = message.code === 'wrong_password'
           current.close()
         }
       }
@@ -64,21 +65,20 @@ export function usePlayerConnection(session, onResync) {
       }
     }
 
-    const active = ws
-    active.addEventListener('close', schedule)
-    if (active.readyState === WebSocket.CLOSED) schedule()
+    ws.addEventListener('close', schedule)
+    if (ws.readyState === WebSocket.CLOSED) schedule()
 
     return () => {
       stopped = true
       clearTimeout(timer)
-      active.removeEventListener('close', schedule)
-      if (socket && socket.readyState === WebSocket.CONNECTING) socket.close()
+      ws.removeEventListener('close', schedule)
+      if (socket?.readyState === WebSocket.CONNECTING) socket.close()
     }
   }, [ws, session])
 
   const leave = useCallback(() => {
     leavingRef.current = true
-    ws?.close()
+    ws.close()
   }, [ws])
 
   return { ws, status, leave }

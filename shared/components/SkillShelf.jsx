@@ -10,6 +10,7 @@ function getSummary(skill, energyCost) {
   return [cost, duration, cooldown, skill.singleUse && 'Uso único'].filter(Boolean).join('. ')
 }
 
+/** @param {any} props */
 export default function SkillShelf({ entity, onUse, onRelease, emptyText }) {
   const [openId, setOpenId] = useState(null)
   const [notice, setNotice] = useState('')

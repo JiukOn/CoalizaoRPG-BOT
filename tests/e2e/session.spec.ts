@@ -24,8 +24,8 @@ test('o Mestre abre a mesa, o jogador entra e ataca', async ({ page, browser, re
   await player.getByRole('button', { name: 'Mais', exact: true }).click()
   await player.getByRole('button', { name: /Ataque completo/ }).click()
   await player.getByRole('combobox').selectOption({ label: 'Aladin' })
-  await player.getByRole('button', { name: 'Resolver Ataque' }).click()
-  await expect(player.getByText(/^(Acertou!|Errou!)/)).toBeVisible()
+  await player.getByRole('button', { name: 'Atacar', exact: true }).click()
+  await expect(player.getByText(/^(Acertou e causou|Errou$)/)).toBeVisible()
 
   await phone.close()
   expect(errors).toEqual([])

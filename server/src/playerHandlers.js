@@ -10,8 +10,6 @@
  *   - ping:             Keepalive heartbeat
  */
 
-import fs from 'fs'
-import path from 'path'
 import { randomUUID } from 'node:crypto'
 import { log } from './serverLogger.js'
 import { validatePlayerMessage } from '../../shared/schemas/wsMessages.js'
@@ -21,11 +19,6 @@ import {
 } from '../../shared/utils/sessionRules.js'
 import { runPlayerAction } from '../../src/server/playerActions.ts'
 
-function toFileName(name) {
-  const safe = name.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 60)
-  return safe.replace(/^_+$/, '') || 'jogador'
-}
-
 /**
  * @param {object}   ctx              Shared server context
  * @param {string}   ctx.sessionCode  Current session code
@@ -33,7 +26,7 @@ function toFileName(name) {
  * @param {Function} ctx.broadcastToRole  Broadcast helper
  * @param {object|null} ctx.cachedGameState  Cached game state
  * @param {object|null} ctx.cachedMapState   Cached map state
- * @param {string}   ctx.savesDir     Absolute path to saves directory
+ * @param {object}   ctx.playerNotes  Player notes store (load, save)
  * @param {string}   clientId         UUID of the sending client
  * @param {WebSocket} ws              WebSocket connection
  * @param {object}   msg              Parsed message
@@ -134,6 +127,7 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
         resumeToken: client.resumeToken,
         ...ctx.sync.snapshot(client),
         quests: ctx.cachedQuests || [],
+        notes: ctx.playerNotes.load(playerName),
       }))
 
       // Notify host
@@ -245,21 +239,9 @@ export function handlePlayerMessage(ctx, clientId, ws, msg) {
     case 'notes_save': {
       if (client.role !== 'player') return true
       const name  = client.playerName || 'desconhecido'
-      const code  = ctx.sessionCode
       const notes = msg.notes ?? ''
       try {
-        const dir = path.join(ctx.savesDir, code)
-        fs.mkdirSync(dir, { recursive: true })
-        fs.writeFileSync(
-          path.join(dir, `${toFileName(name)}_notes.json`),
-          JSON.stringify({
-            playerName: name,
-            sessionCode: code,
-            notes,
-            savedAt: new Date().toISOString(),
-          }, null, 2)
-        )
-        log('info', `[Server] Saved notes for ${name}`)
+        ctx.playerNotes.save(name, notes)
       } catch (e) {
         log('error', `[Server] Error saving player notes: ${e.message}`)
       }

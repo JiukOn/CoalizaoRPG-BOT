@@ -46,6 +46,7 @@ const CLASSIFICATION_THEMES = {
   },
 }
 
+/** @param {any} props */
 export default function RollCard({
   rollerName = 'Jogador',
   avatar = null,

@@ -10,7 +10,7 @@ import { ThemeProvider } from './context/ThemeContext.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 import { initErrorLogger } from './utils/errorLogger.js'
 import PlayerLoginPage from './pages/PlayerLoginPage.jsx'
-import PlayerDashboard from './pages/PlayerDashboard.jsx'
+import PlayerScreen from '@client/player/PlayerScreen.tsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import '@shared/styles/index.css'
 import '@shared/styles/layout.css'
@@ -34,7 +34,7 @@ function PlayerApp() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <PlayerDashboard session={session} onDisconnect={() => setSession(null)} />
+        <PlayerScreen session={session} onDisconnect={() => setSession(null)} />
       </LanguageProvider>
     </ThemeProvider>
   )

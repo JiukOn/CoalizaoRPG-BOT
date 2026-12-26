@@ -10,7 +10,9 @@ test('só quem tem a habilidade certa conserta um item', async ({ page }) => {
 
   const openDurability = async () => {
     await goToSection(page, 'Mapa')
-    const [{ mapX, mapY }] = await page.evaluate(() => JSON.parse(localStorage.getItem('vtp_tableEntities') ?? '[]'))
+    const readSpot = () => page.evaluate(() => JSON.parse(localStorage.getItem('vtp_tableEntities') ?? '[]')[0])
+    await expect.poll(async () => (await readSpot()).mapX).toBeGreaterThan(0)
+    const { mapX, mapY } = await readSpot()
     await page.getByTestId('map-surface').dblclick({ position: { x: mapX, y: mapY } })
     await page.getByText('Durabilidade', { exact: true }).click()
   }

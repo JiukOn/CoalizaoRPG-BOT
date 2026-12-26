@@ -17,6 +17,7 @@ const ICON_MAP = {
   dices: Dices,
 }
 
+/** @param {any} props */
 export default function ActionHotbar({ entity = null, onExecuteCommand, docked = false }) {
   const [slots, setSlots] = useState(() => loadHotbar())
   const [editingSlot, setEditingSlot] = useState(null)
