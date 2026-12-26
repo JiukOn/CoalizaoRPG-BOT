@@ -18,7 +18,7 @@ import { repairOldRecord, toCreature, toHero, toNpc } from './seedRecords.ts'
 
 const VERSION_KEY = 'vtp-seed-version'
 const BASELINE_KEY = 'vtp-seed-baseline'
-const VERSION = '12.7.0'
+const VERSION = '12.8.0'
 const CAMPAIGN = 'coalizao'
 
 const EDITABLE = ['creatures', 'npcs', 'characters'] as const

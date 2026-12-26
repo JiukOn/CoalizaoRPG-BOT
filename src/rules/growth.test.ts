@@ -69,7 +69,7 @@ describe('frase de efeito', () => {
 })
 
 describe('evolução de classe', () => {
-  const bard: Evolver = { classId: 'bard', level: 5, abilities: { legacy: 'chord', active: { 1: 'dawn_song', 2: '' }, passive: {}, myth: '' } }
+  const guardian: Evolver = { classId: 'guardian', level: 5, abilities: { legacy: 'chord', active: { 1: 'dawn_song', 2: '' }, passive: {}, myth: '' } }
 
   it('leva cada classe evoluída a uma origem e a um Legado que existem', () => {
     const ids = new Set(classes.map(({ id }) => id))
@@ -80,10 +80,14 @@ describe('evolução de classe', () => {
   })
 
   it('troca os multiplicadores, guarda o Legado antigo e ganha o novo', () => {
-    const [maestro] = listEvolutions(bard, classes)
-    expect(evolve(bard, maestro!)).toMatchObject({
-      classId: 'maestro', multipliers: { crm: 2.5 }, abilities: { legacy: 'symphony', active: { 1: 'dawn_song', 2: 'chord' } },
+    const [altruist] = listEvolutions(guardian, classes)
+    expect(evolve(guardian, altruist!)).toMatchObject({
+      classId: 'altruist', multipliers: altruist!.multipliers, abilities: { legacy: altruist!.legacyAbilityId, active: { 1: 'dawn_song', 2: 'chord' } },
     })
+  })
+
+  it('não inventa evolução para quem não tem uma nos arquivos', () => {
+    for (const classId of ['bard', 'sales_person', 'monk', 'defender']) expect(listEvolutions({ classId, level: 5 }, classes), classId).toEqual([])
   })
 
   it('não repete o Legado quando a classe nova usa o mesmo', () => {
@@ -93,7 +97,7 @@ describe('evolução de classe', () => {
   })
 
   it('espera o nível 5 e não evolui o Reptiliano', () => {
-    expect(listEvolutions({ ...bard, level: 4 }, classes)).toEqual([])
+    expect(listEvolutions({ ...guardian, level: 4 }, classes)).toEqual([])
     expect(listEvolutions({ classId: 'reptilian', level: 9 }, classes)).toEqual([])
   })
 
