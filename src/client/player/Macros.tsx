@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
-import Modal from '@shared/components/Modal.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Modal from '../ui/Modal.tsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import { generateUUID } from '@shared/utils/uuid.js'
 import styles from './Windows.module.css'
 

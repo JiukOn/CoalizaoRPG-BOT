@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Modal from '../../ui/Modal.tsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { BIOMES, WEATHERS, type Biome } from './biomes.ts'
 import styles from './Map.module.css'
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../../ui/Modal.tsx'
 import { MM_PER_INCH, readPpi, RULER_PX, zoomForMinis } from './calibration.ts'
 import styles from './Map.module.css'
 

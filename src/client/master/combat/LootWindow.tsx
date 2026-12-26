@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BASE_ITEMS } from '@data/items/index.js'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../../ui/Modal.tsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { getEntityKind } from '../../../rules/entity.ts'
 import { THREAT_LABELS, type ThreatLevel } from '../../../rules/encounter.ts'

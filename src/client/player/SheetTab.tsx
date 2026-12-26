@@ -1,5 +1,5 @@
-import { Glyph } from '@shared/icons/index.jsx'
-import { EntityMark } from '@shared/components/TurnStrip.jsx'
+import { Glyph } from '../ui/Glyph.tsx'
+import { EntityMark } from '../ui/EntityMark.tsx'
 import { getClassName } from '@shared/utils/catalogNames.js'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'

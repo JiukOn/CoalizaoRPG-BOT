@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { getFinalAttribute } from '../../../rules/attributes.ts'
 import { getWeaponDamage, parseDamageFormula, resolveAttack, resolveDodge, type AttackType } from '../../../rules/combat.ts'

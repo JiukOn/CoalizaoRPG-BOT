@@ -5,6 +5,7 @@ import { generateUUID } from '@shared/utils/uuid.js'
 import type { ActionReport, PlayerActionInput, RestReport } from '../../protocol/playerActions.ts'
 import type { Dialogue } from '../dialogue.ts'
 import { playSound } from '../sound.ts'
+import type { Throw } from '../ui/DiceThrow.tsx'
 import type { LogEntry } from './chat.ts'
 import type { Ping } from '../map/PingLayer.tsx'
 import type { Scene } from './SceneView.tsx'
@@ -31,12 +32,6 @@ export interface AttackResult {
   summary: string
 }
 
-interface DiceThrow {
-  diceType?: string
-  result: number
-  raw?: number[]
-}
-
 type Mood = Parameters<typeof dynamicMusic.setMood>[0]
 
 type ServerMessage =
@@ -50,7 +45,7 @@ type ServerMessage =
   | { type: 'combat_event', data?: { summary?: string } }
   | { type: 'ambient_change', data?: { theme?: Parameters<typeof ambientSynth.play>[0], volume?: number } }
   | { type: 'ambient_music_change', mood?: Mood, data?: { mood?: Mood } }
-  | { type: 'dice_roll', data: DiceThrow }
+  | { type: 'dice_roll', data: Throw }
   | { type: 'handout_reveal', data: Handout }
   | { type: 'scene_reveal', data: Scene }
   | { type: 'award_xp', data: { amount: number, reason?: string } }
@@ -70,7 +65,7 @@ export function useTable(session: PlayerSession) {
   const [handout, setHandout] = useState<Handout | null>(null)
   const [scene, setScene] = useState<Scene | null>(null)
   const [dialogue, setDialogue] = useState<Dialogue | null>(null)
-  const [diceThrow, setDiceThrow] = useState<DiceThrow | null>(null)
+  const [diceThrow, setDiceThrow] = useState<Throw | null>(null)
   const [attackResult, setAttackResult] = useState<AttackResult | null>(null)
   const [restReport, setRestReport] = useState<RestReport | null>(null)
   const [latency, setLatency] = useState<number | null>(null)

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { effectName, getBlock, getEffects } from '../../../rules/effects.ts'
 import { estimateThreat } from '../../../rules/encounter.ts'
 import { getNearDeath } from '../../../rules/nearDeath.ts'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Modal from '../../ui/Modal.tsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
 import styles from './Story.module.css'
 

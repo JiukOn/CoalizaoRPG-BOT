@@ -1,4 +1,4 @@
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import Bag from './Bag.tsx'
 import Equipment from './Equipment.tsx'

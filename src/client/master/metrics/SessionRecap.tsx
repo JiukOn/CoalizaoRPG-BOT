@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../../ui/Modal.tsx'
 import { copyToClipboard } from '@shared/utils/clipboard.js'
 import { buildRecap, describeStrongest, toRecapText } from './recap.ts'
 import { readTableLog } from './tableLog.ts'

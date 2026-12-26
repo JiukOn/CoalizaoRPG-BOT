@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ALL_EFFECTS } from '@data/effects/index.js'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../ui/Modal.tsx'
 import { getEntityName, getI18nText } from '@shared/utils/entityFormatting.js'
 import { escapeArea } from '../../rules/area.ts'
 import { rollDice } from '../../rules/dice.ts'

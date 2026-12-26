@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Modal from './ui/Modal.tsx'
+import { Glyph } from './ui/Glyph.tsx'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import { ACCENTS, readAppearance, saveAppearance, type Appearance, type Theme } from './appearance.ts'
 import { playSound } from './sound.ts'

@@ -1,4 +1,4 @@
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { generateUUID } from '@shared/utils/uuid.js'
 import type { Quest } from '../../player/session.ts'
 import Library from './Library.tsx'

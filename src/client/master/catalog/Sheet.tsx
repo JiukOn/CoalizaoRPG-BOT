@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { BASE_AURAS, AURA_RULES } from '@data/auras/index.js'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { ABILITY_GROUPS, listAbilities } from '@shared/utils/abilityCatalog.js'
 import { getPersonalityName, getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'

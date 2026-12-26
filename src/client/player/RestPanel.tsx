@@ -1,4 +1,4 @@
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../ui/Modal.tsx'
 import type { RestReport } from '../../protocol/playerActions.ts'
 import type { Entity } from '../../rules/entity.ts'
 import styles from './Panels.module.css'

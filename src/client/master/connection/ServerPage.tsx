@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { Section } from '../catalog/Sheet.tsx'
 import sheet from '../catalog/Sheet.module.css'
 import Invitation from './Invitation.tsx'

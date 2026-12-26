@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../../ui/Modal.tsx'
 import styles from './Map.module.css'
 
 interface Props {

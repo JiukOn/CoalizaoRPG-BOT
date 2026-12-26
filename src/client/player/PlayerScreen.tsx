@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import DiceThrowOverlay from '@shared/components/DiceThrowOverlay.jsx'
-import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
-import { DockButton, Panel, PanelsProvider, usePanels } from '@shared/components/Panels.jsx'
-import SkillShelf from '@shared/components/SkillShelf.jsx'
-import TurnStrip from '@shared/components/TurnStrip.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import DiceThrow from '../ui/DiceThrow.tsx'
+import ErrorBoundary from '../ui/ErrorBoundary.tsx'
+import DockButton from '../ui/DockButton.tsx'
+import Panel from '../ui/Panel.tsx'
+import PanelsProvider from '../ui/PanelsProvider.tsx'
+import { usePanels } from '../ui/usePanels.ts'
+import SkillShelf from '../ui/SkillShelf.tsx'
+import TurnStrip from '../ui/TurnStrip.tsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
 import { calculateCover } from '../../rules/cover.ts'
 import { withVitals } from '@shared/utils/vitals.js'
@@ -268,7 +271,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
         <DockButton id="conversa" icon="conversa" label="Conversa" />
       </nav>
 
-      {diceThrow && <DiceThrowOverlay diceType={diceThrow.diceType} result={diceThrow.result} raw={diceThrow.raw ?? [diceThrow.result]} onFinish={() => setDiceThrow(null)} />}
+      {diceThrow && <DiceThrow dice={diceThrow} onFinish={() => setDiceThrow(null)} />}
       {handout && <HandoutView handout={handout} onClose={() => setHandout(null)} />}
       {scene && <SceneView scene={scene} onClose={() => setScene(null)} />}
       {dialogue && <SpokenLine dialogue={dialogue} onClose={() => setDialogue(null)} />}

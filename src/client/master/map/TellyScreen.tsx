@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { getEntityKind } from '../../../rules/entity.ts'
 import PlayerMap from '../../player/map/PlayerMap.tsx'
 import type { MapEntity } from '../../player/map/scene.ts'

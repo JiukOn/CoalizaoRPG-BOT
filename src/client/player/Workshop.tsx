@@ -1,5 +1,5 @@
 import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../ui/Modal.tsx'
 import { getMoney } from '@shared/utils/money.js'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'

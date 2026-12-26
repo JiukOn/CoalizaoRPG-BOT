@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../ui/Modal.tsx'
 import { ATTRIBUTE_KEYS } from '../../rules/attributes.ts'
 import { MAX_LEVEL } from '../../rules/level.ts'
 import { generateNpc } from '../../rules/npcGenerator.ts'

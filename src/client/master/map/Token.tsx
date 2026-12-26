@@ -1,6 +1,6 @@
 import { memo, useState } from 'react'
-import Portrait from '@shared/components/Portrait.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Portrait from '../../ui/Portrait.tsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { getCurrentHp, getMaxHp } from '../../../rules/attributes.ts'
 import { getEntityKind } from '../../../rules/entity.ts'

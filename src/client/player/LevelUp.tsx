@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Modal from '../ui/Modal.tsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import { ATTRIBUTES, getBonus, getFinalAttributes, getMaxEnr, getMaxHp, type Attribute } from '../../rules/attributes.ts'
 import { applyLevelUp, getLevelPoints } from '../../rules/level.ts'
 import type { TableEntity } from './session.ts'

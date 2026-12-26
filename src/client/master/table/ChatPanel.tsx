@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import RichText from '@shared/components/RichText.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import RichText from '../../ui/RichText.tsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import chat from '../../player/Chat.module.css'
 import type { ChatMessage } from './messages.ts'
 import styles from './Table.module.css'

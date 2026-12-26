@@ -1,4 +1,4 @@
-import { drawGlyph } from '@shared/icons/index.jsx'
+import { drawGlyph } from '../../ui/glyphs.ts'
 import { getEntityInitials } from '@shared/utils/entityFormatting.js'
 import { getEntityKind, type Entity } from '../../../rules/entity.ts'
 import { coverMap } from '../../../rules/mapImage.ts'

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { getAttributeBonus } from '../../../rules/attributes.ts'
 import { movementRange } from '../../../rules/movement.ts'
 import { METERS_PER_SQUARE } from '../../../rules/pathfinding.ts'

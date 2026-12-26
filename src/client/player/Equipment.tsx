@@ -1,4 +1,4 @@
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { getWornItems, type WornItem } from '../../rules/durability.ts'
 import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem, type EquipmentSlot } from '../../rules/equipment.ts'

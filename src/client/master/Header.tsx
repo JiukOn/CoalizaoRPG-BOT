@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { usePanels } from '@shared/components/Panels.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import { usePanels } from '../ui/usePanels.ts'
+import { Glyph } from '../ui/Glyph.tsx'
 import { useServer } from './connection/useServer.ts'
 import Menu from './Menu.tsx'
 import { getTab, type TabId } from './tabs.ts'

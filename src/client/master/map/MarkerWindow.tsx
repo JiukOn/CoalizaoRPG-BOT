@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Modal from '../../ui/Modal.tsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { generateUUID } from '@shared/utils/uuid.js'
 import { getMarkerType, MARKER_TYPES } from '../../map/markers.ts'
 import type { Point } from '../../map/view.ts'

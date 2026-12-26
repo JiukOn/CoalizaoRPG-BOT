@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BASE_AURAS } from '@data/auras/index.js'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { createBlankCharacter } from '@shared/utils/blankCharacter.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import { toInventoryList } from '@shared/utils/tableEntity.js'

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import Modal from '@shared/components/Modal.jsx'
-import { EntityMark } from '@shared/components/TurnStrip.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Modal from '../../ui/Modal.tsx'
+import { EntityMark } from '../../ui/EntityMark.tsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { getClassName, getPersonalityName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
 import BeingForm from '../beings/BeingForm.tsx'
@@ -187,7 +187,7 @@ export function BestiaryPage({ onContextMenu, ...handlers }: BeingPageProps) {
         getSearchText={record => [getElementName(record.element), getSizeName(record.size), getDietName(record.diet)]}
         renderMark={(record, size) => <EntityMark entity={record} name={record.name} size={size} />}
         renderHint={record => ELEMENT_GLYPHS[String(record.element)] && (
-          <span title={getElementName(record.element)}><Glyph name={ELEMENT_GLYPHS[String(record.element)]} size={18} /></span>
+          <span title={getElementName(record.element)}><Glyph name={ELEMENT_GLYPHS[String(record.element)] ?? ''} size={18} /></span>
         )}
         renderActions={record => <BeingActions key={record.id} record={record} {...handlers} />}
         renderDetail={record => <Sheet entity={record} />}

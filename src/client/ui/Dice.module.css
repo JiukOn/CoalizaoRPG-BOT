@@ -1,0 +1,149 @@
+.roll,
+.throw {
+  --luck: var(--color-neutral);
+}
+
+.roll[data-luck='critical'],
+.roll[data-luck='good'],
+.throw[data-luck='critical'] {
+  --luck: var(--color-success);
+}
+
+.roll[data-luck='bad'],
+.roll[data-luck='disaster'],
+.throw[data-luck='disaster'] {
+  --luck: var(--color-danger);
+}
+
+.roll {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 6px 0;
+  padding: 10px 12px;
+  background: var(--bg-tertiary);
+  box-shadow: inset 3px 0 var(--luck);
+}
+
+.roll[data-luck='critical'],
+.roll[data-luck='disaster'] {
+  background: color-mix(in srgb, var(--luck) 18%, var(--bg-tertiary));
+}
+
+.roller {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  overflow: hidden;
+  background: var(--hero);
+  clip-path: var(--hexagon);
+  color: var(--bg-secondary);
+  font-weight: 700;
+}
+
+.details {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.details strong,
+.details b {
+  color: var(--text-primary);
+}
+
+.details time {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.total {
+  display: grid;
+  justify-items: center;
+  color: var(--luck);
+  line-height: 1.1;
+}
+
+.total b {
+  font-size: 1.7rem;
+}
+
+.total small {
+  font-weight: 700;
+}
+
+.target {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.throw {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: radial-gradient(circle, rgba(18, 10, 14, 0.5), transparent 70%);
+  pointer-events: none;
+  animation: leave 250ms ease 1250ms forwards;
+}
+
+.die {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 106px;
+  background: var(--action);
+  clip-path: var(--hexagon);
+  color: var(--on-action);
+  font-family: var(--font-heading);
+  font-size: 2.8rem;
+  font-weight: 700;
+  animation: tumble 585ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.throw[data-landed='true'] .die {
+  background: var(--luck);
+  color: var(--bg-secondary);
+  animation: land 300ms ease;
+}
+
+.outcome {
+  --cut: 7px;
+  padding: 6px 16px;
+  background: var(--bg-secondary);
+  clip-path: var(--facet);
+  color: var(--luck);
+  font-weight: 700;
+}
+
+@keyframes tumble {
+  from {
+    transform: translateY(200px) rotate(-540deg) scale(0.2);
+  }
+
+  60% {
+    transform: translateY(-60px) rotate(40deg) scale(1.25);
+  }
+}
+
+@keyframes land {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}

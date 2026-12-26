@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { generateUUID } from '@shared/utils/uuid.js'
 import { classifyDie, describeFreeRoll, rollFree, type RollMode } from '../../../rules/freeRoll.ts'
 import { playSound } from '../../sound.ts'

@@ -1,4 +1,4 @@
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { CONDITIONS } from '../../map/conditions.ts'
 import styles from './Table.module.css'
 

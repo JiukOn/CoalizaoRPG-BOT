@@ -1,5 +1,5 @@
 import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { ABILITY_GROUPS, formatRequirements, getAbilityClassName, getAbilityGroup } from '@shared/utils/abilityCatalog.js'
 import { getEntityName, getI18nText } from '@shared/utils/entityFormatting.js'
 import { getItemGroup } from '@shared/utils/itemTypes.js'

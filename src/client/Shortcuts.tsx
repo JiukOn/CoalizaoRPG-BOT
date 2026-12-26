@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Modal from './ui/Modal.tsx'
+import { Glyph } from './ui/Glyph.tsx'
 import { loadHotbar, resolveMacroCommand, saveHotbar } from '@shared/utils/actionHotbar.js'
 import styles from './Shortcuts.module.css'
 

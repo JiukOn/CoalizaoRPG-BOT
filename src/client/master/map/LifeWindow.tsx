@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../../ui/Modal.tsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { getCurrentHp, getMaxHp } from '../../../rules/attributes.ts'
 import type { TableBeing } from '../table/being.ts'

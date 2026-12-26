@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { copyToClipboard } from '@shared/utils/clipboard.js'
 import { generateQRCodeSvg } from '@shared/utils/qrCodeGenerator.js'
 import styles from './ServerPage.module.css'

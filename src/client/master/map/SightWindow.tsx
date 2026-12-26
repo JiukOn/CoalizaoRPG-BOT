@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../../ui/Modal.tsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { METERS_PER_SQUARE } from '../../../rules/pathfinding.ts'
 import type { MapBeing } from './useMapTools.ts'

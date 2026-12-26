@@ -1,4 +1,4 @@
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../ui/Modal.tsx'
 import type { Dialogue } from '../dialogue.ts'
 import Settings from '../Settings.tsx'
 import AuraActivation from './AuraActivation.tsx'

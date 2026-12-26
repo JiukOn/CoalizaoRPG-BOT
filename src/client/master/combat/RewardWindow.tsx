@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../../ui/Modal.tsx'
 import { playSound } from '../../sound.ts'
 import styles from './Combat.module.css'
 

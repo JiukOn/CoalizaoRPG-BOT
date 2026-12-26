@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { useLocalStorage } from '../../useLocalStorage.ts'
 import { matchesText } from './labels.ts'

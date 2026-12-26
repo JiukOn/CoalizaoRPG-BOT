@@ -1,4 +1,4 @@
-import { drawGlyph } from '@shared/icons/index.jsx'
+import { drawGlyph } from '../ui/glyphs.ts'
 import type { Wall } from '../../rules/vision.ts'
 import type { Point } from './view.ts'
 

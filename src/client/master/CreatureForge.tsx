@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
+import Modal from '../ui/Modal.tsx'
 import { ATTRIBUTE_KEYS } from '../../rules/attributes.ts'
 import type { Attribute, AttributeValues } from '../../rules/attributes.ts'
 import { describeCombat, scaleCreature } from '../../rules/creatureForge.ts'

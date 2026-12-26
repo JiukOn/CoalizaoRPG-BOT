@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { EntityMark } from '@shared/components/TurnStrip.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import { EntityMark } from '../ui/EntityMark.tsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import { findServer } from '../serverAddress.ts'
 import { cleanCode, CODE_LENGTH, findHeroes, getTableUrl, joinTable, readInvite, type HeroChoice, type TableAddress } from './login.ts'
 import type { PlayerSession } from './session.ts'

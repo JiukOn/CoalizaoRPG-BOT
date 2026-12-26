@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import Portrait from '@shared/components/Portrait.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Portrait from './ui/Portrait.tsx'
+import { Glyph } from './ui/Glyph.tsx'
 import { getReadingTime, type Dialogue } from './dialogue.ts'
 import styles from './SpokenLine.module.css'
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { findLauncher, getLoaded, listProjectiles } from '../../rules/projectiles.ts'

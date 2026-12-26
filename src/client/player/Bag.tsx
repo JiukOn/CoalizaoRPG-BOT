@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { getFinalAttribute } from '../../rules/attributes.ts'
 import { calculateMaxWeight, calculateTotalWeight, getCarriedWeight, getEncumbranceStatus } from '../../rules/carry.ts'

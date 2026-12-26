@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import RichText from '@shared/components/RichText.jsx'
-import RollCard from '@shared/components/RollCard.jsx'
+import RichText from '../ui/RichText.tsx'
+import RollResult from '../ui/RollResult.tsx'
 import { resolveMacroCommand } from '@shared/utils/actionHotbar.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { playSound } from '../sound.ts'
@@ -79,7 +79,7 @@ export default function Chat({ log, entity, playerName, names, onAction, onSay, 
         <ol>
           {log.map(entry => (
             <li key={entry.id}>
-              {entry.kind === 'roll' && <RollCard {...entry.roll} time={entry.time} onApplyDamage={onDamage} />}
+              {entry.kind === 'roll' && <RollResult roll={entry.roll} time={entry.time} onDamage={onDamage} />}
               {entry.kind === 'event' && <div className={styles.entry}><time>{entry.time}</time><p><RichText text={entry.text} /></p></div>}
               {entry.kind === 'chat' && (
                 <div className={`${styles.entry} ${entry.isWhisper ? styles.whisper : ''}`}>

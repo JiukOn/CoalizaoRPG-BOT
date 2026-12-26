@@ -1,5 +1,5 @@
-import DialogLayer from '@shared/components/DialogLayer.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import DialogLayer from '../ui/DialogLayer.tsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import styles from './Reveal.module.css'
 
 export interface Scene {

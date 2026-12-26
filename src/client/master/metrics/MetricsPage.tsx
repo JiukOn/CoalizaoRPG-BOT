@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { getDay, readTableLog, summarize, TABLE_LOG_EVENT } from './tableLog.ts'
 import type { AttackEntry, Summary } from './tableLog.ts'
 import styles from './MetricsPage.module.css'

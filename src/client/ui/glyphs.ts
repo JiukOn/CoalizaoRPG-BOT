@@ -1,4 +1,8 @@
-export const GLYPHS = {
+type Faces = [light: string, shade?: string]
+
+const BOX: Faces = ['M12 2 3 7V17L12 12Z', 'M12 2 21 7V17L12 22 3 17 12 12Z']
+
+const GLYPHS: Record<string, Faces> = {
   selecionar: ['M5 2 20 12 12 13Z', 'M5 2 12 13 8 21Z'],
   mover: ['M12 2 16 7H13V11H17V8L22 12 17 16V13H13V17H16L12 22Z', 'M12 2 8 7H11V11H7V8L2 12 7 16V13H11V17H8L12 22Z'],
   medir: ['M2 17 17 2 19 4 16 7 14 5 13 6 15 8 12 11 10 9 9 10 11 12 8 15 6 13 5 14 7 16 4 19Z', 'M4 19 19 4 22 7 7 22Z'],
@@ -72,7 +76,7 @@ export const GLYPHS = {
   desfazer: ['M9 3 2 10 9 16V12H12V7H9Z', 'M12 7H17L21 12V20H17V14L15 12H12Z'],
   refazer: ['M15 3 22 10 15 16V12H12V7H15Z', 'M12 7H7L3 12V20H7V14L9 12H12Z'],
   mapa: ['M2 5 8 2V19L2 22ZM15 5 22 2V19L15 22Z', 'M8.5 2 14.5 5V22L8.5 19Z'],
-  caixa: ['M12 2 3 7V17L12 12Z', 'M12 2 21 7V17L12 22 3 17 12 12Z'],
+  caixa: BOX,
   mundo: ['M12 2 5 5 3.5 8H12ZM3 9.5H12V14.5H3ZM3.5 16H12V22L5 19Z', 'M12 2 19 5 20.5 8H12ZM21 9.5H12V14.5H21ZM20.5 16H12V22L19 19Z'],
   servidor: ['M3 3H21V9H3ZM6 5V7H8V5ZM9 19H15V22H9Z', 'M3 11H21V17H3ZM6 13V15H8V13Z'],
   grade: ['M2 2H8V8H2ZM16 2H22V8H16ZM9 9H15V15H9ZM2 16H8V22H2ZM16 16H22V22H16Z', 'M9 2H15V8H9ZM2 9H8V15H2ZM16 9H22V15H16ZM9 16H15V22H9Z'],
@@ -124,4 +128,23 @@ export const GLYPHS = {
   quadro: ['M3 3H21V8H3Z', 'M3 9.5H9V21H3ZM10.5 9.5H21V21H10.5Z'],
   mente: ['M12 3 7 3 3 8 4 14 7 16V21H12V14L8 11 12 9Z', 'M12 3 17 4 20 9 22 13 19 14V18H15V21H12V14L15 11 12 9Z'],
   sangue: ['M12 2 5 13 7 19 12 22ZM17 3 15 7H17Z', 'M12 2 16.5 9 15 14 17 19 12 22ZM17 3 20 7 17 9Z'],
+}
+
+export const getGlyph = (name: string): Faces => GLYPHS[name] ?? BOX
+
+export function drawGlyph(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, size: number, color: string) {
+  const [light, shade] = getGlyph(name)
+  const scale = size / 24
+  ctx.save()
+  ctx.translate(x - size / 2, y - size / 2)
+  ctx.scale(scale, scale)
+  ctx.fillStyle = color
+  if (shade) {
+    const alpha = ctx.globalAlpha
+    ctx.globalAlpha = alpha * 0.5
+    ctx.fill(new Path2D(shade), 'evenodd')
+    ctx.globalAlpha = alpha
+  }
+  ctx.fill(new Path2D(light), 'evenodd')
+  ctx.restore()
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import PictureInput from './PictureInput.tsx'
 import { everyCell, type TableMap } from './tableMap.ts'
 import { isFogTool, isWallTool, type ChangeSettings, type Tool, type ToolSettings } from './tools.ts'

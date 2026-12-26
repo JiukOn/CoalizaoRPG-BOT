@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import { findCatalogItem, getConsumables } from '@shared/utils/consumables.js'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { getTendencyName, toTendencyList } from '@shared/utils/tendencies.js'

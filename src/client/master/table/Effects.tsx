@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BASE_EFFECTS } from '@data/effects/index.js'
 import { BASE_ITEMS } from '@data/items/index.js'
-import { Glyph } from '@shared/icons/index.jsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { effectName, getEffects, MOMENT_TESTS, NARRATED, triggerMomentTest, WITHOUT_RULE, type ActiveEffect } from '../../../rules/effects.ts'
 import type { Item } from '../../../rules/equipment.ts'

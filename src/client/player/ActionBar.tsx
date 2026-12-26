@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { EntityMark } from '@shared/components/TurnStrip.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import { EntityMark } from '../ui/EntityMark.tsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { canAct as canEntityAct, getBlock } from '../../rules/effects.ts'
 import { getNearDeath } from '../../rules/nearDeath.ts'

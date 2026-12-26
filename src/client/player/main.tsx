@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
+import ErrorBoundary from '../ui/ErrorBoundary.tsx'
 import { initErrorLogger } from '@shared/utils/errorLogger.js'
 import '@shared/styles/index.css'
 import '@shared/styles/layout.css'

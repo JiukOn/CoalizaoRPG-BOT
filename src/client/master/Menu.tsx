@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import DialogLayer from '@shared/components/DialogLayer.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import DialogLayer from '../ui/DialogLayer.tsx'
+import { Glyph } from '../ui/Glyph.tsx'
 import { db } from '@services/database.js'
 import { ambientSynth } from '@shared/utils/ambientSynth.js'
 import { dynamicMusic, MUSIC_MOODS } from '@shared/utils/ambientMusicSynth.js'

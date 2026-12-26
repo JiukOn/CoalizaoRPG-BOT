@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Modal from '@shared/components/Modal.jsx'
-import { Glyph } from '@shared/icons/index.jsx'
+import Modal from '../../ui/Modal.tsx'
+import { Glyph } from '../../ui/Glyph.tsx'
 import { getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getEntityName, getI18nText } from '@shared/utils/entityFormatting.js'
 import type { Dialogue } from '../../dialogue.ts'
