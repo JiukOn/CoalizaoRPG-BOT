@@ -1,0 +1,28 @@
+{
+  "id": "cajado_de_sangue",
+  "name": {
+    "pt-br": "Cajado de Sangue",
+    "en-us": "Blood Staff"
+  },
+  "category": "general",
+  "type": "Item Mágico",
+  "description": {
+    "pt-br": "Um cajado que concede +1 PRE e +1 ENR. Possui a modificação Vigoroso, pulsando com uma energia que revigora o espírito do usuário, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente.",
+    "en-us": "A staff linked to blood. Grants +1 PRE and +1 ENR. Has the Vigorous modification: Once per day, the user can roll (1d20 > 18) to permanently remove a level 1 or 2 psychological effect. Applicable to miscellaneous Items and Vestments."
+  },
+  "rarity": "comum",
+  "stats": {
+    "pre": 1,
+    "enr": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [
+    "vigorous"
+  ],
+  "price": 300,
+  "weight": 1,
+  "isCustom": false
+}

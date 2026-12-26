@@ -1,0 +1,23 @@
+{
+  "id": "bati_fruit",
+  "name": {
+    "pt-br": "Fruta Bati",
+    "en-us": "Bati Fruit"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "A fruta usada no Chá de Bati. Recupera 1 VIT, apenas fora de combate.",
+    "en-us": "The fruit used in Bati Tea. Restores 1 VIT, only outside combat."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 5,
+  "weight": 0,
+  "isCustom": false
+}

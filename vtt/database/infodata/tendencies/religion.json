@@ -1,0 +1,12 @@
+{
+  "id": "religion",
+  "name": {
+    "pt-br": "Religião",
+    "en-us": "Religion"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

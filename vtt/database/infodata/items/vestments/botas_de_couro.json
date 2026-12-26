@@ -1,0 +1,25 @@
+{
+  "id": "botas_de_couro",
+  "name": {
+    "pt-br": "Botas de Couro",
+    "en-us": "Leather Boots"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Botas de couro simples e confortáveis. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "Simple, comfortable leather boots. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "armored"
+  ],
+  "price": 30,
+  "weight": 1,
+  "isCustom": false
+}

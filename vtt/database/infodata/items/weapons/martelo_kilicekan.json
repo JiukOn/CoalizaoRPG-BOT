@@ -1,0 +1,28 @@
+{
+  "id": "martelo_kilicekan",
+  "name": {
+    "pt-br": "Martelo Kilicêkan",
+    "en-us": "Kilicêkan Hammer"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Um martelo médio e pesado, de alta durabilidade, capaz de imbuir energia e conferir +3 ENR e +1 FRC ao seu usuário. Causa 1d4 + 3 de dano. Possui a modificação Imbuídor, permitindo ao usuário gastar temporariamente 1 ponto de sua ENR por turno para aumentar o dano do ataque em 1.",
+    "en-us": "A heavy, medium-sized, highly durable hammer able to imbue energy. Grants +1 FRC and +3 ENR. Deals 1d4 + 3 damage. Has the Imbued modification: The user can spend 1 temporary ENR per turn to increase attack damage by 1. Applicable to Manipulable Items."
+  },
+  "rarity": "comum",
+  "stats": {
+    "enr": 3,
+    "frc": 1
+  },
+  "damage": "1d4 + 3",
+  "defense": null,
+  "range": null,
+  "dpMax": 25,
+  "modifications": [
+    "imbued"
+  ],
+  "price": 450,
+  "weight": 1,
+  "isCustom": false
+}

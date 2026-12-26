@@ -1,0 +1,23 @@
+{
+  "id": "small_box",
+  "name": {
+    "pt-br": "Caixinha",
+    "en-us": "Small Box"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma caixinha de madeira para guardar pequenos objetos.",
+    "en-us": "A small wooden box for storing small objects."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 3,
+  "weight": 1,
+  "isCustom": false
+}

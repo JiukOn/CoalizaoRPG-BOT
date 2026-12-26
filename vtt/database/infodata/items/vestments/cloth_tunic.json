@@ -1,0 +1,23 @@
+{
+  "id": "cloth_tunic",
+  "name": {
+    "pt-br": "Túnica de Pano",
+    "en-us": "Cloth Tunic"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Uma túnica básica de pano.",
+    "en-us": "A basic cloth tunic."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [],
+  "price": 8,
+  "weight": 1,
+  "isCustom": false
+}

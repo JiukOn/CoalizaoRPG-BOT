@@ -1,0 +1,12 @@
+{
+  "id": "engineering",
+  "name": {
+    "pt-br": "Engenharia",
+    "en-us": "Engineering"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

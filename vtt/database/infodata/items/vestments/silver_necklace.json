@@ -1,0 +1,23 @@
+{
+  "id": "silver_necklace",
+  "name": {
+    "pt-br": "Colar de Prata",
+    "en-us": "Silver Necklace"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pescoço",
+  "description": {
+    "pt-br": "Um colar de prata.",
+    "en-us": "A silver necklace."
+  },
+  "rarity": "sentimental",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "undino_king_eye",
+  "name": {
+    "pt-br": "Olho de Rei Undino",
+    "en-us": "Undino King Eye"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "O olho de um Rei Undino, que brilha com energia residual. Material para encantamentos poderosos.",
+    "en-us": "The eye of an Undino King, glowing with residual energy. Material for powerful enchantments."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

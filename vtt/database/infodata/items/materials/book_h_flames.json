@@ -1,0 +1,23 @@
+{
+  "id": "book_h_flames",
+  "name": {
+    "pt-br": "Livro H (Chamas)",
+    "en-us": "H Book (Flames)"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Um grimório fragmentado que pulsa com calor residual. Pode ser usado para aprender habilidades de fogo.",
+    "en-us": "A fragmented grimoire pulsing with residual heat. Can be used to learn fire abilities."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 500,
+  "weight": 0,
+  "isCustom": false
+}

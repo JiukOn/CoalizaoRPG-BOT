@@ -1,0 +1,23 @@
+{
+  "id": "silk_skirt",
+  "name": {
+    "pt-br": "Saia de Seda",
+    "en-us": "Silk Skirt"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Perna",
+  "description": {
+    "pt-br": "Uma saia de seda.",
+    "en-us": "A silk skirt."
+  },
+  "rarity": "sentimental",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 15,
+  "weight": 1,
+  "isCustom": false
+}

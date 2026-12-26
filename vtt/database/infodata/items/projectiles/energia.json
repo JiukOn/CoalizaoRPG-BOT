@@ -1,0 +1,23 @@
+{
+  "id": "energia",
+  "name": {
+    "pt-br": "Energia",
+    "en-us": "Energy"
+  },
+  "category": "projectiles",
+  "type": "Projetil",
+  "description": {
+    "pt-br": "Um projétil de pura energia. Causa 1d4 + 5 de dano, seu uso diminui -1 ENR temporariamente do usuário.",
+    "en-us": "A projectile of pure energy. Using it temporarily costs the user 1 ENR. Deals 1d4 + 5 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 + 5",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 1,
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "straw_ornament",
+  "name": {
+    "pt-br": "Enfeite de Palha",
+    "en-us": "Straw Ornament"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Cabeça",
+  "description": {
+    "pt-br": "Um enfeite trançado com palha.",
+    "en-us": "A woven straw ornament."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [],
+  "price": 3,
+  "weight": 0,
+  "isCustom": false
+}

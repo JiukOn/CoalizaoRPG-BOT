@@ -1,0 +1,23 @@
+{
+  "id": "sheet_of_paper",
+  "name": {
+    "pt-br": "Folha de Papel",
+    "en-us": "Sheet of Paper"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma folha de papel em branco.",
+    "en-us": "A blank sheet of paper."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 1,
+  "weight": 0,
+  "isCustom": false
+}

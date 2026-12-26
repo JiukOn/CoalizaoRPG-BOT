@@ -1,0 +1,26 @@
+{
+  "id": "martelo_de_mithrill",
+  "name": {
+    "pt-br": "Martelo de Mithril",
+    "en-us": "Mithril Hammer"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Um martelo forjado em mithril. Concede +2 FRC e +1 RES. Causa 1d4 + 2 de dano.",
+    "en-us": "A hammer forged in mithril. Grants +2 FRC and +1 RES. Deals 1d4 + 2 damage."
+  },
+  "rarity": "especial",
+  "stats": {
+    "frc": 2,
+    "res": 1
+  },
+  "damage": "1d4 + 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 30,
+  "modifications": [],
+  "price": 900,
+  "weight": 4,
+  "isCustom": false
+}

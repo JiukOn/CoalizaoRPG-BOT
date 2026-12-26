@@ -1,0 +1,23 @@
+{
+  "id": "sweet_flute",
+  "name": {
+    "pt-br": "Flauta Doce",
+    "en-us": "Sweet Flute"
+  },
+  "category": "general",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma flauta de madeira com som adocicado. Pode ser usada como arma.",
+    "en-us": "A wooden flute with a sweet sound. Can be used as a weapon."
+  },
+  "rarity": "especial",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 14,
+  "modifications": [],
+  "price": 280,
+  "weight": 0,
+  "isCustom": false
+}

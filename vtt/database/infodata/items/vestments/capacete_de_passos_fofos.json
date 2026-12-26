@@ -1,0 +1,25 @@
+{
+  "id": "capacete_de_passos_fofos",
+  "name": {
+    "pt-br": "Capacete de Passos Fofos",
+    "en-us": "Fluffy Steps Helmet"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Cabeça",
+  "description": {
+    "pt-br": "Um chapéu de pele macia, com design chamativo. Possui a modificação Chamativo, concedendo +1 no dado em testes de CRM, mas impondo -1 no dado em testes de Furtividade.",
+    "en-us": "A soft fur hat with an eye-catching design. Has the Flashy modification: Exceptional beauty that draws attention. Grants +1 to Charisma test dice in social interactions, but imposes -1 to Stealth test dice."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [
+    "flashy"
+  ],
+  "price": 20,
+  "weight": 1,
+  "isCustom": false
+}

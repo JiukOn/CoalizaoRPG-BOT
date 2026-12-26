@@ -1,0 +1,25 @@
+{
+  "id": "silver_beak",
+  "name": {
+    "pt-br": "Bico de Prata",
+    "en-us": "Silver Beak"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Rosto",
+  "description": {
+    "pt-br": "Um bico de prata, usado sobre o rosto.",
+    "en-us": "A silver beak, worn over the face."
+  },
+  "rarity": "especial",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [
+    "armored"
+  ],
+  "price": 200,
+  "weight": 0,
+  "isCustom": false
+}

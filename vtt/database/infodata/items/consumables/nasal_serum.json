@@ -1,0 +1,23 @@
+{
+  "id": "nasal_serum",
+  "name": {
+    "pt-br": "Soro Nasal",
+    "en-us": "Nasal Saline"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Um soro para o nariz que acaba com a Náusea.",
+    "en-us": "A nasal serum that ends Nausea."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 15,
+  "weight": 0,
+  "isCustom": false
+}

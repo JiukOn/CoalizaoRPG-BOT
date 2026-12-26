@@ -1,0 +1,23 @@
+{
+  "id": "blood_blue",
+  "name": {
+    "pt-br": "Sangue Azul",
+    "en-us": "Blue Blood"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Um fluido azul raro extraído de criaturas aquáticas. Usado como reagente em poções e encantamentos.",
+    "en-us": "A rare blue fluid extracted from aquatic creatures. Used as a reagent in potions and enchantments."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "lanca_de_aco",
+  "name": {
+    "pt-br": "Lança de Aço",
+    "en-us": "Steel Spear"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma lança de aço resistente. Causa 1d4 + 1 de dano.",
+    "en-us": "A sturdy steel spear. Deals 1d4 + 1 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 + 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 18,
+  "modifications": [],
+  "price": 180,
+  "weight": 3,
+  "isCustom": false
+}

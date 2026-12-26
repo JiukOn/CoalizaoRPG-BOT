@@ -1,0 +1,23 @@
+{
+  "id": "ammonia_sphere",
+  "name": {
+    "pt-br": "Esfera de Amônia",
+    "en-us": "Ammonia Sphere"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma esfera de vidro cheia de amônia. Pode ser arremessada para criar uma névoa irritante.",
+    "en-us": "A glass sphere filled with ammonia. Can be thrown to create an irritating fog."
+  },
+  "rarity": "especial",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 160,
+  "weight": 0,
+  "isCustom": false
+}

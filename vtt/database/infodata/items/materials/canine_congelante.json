@@ -1,0 +1,23 @@
+{
+  "id": "canine_congelante",
+  "name": {
+    "pt-br": "Canino Congelante",
+    "en-us": "Freezing Canine"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Dente de uma criatura de gelo, imbuído de energia fria. Material para armas ou encantamentos de gelo.",
+    "en-us": "A tooth from an ice creature, imbued with cold energy. Material for ice weapons or enchantments."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

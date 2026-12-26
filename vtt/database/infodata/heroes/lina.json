@@ -1,0 +1,109 @@
+{
+  "id": "lina",
+  "name": {
+    "pt-br": "Lina",
+    "en-us": "Lina"
+  },
+  "age": 23,
+  "level": 2,
+  "xp": 27,
+  "classId": "florist",
+  "species1": "elf",
+  "species2": "",
+  "ouris": 0,
+  "tendencies": {
+    "1": "botany",
+    "2": "focus",
+    "3": "persuasion"
+  },
+  "avatar": "",
+  "stats": {
+    "multipliers": {
+      "VIT": 2,
+      "DEX": 1,
+      "CRM": 1.5,
+      "FRC": 0.5,
+      "INT": 1,
+      "RES": 1.5,
+      "PRE": 1.5,
+      "ENR": 2
+    },
+    "stats_base": {
+      "VIT": 3,
+      "DEX": 3,
+      "CRM": 3,
+      "FRC": 1,
+      "INT": 5,
+      "RES": 4,
+      "PRE": 2,
+      "ENR": 4
+    },
+    "stats_add": {
+      "VIT": 0,
+      "DEX": 0,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 1,
+      "ENR": 0
+    },
+    "stats_remove": {
+      "VIT": 0,
+      "DEX": 0,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 0,
+      "ENR": 0
+    }
+  },
+  "equipment": {
+    "Head": "",
+    "Face": "",
+    "Neck": "common_quiver",
+    "Chest": "colete_de_leather",
+    "Back": "",
+    "Right Hand": "simple_bow",
+    "Left Hand": "",
+    "Hand Accessories": "",
+    "Legs": "cloth_skirt",
+    "Feet": "fiber_slippers"
+  },
+  "abilities": {
+    "legacy": "enroot",
+    "active": {
+      "1": "",
+      "2": "",
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": ""
+    },
+    "passive": {
+      "1": "photosynthesis",
+      "2": "",
+      "3": "",
+      "4": ""
+    },
+    "myth": ""
+  },
+  "history": {
+    "pt-br": "Elfa Purpúria.",
+    "en-us": "Purple elf."
+  },
+  "auraId": "concealment",
+  "personalityId": "vigilance",
+  "catchphrase": {
+    "pt-br": "Caralho!!!!!",
+    "en-us": "Holy shit!!!!!",
+    "attribute_id": "",
+    "value": 1
+  },
+  "inventory": {
+    "1": "oracle_scroll",
+    "2": "book_h_root_whip"
+  },
+  "isCustom": false
+}

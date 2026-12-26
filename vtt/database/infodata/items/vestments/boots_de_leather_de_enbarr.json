@@ -1,0 +1,25 @@
+{
+  "id": "boots_de_leather_de_enbarr",
+  "name": {
+    "pt-br": "Botas de Couro de Enbarr",
+    "en-us": "Enbarr Leather Boots"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Botas de couro de Enbarr. Concede +1 DEX.",
+    "en-us": "Boots made of Enbarr leather. Grants +1 DEX."
+  },
+  "rarity": "especial",
+  "stats": {
+    "dex": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 200,
+  "weight": 2,
+  "isCustom": false
+}

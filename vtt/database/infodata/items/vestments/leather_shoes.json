@@ -1,0 +1,25 @@
+{
+  "id": "leather_shoes",
+  "name": {
+    "pt-br": "Sapatos de Couro",
+    "en-us": "Leather Shoes"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Sapatos simples de couro. Possui a modificação Blindado: Confere proteção extra ao item, diminuindo em 1 o dano recebido. Ideal para Vestimentas e Escudos.",
+    "en-us": "Simple leather shoes. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "armored"
+  ],
+  "price": 30,
+  "weight": 1,
+  "isCustom": false
+}

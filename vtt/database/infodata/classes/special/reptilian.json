@@ -1,0 +1,27 @@
+{
+  "id": "reptilian",
+  "name": {
+    "pt-br": "Reptiliano",
+    "en-us": "Reptilian"
+  },
+  "description": {
+    "pt-br": "Uma classe especial, que não evolui de nenhuma outra. Tem vida e velocidade acima do comum e conversa naturalmente com répteis.",
+    "en-us": "A special class that does not evolve from any other. Has above-average life and speed and naturally speaks with reptiles."
+  },
+  "multipliers": {
+    "vit": 2.5,
+    "dex": 2.5,
+    "crm": 1,
+    "frc": 1.5,
+    "int": 1,
+    "res": 1,
+    "pre": 1,
+    "enr": 1
+  },
+  "legacyAbilityId": "reptilian_language",
+  "evolved_class": {
+    "isevolved": false,
+    "class_base_id": []
+  },
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "bag_de_pano",
+  "name": {
+    "pt-br": "Bolsa de Pano",
+    "en-us": "Cloth Bag"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma bolsa simples de pano.",
+    "en-us": "A simple cloth bag."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 5,
+  "weight": 1,
+  "isCustom": false
+}

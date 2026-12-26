@@ -1,0 +1,23 @@
+{
+  "id": "bandages",
+  "name": {
+    "pt-br": "Bandagem",
+    "en-us": "Bandage"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Faixas limpas que acabam com o Sangramento.",
+    "en-us": "Clean wraps that end Bleeding."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 15,
+  "weight": 0,
+  "isCustom": false
+}

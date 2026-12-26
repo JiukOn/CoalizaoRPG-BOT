@@ -1,0 +1,23 @@
+{
+  "id": "bolas_de_metal",
+  "name": {
+    "pt-br": "Bolas de Metal",
+    "en-us": "Metal Balls"
+  },
+  "category": "projectiles",
+  "type": "Projetil",
+  "description": {
+    "pt-br": "Projéteis de metal que podem ser lançados. Causam 1d4 + 1 de dano.",
+    "en-us": "Metal projectiles that can be launched. Deals 1d4 + 1 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 + 1",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 1,
+  "isCustom": false
+}

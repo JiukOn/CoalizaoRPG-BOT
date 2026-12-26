@@ -1,0 +1,27 @@
+{
+  "id": "lovelace_sigil",
+  "name": {
+    "pt-br": "Sigilo Lovelace",
+    "en-us": "Lovelace Sigil"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Um sigilo mágico de Lovelace. Habilidade Mito: Controle Absoluto. Concede +1 PRE. Possui a modificação Afiado: Aumenta a capacidade de corte do item. Eleva o dano de ataques cortantes em +1. Exclusivo para Armas Cortantes.",
+    "en-us": "A magical sigil of Lovelace. Myth Ability: Absolute Control. Grants +1 PRE. Has the Sharpened modification: Increases the item's cutting capacity. Raises slashing attack damage by +1. Exclusive to Slashing Weapons."
+  },
+  "rarity": "mito",
+  "stats": {
+    "pre": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 50,
+  "modifications": [
+    "sharpened"
+  ],
+  "price": 50,
+  "weight": 0,
+  "isCustom": false
+}

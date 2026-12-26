@@ -1,0 +1,23 @@
+{
+  "id": "human_bones",
+  "name": {
+    "pt-br": "Ossos Humanos",
+    "en-us": "Human Bones"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Ossos de origem humana.",
+    "en-us": "Bones of human origin."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

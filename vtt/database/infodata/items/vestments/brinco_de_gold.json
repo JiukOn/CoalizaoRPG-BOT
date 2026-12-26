@@ -1,0 +1,25 @@
+{
+  "id": "brinco_de_gold",
+  "name": {
+    "pt-br": "Brinco de Ouro",
+    "en-us": "Gold Earring"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Cabeça",
+  "description": {
+    "pt-br": "Um brinco fino de ouro. Concede +1 CRM.",
+    "en-us": "A fine gold earring. Grants +1 CRM."
+  },
+  "rarity": "sentimental",
+  "stats": {
+    "crm": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [],
+  "price": 20,
+  "weight": 0,
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "cigarettes",
+  "name": {
+    "pt-br": "Cigarro",
+    "en-us": "Cigarette"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Um cigarro que concede +2 no próximo teste para encerrar a Ansiedade.",
+    "en-us": "A cigarette that grants +2 to the next test to end Anxiety."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 5,
+  "weight": 0,
+  "isCustom": false
+}

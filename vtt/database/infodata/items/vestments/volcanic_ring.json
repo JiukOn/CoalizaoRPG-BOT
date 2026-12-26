@@ -1,0 +1,27 @@
+{
+  "id": "volcanic_ring",
+  "name": {
+    "pt-br": "Anel Vulcânico",
+    "en-us": "Volcanic Ring"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Um anel que confere +3 ENR. Possui a modificação Quente, fazendo seus ataques possuírem o elemento Fogo e poderem causar Queimadura.",
+    "en-us": "A ring that carries volcanic heat. Grants +3 ENR. Has the Heated modification: Offensive actions gain the Fire element. Can cause the 'Burning' effect if test (1d20 > 1d20 + target FRC) succeeds."
+  },
+  "rarity": "comum",
+  "stats": {
+    "enr": 3
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [
+    "heated"
+  ],
+  "price": 350,
+  "weight": 1,
+  "isCustom": false
+}

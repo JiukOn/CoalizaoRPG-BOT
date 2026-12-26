@@ -1,0 +1,25 @@
+{
+  "id": "chestplate_thanatos",
+  "name": {
+    "pt-br": "Peitoral Thanatos",
+    "en-us": "Thanatos Chestplate"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Armadura de peitoral da guilda Thanatos. Concede +2 RES.",
+    "en-us": "Chest armor of the Thanatos guild. Grants +2 RES."
+  },
+  "rarity": "especial",
+  "stats": {
+    "res": 2
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [],
+  "price": 400,
+  "weight": 3,
+  "isCustom": false
+}

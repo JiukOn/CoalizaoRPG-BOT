@@ -1,0 +1,23 @@
+{
+  "id": "magic_reinforcement_book",
+  "name": {
+    "pt-br": "Livro H (Reforço Mágico)",
+    "en-us": "H Book (Magic Reinforcement)"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Livro H que ensina a habilidade Reforço Mágico.",
+    "en-us": "An H Book that teaches the Magic Reinforcement ability."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 500,
+  "weight": 0,
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "farmer",
+  "name": {
+    "pt-br": "Fazendeiro",
+    "en-us": "Farmer"
+  },
+  "description": {
+    "pt-br": "Um trabalhador rural com profundo conhecimento da terra. Sua força e vitalidade compensam a falta de treinamento formal em combate, e sua conexão com a natureza lhe permite cultivar recursos essenciais.",
+    "en-us": "A rural worker with deep knowledge of the land. Their strength and vitality compensate for the lack of formal combat training, and their connection with nature allows them to cultivate essential resources."
+  },
+  "multipliers": {
+    "vit": 1.5,
+    "dex": 1,
+    "crm": 1,
+    "frc": 1.5,
+    "int": 1,
+    "res": 1.5,
+    "pre": 1,
+    "enr": 1
+  },
+  "legacyAbilityId": null,
+  "isCustom": false
+}

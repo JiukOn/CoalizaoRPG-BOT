@@ -1,0 +1,130 @@
+.form,
+.group {
+  display: grid;
+  gap: 14px;
+}
+
+.form {
+  width: min(680px, 86vw);
+}
+
+.form p {
+  margin: 0;
+}
+
+.group {
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.attributes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.attributes label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  border-top: 2px solid transparent;
+  background: var(--bg-tertiary);
+}
+
+.attributes label[data-boosted='true'] {
+  border-top-color: var(--accent-primary);
+}
+
+.attributes label > span {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.attributes small,
+.owned small {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.attributes input {
+  background-color: var(--bg-secondary);
+}
+
+.points {
+  color: var(--color-success);
+}
+
+.points[data-left='true'] {
+  color: var(--color-warning);
+}
+
+.chips,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.buttons {
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.buttons > span {
+  margin-right: auto;
+}
+
+.adding {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.adding > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.owned {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owned li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  background: var(--bg-tertiary);
+}
+
+.owned small {
+  display: block;
+}
+
+.alert {
+  color: var(--color-danger);
+}
+
+@media (max-width: 560px) {
+  .attributes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

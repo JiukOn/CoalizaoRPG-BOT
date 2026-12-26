@@ -1,0 +1,61 @@
+.dice-result-card {
+  min-width: 64px;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  animation: diceIn .3s ease;
+}
+@keyframes diceIn {
+  from { opacity: 0; transform: scale(.6) rotate(-10deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0); }
+}
+.dice-result-value {
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.dice-result-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.dice-result-card.critical { background: rgba(155,191,116,.15); color: var(--color-success); }
+.dice-result-card.good { background: rgba(155,191,116,.1);  color: var(--color-good); }
+.dice-result-card.normal { background: rgba(220,183,101,.1);   color: var(--color-warning); }
+.dice-result-card.bad { background: rgba(228,87,61,.1);  color: var(--color-bad); }
+.dice-result-card.disaster { background: rgba(228,87,61,.15); color: var(--color-danger); }
+
+.dice-result-card.critical .dice-result-value {
+  animation: pulse 1s ease infinite;
+}
+.dice-result-card.disaster .dice-result-value {
+  animation: shake .4s ease;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+.log-entry {
+  padding: 3px var(--space-sm);
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: var(--space-sm);
+  align-items: baseline;
+}
+.log-entry:nth-child(odd) { background: var(--bg-tertiary); }
+.log-timestamp {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.log-message { color: var(--text-secondary); }

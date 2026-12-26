@@ -1,0 +1,140 @@
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.block {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--bg-secondary);
+}
+
+.block h3,
+.block h4,
+.block p {
+  margin: 0;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.identity strong {
+  display: block;
+  font-size: 1.1rem;
+}
+
+.identity > :last-child {
+  margin-left: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bar {
+  height: 6px;
+  background: var(--bg-tertiary);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent-primary);
+  transition: width 0.4s ease;
+}
+
+.attributes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.attributes button {
+  display: grid;
+  justify-items: center;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.attributes button:hover,
+.attributes button:focus-visible {
+  border-color: var(--accent-primary);
+}
+
+.attributes small {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.effects,
+.objectives {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.objectives li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.objectives [data-done='true'] {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.document {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.document:hover,
+.document:focus-visible {
+  border-color: var(--accent-primary);
+}
+
+.document strong {
+  color: var(--text-primary);
+}
+
+.preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.notes {
+  min-height: 300px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.result {
+  color: var(--color-danger);
+}
+
+.result[data-hit='true'] {
+  color: var(--color-success);
+}

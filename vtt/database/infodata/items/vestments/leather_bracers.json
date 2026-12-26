@@ -1,0 +1,25 @@
+{
+  "id": "leather_bracers",
+  "name": {
+    "pt-br": "Braçadeiras de Couro",
+    "en-us": "Leather Bracers"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Braçadeiras simples de couro.",
+    "en-us": "Simple leather bracers."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [
+    "armored"
+  ],
+  "price": 10,
+  "weight": 0,
+  "isCustom": false
+}

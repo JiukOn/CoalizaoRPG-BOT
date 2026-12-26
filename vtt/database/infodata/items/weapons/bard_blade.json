@@ -1,0 +1,28 @@
+{
+  "id": "bard_blade",
+  "name": {
+    "pt-br": "Lâmina do Bardo",
+    "en-us": "Bard's Blade"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma lâmina de tamanho médio que produz sons musicais quando usada em batalha. Causa 1d4 + 1 de dano. Possui a modificação Barulhento, emitindo sons notáveis que podem desorientar oponentes e causar confusão.",
+    "en-us": "A medium-sized blade that makes musical sounds when used in battle. Deals 1d4 + 1 damage. Has the Noisy modification: The item emits notable sounds that can be used narratively. In battle, can disorient opponents causing confusion if test (1d20 > 1d20 + target RES) succeeds."
+  },
+  "rarity": "especial",
+  "stats": {
+    "pre": 1,
+    "dex": 1
+  },
+  "damage": "1d4 + 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [
+    "noisy"
+  ],
+  "price": 500,
+  "weight": 1,
+  "isCustom": false
+}

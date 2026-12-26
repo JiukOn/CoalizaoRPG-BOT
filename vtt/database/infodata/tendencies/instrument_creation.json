@@ -1,0 +1,12 @@
+{
+  "id": "instrument_creation",
+  "name": {
+    "pt-br": "Criação de Instrumentos",
+    "en-us": "Instrument Creation"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

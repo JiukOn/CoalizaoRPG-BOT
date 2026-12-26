@@ -1,0 +1,23 @@
+{
+  "id": "teleport_scroll",
+  "name": {
+    "pt-br": "Pergaminho de Teleporte",
+    "en-us": "Teleport Scroll"
+  },
+  "category": "general",
+  "type": "Item Mágico",
+  "description": {
+    "pt-br": "Um pergaminho com a runa de teleporte. Uso único.",
+    "en-us": "A scroll with the teleport rune. Single use."
+  },
+  "rarity": "especial",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 160,
+  "weight": 0,
+  "isCustom": false
+}

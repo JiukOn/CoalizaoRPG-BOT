@@ -1,0 +1,26 @@
+{
+  "id": "jaqueta_de_leather_draconico",
+  "name": {
+    "pt-br": "Jaqueta de Couro Dracônico",
+    "en-us": "Draconic Leather Jacket"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Jaqueta de couro dracônico. Concede +2 RES e +1 ENR.",
+    "en-us": "A draconic leather jacket. Grants +2 RES and +1 ENR."
+  },
+  "rarity": "especial",
+  "stats": {
+    "res": 2,
+    "enr": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 12,
+  "modifications": [],
+  "price": 540,
+  "weight": 2,
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "strength_potion",
+  "name": {
+    "pt-br": "Poção de Força",
+    "en-us": "Strength Potion"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Uma poção que concede +2 FRC por 3 turnos.",
+    "en-us": "A potion that grants +2 FRC for 3 turns."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 50,
+  "weight": 0,
+  "isCustom": false
+}

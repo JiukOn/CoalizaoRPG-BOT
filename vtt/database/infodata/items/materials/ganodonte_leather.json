@@ -1,0 +1,23 @@
+{
+  "id": "ganodonte_leather",
+  "name": {
+    "pt-br": "Couro de Ganodonte",
+    "en-us": "Ganodonte Leather"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Couro espesso e resistente obtido do Ganodonte. Material valioso para armaduras pesadas.",
+    "en-us": "Thick, resistant leather from the Ganodonte. Valuable for heavy armor crafting."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

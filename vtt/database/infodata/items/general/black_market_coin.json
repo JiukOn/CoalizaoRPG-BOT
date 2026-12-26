@@ -1,0 +1,23 @@
+{
+  "id": "black_market_coin",
+  "name": {
+    "pt-br": "Moeda do Mercado Negro",
+    "en-us": "Black Market Coin"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma moeda usada em transações do mercado negro.",
+    "en-us": "A coin used in black market transactions."
+  },
+  "rarity": "sentimental",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 5,
+  "weight": 0,
+  "isCustom": false
+}

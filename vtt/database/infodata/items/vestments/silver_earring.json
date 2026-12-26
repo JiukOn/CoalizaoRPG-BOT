@@ -1,0 +1,23 @@
+{
+  "id": "silver_earring",
+  "name": {
+    "pt-br": "Brinco de Prata",
+    "en-us": "Silver Earring"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Cabeça",
+  "description": {
+    "pt-br": "Um brinco de prata.",
+    "en-us": "A silver earring."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [],
+  "price": 15,
+  "weight": 0,
+  "isCustom": false
+}

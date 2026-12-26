@@ -1,0 +1,23 @@
+{
+  "id": "hatchet",
+  "name": {
+    "pt-br": "Machadinha",
+    "en-us": "Hatchet"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma machadinha simples de mão. Causa 1d4 - 1 de dano.",
+    "en-us": "A simple hand hatchet. Deals 1d4 - 1 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 50,
+  "weight": 0,
+  "isCustom": false
+}

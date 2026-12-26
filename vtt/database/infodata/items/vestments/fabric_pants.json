@@ -1,0 +1,23 @@
+{
+  "id": "fabric_pants",
+  "name": {
+    "pt-br": "Calça de Tecido",
+    "en-us": "Fabric Pants"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Perna",
+  "description": {
+    "pt-br": "Calças de tecido leve.",
+    "en-us": "Light fabric pants."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 8,
+  "weight": 1,
+  "isCustom": false
+}

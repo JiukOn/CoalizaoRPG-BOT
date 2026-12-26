@@ -1,0 +1,23 @@
+{
+  "id": "blue_ink_spray",
+  "name": {
+    "pt-br": "Spray de Tinta Azul",
+    "en-us": "Blue Spray Paint"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um spray que pinta uma superfície de azul. Cada uso gasta 1 DP.",
+    "en-us": "A spray that paints a surface blue. Each use spends 1 DP."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [],
+  "price": 10,
+  "weight": 0,
+  "isCustom": false
+}

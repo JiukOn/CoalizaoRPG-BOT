@@ -1,0 +1,25 @@
+{
+  "id": "manoplas_rimu",
+  "name": {
+    "pt-br": "Manoplas Rimu",
+    "en-us": "Rimu Gauntlets"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Luvas pesadas para proteção das mãos. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "en-us": "Heavy gloves that protect the hands. Has the Fortified modification: Grants +1 to Defense test dice. Ideal for Vestments and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [
+    "fortified"
+  ],
+  "price": 50,
+  "weight": 1,
+  "isCustom": false
+}

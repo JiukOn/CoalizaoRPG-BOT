@@ -1,0 +1,12 @@
+{
+  "id": "history",
+  "name": {
+    "pt-br": "História",
+    "en-us": "History"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

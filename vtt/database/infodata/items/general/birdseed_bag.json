@@ -1,0 +1,23 @@
+{
+  "id": "birdseed_bag",
+  "name": {
+    "pt-br": "Saco de Alpiste",
+    "en-us": "Birdseed Bag"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um saco de sementes para pássaros.",
+    "en-us": "A bag of seeds for birds."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 3,
+  "weight": 1,
+  "isCustom": false
+}

@@ -1,0 +1,19 @@
+{
+  "id": "chaos",
+  "name": {
+    "pt-br": "Caos",
+    "en-us": "Chaos"
+  },
+  "description": {
+    "pt-br": "Força imprevisível e perturbadora, que distorce a realidade ao redor."
+  },
+  "effect": {
+    "pt-br": "Desvantagem em todos os testes de d20 dos seres no alcance. O portador ganha +2 no dado em qualquer ação. Habilidades mágicas na área gastam +1 de ENR."
+  },
+  "resistance": {
+    "pt-br": ""
+  },
+  "icon": "renovar",
+  "color": "#c08bd0",
+  "isCustom": false
+}

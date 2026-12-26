@@ -1,0 +1,23 @@
+{
+  "id": "arrows",
+  "name": {
+    "pt-br": "Flechas",
+    "en-us": "Arrows"
+  },
+  "category": "projectiles",
+  "type": "Projetil",
+  "description": {
+    "pt-br": "Flechas comuns. Causam 1d4 de dano.",
+    "en-us": "Ordinary arrows. They deal 1d4 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

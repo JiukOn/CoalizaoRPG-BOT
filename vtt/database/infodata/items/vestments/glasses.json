@@ -1,0 +1,23 @@
+{
+  "id": "glasses",
+  "name": {
+    "pt-br": "Óculos",
+    "en-us": "Glasses"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Rosto",
+  "description": {
+    "pt-br": "Óculos de leitura.",
+    "en-us": "Reading glasses."
+  },
+  "rarity": "sentimental",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [],
+  "price": 15,
+  "weight": 0,
+  "isCustom": false
+}

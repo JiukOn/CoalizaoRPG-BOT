@@ -1,0 +1,28 @@
+{
+  "id": "peitoral_rimu",
+  "name": {
+    "pt-br": "Peitoral Rimu",
+    "en-us": "Rimu Chestplate"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Peitoral pesado de couro alquimizado, com grande capacidade de proteção. Concede +1 FRC, -4 DEX. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "en-us": "A heavy chestplate of alchemized leather with great protective capacity. Grants -4 DEX and +1 FRC. Has the Fortified modification: Grants +1 to Defense test dice. Ideal for Vestments and Shields."
+  },
+  "rarity": "comum",
+  "stats": {
+    "frc": 1,
+    "dex": -4
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [
+    "fortified"
+  ],
+  "price": 100,
+  "weight": 1,
+  "isCustom": false
+}

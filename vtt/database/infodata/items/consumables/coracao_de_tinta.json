@@ -1,0 +1,25 @@
+{
+  "id": "coracao_de_tinta",
+  "name": {
+    "pt-br": "Coração de Tinta",
+    "en-us": "Ink Heart"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Um item Mito que, ao ser consumido, concede ao usuário a habilidade \"Domínio de Tinta\", o status especial de espécie permanente \"Rei Tinta\", e ganha permanentemente +2 ENR.",
+    "en-us": "A Myth item that, when consumed, grants the user the \"Ink Domain\" ability, the permanent special species status \"Ink King\" and a permanent +2 ENR. Grants +2 ENR."
+  },
+  "rarity": "mito",
+  "stats": {
+    "enr": 2
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 1,
+  "isCustom": false
+}

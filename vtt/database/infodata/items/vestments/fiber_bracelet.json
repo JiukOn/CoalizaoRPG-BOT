@@ -1,0 +1,23 @@
+{
+  "id": "fiber_bracelet",
+  "name": {
+    "pt-br": "Bracelete de Fibra",
+    "en-us": "Fiber Bracelet"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Um bracelete simples de fibra.",
+    "en-us": "A simple fiber bracelet."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 5,
+  "weight": 0,
+  "isCustom": false
+}

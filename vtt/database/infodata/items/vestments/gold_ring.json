@@ -1,0 +1,23 @@
+{
+  "id": "gold_ring",
+  "name": {
+    "pt-br": "Anel de Ouro",
+    "en-us": "Gold Ring"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Um anel de ouro fino.",
+    "en-us": "A fine gold ring."
+  },
+  "rarity": "sentimental",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 14,
+  "modifications": [],
+  "price": 25,
+  "weight": 0,
+  "isCustom": false
+}

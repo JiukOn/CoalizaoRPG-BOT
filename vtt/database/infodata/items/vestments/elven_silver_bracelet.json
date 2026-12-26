@@ -1,0 +1,25 @@
+{
+  "id": "elven_silver_bracelet",
+  "name": {
+    "pt-br": "Pulseira de Prata Élfica",
+    "en-us": "Elven Silver Bracelet"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Uma pulseira de prata de fabricação élfica.",
+    "en-us": "A silver bracelet of elven make."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [
+    "bonded"
+  ],
+  "price": 15,
+  "weight": 0,
+  "isCustom": false
+}

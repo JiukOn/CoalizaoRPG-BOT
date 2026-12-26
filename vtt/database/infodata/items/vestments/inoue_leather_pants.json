@@ -1,0 +1,25 @@
+{
+  "id": "inoue_leather_pants",
+  "name": {
+    "pt-br": "Calça de Couro de Inoue",
+    "en-us": "Inoue Leather Pants"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Perna",
+  "description": {
+    "pt-br": "Calças resistentes de couro de Inoue. Concede +1 FRC.",
+    "en-us": "Tough pants made of Inoue leather. Grants +1 FRC."
+  },
+  "rarity": "especial",
+  "stats": {
+    "frc": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 6,
+  "modifications": [],
+  "price": 220,
+  "weight": 2,
+  "isCustom": false
+}

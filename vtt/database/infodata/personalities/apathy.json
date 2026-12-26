@@ -1,0 +1,12 @@
+{
+  "id": "apathy",
+  "name": {
+    "pt-br": "Apatia",
+    "en-us": "Apathy"
+  },
+  "description": {
+    "pt-br": "Mostra profundo desinteresse pelo mundo e pelos outros, a menos que haja benefício próprio.",
+    "en-us": "Shows deep disinterest in the world and others unless there is personal gain."
+  },
+  "isCustom": false
+}

@@ -1,0 +1,25 @@
+{
+  "id": "undino_king_leather_pants",
+  "name": {
+    "pt-br": "Calça de Couro de Rei Undino",
+    "en-us": "Undino King Leather Pants"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Perna",
+  "description": {
+    "pt-br": "Calças de couro do Rei Undino. Possui a modificação Blindado: Confere proteção extra ao item, diminuindo em 1 o dano recebido. Ideal para Vestimentas e Escudos.",
+    "en-us": "Undino King leather pants. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
+  },
+  "rarity": "especial",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 13,
+  "modifications": [
+    "armored"
+  ],
+  "price": 260,
+  "weight": 3,
+  "isCustom": false
+}

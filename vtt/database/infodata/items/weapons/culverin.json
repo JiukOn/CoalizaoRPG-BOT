@@ -1,0 +1,27 @@
+{
+  "id": "culverin",
+  "name": {
+    "pt-br": "Culverin",
+    "en-us": "Culverin"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Capaz de lançar projéteis esféricos e duráveis, necessita de pólvora, e confere +3 PRE. Distância Máxima de lançamento: 20 metros. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva.",
+    "en-us": "Able to launch durable, spherical projectiles. Needs gunpowder. Grants +3 PRE. Maximum launch distance: 20 meters. Has the Heavyweight modification: Considerable weight and inertia, granting crushing impact power. Grants +1 to attack test dice, but imposes -1 to evasion test dice."
+  },
+  "rarity": "comum",
+  "stats": {
+    "pre": 3
+  },
+  "damage": "",
+  "defense": null,
+  "range": "20m",
+  "dpMax": 20,
+  "modifications": [
+    "heavyweight"
+  ],
+  "price": 350,
+  "weight": 1,
+  "isCustom": false
+}

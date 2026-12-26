@@ -1,0 +1,23 @@
+{
+  "id": "sword_de_iron",
+  "name": {
+    "pt-br": "Espada de Ferro",
+    "en-us": "Iron Sword"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma espada de ferro. Causa 1d4 + 1 de dano.",
+    "en-us": "An iron sword. Deals 1d4 + 1 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 + 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 18,
+  "modifications": [],
+  "price": 180,
+  "weight": 3,
+  "isCustom": false
+}

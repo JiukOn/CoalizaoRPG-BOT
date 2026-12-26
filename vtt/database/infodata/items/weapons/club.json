@@ -1,0 +1,25 @@
+{
+  "id": "club",
+  "name": {
+    "pt-br": "Porrete",
+    "en-us": "Club"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Um porrete simples de madeira. Concede +1 FRC. Causa 1d4 de dano.",
+    "en-us": "A simple wooden club. Grants +1 FRC. Deals 1d4 damage."
+  },
+  "rarity": "comum",
+  "stats": {
+    "frc": 1
+  },
+  "damage": "1d4",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 130,
+  "weight": 2,
+  "isCustom": false
+}

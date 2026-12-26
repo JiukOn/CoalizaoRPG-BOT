@@ -1,0 +1,23 @@
+{
+  "id": "book_h_freeze",
+  "name": {
+    "pt-br": "Livro H (Congelar)",
+    "en-us": "H Book (Freeze)"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Um grimório fragmentado que emana frio intenso. Pode ser usado para aprender habilidades de gelo.",
+    "en-us": "A fragmented grimoire emanating intense cold. Can be used to learn ice abilities."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 500,
+  "weight": 0,
+  "isCustom": false
+}

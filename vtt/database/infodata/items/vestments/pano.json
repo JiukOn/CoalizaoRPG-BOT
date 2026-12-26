@@ -1,0 +1,23 @@
+{
+  "id": "pano",
+  "name": {
+    "pt-br": "Pano",
+    "en-us": "Cloth"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Cabeça",
+  "description": {
+    "pt-br": "Um pedaço de pano simples.",
+    "en-us": "A simple piece of cloth."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [],
+  "price": 2,
+  "weight": 0,
+  "isCustom": false
+}

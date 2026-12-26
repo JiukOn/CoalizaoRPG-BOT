@@ -1,0 +1,27 @@
+{
+  "id": "lancador_energetico",
+  "name": {
+    "pt-br": "Lançador Energético",
+    "en-us": "Energy Launcher"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Atira feixes de energia. É inofensivo contra inimigos sem energia e confere +2 PRE. Distância Máxima de lançamento: 32 metros. Possui a modificação Imbuídor, permitindo gastar temporariamente 1 ponto de sua ENR por turno para aumentar o dano do ataque em 1. (Munição: 1 ENR do usuário).",
+    "en-us": "Fires beams of energy. Harmless against enemies without energy. Ammunition: 1 ENR from the user. Grants +2 PRE. Maximum launch distance: 32 meters. Has the Imbued modification: The user can spend 1 temporary ENR per turn to increase attack damage by 1. Applicable to Manipulable Items."
+  },
+  "rarity": "comum",
+  "stats": {
+    "pre": 2
+  },
+  "damage": "",
+  "defense": null,
+  "range": "32m",
+  "dpMax": 20,
+  "modifications": [
+    "imbued"
+  ],
+  "price": 300,
+  "weight": 1,
+  "isCustom": false
+}

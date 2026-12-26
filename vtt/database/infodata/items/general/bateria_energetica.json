@@ -1,0 +1,23 @@
+{
+  "id": "bateria_energetica",
+  "name": {
+    "pt-br": "Bateria Energética",
+    "en-us": "Energy Battery"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma bateria capaz de armazenar até 5 ENR, essa energia pode ser utilizada por seres e outros itens.",
+    "en-us": "A battery able to store up to 5 ENR. This energy can be used by beings and other items."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 1,
+  "isCustom": false
+}

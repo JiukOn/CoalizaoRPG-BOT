@@ -1,0 +1,12 @@
+{
+  "id": "herbalism",
+  "name": {
+    "pt-br": "Herbalismo",
+    "en-us": "Herbalism"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

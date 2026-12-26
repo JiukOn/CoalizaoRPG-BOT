@@ -1,0 +1,23 @@
+{
+  "id": "wicker_basket",
+  "name": {
+    "pt-br": "Cesta de Vime",
+    "en-us": "Wicker Basket"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma cesta de vime trançado.",
+    "en-us": "A woven wicker basket."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 5,
+  "weight": 2,
+  "isCustom": false
+}

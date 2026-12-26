@@ -1,0 +1,69 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Node
+node_modules/
+.npm/
+
+# Build and Temp folders
+dist/
+dist-ssr/
+build/
+.temp/
+.tmp/
+tmp/
+coverage/
+.nyc_output/
+
+# Env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+
+# OS System Files
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+*.db-shm
+*.db-wal
+
+# Dev
+/data/
+reference/
+saves/
+scratch/
+*.json.bak
+*.dev
+
+# Memory temp files (auto-generated)
+user/master/memory/temp/
+user/player/memory/temp/
+user/player/memory/saves/
+# Playwright
+test-results/
+playwright-report/

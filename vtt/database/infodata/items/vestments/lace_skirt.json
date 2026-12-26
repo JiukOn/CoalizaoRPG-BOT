@@ -1,0 +1,23 @@
+{
+  "id": "lace_skirt",
+  "name": {
+    "pt-br": "Saia de Renda",
+    "en-us": "Lace Skirt"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Perna",
+  "description": {
+    "pt-br": "Uma saia de renda delicada.",
+    "en-us": "A delicate lace skirt."
+  },
+  "rarity": "sentimental",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 15,
+  "weight": 1,
+  "isCustom": false
+}

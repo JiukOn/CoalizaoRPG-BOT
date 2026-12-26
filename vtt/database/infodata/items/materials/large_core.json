@@ -1,0 +1,23 @@
+{
+  "id": "large_core",
+  "name": {
+    "pt-br": "Núcleo Grande",
+    "en-us": "Large Core"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Um núcleo de energia grande. Vale por 2 Núcleos Médios.",
+    "en-us": "A large energy core. Worth 2 Medium Cores."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "overcoat",
+  "name": {
+    "pt-br": "Sobretudo",
+    "en-us": "Overcoat"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Um casaco comprido para proteção contra o frio.",
+    "en-us": "A long coat for protection against the cold."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [],
+  "price": 15,
+  "weight": 2,
+  "isCustom": false
+}

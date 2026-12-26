@@ -1,0 +1,23 @@
+{
+  "id": "double_potion",
+  "name": {
+    "pt-br": "Poção do Dobro",
+    "en-us": "Double Potion"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Uma poção que dobra o dano do próximo ataque, feito até o fim do próximo turno.",
+    "en-us": "A potion that doubles the damage of the next attack, made by the end of the next turn."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 50,
+  "weight": 0,
+  "isCustom": false
+}

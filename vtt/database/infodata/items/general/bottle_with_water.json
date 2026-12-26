@@ -1,0 +1,23 @@
+{
+  "id": "bottle_with_water",
+  "name": {
+    "pt-br": "Garrafa com Água",
+    "en-us": "Bottle of Water"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma garrafa cheia de água.",
+    "en-us": "A bottle full of water."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 2,
+  "weight": 0,
+  "isCustom": false
+}

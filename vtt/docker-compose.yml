@@ -1,0 +1,11 @@
+services:
+  mesa:
+    build: .
+    container_name: vtt-coalizao
+    ports:
+      - "5173:5173"
+    environment:
+      - MASTER_PASSWORD=${MASTER_PASSWORD:?Defina MASTER_PASSWORD para iniciar a mesa}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

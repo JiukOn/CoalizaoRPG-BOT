@@ -1,0 +1,23 @@
+{
+  "id": "undino_feather",
+  "name": {
+    "pt-br": "Pena de Undino",
+    "en-us": "Undino Feather"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Uma pena resistente de um Undino. Material usado em flechas e vestimentas leves.",
+    "en-us": "A tough feather from an Undino. Material used in arrows and light vestments."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

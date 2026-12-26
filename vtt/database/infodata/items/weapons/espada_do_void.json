@@ -1,0 +1,28 @@
+{
+  "id": "espada_do_void",
+  "name": {
+    "pt-br": "Espada do Vazio",
+    "en-us": "Void Sword"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma espada média e pesada que impõe -4 DEX, mas concede +8 FRC. Causa 2d4 + 4 de dano. Possui a modificação Energizador, permitindo, uma vez por combate, anular 1 de dano elemental que o usuário sofreria. Além disso, pode absorver a força do ataque do oponente, reduzindo o dado do oponente em 2. (Requer 20 FRC).",
+    "en-us": "A heavy, medium-sized sword. It can also absorb the force of the opponent's attack, reducing the opponent's die by 2. Requires 20 FRC. Grants -4 DEX and +8 FRC. Deals 2d4 + 4 damage. Has the Energizer modification: Once per combat, nullifies 1 elemental damage the user would receive. Applicable to Weapons and miscellaneous Items."
+  },
+  "rarity": "comum",
+  "stats": {
+    "dex": -4,
+    "frc": 8
+  },
+  "damage": "2d4 + 4",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [
+    "energizer"
+  ],
+  "price": 400,
+  "weight": 1,
+  "isCustom": false
+}

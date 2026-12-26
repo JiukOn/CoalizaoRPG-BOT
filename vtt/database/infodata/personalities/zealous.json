@@ -1,0 +1,12 @@
+{
+  "id": "zealous",
+  "name": {
+    "pt-br": "Zelo",
+    "en-us": "Zeal"
+  },
+  "description": {
+    "pt-br": "Persegue uma paixão ou causa com devoção quase fanática e dedicação incansável.",
+    "en-us": "Pursues a passion or cause with almost fanatical devotion and tireless dedication."
+  },
+  "isCustom": false
+}

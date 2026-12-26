@@ -1,0 +1,23 @@
+{
+  "id": "tela",
+  "name": {
+    "pt-br": "Tela",
+    "en-us": "Canvas"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um material que, quando sobreposto por pigmento, pode receber formas.",
+    "en-us": "A material that can take on shapes when covered with pigment."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 1,
+  "isCustom": false
+}

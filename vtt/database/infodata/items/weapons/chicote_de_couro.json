@@ -1,0 +1,27 @@
+{
+  "id": "chicote_de_couro",
+  "name": {
+    "pt-br": "Chicote de Couro",
+    "en-us": "Leather Whip"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Este item flexível, de baixa durabilidade, concede +1 DEX ao seu portador. Causa 1d4 - 1 de dano. Possui a modificação Leve, conferindo agilidade ao portador e +1 no dado em testes de ataque com PRE.",
+    "en-us": "A flexible item with low durability. Grants +1 DEX. Deals 1d4 - 1 damage. Has the Lightweight modification: Exceptionally light, granting surprising agility to the carrier. Grants +1 to PRE attack test dice. Applicable only to Weapons."
+  },
+  "rarity": "comum",
+  "stats": {
+    "dex": 1
+  },
+  "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [
+    "lightweight"
+  ],
+  "price": 130,
+  "weight": 1,
+  "isCustom": false
+}

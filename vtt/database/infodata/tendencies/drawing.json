@@ -1,0 +1,12 @@
+{
+  "id": "drawing",
+  "name": {
+    "pt-br": "Desenhar",
+    "en-us": "Drawing"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

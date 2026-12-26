@@ -1,0 +1,23 @@
+{
+  "id": "wolf_leather",
+  "name": {
+    "pt-br": "Couro de Lobo",
+    "en-us": "Wolf Leather"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Couro resistente obtido de um lobo. Material popular para vestimentas rústicas e resistentes.",
+    "en-us": "Tough leather from a wolf. Popular material for rustic and durable vestments."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

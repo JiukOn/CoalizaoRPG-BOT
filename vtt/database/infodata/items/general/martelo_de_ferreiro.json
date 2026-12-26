@@ -1,0 +1,27 @@
+{
+  "id": "martelo_de_ferreiro",
+  "name": {
+    "pt-br": "Martelo de Ferreiro",
+    "en-us": "Blacksmith's Hammer"
+  },
+  "category": "general",
+  "type": "Ferramenta",
+  "description": {
+    "pt-br": "Um martelo robusto e pesado, essencial para a forja, que também aprimora +2 PRE. Causa 1d4 - 1 de dano. Possui a modificação Prático, otimizando a eficiência do usuário em testes de criação ou reparo de itens.",
+    "en-us": "A sturdy, heavy hammer, essential for forging. Grants +2 PRE. Deals 1d4 - 1 damage. Has the Practical modification: Optimized design for efficiency. Grants 1 advantage die in item creation or repair tests when this item is the primary one used."
+  },
+  "rarity": "comum",
+  "stats": {
+    "pre": 2
+  },
+  "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [
+    "practical"
+  ],
+  "price": 250,
+  "weight": 1,
+  "isCustom": false
+}

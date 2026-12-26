@@ -1,0 +1,28 @@
+{
+  "id": "twin_daggers_fire",
+  "name": {
+    "pt-br": "Adaga Gêmea (Fogo)",
+    "en-us": "Twin Dagger (Fire)"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Item pequeno e leve de alta durabilidade, que conferem +3 FRC e +4 PRE. Causam 1d4 + 2 de dano. Possui a modificação Quente, fazendo seus ataques adquirirem o elemento Fogo e poderem causar Queimadura.",
+    "en-us": "A small, light, highly durable item. Grants +3 FRC and +4 PRE. Deals 1d4 + 2 damage. Has the Heated modification: Offensive actions gain the Fire element. Can cause the 'Burning' effect if test (1d20 > 1d20 + target FRC) succeeds."
+  },
+  "rarity": "especial",
+  "stats": {
+    "frc": 3,
+    "pre": 4
+  },
+  "damage": "1d4 + 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 25,
+  "modifications": [
+    "heated"
+  ],
+  "price": 1200,
+  "weight": 2,
+  "isCustom": false
+}

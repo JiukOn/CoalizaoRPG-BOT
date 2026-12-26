@@ -1,0 +1,23 @@
+{
+  "id": "cha_de_bati",
+  "name": {
+    "pt-br": "Chá de Bati",
+    "en-us": "Bati Tea"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Um chá simples que, se o usuário obtiver sucesso em um teste de 1d20 > 10, restaura 1d4 - 1 de VIT.",
+    "en-us": "A simple tea that restores 1d4 - 1 VIT if the user succeeds on a 1d20 > 10 test."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 15,
+  "weight": 1,
+  "isCustom": false
+}

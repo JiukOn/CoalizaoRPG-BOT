@@ -1,0 +1,25 @@
+{
+  "id": "foice_de_jardinagem",
+  "name": {
+    "pt-br": "Foice de Jardinagem",
+    "en-us": "Gardening Sickle"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma lâmina simples e leve, ideal para tarefas do campo, mas de pouca resistência em combate. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-a mais suscetível a quebrar sob pressão.",
+    "en-us": "A simple, light blade, ideal for field work but weak in combat. Deals 1d4 - 2 damage. Has the Fragile modification: The item is more susceptible to breaking. In damage tests directed at the item, the attacker receives +1 to the die. Found in Weapons, Vestments, and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 - 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [
+    "fragile"
+  ],
+  "price": 80,
+  "weight": 1,
+  "isCustom": false
+}

@@ -1,0 +1,25 @@
+{
+  "id": "pulseira_de_stone_blue",
+  "name": {
+    "pt-br": "Pulseira de Pedra Azul",
+    "en-us": "Blue Stone Bracelet"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Uma pulseira com pedras azuis. Concede +1 ENR.",
+    "en-us": "A bracelet set with blue stones. Grants +1 ENR."
+  },
+  "rarity": "especial",
+  "stats": {
+    "enr": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 200,
+  "weight": 0,
+  "isCustom": false
+}

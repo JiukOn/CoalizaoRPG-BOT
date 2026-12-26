@@ -1,0 +1,26 @@
+{
+  "id": "escairavelho",
+  "name": {
+    "pt-br": "Escaravelho",
+    "en-us": "Scarab"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Acessório das Mãos",
+  "description": {
+    "pt-br": "Um item Mito, um bracelete mágico especial que confere +2 ENR e +3 INT. Sua Habilidade Mito, Impulso Espectral, utiliza a própria alma como combustível, recebendo +2 em um atributo físico (FRC ou DEX) por 4 turnos e perdendo 1 de XP (Limitado ao XP 0 e sem regressão de nível). (Requer INT 8).",
+    "en-us": "A Myth item, a special magical bracelet. Its Myth Ability, Spectral Impulse, uses the user's own soul as fuel, granting +2 to a physical attribute (FRC or DEX) for 4 turns at the cost of 1 XP (limited to XP 0, without losing levels). Requires INT 8. Grants +3 INT and +2 ENR."
+  },
+  "rarity": "mito",
+  "stats": {
+    "enr": 2,
+    "int": 3
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 50,
+  "modifications": [],
+  "price": 50,
+  "weight": 1,
+  "isCustom": false
+}

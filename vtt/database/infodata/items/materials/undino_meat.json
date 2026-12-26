@@ -1,0 +1,23 @@
+{
+  "id": "undino_meat",
+  "name": {
+    "pt-br": "Carne de Undino",
+    "en-us": "Undino Meat"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Carne crua de um Undino, nutritiva mas de preparo cuidadoso. Pode ser assada para recuperação de VIT.",
+    "en-us": "Raw Undino meat, nutritious but requiring careful prep. Can be roasted for VIT recovery."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

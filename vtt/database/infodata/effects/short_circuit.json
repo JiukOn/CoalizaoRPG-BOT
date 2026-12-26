@@ -1,0 +1,19 @@
+{
+  "id": "short_circuit",
+  "name": {
+    "pt-br": "Curto",
+    "en-us": "Short Circuit"
+  },
+  "description": {
+    "pt-br": "No início do turno, se 1d4 <= 2, o afetado fica paralisado: não age nem se move naquele turno.",
+    "en-us": "At the start of the turn, if 1d4 <= 2, the affected is paralyzed: they cannot act or move that turn."
+  },
+  "category": "condicao",
+  "type": "condicao",
+  "sub_type": "dano_elemental",
+  "duration": 0,
+  "removalCondition": {
+    "pt-br": "Até amenizar.",
+    "en-us": "Until alleviated."
+  }
+}

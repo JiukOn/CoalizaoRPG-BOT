@@ -1,0 +1,23 @@
+{
+  "id": "cultist",
+  "name": {
+    "pt-br": "Cultista",
+    "en-us": "Cultist"
+  },
+  "description": {
+    "pt-br": "Um adepto de conhecimentos ocultos que transfere efeitos mentais negativos entre seres. Usa resiliência e energia para manipular o campo psíquico do combate.",
+    "en-us": "An adept of occult knowledge who transfers negative mental effects between beings. Uses resilience and energy to manipulate the psychic field of combat."
+  },
+  "multipliers": {
+    "vit": 1.5,
+    "dex": 1.5,
+    "crm": 1.5,
+    "frc": 1,
+    "int": 1.5,
+    "res": 2,
+    "pre": 1,
+    "enr": 1
+  },
+  "legacyAbilityId": "mental_battle",
+  "isCustom": false
+}

@@ -1,0 +1,38 @@
+{
+  "id": "preach",
+  "name": {
+    "pt-br": "Pregar",
+    "en-us": "Preach"
+  },
+  "description": {
+    "pt-br": "O usuário pode hipnotizar fiéis com sua palavra e manipular a verdade absoluta se o teste (1d20 > 16) for bem-sucedido.",
+    "en-us": "The user can hypnotize the faithful with their word and manipulate absolute truth if test (1d20 > 16) succeeds."
+  },
+  "category": "active",
+  "legacy": {
+    "islegacy": false,
+    "class_id": ""
+  },
+  "myth": {
+    "ismyth": false,
+    "item_id": ""
+  },
+  "succession": {
+    "issuccession": false,
+    "npc_id": ""
+  },
+  "evolved": {
+    "isevolved": false,
+    "skill_id": ""
+  },
+  "single_use": false,
+  "cost": "",
+  "turns_duration": null,
+  "turns_cooldown": null,
+  "requirements": {},
+  "special_requirement": {
+    "pt-br": "Item Religioso",
+    "en-us": "Religious Item"
+  },
+  "isCustom": false
+}

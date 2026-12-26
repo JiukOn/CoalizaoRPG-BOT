@@ -1,0 +1,23 @@
+{
+  "id": "sword_de_steel",
+  "name": {
+    "pt-br": "Espada de Aço",
+    "en-us": "Steel Sword"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma espada de aço refinada. Causa 1d4 + 2 de dano.",
+    "en-us": "A refined steel sword. Deals 1d4 + 2 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 + 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 18,
+  "modifications": [],
+  "price": 180,
+  "weight": 3,
+  "isCustom": false
+}

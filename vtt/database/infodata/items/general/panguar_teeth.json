@@ -1,0 +1,23 @@
+{
+  "id": "panguar_teeth",
+  "name": {
+    "pt-br": "Dentes de Panguar",
+    "en-us": "Panguar Teeth"
+  },
+  "category": "general",
+  "type": "Material",
+  "description": {
+    "pt-br": "Dentes afiados de um Panguar. Usados em artesanato e como amuletos.",
+    "en-us": "Sharp teeth from a Panguar. Used in crafting and as amulets."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 10,
+  "weight": 0,
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "square_embroidered_cloth",
+  "name": {
+    "pt-br": "Pano com Quadrado Bordado",
+    "en-us": "Square Embroidered Cloth"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um pano com um quadrado bordado à mão.",
+    "en-us": "A cloth with a hand-embroidered square."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 4,
+  "weight": 0,
+  "isCustom": false
+}

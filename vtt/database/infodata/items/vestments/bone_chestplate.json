@@ -1,0 +1,27 @@
+{
+  "id": "bone_chestplate",
+  "name": {
+    "pt-br": "Peitoral de Ossos",
+    "en-us": "Bone Chestplate"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Peitoral robusto, feito de ossos reforçados, fortalece seu usuário (+2 FRC). Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "en-us": "A sturdy chestplate made of reinforced bones that strengthens its user. Grants +2 FRC. Has the Fortified modification: Grants +1 to Defense test dice. Ideal for Vestments and Shields."
+  },
+  "rarity": "comum",
+  "stats": {
+    "frc": 2
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 6,
+  "modifications": [
+    "fortified"
+  ],
+  "price": 160,
+  "weight": 1,
+  "isCustom": false
+}

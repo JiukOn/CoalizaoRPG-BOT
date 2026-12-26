@@ -1,0 +1,111 @@
+{
+  "id": "kira",
+  "name": {
+    "pt-br": "Kira",
+    "en-us": "Kira"
+  },
+  "age": 24,
+  "level": 1,
+  "xp": 0,
+  "classId": "rogue",
+  "species1": "elf",
+  "species2": "",
+  "ouris": 0,
+  "tendencies": {
+    "1": "stealing",
+    "2": "seduction",
+    "3": "gossip"
+  },
+  "avatar": "",
+  "stats": {
+    "multipliers": {
+      "VIT": 1,
+      "DEX": 2,
+      "CRM": 1,
+      "FRC": 1.5,
+      "INT": 1,
+      "RES": 1.5,
+      "PRE": 1.5,
+      "ENR": 1.5
+    },
+    "stats_base": {
+      "VIT": 4,
+      "DEX": 5,
+      "CRM": 2,
+      "FRC": 4,
+      "INT": 1,
+      "RES": 3,
+      "PRE": 3,
+      "ENR": 3
+    },
+    "stats_add": {
+      "VIT": 0,
+      "DEX": 0,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 0,
+      "ENR": 0
+    },
+    "stats_remove": {
+      "VIT": 0,
+      "DEX": 0,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 0,
+      "ENR": 0
+    }
+  },
+  "equipment": {
+    "Head": "",
+    "Face": "",
+    "Neck": "half_cloth_cape",
+    "Chest": "leather_crop_top",
+    "Back": "",
+    "Right Hand": "iron_dagger",
+    "Left Hand": "",
+    "Hand Accessories": "leather_bracers",
+    "Legs": "calca_de_leather",
+    "Feet": "botas_de_couro"
+  },
+  "abilities": {
+    "legacy": "theft",
+    "active": {
+      "1": "",
+      "2": "",
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": ""
+    },
+    "passive": {
+      "1": "blade_proficiency",
+      "2": "",
+      "3": "",
+      "4": ""
+    },
+    "myth": ""
+  },
+  "history": {
+    "pt-br": "Elfa negra. Viciada em cigarro.",
+    "en-us": "Dark elf. Addicted to cigarettes."
+  },
+  "auraId": "oppressor",
+  "personalityId": "impetus",
+  "catchphrase": {
+    "pt-br": "Puta, preciso fumar!",
+    "en-us": "Damn, I need a smoke!",
+    "attribute_id": "res",
+    "value": 2
+  },
+  "inventory": {
+    "1": {
+      "id": "cigarettes",
+      "quantity": 7
+    }
+  },
+  "isCustom": false
+}

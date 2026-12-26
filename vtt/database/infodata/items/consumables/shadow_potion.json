@@ -1,0 +1,23 @@
+{
+  "id": "shadow_potion",
+  "name": {
+    "pt-br": "Poção Sombra",
+    "en-us": "Shadow Potion"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Uma poção escura que concede +2 em testes de furtividade por 3 turnos.",
+    "en-us": "A dark potion that grants +2 to stealth tests for 3 turns."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 50,
+  "weight": 0,
+  "isCustom": false
+}

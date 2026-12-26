@@ -1,0 +1,23 @@
+{
+  "id": "merchant_record",
+  "name": {
+    "pt-br": "Registro de Mercador",
+    "en-us": "Merchant Record"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um registro oficial de comerciante. Permite usar a habilidade Área de Vendas.",
+    "en-us": "An official merchant record. Allows the use of the Sales Area ability."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

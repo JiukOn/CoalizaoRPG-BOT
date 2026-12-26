@@ -1,0 +1,27 @@
+{
+  "id": "cajado_de_carvalho",
+  "name": {
+    "pt-br": "Cajado de Carvalho",
+    "en-us": "Oak Staff"
+  },
+  "category": "general",
+  "type": "Item Mágico",
+  "description": {
+    "pt-br": "Um cajado de madeira robusto, conferindo +2 PRE. Possui a modificação Vigoroso, pulsando com uma energia que revigora o espírito do usuário, permitindo, uma vez por dia, realizar um teste (1d20 > 18) para remover um efeito psicológico de nível 1 ou 2 permanentemente.",
+    "en-us": "A sturdy wooden staff. Grants +2 PRE. Has the Vigorous modification: Once per day, the user can roll (1d20 > 18) to permanently remove a level 1 or 2 psychological effect. Applicable to miscellaneous Items and Vestments."
+  },
+  "rarity": "comum",
+  "stats": {
+    "pre": 2
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [
+    "vigorous"
+  ],
+  "price": 300,
+  "weight": 1,
+  "isCustom": false
+}

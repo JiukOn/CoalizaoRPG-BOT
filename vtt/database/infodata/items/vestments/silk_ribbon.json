@@ -1,0 +1,25 @@
+{
+  "id": "silk_ribbon",
+  "name": {
+    "pt-br": "Fita de Seda",
+    "en-us": "Silk Ribbon"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Uma fita de seda. Concede +1 CRM.",
+    "en-us": "A silk ribbon. Grants +1 CRM."
+  },
+  "rarity": "sentimental",
+  "stats": {
+    "crm": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 8,
+  "weight": 0,
+  "isCustom": false
+}

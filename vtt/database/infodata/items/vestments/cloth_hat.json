@@ -1,0 +1,23 @@
+{
+  "id": "cloth_hat",
+  "name": {
+    "pt-br": "Chapéu de Pano",
+    "en-us": "Cloth Hat"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Cabeça",
+  "description": {
+    "pt-br": "Um chapéu de pano leve.",
+    "en-us": "A light cloth hat."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 2,
+  "modifications": [],
+  "price": 5,
+  "weight": 0,
+  "isCustom": false
+}

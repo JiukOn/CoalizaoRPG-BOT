@@ -1,0 +1,12 @@
+{
+  "id": "stealing",
+  "name": {
+    "pt-br": "Furto",
+    "en-us": "Stealing"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

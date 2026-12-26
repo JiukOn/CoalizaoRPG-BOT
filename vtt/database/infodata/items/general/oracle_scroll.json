@@ -1,0 +1,23 @@
+{
+  "id": "oracle_scroll",
+  "name": {
+    "pt-br": "Pergaminho de Oráculo",
+    "en-us": "Oracle Scroll"
+  },
+  "category": "general",
+  "type": "Item Mágico",
+  "description": {
+    "pt-br": "Um pergaminho que permite usar a habilidade Oráculo uma vez.",
+    "en-us": "A scroll that allows the Oracle ability to be used once."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

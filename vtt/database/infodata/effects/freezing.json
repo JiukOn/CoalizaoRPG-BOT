@@ -1,0 +1,19 @@
+{
+  "id": "freezing",
+  "name": {
+    "pt-br": "Congelamento",
+    "en-us": "Freezing"
+  },
+  "description": {
+    "pt-br": "O frio deixa o afetado lento: ele joga um dado de prejuízo para ações de movimento.",
+    "en-us": "The cold slows the affected: they roll a disadvantage die for movement actions."
+  },
+  "category": "condicao",
+  "type": "condicao",
+  "sub_type": "dano_elemental",
+  "duration": 0,
+  "removalCondition": {
+    "pt-br": "Até amenizar.",
+    "en-us": "Until alleviated."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "book_h_evoke_energy",
+  "name": {
+    "pt-br": "Livro H (Evocar Energia)",
+    "en-us": "H Book (Evoke Energy)"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Livro H que ensina a habilidade Evocar Energia.",
+    "en-us": "H Book that teaches the Evoke Energy ability."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 500,
+  "weight": 0,
+  "isCustom": false
+}

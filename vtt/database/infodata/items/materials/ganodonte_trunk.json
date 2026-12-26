@@ -1,0 +1,23 @@
+{
+  "id": "ganodonte_trunk",
+  "name": {
+    "pt-br": "Tromba de Ganodonte",
+    "en-us": "Ganodonte Trunk"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "A tromba poderosa de um Ganodonte, flexível e resistente. Pode ser usada em armas ou ferramentas.",
+    "en-us": "The powerful trunk of a Ganodonte, flexible and tough. Can be used in weapons or tools."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

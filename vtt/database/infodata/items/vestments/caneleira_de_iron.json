@@ -1,0 +1,23 @@
+{
+  "id": "caneleira_de_iron",
+  "name": {
+    "pt-br": "Caneleira de Ferro",
+    "en-us": "Iron Shin Guard"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Perna",
+  "description": {
+    "pt-br": "Caneleira de ferro.",
+    "en-us": "An iron shin guard."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 50,
+  "weight": 2,
+  "isCustom": false
+}

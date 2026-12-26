@@ -1,0 +1,19 @@
+{
+  "id": "concealment",
+  "name": {
+    "pt-br": "Ocultação",
+    "en-us": "Concealment"
+  },
+  "description": {
+    "pt-br": "O portador se mistura ao ambiente, como um vulto nebuloso."
+  },
+  "effect": {
+    "pt-br": "Todos os seres no alcance têm -3 no dado em testes de PRE e fazem com desvantagem os testes para perceber o portador, que ganha +2 no dado em Furtividade."
+  },
+  "resistance": {
+    "pt-br": ""
+  },
+  "icon": "oculto",
+  "color": "#7f8790",
+  "isCustom": false
+}

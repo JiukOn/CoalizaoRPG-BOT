@@ -1,0 +1,12 @@
+{
+  "id": "vigilance",
+  "name": {
+    "pt-br": "Vigilância",
+    "en-us": "Vigilance"
+  },
+  "description": {
+    "pt-br": "Está sempre alerta, desconfia facilmente e prefere a precaução.",
+    "en-us": "Always alert, quick to distrust and prefers caution."
+  },
+  "isCustom": false
+}

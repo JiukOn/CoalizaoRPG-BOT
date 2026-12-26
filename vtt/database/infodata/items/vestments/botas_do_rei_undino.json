@@ -1,0 +1,25 @@
+{
+  "id": "botas_do_rei_undino",
+  "name": {
+    "pt-br": "Botas do Rei Undino",
+    "en-us": "Undino King Boots"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Botas feitas com materiais do Rei Undino, com detalhes únicos. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "Boots made from Undino King materials, with unique details. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [
+    "armored"
+  ],
+  "price": 50,
+  "weight": 1,
+  "isCustom": false
+}

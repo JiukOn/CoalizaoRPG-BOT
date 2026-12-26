@@ -1,0 +1,23 @@
+{
+  "id": "sweatshirt",
+  "name": {
+    "pt-br": "Moletom",
+    "en-us": "Sweatshirt"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Um moletom confortável.",
+    "en-us": "A comfortable sweatshirt."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 1,
+  "modifications": [],
+  "price": 10,
+  "weight": 0,
+  "isCustom": false
+}

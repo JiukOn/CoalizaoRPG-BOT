@@ -1,0 +1,12 @@
+{
+  "id": "curse",
+  "name": {
+    "pt-br": "Amaldiçoar",
+    "en-us": "Curse"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

@@ -1,0 +1,25 @@
+{
+  "id": "escudo_lairgo_de_wood",
+  "name": {
+    "pt-br": "Escudo Largo de Madeira",
+    "en-us": "Large Wooden Shield"
+  },
+  "category": "shields",
+  "type": "Escudo",
+  "description": {
+    "pt-br": "Um escudo grande de durabilidade média. Concede 1d4 - 2 de defesa. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "en-us": "A large shield with average durability. Grants 1d4 - 2 damage defense. Has the Fortified modification: Grants +1 to Defense test dice. Ideal for Vestments and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": "1d4 - 2",
+  "range": null,
+  "dpMax": 15,
+  "modifications": [
+    "fortified"
+  ],
+  "price": 150,
+  "weight": 1,
+  "isCustom": false
+}

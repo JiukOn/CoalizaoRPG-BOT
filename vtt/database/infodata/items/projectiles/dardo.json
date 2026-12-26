@@ -1,0 +1,25 @@
+{
+  "id": "dardo",
+  "name": {
+    "pt-br": "Dardo",
+    "en-us": "Dart"
+  },
+  "category": "projectiles",
+  "type": "Projetil",
+  "description": {
+    "pt-br": "Um projétil pequeno e de baixa durabilidade. Causa 1d4 - 2 de dano. Possui a modificação Frágil, tornando-o mais suscetível a quebrar sob pressão.",
+    "en-us": "A small projectile with low durability. Deals 1d4 - 2 damage. Has the Fragile modification: The item is more susceptible to breaking. In damage tests directed at the item, the attacker receives +1 to the die. Found in Weapons, Vestments, and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 - 2",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [
+    "fragile"
+  ],
+  "price": 0,
+  "weight": 1,
+  "isCustom": false
+}

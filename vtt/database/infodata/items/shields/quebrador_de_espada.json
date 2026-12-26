@@ -1,0 +1,23 @@
+{
+  "id": "quebrador_de_espada",
+  "name": {
+    "pt-br": "Quebrador de Espada",
+    "en-us": "Sword Breaker"
+  },
+  "category": "shields",
+  "type": "Escudo",
+  "description": {
+    "pt-br": "Embora possa oferecer uma defesa mínima, este item é primariamente projetado para quebrar espadas de baixa durabilidade. Concede 1d4 - 3 de defesa.",
+    "en-us": "It offers minimal defense and is mainly designed to break swords of low durability. Grants 1d4 - 3 damage defense."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": "1d4 - 3",
+  "range": null,
+  "dpMax": 20,
+  "modifications": [],
+  "price": 200,
+  "weight": 1,
+  "isCustom": false
+}

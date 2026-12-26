@@ -1,0 +1,19 @@
+{
+  "id": "inspiration",
+  "name": {
+    "pt-br": "Inspiração",
+    "en-us": "Inspiration"
+  },
+  "description": {
+    "pt-br": "Irradia confiança e carisma. O portador é visto como líder."
+  },
+  "effect": {
+    "pt-br": "Todos os seres no alcance ganham +2 no dado em todos os testes por 2 turnos. Quem falhar no teste sofre Perda de Confiança (-1 de FRC ou DEX)."
+  },
+  "resistance": {
+    "pt-br": "1d20 menor que RES/2 do alvo."
+  },
+  "icon": "estrela",
+  "color": "#dcb765",
+  "isCustom": false
+}

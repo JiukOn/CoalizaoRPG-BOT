@@ -1,0 +1,19 @@
+{
+  "id": "harmony",
+  "name": {
+    "pt-br": "Harmonia",
+    "en-us": "Harmony"
+  },
+  "description": {
+    "pt-br": "Emana paz e equilíbrio e acalma tensões."
+  },
+  "effect": {
+    "pt-br": "Reduz a hostilidade entre todos os seres no alcance: +3 no dado em testes sociais de CRM e -1 no dado em ataques iniciais, exceto os do portador."
+  },
+  "resistance": {
+    "pt-br": ""
+  },
+  "icon": "magia",
+  "color": "#7cc2ab",
+  "isCustom": false
+}

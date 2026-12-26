@@ -1,0 +1,23 @@
+{
+  "id": "alma_densa_do_potencial",
+  "name": {
+    "pt-br": "Alma Densa do Potencial",
+    "en-us": "Dense Soul of Potential"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Uma alma densa que aumenta 0.5 do multiplicador em um atributo escolhido.",
+    "en-us": "A dense soul that adds 0.5 to the multiplier of a chosen attribute."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 5000,
+  "weight": 1,
+  "isCustom": false
+}

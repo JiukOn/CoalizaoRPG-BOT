@@ -1,0 +1,25 @@
+{
+  "id": "chestplate_de_iron",
+  "name": {
+    "pt-br": "Peitoral de Ferro",
+    "en-us": "Iron Chestplate"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Peitoral forjado em ferro, pesado e durável. Possui a modificação Blindado, diminuindo em 1 o dano recebido.",
+    "en-us": "A chestplate forged in iron, heavy and durable. Has the Armored modification: Grants extra protection to the item, reducing received damage by 1. Ideal for Vestments and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [
+    "armored"
+  ],
+  "price": 80,
+  "weight": 4,
+  "isCustom": false
+}

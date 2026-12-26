@@ -1,0 +1,12 @@
+{
+  "id": "systems",
+  "name": {
+    "pt-br": "Sistemas",
+    "en-us": "Systems"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

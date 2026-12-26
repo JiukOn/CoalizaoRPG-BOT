@@ -1,0 +1,67 @@
+.line {
+  --mood: var(--hero);
+  position: fixed;
+  bottom: 116px;
+  left: 50%;
+  z-index: 300;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 16px;
+  width: min(680px, calc(100vw - 24px));
+  max-height: 50vh;
+  padding: 18px 16px 18px 20px;
+  overflow-y: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 24px rgba(18, 10, 14, 0.6));
+  animation: arrive 260ms ease-out;
+}
+
+.line[data-mood='friendly'] {
+  --mood: var(--color-success);
+}
+
+.line[data-mood='angry'] {
+  --mood: var(--color-danger);
+}
+
+.line[data-mood='mysterious'] {
+  --mood: #b98ba6;
+}
+
+.portrait {
+  --cut: 12px;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  background: var(--mood);
+  clip-path: var(--facet);
+  color: var(--bg-primary);
+  font-family: var(--font-heading);
+  font-size: 2.2rem;
+}
+
+.words strong {
+  color: var(--mood);
+  font-size: 1.1rem;
+}
+
+.words small {
+  color: var(--text-muted);
+}
+
+.words blockquote {
+  margin-top: 4px;
+  font-size: 1.1rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}

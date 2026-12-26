@@ -1,0 +1,23 @@
+{
+  "id": "ouija_blouse",
+  "name": {
+    "pt-br": "Blusa Ouija",
+    "en-us": "Ouija Blouse"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Uma blusa com estampa de tabuleiro Ouija.",
+    "en-us": "A blouse with an Ouija board print."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [],
+  "price": 10,
+  "weight": 0,
+  "isCustom": false
+}

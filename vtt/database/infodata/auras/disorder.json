@@ -1,0 +1,19 @@
+{
+  "id": "disorder",
+  "name": {
+    "pt-br": "Desordem",
+    "en-us": "Disorder"
+  },
+  "description": {
+    "pt-br": "Irradia imprevisibilidade, como se o portador estivesse fora de sincronia com a realidade."
+  },
+  "effect": {
+    "pt-br": "Causa Confusão em todos os seres no alcance. Falha com prejuízo de 7 ou menos causa 1d4 de dano e impede de compreender palavras."
+  },
+  "resistance": {
+    "pt-br": "1d20 menor que RES/2 do alvo."
+  },
+  "icon": "raio",
+  "color": "#e4573d",
+  "isCustom": false
+}

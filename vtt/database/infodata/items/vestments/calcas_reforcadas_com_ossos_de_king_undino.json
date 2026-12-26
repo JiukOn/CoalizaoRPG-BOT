@@ -1,0 +1,26 @@
+{
+  "id": "calcas_reforcadas_com_ossos_de_king_undino",
+  "name": {
+    "pt-br": "Calças Reforçadas com Ossos de Rei Undino",
+    "en-us": "Undino King Bone-Reinforced Pants"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Perna",
+  "description": {
+    "pt-br": "Calças reforçadas com ossos do Rei Undino. Concede +1 VIT e +2 RES.",
+    "en-us": "Pants reinforced with Undino King bones. Grants +1 VIT and +2 RES."
+  },
+  "rarity": "especial",
+  "stats": {
+    "res": 2,
+    "vit": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 400,
+  "weight": 3,
+  "isCustom": false
+}

@@ -1,0 +1,23 @@
+{
+  "id": "bestiary",
+  "name": {
+    "pt-br": "Bestiário",
+    "en-us": "Bestiary"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um caderno de criaturas. Concede Vantagem para investigar as que já foram registradas nele.",
+    "en-us": "A notebook of creatures. Grants Advantage when investigating those already recorded in it."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

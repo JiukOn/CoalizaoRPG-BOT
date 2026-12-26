@@ -1,0 +1,25 @@
+{
+  "id": "sneakers",
+  "name": {
+    "pt-br": "Tênis",
+    "en-us": "Sneakers"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Um par de tênis simples, focado em leveza e conforto. Possui a modificação Mochileiro, que dá maior velocidade para longas distancias.",
+    "en-us": "A pair of simple sneakers focused on lightness and comfort. Has the Backpacker modification: Grants improved agility on long journeys. Grants 1 advantage die on all long movement tests. Applicable to foot Vestments."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [
+    "backpacker"
+  ],
+  "price": 10,
+  "weight": 1,
+  "isCustom": false
+}

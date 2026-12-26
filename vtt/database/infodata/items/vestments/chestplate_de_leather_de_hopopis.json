@@ -1,0 +1,25 @@
+{
+  "id": "chestplate_de_leather_de_hopopis",
+  "name": {
+    "pt-br": "Peitoral de Couro de Hopopis",
+    "en-us": "Hopopis Leather Chestplate"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Peitoral de couro no estilo Hopopis. Concede +1 RES.",
+    "en-us": "Hopopis-style leather chestplate. Grants +1 RES."
+  },
+  "rarity": "especial",
+  "stats": {
+    "res": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [],
+  "price": 300,
+  "weight": 3,
+  "isCustom": false
+}

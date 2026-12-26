@@ -1,0 +1,25 @@
+{
+  "id": "botas_de_hermes",
+  "name": {
+    "pt-br": "Botas de Hermes",
+    "en-us": "Hermes Boots"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Botas míticas que conferem velocidade sobrenatural. Habilidade Mito: Aceleração Divina. Concede +3 DEX.",
+    "en-us": "Mythical boots that grant supernatural speed. Myth Ability: Divine Acceleration. Grants +3 DEX."
+  },
+  "rarity": "mito",
+  "stats": {
+    "dex": 3
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 80,
+  "weight": 1,
+  "isCustom": false
+}

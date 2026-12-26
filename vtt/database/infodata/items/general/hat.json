@@ -1,0 +1,23 @@
+{
+  "id": "hat",
+  "name": {
+    "pt-br": "Chapéu",
+    "en-us": "Hat"
+  },
+  "category": "general",
+  "type": "Vestimenta - Cabeça",
+  "description": {
+    "pt-br": "Um chapéu simples.",
+    "en-us": "A simple hat."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [],
+  "price": 8,
+  "weight": 0,
+  "isCustom": false
+}

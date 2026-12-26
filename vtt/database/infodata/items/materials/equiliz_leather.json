@@ -1,0 +1,23 @@
+{
+  "id": "equiliz_leather",
+  "name": {
+    "pt-br": "Couro de Equiliz",
+    "en-us": "Equiliz Leather"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Couro leve e elástico obtido do Equiliz. Material ideal para vestimentas de agilidade.",
+    "en-us": "Light and elastic leather from the Equiliz. Ideal for agility-focused vestments."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

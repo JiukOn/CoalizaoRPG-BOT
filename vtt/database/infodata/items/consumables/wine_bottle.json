@@ -1,0 +1,23 @@
+{
+  "id": "wine_bottle",
+  "name": {
+    "pt-br": "Garrafa de Vinho",
+    "en-us": "Wine Bottle"
+  },
+  "category": "consumables",
+  "type": "Consumível",
+  "description": {
+    "pt-br": "Uma garrafa de vinho. Concede +1 CRM e -1 PRE por 3 turnos.",
+    "en-us": "A bottle of wine. Grants +1 CRM and -1 PRE for 3 turns."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 10,
+  "weight": 0,
+  "isCustom": false
+}

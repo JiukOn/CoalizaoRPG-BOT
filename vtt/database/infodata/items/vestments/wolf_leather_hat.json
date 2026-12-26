@@ -1,0 +1,25 @@
+{
+  "id": "wolf_leather_hat",
+  "name": {
+    "pt-br": "Chapéu de Couro de Lobo",
+    "en-us": "Wolf Leather Hat"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Cabeça",
+  "description": {
+    "pt-br": "Chapéu feito com o couro de um lobo. Concede +1 DEX.",
+    "en-us": "A hat made from wolf leather. Grants +1 DEX."
+  },
+  "rarity": "especial",
+  "stats": {
+    "dex": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 14,
+  "modifications": [],
+  "price": 380,
+  "weight": 1,
+  "isCustom": false
+}

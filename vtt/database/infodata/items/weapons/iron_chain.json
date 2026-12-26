@@ -1,0 +1,23 @@
+{
+  "id": "iron_chain",
+  "name": {
+    "pt-br": "Corrente de Ferro",
+    "en-us": "Iron Chain"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma corrente de ferro. Causa 1d4 - 2 de dano.",
+    "en-us": "An iron chain. Deals 1d4 - 2 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 - 2",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 15,
+  "weight": 0,
+  "isCustom": false
+}

@@ -1,0 +1,12 @@
+{
+  "id": "sorcery",
+  "name": {
+    "pt-br": "Feitiçaria",
+    "en-us": "Sorcery"
+  },
+  "description": {
+    "pt-br": "",
+    "en-us": ""
+  },
+  "isCustom": false
+}

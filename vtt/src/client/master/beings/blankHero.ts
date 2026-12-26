@@ -1,0 +1,36 @@
+import { mapAttributes } from '../../../rules/attributes.ts'
+
+export function createBlankHero(campaignId: string | number) {
+  return {
+    campaignId,
+    name: '',
+    surname: '',
+    age: 18,
+    species: '',
+    appearance: '',
+    catchphrase: '',
+    tendencies: [],
+    alignments: [],
+    personality: '',
+    classId: '',
+    level: 1,
+    xp: 0,
+    xpMax: 20,
+    aura: '',
+    attributes: mapAttributes(() => 0),
+    multipliers: mapAttributes(() => 1),
+    tempModifiers: mapAttributes(() => 0),
+    equipment: {},
+    inventory: [],
+    abilities: [],
+    effects: [],
+    ouris: 0,
+    stylePoint: false,
+    creativityPoint: false,
+    tokenImage: null,
+    tokenColor: '#b98ba6',
+    tokenIcon: 'user',
+    notes: '',
+    evolution: null,
+  }
+}

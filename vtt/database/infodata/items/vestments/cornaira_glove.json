@@ -1,0 +1,28 @@
+{
+  "id": "cornaira_glove",
+  "name": {
+    "pt-br": "Luva de Cornara",
+    "en-us": "Cornara Glove"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Mãos / Acessório das Mãos",
+  "description": {
+    "pt-br": "Luva feita do couro da Cornara. Concede +1 VIT e +1 ENR. Possui a modificação Ignífugo: Enquanto o item estiver equipado, o usuário recebe Resistência Elemental ao Fogo no local da vestimenta. Aplicável a Vestimentas.",
+    "en-us": "A glove made of Cornara leather. Grants +1 VIT and +1 ENR. Has the Fireproof modification: While the item is equipped, the user gains Elemental Resistance to Fire at the vestment location. Applicable to Vestments."
+  },
+  "rarity": "especial",
+  "stats": {
+    "vit": 1,
+    "enr": 1
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [
+    "fireproof"
+  ],
+  "price": 500,
+  "weight": 0,
+  "isCustom": false
+}

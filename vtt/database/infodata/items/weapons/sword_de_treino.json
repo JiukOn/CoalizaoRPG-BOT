@@ -1,0 +1,23 @@
+{
+  "id": "sword_de_treino",
+  "name": {
+    "pt-br": "Espada de Treino",
+    "en-us": "Training Sword"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma espada embotada para treino. Causa 1d4 - 1 de dano.",
+    "en-us": "A blunted training sword. Deals 1d4 - 1 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 6,
+  "modifications": [],
+  "price": 60,
+  "weight": 2,
+  "isCustom": false
+}

@@ -1,0 +1,28 @@
+{
+  "id": "martelo_de_guerra",
+  "name": {
+    "pt-br": "Martelo de Guerra",
+    "en-us": "War Hammer"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Este é um item grande e pesado, feito para causar impacto. Apesar de sua potência, ele impõe -1 DEX, mas concede +1 FRC. Causa 1d4 + 1 de dano. Possui a modificação Pesado, concedendo +1 no dado em testes de ataque, mas impondo -1 no dado em testes de esquiva.",
+    "en-us": "A large, heavy item made for impact. Grants -1 DEX and +1 FRC. Deals 1d4 + 1 damage. Has the Heavyweight modification: Considerable weight and inertia, granting crushing impact power. Grants +1 to attack test dice, but imposes -1 to evasion test dice."
+  },
+  "rarity": "comum",
+  "stats": {
+    "dex": -1,
+    "frc": 1
+  },
+  "damage": "1d4 + 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 20,
+  "modifications": [
+    "heavyweight"
+  ],
+  "price": 200,
+  "weight": 1,
+  "isCustom": false
+}

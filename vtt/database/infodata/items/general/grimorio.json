@@ -1,0 +1,23 @@
+{
+  "id": "grimorio",
+  "name": {
+    "pt-br": "Grimório",
+    "en-us": "Grimoire"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um livro que guarda informações sobre uma habilidade energética. Se um teste de 1d20 + INT for bem-sucedido contra uma dificuldade, o personagem pode aprender a habilidade.",
+    "en-us": "A book that holds information about an energy ability. If a 1d20 + INT test succeeds against a difficulty, the character can learn the ability."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 1,
+  "isCustom": false
+}

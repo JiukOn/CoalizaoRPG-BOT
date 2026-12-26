@@ -1,0 +1,23 @@
+{
+  "id": "cornara_horn",
+  "name": {
+    "pt-br": "Chifre de Cornara",
+    "en-us": "Cornara Horn"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Um chifre resistente de Cornara, criatura ígnea. Excelente material para armas e armaduras.",
+    "en-us": "A tough horn from a Cornara, a fiery creature. Excellent for crafting weapons and armor."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

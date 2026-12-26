@@ -1,0 +1,23 @@
+{
+  "id": "common_quiver",
+  "name": {
+    "pt-br": "Aljava Comum",
+    "en-us": "Common Quiver"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pescoço",
+  "description": {
+    "pt-br": "Uma aljava simples, com espaço para 12 flechas.",
+    "en-us": "A simple quiver with room for 12 arrows."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [],
+  "price": 8,
+  "weight": 0,
+  "isCustom": false
+}

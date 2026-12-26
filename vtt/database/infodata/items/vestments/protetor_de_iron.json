@@ -1,0 +1,23 @@
+{
+  "id": "protetor_de_iron",
+  "name": {
+    "pt-br": "Protetor de Ferro",
+    "en-us": "Iron Foot Guard"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Um protetor de ferro para os pés.",
+    "en-us": "An iron guard for the feet."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 50,
+  "weight": 2,
+  "isCustom": false
+}

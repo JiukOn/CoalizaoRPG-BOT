@@ -1,0 +1,25 @@
+{
+  "id": "magic_wand",
+  "name": {
+    "pt-br": "Varinha Mágica",
+    "en-us": "Magic Wand"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma varinha mágica. Concede +2 ENR.",
+    "en-us": "A magic wand. Grants +2 ENR."
+  },
+  "rarity": "especial",
+  "stats": {
+    "enr": 2
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [],
+  "price": 400,
+  "weight": 0,
+  "isCustom": false
+}

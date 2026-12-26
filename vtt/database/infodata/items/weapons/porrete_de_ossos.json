@@ -1,0 +1,27 @@
+{
+  "id": "porrete_de_ossos",
+  "name": {
+    "pt-br": "Porrete de Ossos",
+    "en-us": "Bone Club"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Um item fraco, leve e de baixa durabilidade que fornece +1 PRE. Causa 1d4 - 1 de dano. Possui a modificação Feroz.",
+    "en-us": "A weak, light item with low durability. Grants +1 PRE. Deals 1d4 - 1 damage. Has the Fierce modification: After a critical hit with this item, the user's next attack receives +1 on the damage die. Applicable to Weapons."
+  },
+  "rarity": "comum",
+  "stats": {
+    "pre": 1
+  },
+  "damage": "1d4 - 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 8,
+  "modifications": [
+    "fierce"
+  ],
+  "price": 130,
+  "weight": 1,
+  "isCustom": false
+}

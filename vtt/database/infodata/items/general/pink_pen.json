@@ -1,0 +1,23 @@
+{
+  "id": "pink_pen",
+  "name": {
+    "pt-br": "Caneta Rosa",
+    "en-us": "Pink Pen"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma caneta de tinta rosa.",
+    "en-us": "A pen with pink ink."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 2,
+  "weight": 0,
+  "isCustom": false
+}

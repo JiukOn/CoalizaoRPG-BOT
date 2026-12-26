@@ -1,0 +1,23 @@
+{
+  "id": "half_cloth_cape",
+  "name": {
+    "pt-br": "Meia Capa de Pano",
+    "en-us": "Cloth Half Cape"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pescoço",
+  "description": {
+    "pt-br": "Uma capa curta de pano, que cobre um dos ombros.",
+    "en-us": "A short cloth cape that covers one shoulder."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 1,
+  "modifications": [],
+  "price": 8,
+  "weight": 0,
+  "isCustom": false
+}

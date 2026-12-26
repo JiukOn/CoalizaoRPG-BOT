@@ -1,0 +1,23 @@
+{
+  "id": "wrist_crossbow",
+  "name": {
+    "pt-br": "Besta de Pulso",
+    "en-us": "Wrist Crossbow"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma besta compacta de pulso. Causa 1d4 + 1 de dano.",
+    "en-us": "A compact wrist crossbow. Deals 1d4 + 1 damage."
+  },
+  "rarity": "especial",
+  "stats": {},
+  "damage": "1d4 + 1",
+  "defense": null,
+  "range": null,
+  "dpMax": 15,
+  "modifications": [],
+  "price": 300,
+  "weight": 1,
+  "isCustom": false
+}

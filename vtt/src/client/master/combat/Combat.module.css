@@ -1,0 +1,151 @@
+.panel,
+.window {
+  display: grid;
+  gap: 12px;
+}
+
+.window {
+  width: min(460px, 82vw);
+}
+
+.panel p,
+.window p {
+  margin: 0;
+}
+
+.idle {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 12px;
+  text-align: center;
+}
+
+.head,
+.tools,
+.late,
+.turn,
+.nearDeath {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.head > :last-child {
+  margin-left: auto;
+}
+
+.tools [data-ending='true'] {
+  color: var(--color-danger);
+}
+
+.threat {
+  color: var(--text-muted);
+}
+
+.threat[data-level='trivial'] {
+  color: var(--color-success);
+}
+
+.threat[data-level='moderate'],
+.threat[data-level='challenging'] {
+  color: var(--color-warning);
+}
+
+.threat[data-level='deadly'] {
+  color: var(--color-danger);
+}
+
+.late {
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--accent-subtle);
+}
+
+.order,
+.loot {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: grid;
+  gap: 8px;
+  padding: 8px 12px;
+  border-left: 3px solid transparent;
+  background: var(--bg-tertiary);
+}
+
+.order li[data-active='true'] {
+  border-left-color: var(--accent-primary);
+  background: var(--accent-subtle);
+}
+
+.turn b {
+  min-width: 26px;
+  font-size: 1.15rem;
+  text-align: right;
+}
+
+.turn small {
+  margin-left: auto;
+  color: var(--color-warning);
+  font-size: 0.9rem;
+}
+
+.blocked,
+.nearDeath strong {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.checks {
+  display: grid;
+  gap: 2px;
+}
+
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.checks label:has(input:checked) {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.fields > label {
+  min-width: 0;
+}
+
+.loot li {
+  padding: 8px 12px;
+  background: var(--bg-tertiary);
+}
+
+.result {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-left: 3px solid var(--color-danger);
+  background: var(--bg-tertiary);
+}
+
+.result[data-outcome='hit'],
+.result[data-outcome='caught'],
+.result[data-outcome='applied'] {
+  border-left-color: var(--color-success);
+}

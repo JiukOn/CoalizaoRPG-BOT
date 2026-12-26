@@ -1,0 +1,23 @@
+{
+  "id": "videogame_controller",
+  "name": {
+    "pt-br": "Controle de Videogame",
+    "en-us": "Video Game Controller"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um controle de videogame, trazido da Terra.",
+    "en-us": "A videogame controller, brought from Earth."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

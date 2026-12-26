@@ -1,0 +1,28 @@
+{
+  "id": "core_beast",
+  "name": {
+    "pt-br": "Core Beast",
+    "en-us": "Core Beast"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma arma feita com a carapaça de um Gran e 3 núcleos pequenos, fornece +2 PRE e +3 ENR. Distância Máxima de lançamento: 20 metros. Possui a modificação Leve, conferindo uma agilidade surpreendente ao portador e concedendo +1 no dado em testes de ataque com PRE.",
+    "en-us": "A weapon made from the carapace of a Gran and 3 small cores. Grants +2 PRE and +3 ENR. Maximum launch distance: 20 meters. Has the Lightweight modification: Exceptionally light, granting surprising agility to the carrier. Grants +1 to PRE attack test dice. Applicable only to Weapons."
+  },
+  "rarity": "comum",
+  "stats": {
+    "pre": 2,
+    "enr": 3
+  },
+  "damage": "",
+  "defense": null,
+  "range": "20m",
+  "dpMax": 20,
+  "modifications": [
+    "lightweight"
+  ],
+  "price": 450,
+  "weight": 1,
+  "isCustom": false
+}

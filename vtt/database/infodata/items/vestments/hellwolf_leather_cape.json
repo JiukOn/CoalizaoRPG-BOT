@@ -1,0 +1,25 @@
+{
+  "id": "hellwolf_leather_cape",
+  "name": {
+    "pt-br": "Capa de Couro de Lobo Infernal",
+    "en-us": "Hell Wolf Leather Cape"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pescoço",
+  "description": {
+    "pt-br": "Uma capa feita com o couro de um Lobo Infernal.",
+    "en-us": "A cape made from the leather of a Hellwolf."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [
+    "fireproof"
+  ],
+  "price": 15,
+  "weight": 0,
+  "isCustom": false
+}

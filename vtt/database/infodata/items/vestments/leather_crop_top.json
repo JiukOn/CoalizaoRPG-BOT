@@ -1,0 +1,25 @@
+{
+  "id": "leather_crop_top",
+  "name": {
+    "pt-br": "Cropped de Couro",
+    "en-us": "Leather Crop Top"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Uma blusa curta de couro.",
+    "en-us": "A short leather top."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [
+    "armored"
+  ],
+  "price": 10,
+  "weight": 0,
+  "isCustom": false
+}

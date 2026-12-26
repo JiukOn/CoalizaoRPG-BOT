@@ -1,0 +1,23 @@
+{
+  "id": "placa_de_iron",
+  "name": {
+    "pt-br": "Placa de Ferro",
+    "en-us": "Iron Plate"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Perna",
+  "description": {
+    "pt-br": "Uma placa de ferro para proteger as pernas.",
+    "en-us": "An iron plate to protect the legs."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 50,
+  "weight": 3,
+  "isCustom": false
+}

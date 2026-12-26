@@ -1,0 +1,23 @@
+{
+  "id": "pochete",
+  "name": {
+    "pt-br": "Pochete",
+    "en-us": "Fanny Pack"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Corpo",
+  "description": {
+    "pt-br": "Uma pochete prática.",
+    "en-us": "A handy fanny pack."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 4,
+  "modifications": [],
+  "price": 8,
+  "weight": 0,
+  "isCustom": false
+}

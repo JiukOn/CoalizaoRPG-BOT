@@ -1,0 +1,19 @@
+{
+  "id": "revelation",
+  "name": {
+    "pt-br": "Revelação",
+    "en-us": "Revelation"
+  },
+  "description": {
+    "pt-br": "Emana uma luz que revela verdades ocultas."
+  },
+  "effect": {
+    "pt-br": "Quem passar no teste recebe uma pista vaga sobre um segredo. Investigações com INT e PRE na área ganham +3 no dado. O portador perde 1 de RES temporariamente."
+  },
+  "resistance": {
+    "pt-br": "1d20 menor que INT/2 do alvo."
+  },
+  "icon": "olho",
+  "color": "#9bbf74",
+  "isCustom": false
+}

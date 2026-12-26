@@ -1,0 +1,23 @@
+{
+  "id": "shoes",
+  "name": {
+    "pt-br": "Sapatos",
+    "en-us": "Shoes"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Um par de sapatos simples.",
+    "en-us": "A pair of simple shoes."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 5,
+  "modifications": [],
+  "price": 8,
+  "weight": 1,
+  "isCustom": false
+}

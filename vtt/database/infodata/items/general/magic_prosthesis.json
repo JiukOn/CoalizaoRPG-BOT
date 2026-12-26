@@ -1,0 +1,23 @@
+{
+  "id": "magic_prosthesis",
+  "name": {
+    "pt-br": "Prótese Mágica",
+    "en-us": "Magic Prosthesis"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Uma prótese que substitui um braço ou uma perna. Gasta 1 ENR por dia.",
+    "en-us": "A prosthesis that replaces an arm or a leg. It spends 1 ENR per day."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

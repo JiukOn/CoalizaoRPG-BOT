@@ -1,0 +1,25 @@
+{
+  "id": "escudo_redondo_de_wood",
+  "name": {
+    "pt-br": "Escudo Redondo de Madeira",
+    "en-us": "Round Wooden Shield"
+  },
+  "category": "shields",
+  "type": "Escudo",
+  "description": {
+    "pt-br": "Um escudo pequeno e de baixa durabilidade. Concede 1d4 - 3 de defesa. Possui a modificação Frágil, tornando-o mais suscetível a quebrar sob pressão.",
+    "en-us": "A small shield with low durability. Grants 1d4 - 3 damage defense. Has the Fragile modification: The item is more susceptible to breaking. In damage tests directed at the item, the attacker receives +1 to the die. Found in Weapons, Vestments, and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": "1d4 - 3",
+  "range": null,
+  "dpMax": 10,
+  "modifications": [
+    "fragile"
+  ],
+  "price": 100,
+  "weight": 1,
+  "isCustom": false
+}

@@ -1,0 +1,25 @@
+{
+  "id": "abyss_necklace",
+  "name": {
+    "pt-br": "Colar do Abismo",
+    "en-us": "Abyss Necklace"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pescoço",
+  "description": {
+    "pt-br": "Um item Mito único feito das sombras, de alta durabilidade. Possui a modificação Malicioso, infundido com uma aura sombria e corruptora. Sua Habilidade Mito, Olhar do Abismo, faz a maioria dos seres que fitam os olhos do usuário ficarem com MEDO por 2 turnos, e concede 1 dado bônus para convencimento forçado. (Requer ENR 8 e CRM menor que 5).",
+    "en-us": "A unique, highly durable Myth item made of shadows. Its Myth Ability, Abyss Gaze, leaves most beings that look into the user's eyes in FEAR for 2 turns and grants 1 bonus die for forced persuasion. Requires ENR 8 and CRM below 5. Has the Malicious modification: Offensive actions gain the Malign element. Can activate existing psychological effects if test (1d20 > 1d20 + target RES) succeeds."
+  },
+  "rarity": "mito",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 50,
+  "modifications": [
+    "malicious"
+  ],
+  "price": 50,
+  "weight": 1,
+  "isCustom": false
+}

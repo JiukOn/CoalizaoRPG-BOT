@@ -1,0 +1,25 @@
+{
+  "id": "corrente_laminada",
+  "name": {
+    "pt-br": "Corrente Laminada",
+    "en-us": "Bladed Chain"
+  },
+  "category": "weapons",
+  "type": "Arma",
+  "description": {
+    "pt-br": "Uma corrente flexível e de alta durabilidade, ideal para controle. Causa 1d4 - 2 de dano. Possui a modificação Fortificado, reforçando sua estrutura e concedendo +1 no dado em testes de Defesa.",
+    "en-us": "A flexible, highly durable chain, ideal for control. Deals 1d4 - 2 damage. Has the Fortified modification: Grants +1 to Defense test dice. Ideal for Vestments and Shields."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4 - 2",
+  "defense": null,
+  "range": null,
+  "dpMax": 25,
+  "modifications": [
+    "fortified"
+  ],
+  "price": 250,
+  "weight": 1,
+  "isCustom": false
+}

@@ -1,0 +1,121 @@
+{
+  "id": "ravi",
+  "name": {
+    "pt-br": "Ravi",
+    "en-us": "Ravi"
+  },
+  "age": 21,
+  "level": 7,
+  "xp": 59,
+  "classId": "flow_shooter",
+  "species1": "human",
+  "species2": "",
+  "ouris": 703,
+  "tendencies": {
+    "1": "weapon_modification",
+    "2": "strategy_creation",
+    "3": "sorcery"
+  },
+  "avatar": "ravi.png",
+  "stats": {
+    "multipliers": {
+      "VIT": 1.5,
+      "DEX": 1,
+      "CRM": 1,
+      "FRC": 1,
+      "INT": 2,
+      "RES": 1.5,
+      "PRE": 2,
+      "ENR": 1.5
+    },
+    "stats_base": {
+      "VIT": 10,
+      "DEX": 4,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 5,
+      "RES": 0,
+      "PRE": 15,
+      "ENR": 6
+    },
+    "stats_add": {
+      "VIT": 0,
+      "DEX": 1,
+      "CRM": 0,
+      "FRC": 2,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 2,
+      "ENR": 6
+    },
+    "stats_remove": {
+      "VIT": 0,
+      "DEX": 0,
+      "CRM": 0,
+      "FRC": 0,
+      "INT": 0,
+      "RES": 0,
+      "PRE": 0,
+      "ENR": 0
+    }
+  },
+  "equipment": {
+    "Head": "iron_helmet",
+    "Face": "mithril_earring",
+    "Neck": "abyss_necklace",
+    "Chest": "plumo_blazer",
+    "Back": "",
+    "Right Hand": "core_beast",
+    "Left Hand": "wrist_crossbow",
+    "Hand Accessories": "",
+    "Legs": "undino_king_leather_pants",
+    "Feet": "sapato_da_thanatos"
+  },
+  "abilities": {
+    "legacy": "flow_manipulation",
+    "active": {
+      "1": "aimed_shot",
+      "2": "energy_bow",
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": ""
+    },
+    "passive": {
+      "1": "stealth_passive",
+      "2": "weapon_modification",
+      "3": "watchful_eyes",
+      "4": "killing_prey"
+    },
+    "myth": "abyss_gaze"
+  },
+  "history": {
+    "pt-br": "Ficou 4 anos na Coreia do Norte e ser um atirador sempre foi algo interessante para ele. Jogava jogos de FPS, gostaria de servir o exército e se tornar um grande perito em armas.",
+    "en-us": "Spent 4 years in North Korea and being a shooter was always something interesting to him. Played FPS games, wanted to serve in the military and become a weapons expert."
+  },
+  "auraId": "oppressor",
+  "personalityId": "impetus",
+  "catchphrase": {
+    "pt-br": "Sinta o Pulso da Minha Criação",
+    "en-us": "Feel the Pulse of My Creation",
+    "attribute_id": "enr",
+    "value": 1
+  },
+  "inventory": {
+    "1": "war_bow",
+    "2": {
+      "id": "shadow_potion",
+      "quantity": 2
+    },
+    "3": "medium_core",
+    "4": "magic_prosthesis",
+    "5": "large_core",
+    "6": {
+      "id": "arrows",
+      "quantity": 116
+    },
+    "7": "special_stick",
+    "8": "notebook"
+  },
+  "isCustom": false
+}

@@ -1,0 +1,38 @@
+{
+  "id": "poisoning",
+  "name": {
+    "pt-br": "Envenenamento",
+    "en-us": "Poisoning"
+  },
+  "description": {
+    "pt-br": "O usuário é capaz de colocar um veneno em algo ou alguém com eficiência e furtividade se o teste (1d20 > 14) for bem-sucedido. O dano do veneno aumenta em 2 e gasta o veneno utilizado.",
+    "en-us": "The user stealthily places poison on something or someone if test (1d20 > 14) succeeds. Poison damage increases by 2 and the used poison is consumed."
+  },
+  "category": "active",
+  "legacy": {
+    "islegacy": false,
+    "class_id": ""
+  },
+  "myth": {
+    "ismyth": false,
+    "item_id": ""
+  },
+  "succession": {
+    "issuccession": false,
+    "npc_id": ""
+  },
+  "evolved": {
+    "isevolved": false,
+    "skill_id": ""
+  },
+  "single_use": false,
+  "cost": "1 Veneno",
+  "turns_duration": null,
+  "turns_cooldown": null,
+  "requirements": {},
+  "special_requirement": {
+    "pt-br": "1 Veneno",
+    "en-us": "1 Poison"
+  },
+  "isCustom": false
+}

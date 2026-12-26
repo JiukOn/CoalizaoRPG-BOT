@@ -1,0 +1,12 @@
+{
+  "id": "jubilation",
+  "name": {
+    "pt-br": "Júbilo",
+    "en-us": "Jubilation"
+  },
+  "description": {
+    "pt-br": "Vive com alegria vibrante e otimismo, e levanta o ânimo de todos com bom humor.",
+    "en-us": "Lives with vibrant joy and optimism, lifting spirits with good humor."
+  },
+  "isCustom": false
+}

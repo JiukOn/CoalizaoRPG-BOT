@@ -1,0 +1,23 @@
+{
+  "id": "book_h_root_whip",
+  "name": {
+    "pt-br": "Livro H (Chicote de Raízes)",
+    "en-us": "H Book (Root Whip)"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Livro H que ensina a habilidade Chicote de Raízes.",
+    "en-us": "H Book that teaches the Root Whip ability."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 500,
+  "weight": 0,
+  "isCustom": false
+}

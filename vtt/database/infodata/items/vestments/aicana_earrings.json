@@ -1,0 +1,25 @@
+{
+  "id": "aicana_earrings",
+  "name": {
+    "pt-br": "Brincos de Aicanã",
+    "en-us": "Aicanã Earrings"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Cabeça",
+  "description": {
+    "pt-br": "Brincos tradicionais de Aicanã. Concede +5 ENR.",
+    "en-us": "Traditional Aicanã earrings. Grants +5 ENR."
+  },
+  "rarity": "especial",
+  "stats": {
+    "enr": 5
+  },
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 10,
+  "modifications": [],
+  "price": 700,
+  "weight": 0,
+  "isCustom": false
+}

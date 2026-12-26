@@ -1,0 +1,23 @@
+{
+  "id": "moriu_eyes",
+  "name": {
+    "pt-br": "Olhos de Moriu",
+    "en-us": "Moriu Eyes"
+  },
+  "category": "materials",
+  "type": "Material",
+  "description": {
+    "pt-br": "Os olhos brilhantes de um Moriu, imbuídos de visão sobrenatural. Material para encantamentos de percepção.",
+    "en-us": "The gleaming eyes of a Moriu, imbued with supernatural sight. Material for perception enchantments."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 0,
+  "isCustom": false
+}

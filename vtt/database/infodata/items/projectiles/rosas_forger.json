@@ -1,0 +1,23 @@
+{
+  "id": "rosas_forger",
+  "name": {
+    "pt-br": "Rosas Forger",
+    "en-us": "Forger Roses"
+  },
+  "category": "projectiles",
+  "type": "Projetil",
+  "description": {
+    "pt-br": "Rosas que possuem um veneno floral. Causam 1d4 de dano. Infundida com uma aura sombria e corruptora que pode perturbar a mente do alvo, ativando efeitos psicológicos já existentes. Além disso, causam o efeito 'Envenenado' ao alvo.",
+    "en-us": "Roses that carry a floral venom. Infused with a dark, corrupting aura that can disturb the target's mind, activating existing psychological effects. They also cause the 'Poisoned' effect on the target. Deals 1d4 damage."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "1d4",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 0,
+  "weight": 1,
+  "isCustom": false
+}

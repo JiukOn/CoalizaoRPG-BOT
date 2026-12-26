@@ -1,0 +1,25 @@
+{
+  "id": "running_sneakers",
+  "name": {
+    "pt-br": "Tênis de Corrida",
+    "en-us": "Running Sneakers"
+  },
+  "category": "vestments",
+  "type": "Vestimenta - Pé",
+  "description": {
+    "pt-br": "Um par de tênis de corrida.",
+    "en-us": "A pair of running sneakers."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": 3,
+  "modifications": [
+    "backpacker"
+  ],
+  "price": 10,
+  "weight": 0,
+  "isCustom": false
+}

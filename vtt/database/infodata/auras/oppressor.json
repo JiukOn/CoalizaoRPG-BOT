@@ -1,0 +1,19 @@
+{
+  "id": "oppressor",
+  "name": {
+    "pt-br": "Opressor",
+    "en-us": "Oppressor"
+  },
+  "description": {
+    "pt-br": "Presença esmagadora que drena energia e vontade e deixa os outros lentos e pesados."
+  },
+  "effect": {
+    "pt-br": "Causa Fraqueza (1d4 de dano e -2 em testes de FRC) e Lentidão (dado de prejuízo no movimento) em todos os seres no alcance."
+  },
+  "resistance": {
+    "pt-br": "1d20 menor que o maior valor entre RES/2 e FRC/2 do alvo, com prejuízo."
+  },
+  "icon": "alerta",
+  "color": "#b98ba6",
+  "isCustom": false
+}

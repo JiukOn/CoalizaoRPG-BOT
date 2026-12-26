@@ -1,0 +1,23 @@
+{
+  "id": "blue_ink_refill",
+  "name": {
+    "pt-br": "Refil de Tinta Azul",
+    "en-us": "Blue Ink Refill"
+  },
+  "category": "general",
+  "type": "Item Diverso",
+  "description": {
+    "pt-br": "Um refil que devolve todo o DP do Spray de Tinta Azul.",
+    "en-us": "A refill that restores all the DP of the Blue Ink Spray."
+  },
+  "rarity": "comum",
+  "stats": {},
+  "damage": "",
+  "defense": null,
+  "range": null,
+  "dpMax": null,
+  "modifications": [],
+  "price": 5,
+  "weight": 0,
+  "isCustom": false
+}
