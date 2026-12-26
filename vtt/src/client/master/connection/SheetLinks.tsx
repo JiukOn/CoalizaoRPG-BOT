@@ -28,7 +28,11 @@ function LinkedSheet({ sheet }: { sheet: FichaLigada }) {
       <p role="status">{describe(sheet)}</p>
       {duvidas.length > 0 && (
         <>
-          <p>Escolha o valor que vale. O outro lado recebe uma cópia dele.</p>
+          <p>Escolha o valor que vale. O outro lado recebe uma cópia dele. Dá para decidir um por um e deixar o resto para os botões.</p>
+          <div className={styles.buttons}>
+            <button type="button" className="btn btn-secondary" onClick={() => decide(all, 'planilha')}>Usar tudo da planilha</button>
+            <button type="button" className="btn btn-secondary" onClick={() => decide(all, 'vtt')}>Usar tudo do VTT</button>
+          </div>
           <table className={styles.choices}>
             <thead><tr><th>Campo</th><th>Planilha</th><th>VTT</th></tr></thead>
             <tbody>
@@ -39,7 +43,7 @@ function LinkedSheet({ sheet }: { sheet: FichaLigada }) {
                     <th scope="row">{field}</th>
                     {([['planilha', planilha, 'da planilha'], ['vtt', vtt, 'do VTT']] as const).map(([side, value, from]) => (
                       <td key={side}>
-                        <button type="button" className="btn btn-ghost" aria-label={`${field}: usar o valor ${from}, ${show(value)}`} onClick={() => decide([campo], side)}>{show(value)}</button>
+                        <button type="button" className="btn btn-secondary" aria-label={`${field}: usar o valor ${from}, ${show(value)}`} onClick={() => decide([campo], side)}>{show(value)}</button>
                       </td>
                     ))}
                   </tr>
@@ -47,10 +51,6 @@ function LinkedSheet({ sheet }: { sheet: FichaLigada }) {
               })}
             </tbody>
           </table>
-          <div className={styles.buttons}>
-            <button type="button" className="btn btn-secondary" onClick={() => decide(all, 'planilha')}>Usar tudo da planilha</button>
-            <button type="button" className="btn btn-secondary" onClick={() => decide(all, 'vtt')}>Usar tudo do VTT</button>
-          </div>
         </>
       )}
       {recusas.length > 0 && (

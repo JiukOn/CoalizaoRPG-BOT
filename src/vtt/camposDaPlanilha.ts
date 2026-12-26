@@ -240,8 +240,7 @@ export function limparCampos(campos: Campos): Campos {
   for (const [campo, valor] of Object.entries(campos)) {
     if (typeof valor === 'number') limpos[campo] = valor;
     if (typeof valor !== 'string') continue;
-    // eslint-disable-next-line no-control-regex
-    const limpo = valor.replace(/[\u0000-\u001f\u007f\s]+/g, ' ').trim();
+    const limpo = valor.replace(/[\p{Cc}\s]+/gu, ' ').trim();
     if (limpo || !ehDeLista(campo)) limpos[campo] = limpo;
   }
   return limpos;
