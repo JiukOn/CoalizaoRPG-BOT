@@ -37,7 +37,8 @@ import {
 } from '../comando.ts';
 import { ErroUsuario } from '../erros.ts';
 import type { Servicos } from '../servicos.ts';
-import { combateDoCanal, combatenteOuErro, sugerirCombatentes } from '../combate.ts';
+import { combateDoCanal, combatenteOuErro, mesaDoCombate, sugerirCombatentes } from '../combate.ts';
+import { defesaNaMesa } from '../iniciativaDaMesa.ts';
 import { COR, cortar, dadosD20, embed, linhaFaixa, seguro, sinal } from '../visual.ts';
 
 export const MODOS: { name: string; value: Modo }[] = [
@@ -419,7 +420,10 @@ export const atacarCmd: Comando = {
     let bonusAlvo = informado ?? 0;
     let alvo = 'Alvo';
     if (nomeAlvo !== null) {
-      const achado = combatenteOuErro(combateDoCanal(i, s), nomeAlvo);
+      const mesa = mesaDoCombate(i, s);
+      const achado = mesa
+        ? { nome: nomeAlvo, defesas: { [defesa]: await defesaNaMesa(i, mesa, nomeAlvo, defesa) } }
+        : combatenteOuErro(combateDoCanal(i, s), nomeAlvo);
       const bonus = achado.defesas?.[defesa];
       if (bonus === undefined) {
         throw new ErroUsuario(

@@ -74,12 +74,73 @@ export const mudancaDoBotSchema = z.object({
   mudancas: z.array(z.object({ campo, de: valor, para: valor })),
 });
 
+const alvo = z.string().min(1).max(200);
+const quantidade = z.number().int().min(0).max(100_000);
+const contagem = z.number().int().min(0).max(100_000);
+
+export const ordemDeCombateSchema = z.discriminatedUnion('acao', [
+  z.object({ acao: z.literal('iniciar') }),
+  z.object({ acao: z.literal('encerrar') }),
+  z.object({ acao: z.literal('detalhes') }),
+  z.object({ acao: z.literal('proximo'), rodada: contagem, vez: contagem }),
+  z.object({ acao: z.literal('entrar'), alvo }),
+  z.object({ acao: z.literal('remover'), alvo }),
+  z.object({
+    acao: z.literal('dano'),
+    alvo,
+    valor: quantidade,
+    tipo: z.enum(['fisico', 'energetico', 'direto']),
+    defesa: quantidade.optional(),
+  }),
+  z.object({ acao: z.literal('cura'), alvo, valor: quantidade }),
+  z.object({
+    acao: z.literal('efeito'),
+    alvo,
+    efeito: z.string().min(1).max(60),
+    turnos: z.number().int().min(1).max(100).nullable(),
+    remover: z.boolean(),
+  }),
+  z.object({ acao: z.literal('defesa'), alvo, atributo: z.enum(['DEX', 'FRC', 'RES']) }),
+]);
+
+export const pedidoDeCombateSchema = z.object({
+  type: z.literal('bot_combate_pedir'),
+  pedido: texto,
+  ordem: ordemDeCombateSchema,
+});
+
+export const combateFeitoSchema = z.object({
+  type: z.literal('bot_combate_feito'),
+  pedido: texto,
+  texto: z.string().max(4000),
+  falhou: z.boolean().optional(),
+  valor: z.number().optional(),
+});
+
+const combateSchema = z.object({
+  rodada: contagem,
+  vez: contagem,
+  participantes: z
+    .array(
+      z.object({
+        nome: texto,
+        heroi: z.boolean(),
+        oculto: z.boolean().optional(),
+        resultado: z.number().optional(),
+        vida: z.object({ atual: z.number(), maxima: z.number() }).optional(),
+        conta: texto.optional(),
+      }),
+    )
+    .max(200),
+});
+
 export const mensagemDoBotSchema = z.discriminatedUnion('type', [
   pedidoDeEntradaSchema,
   fichasDoBotSchema,
   mudancaDoBotSchema,
   respostaDoBotSchema,
   catalogoDoBotSchema,
+  pedidoDeCombateSchema,
 ]);
 
 export const fichaDaMesaSchema = z.discriminatedUnion('type', [
@@ -124,6 +185,8 @@ export const mensagemDaMesaSchema = z.discriminatedUnion('type', [
     conta: texto.optional(),
     ...comando,
   }),
+  z.object({ type: z.literal('bot_combate'), combate: combateSchema.nullable() }),
+  combateFeitoSchema,
   ...fichaDaMesaSchema.options,
 ]);
 
@@ -131,6 +194,10 @@ export type MensagemDaMesa = z.infer<typeof mensagemDaMesaSchema>;
 export type EstadoDaMesa = Omit<Extract<MensagemDaMesa, { type: 'bot_mesa' }>, 'type'>;
 export type Bilhete = Extract<MensagemDaMesa, { type: 'bot_bilhete' }>;
 export type ComandoDaMesa = Extract<MensagemDaMesa, { type: 'bot_comando' }>;
+export type CombateDaMesa = z.infer<typeof combateSchema>;
+export type OrdemDeCombate = z.infer<typeof ordemDeCombateSchema>;
+export type PedidoDeCombate = z.infer<typeof pedidoDeCombateSchema>;
+export type CombateFeito = z.infer<typeof combateFeitoSchema>;
 export type RespostaDoBot = z.infer<typeof respostaDoBotSchema>;
 export type CatalogoDoBot = z.infer<typeof catalogoDoBotSchema>;
 export type NomesDoCatalogo = Omit<CatalogoDoBot, 'type'>;

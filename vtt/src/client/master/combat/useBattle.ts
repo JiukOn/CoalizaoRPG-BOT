@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useLocalStorage } from '../../useLocalStorage.ts'
 import type { TableBeing, UpdateBeing, WriteLog } from '../table/being.ts'
-import { endBattle, joinBattle, keepPresent, NO_BATTLE, passTurn, startBattle, type Battle, type BattleStep } from './battle.ts'
+import { endBattle, joinBattle, keepPresent, leaveBattle, NO_BATTLE, passTurn, startBattle, type Battle, type BattleStep } from './battle.ts'
 
 export interface BattleControls {
   battle: Battle
@@ -10,6 +10,8 @@ export interface BattleControls {
   next: () => void
   end: () => void
   join: () => void
+  enter: (being: TableBeing) => void
+  leave: (tableId: number) => void
 }
 
 export function useBattle(beings: TableBeing[], onUpdate: UpdateBeing, onLog: WriteLog, onTurn: (tableId: number) => void): BattleControls {
@@ -36,5 +38,7 @@ export function useBattle(beings: TableBeing[], onUpdate: UpdateBeing, onLog: Wr
     next: () => { if (battle.order.length > 0) take(passTurn(battle, beings)) },
     end: () => take(endBattle(beings)),
     join: () => take(joinBattle(battle, late)),
+    enter: being => take(joinBattle(battle, [being])),
+    leave: tableId => take(leaveBattle(battle, tableId, beings)),
   }
 }

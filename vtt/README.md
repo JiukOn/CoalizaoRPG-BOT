@@ -46,6 +46,8 @@ Um servidor só atende a casa e a internet. Há três caminhos:
 
 É uma vez só. A mesa passa a abrir para a internet sozinha quando você liga o VTT (dá para desmarcar), e o bot a encontra mesmo quando o link muda. As rolagens públicas aparecem no canal escolhido, e cada jogador entra com `/mesa entrar`, direto no próprio herói. O nome do herói precisa ser igual ao da ficha. Rolagens secretas e sussurros não saem do VTT.
 
+A iniciativa é uma só: quando o combate começa no VTT ou com `/iniciativa iniciar`, o bot mostra a ordem no canal da mesa, chama quem está na vez e aceita passar a vez, dano, cura e efeitos. Tudo acontece na tela do Mestre, que precisa estar aberta. Inimigos escondidos aparecem como "Oculto", e a vida deles só o mestre vê.
+
 Com o bot na mesa, o chat aceita `/oraculo`, `/ficha`, `/item`, `/habilidade`, `/efeito`, `/lista` e `/ia`. Só quem pediu vê a resposta. Para mostrar à mesa, escreva `todos` depois do comando, como em `/oraculo todos Quem fundou a guilda?`; nesse caso a ficha e o conteúdo secreto do Mestre não vão junto. O Oráculo usa a chave de IA de quem pergunta, cadastrada no Discord com `/ia chave`, e por isso o jogador precisa ter entrado com `/mesa entrar`. O Mestre pergunta com a conta que usou `/mesa conectar`.
 
 Ao digitar `/` no chat, aparecem os comandos e as opções de cada um. Setas escolhem, Tab ou Enter completam, Esc fecha. O botão **Oráculo** abre a pergunta sem precisar do comando.

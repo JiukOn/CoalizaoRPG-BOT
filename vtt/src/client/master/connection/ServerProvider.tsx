@@ -1,4 +1,4 @@
-import type { FichaDaMesa, FichasDoBot, NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts'
+import type { CombateFeito, FichaDaMesa, FichasDoBot, NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts'
 import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DiscordStatus } from '../../../protocol/discord.ts'
@@ -15,7 +15,7 @@ const CLOSED = 0
 const NO_REQUESTS: RollRequests = { requests: [], problem: '' }
 const NO_INTERNET: InternetStatus = { state: 'closed' }
 const NO_DISCORD: DiscordStatus = { isPaired: false, isBotHere: false, opensInternet: false }
-const TABLE_EVENTS = new Set(['dice_roll', 'token_move', 'combat_event', 'chat_message', 'map_ping', 'bot_ficha_mudar', 'bot_resposta'])
+const TABLE_EVENTS = new Set(['dice_roll', 'token_move', 'combat_event', 'chat_message', 'map_ping', 'bot_ficha_mudar', 'bot_resposta', 'bot_combate_pedir'])
 
 const url = socketUrl(findServer(window.location))
 
@@ -136,6 +136,8 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
 
   const sendSheet = useCallback(({ type, ...content }: FichaDaMesa) => connection.current?.send(type, content) ?? false, [])
 
+  const answerBattle = useCallback(({ type, ...content }: CombateFeito) => connection.current?.send(type, content) ?? false, [])
+
   const sendCommand = useCallback((command: ComandoDoBot) => connection.current?.send('bot_perguntar', command) ?? false, [])
 
   useWakeLock(players.length > 0 || internet.state === 'open')
@@ -172,11 +174,12 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
     setDiscordOpensInternet: isOn => { connection.current?.send('discord_opens_internet', { isOn }) },
     sheets,
     sendSheet,
+    answerBattle,
     catalog,
     rollRequests,
     sendCommand,
     broadcast,
-  }), [status, sessionCode, addresses, players, refusal, internet, discord, sheets, catalog, rollRequests, sendSheet, sendCommand, broadcast, introduce])
+  }), [status, sessionCode, addresses, players, refusal, internet, discord, sheets, catalog, rollRequests, sendSheet, answerBattle, sendCommand, broadcast, introduce])
 
   return <ServerContext.Provider value={server}>{children}</ServerContext.Provider>
 }

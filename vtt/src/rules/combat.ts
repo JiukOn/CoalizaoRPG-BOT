@@ -1,3 +1,4 @@
+import { porIniciativa } from '@coalizao/compartilhado/iniciativa.ts'
 import { getAttributeBonus, getBonus, getFinalAttribute } from './attributes.ts'
 import type { Attribute } from './attributes.ts'
 import { classifyD20, rollDice } from './dice.ts'
@@ -33,7 +34,17 @@ function rollOne(faces: number): number {
   return rollDice(1, faces)[0]!
 }
 
-export function rollInitiative<T extends { dex?: number }>(entities: T[]) {
+interface InitiativeEntry {
+  name?: string
+  initiativeBonus: number
+  initiativeTotal: number
+}
+
+const toPlace = ({ name = '', initiativeBonus, initiativeTotal }: InitiativeEntry) => ({ nome: name, bonus: initiativeBonus, resultado: initiativeTotal })
+
+export const byInitiative = (a: InitiativeEntry, b: InitiativeEntry) => porIniciativa(toPlace(a), toPlace(b))
+
+export function rollInitiative<T extends { dex?: number, name?: string }>(entities: T[]) {
   return entities
     .map(entity => {
       const roll = rollOne(20)
@@ -46,7 +57,7 @@ export function rollInitiative<T extends { dex?: number }>(entities: T[]) {
         classification: classifyD20(roll),
       }
     })
-    .sort((a, b) => b.initiativeTotal - a.initiativeTotal)
+    .sort(byInitiative)
 }
 
 export function getWeaponDamage(entity: MaybeEntity): string {

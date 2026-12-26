@@ -34,6 +34,7 @@ function receive(room: Room, client: Client, text: string) {
   const content = parse(text)
   try {
     answer(room, client, content)
+    room.tellBattle()
   } catch (error) {
     const type = String((content as { type?: unknown } | null)?.type)
     log('warn', `Mensagem ${type} recusada (${client.playerName || client.role}): ${describeError(error)}`)
@@ -72,6 +73,7 @@ export function acceptConnections(server: Server, room: Room) {
         return room.tellDiscord()
       }
       room.tellBots()
+      room.tellBattle()
       if (client.role === 'host') return room.showSheets(room.hosts()[0])
       const { playerName, playerId } = client
       log('info', `${playerName} saiu da mesa.`)

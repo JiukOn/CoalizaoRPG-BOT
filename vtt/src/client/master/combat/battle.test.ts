@@ -34,6 +34,12 @@ describe('iniciativa', () => {
     expect(again.messages).toContain('Rodada 2')
   })
 
+  it('desempata pelo bônus de Destreza e depois pelo nome', () => {
+    rollFaces(10, 10, 8)
+    const agile = being(3, { attributes: { ...table[2]!.attributes, dex: 10 } })
+    expect(ids(startBattle([table[1]!, table[0]!, agile]).battle)).toEqual([3, 1, 2])
+  })
+
   it('encerra o turno de um e abre o do outro', () => {
     rollFaces(18, 5)
     const bleeding = { id: 'bleeding', name: 'Sangramento', turnsRemaining: 1 }

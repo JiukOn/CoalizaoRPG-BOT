@@ -196,7 +196,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
           '`/iniciativa ver` com `detalhes`: a vida e a defesa dos inimigos, só para você.',
           '`/iniciativa proximo`: passa a vez e chama o próximo, como o botão Passar a vez; ao fim da ordem, começa uma nova rodada.',
           '`/iniciativa remover`: tira alguém da ordem.',
-          '`/iniciativa encerrar`: termina e resume como cada um saiu. As fichas não mudam.',
+          '`/iniciativa encerrar`: termina e resume como cada um saiu. As fichas não mudam.\nCom a mesa do VTT aberta neste canal, o combate é o mesmo nos dois: os inimigos vêm do mapa, o dano desconta da vida e os efeitos agem a cada turno.',
         ].join('\n'),
       },
       {

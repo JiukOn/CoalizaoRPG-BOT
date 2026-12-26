@@ -314,4 +314,34 @@ describe('mesa no servidor', () => {
     player.ws.close()
     await master.next('player_left')
   })
+
+  it('conta o combate ao bot sem inimigos escondidos e leva os pedidos ao Mestre', async () => {
+    const { master, code } = await openTable()
+    const bot = await joinAsBot()
+    expect((await bot.next('bot_combate')).combate).toBeNull()
+    const wolf = (tableId: number, extra = {}) => ({ id: `w${tableId}`, tableId, name: 'Lobo', entityType: 'creature', hp: 33, ...extra })
+    const entityMap = { ...structuredClone(state.entityMap), 3: wolf(3, { stealth: { active: true, level: 'hidden' } }), 4: wolf(4), 5: wolf(5) }
+    const order = [3, 1, 4, 5].map((id, index) => ({ id, name: `n${id}`, initiativeTotal: 20 - index }))
+    master.send({ type: 'game_state_update', data: { entityMap, order, round: 2, currentIndex: 1, isFighting: true } })
+    const { combate } = await bot.next('bot_combate') as unknown as { combate: { participantes: { nome: string }[] } }
+    expect(combate).toMatchObject({ rodada: 2, vez: 1 })
+    expect(combate.participantes.map(({ nome }) => nome)).toEqual(['Oculto', 'Ana', 'Lobo', 'Lobo 2'])
+    expect(JSON.stringify(combate)).not.toContain('33')
+    expect(combate.participantes[0]).toEqual({ nome: 'Oculto', heroi: false, oculto: true })
+
+    const ask = (pedido: string, ordem: object) => bot.send({ type: 'bot_combate_pedir', pedido, ordem })
+    ask('a', { acao: 'cura', alvo: 'lobo 2', valor: 3 })
+    expect((await master.next('bot_combate_pedir')).ordem).toMatchObject({ alvo: '5' })
+    ask('b', { acao: 'entrar', alvo: 'Ana' })
+    expect((await master.next('bot_combate_pedir')).ordem).toMatchObject({ alvo: '1' })
+    master.send({ type: 'bot_combate_feito', pedido: 'b', texto: 'ok' })
+    expect(await bot.next('bot_combate_feito')).toMatchObject({ pedido: 'b', texto: 'ok' })
+    ask('c', { acao: 'defesa', alvo: 'Ninguém', atributo: 'FRC' })
+    expect(await bot.next('bot_combate_feito')).toMatchObject({ pedido: 'c', falhou: true })
+    const ana = await join(code)
+    await ana.next('welcome')
+    ana.send({ type: 'bot_combate_feito', pedido: 'x', texto: 'mentira' })
+    expect((await ana.next('error')).code).toBe('invalid_message')
+  })
+
 })

@@ -1,4 +1,4 @@
-import { fichaDaMesaSchema, olaDoBotSchema, pedidoAoBotSchema, provaDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
+import { combateFeitoSchema, fichaDaMesaSchema, olaDoBotSchema, pedidoAoBotSchema, provaDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
 import { z } from 'zod'
 import type { Entity } from '../rules/entity.ts'
 import { rollRequestAnswerSchema, rollRequestCancelSchema, rollRequestSchema } from './rollRequests.ts'
@@ -30,6 +30,7 @@ const turn = {
   order: z.array(entity).optional(),
   round: z.number().nonnegative().optional(),
   currentIndex: z.number().optional(),
+  isFighting: z.boolean().optional(),
 }
 
 const relayed = <Type extends string>(type: Type) => z.object({ type: z.literal(type), data: content })
@@ -70,6 +71,7 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   rollRequestSchema,
   rollRequestCancelSchema,
   pedidoAoBotSchema,
+  combateFeitoSchema,
   z.object({ type: z.literal('game_state_update'), data: z.object({ ...turn, entityMap: z.record(z.string(), entity) }) }),
   z.object({ type: z.literal('map_update'), data: content }),
   z.object({ type: z.literal('map_patch'), data: z.object({ fields: content, revealed: z.array(z.string()), hidden: z.array(z.string()) }) }),

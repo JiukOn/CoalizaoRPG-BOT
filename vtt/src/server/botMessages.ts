@@ -1,8 +1,9 @@
-import type { Bilhete, MensagemDaMesa, MensagemDoBot, MudancaDoBot, FichasDoBot, RespostaDoBot, CatalogoDoBot } from '@coalizao/compartilhado/mensagens.ts'
+import type { Bilhete, MensagemDaMesa, MensagemDoBot, MudancaDoBot, FichasDoBot, RespostaDoBot, CatalogoDoBot, PedidoDeCombate } from '@coalizao/compartilhado/mensagens.ts'
 import { novoDesafio, provaConfere, provar } from '@coalizao/compartilhado/ligacao.ts'
 import { deliverAnswer } from './botCommands.ts'
 import { findHeroByCharacter } from './heroes.ts'
 import { log } from './log.ts'
+import { orderBattle } from './publicBattle.ts'
 import type { Client, Room } from './room.ts'
 
 type MessageOf<Type extends MensagemDoBot['type']> = Extract<MensagemDoBot, { type: Type }>
@@ -37,10 +38,12 @@ export function answerBotAtDoor(room: Room, client: Client, message: MessageOf<'
   client.role = 'bot'
   log('info', 'O bot do Discord entrou na mesa.')
   room.tellBots()
+  room.tellBattle(true)
   room.tellDiscord()
 }
 
-export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada'> | FichasDoBot | MudancaDoBot | RespostaDoBot | CatalogoDoBot) {
+export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada'> | FichasDoBot | MudancaDoBot | RespostaDoBot | CatalogoDoBot | PedidoDeCombate) {
+  if (message.type === 'bot_combate_pedir') return orderBattle(room, client, message)
   if (message.type === 'bot_catalogo') {
     room.catalogNames = message
     return room.showCatalog()

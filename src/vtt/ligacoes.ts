@@ -1,4 +1,4 @@
-import type { ComandoDaMesa, NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts';
+import type { CombateDaMesa, ComandoDaMesa, NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts';
 import type { Buscar } from '@coalizao/compartilhado/ligacao.ts';
 import type { Log } from '../core/log.ts';
 import type { RepositorioFichas } from '../sheets/repositorio.ts';
@@ -8,6 +8,7 @@ import type { Auditoria } from '../storage/registros.ts';
 import { FichasDaMesa } from './fichas.ts';
 import { LigacaoVtt, type Atender } from './ligacao.ts';
 import { Mural } from './mural.ts';
+import { PainelDeCombate, type Desenhar } from './painel.ts';
 
 interface OpcoesFichas {
   pares: FichasVtt;
@@ -26,12 +27,27 @@ interface Opcoes {
   fichas?: OpcoesFichas;
   atender?: (mesa: MesaVtt, m: ComandoDaMesa) => ReturnType<Atender>;
   nomes?: NomesDoCatalogo;
+  desenhar?: (mesa: MesaVtt, ...p: Parameters<Desenhar>) => ReturnType<Desenhar>;
   enderecoValido?: (endereco: string) => boolean;
+}
+
+interface Ativa {
+  mesa: MesaVtt;
+  ligacao: LigacaoVtt;
+  mural: Mural;
+  painel: PainelDeCombate | null;
+  fichas: FichasDaMesa | null;
+}
+
+export interface MesaDoCanal {
+  mesa: MesaVtt;
+  ligacao: LigacaoVtt;
+  combate: CombateDaMesa | null;
 }
 
 export class LigacoesVtt {
   private readonly o: Opcoes;
-  private readonly ativas = new Map<string, { ligacao: LigacaoVtt; mural: Mural; fichas: FichasDaMesa | null }>();
+  private readonly ativas = new Map<string, Ativa>();
 
   constructor(opcoes: Opcoes) {
     this.o = opcoes;
@@ -43,8 +59,11 @@ export class LigacoesVtt {
 
   ligar(mesa: MesaVtt): void {
     this.desligar(mesa.mesa);
-    const { mesas, fichas: opcoesFichas, atender, ...comuns } = this.o;
+    const { mesas, fichas: opcoesFichas, atender, desenhar, ...comuns } = this.o;
     const mural = new Mural({ mesa, ...comuns });
+    const painel =
+      desenhar &&
+      new PainelDeCombate({ mesa, ...comuns, desenhar: (...p) => desenhar(mesa, ...p) });
     const fichas =
       opcoesFichas &&
       new FichasDaMesa({
@@ -66,8 +85,15 @@ export class LigacoesVtt {
       },
       aoMudar: (aberta) => fichas?.mudar(aberta),
       aoReceberFicha: (m) => fichas?.receber(m),
+      aoMudarCombate: (combate) => painel?.mudar(combate),
     });
-    this.ativas.set(mesa.mesa, { ligacao, mural, fichas: fichas ?? null });
+    this.ativas.set(mesa.mesa, {
+      mesa,
+      ligacao,
+      mural,
+      painel: painel ?? null,
+      fichas: fichas ?? null,
+    });
     ligacao.iniciar();
   }
 
@@ -75,12 +101,25 @@ export class LigacoesVtt {
     const ativa = this.ativas.get(mesa);
     ativa?.ligacao.parar();
     ativa?.mural.parar();
+    ativa?.painel?.parar();
     ativa?.fichas?.parar();
     this.ativas.delete(mesa);
   }
 
   de(mesa: string): LigacaoVtt | undefined {
     return this.ativas.get(mesa)?.ligacao;
+  }
+
+  doCanal(guildId: string, canalId: string): MesaDoCanal | undefined {
+    const abertas = [...this.ativas.values()].flatMap(({ mesa, ligacao }) =>
+      mesa.guildId === guildId &&
+      mesa.canalId === canalId &&
+      ligacao.estado?.mestre &&
+      ligacao.combate !== undefined
+        ? [{ mesa, ligacao, combate: ligacao.combate }]
+        : [],
+    );
+    return abertas.find((m) => m.combate) ?? abertas[0];
   }
 
   parar(): void {

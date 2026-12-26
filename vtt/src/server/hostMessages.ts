@@ -44,6 +44,7 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
     case 'bot_perguntar':
       askBot(room, client, message)
       break
+    case 'bot_combate_feito':
     case 'bot_ficha_atual':
       if (client !== room.hosts()[0]) break
       for (const bot of room.bots()) room.send(bot, message)
@@ -73,13 +74,14 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
       break
     }
     case 'turn_change': {
-      const { order, round, currentIndex } = message.data
+      const { order, round, currentIndex, isFighting } = message.data
       if (room.gameState) {
         room.gameState = {
           ...room.gameState,
           ...(order && { order }),
           ...(round !== undefined && { round }),
           ...(currentIndex !== undefined && { currentIndex }),
+          ...(isFighting !== undefined && { isFighting }),
         }
       }
       room.sync.sendTurnChange(message.data)

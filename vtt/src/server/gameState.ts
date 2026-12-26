@@ -11,6 +11,7 @@ export interface GameState {
   order?: TableEntity[]
   round?: number
   currentIndex?: number
+  isFighting?: boolean
   entityMap: Record<string, TableEntity>
 }
 

@@ -14,6 +14,7 @@ import { log } from './log.ts'
 import type { createPlayerNotes } from './playerNotes.ts'
 import { createPictures } from './pictures.ts'
 import { createPlayerSync } from './playerSync.ts'
+import { viewBattle } from './publicBattle.ts'
 import { createTickets } from './tickets.ts'
 
 export interface Client {
@@ -40,6 +41,7 @@ const OPEN = 1
 const MAX_WAITING_BYTES = 16 * 1024 * 1024
 const MAX_MISSED = 200
 const MAX_ROLL_TEXT = 1500
+const BATTLE_SETTLE_MS = 250
 const KEPT_FOR_MASTER = new Set(['token_move', 'combat_event', 'dice_roll', 'chat_message'])
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const CODE_LENGTH = 6
@@ -55,6 +57,8 @@ export function createRoom(setup: Setup) {
 
   const pictures = createPictures()
   let missed: object[] = []
+  let toldBattle = ''
+  let battleTimer: NodeJS.Timeout | undefined
 
   const send = ({ ws, role, playerName }: Client, payload: object) => {
     if (ws.readyState !== OPEN) return
@@ -125,6 +129,20 @@ export function createRoom(setup: Setup) {
 
     showSheets(host?: Client) {
       if (host && room.sheets) send(host, { ...room.sheets, recomecar: true })
+    },
+
+    tellBattle(isNewBot = false) {
+      if (isNewBot) toldBattle = ''
+      if (battleTimer || inRole('bot').length === 0) return
+      battleTimer = setTimeout(() => {
+        battleTimer = undefined
+        const message = { type: 'bot_combate', combate: viewBattle(room) } satisfies MensagemDaMesa
+        const text = JSON.stringify(message)
+        if (text === toldBattle) return
+        toldBattle = text
+        for (const bot of inRole('bot')) send(bot, message)
+      }, BATTLE_SETTLE_MS)
+      battleTimer.unref()
     },
 
     tellRoll(quem: string, texto: string) {

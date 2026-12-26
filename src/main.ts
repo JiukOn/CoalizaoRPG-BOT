@@ -11,6 +11,7 @@ import {
 import { COMANDOS } from './bot/comandos/index.ts';
 import { esperarDiscord } from './bot/conexao.ts';
 import { registrarComandos } from './bot/registro.ts';
+import { painelDaMesa } from './bot/iniciativaDaMesa.ts';
 import { atenderMesa, nomesDoCatalogo } from './bot/comandosDaMesa.ts';
 import { papel } from './bot/comando.ts';
 import { criarRoteador } from './bot/roteador.ts';
@@ -86,6 +87,7 @@ const mesasVtt = new LigacoesVtt({
   },
   nomes: nomesDoCatalogo(catalogo),
   atender: (mesa, m) => atender(mesa, m),
+  desenhar: (mesa, combate, o) => painelDaMesa(mesa, combate, dados.mesas, o),
 });
 const servicos: Servicos = criarServicos({ env, log, catalogo, dados, oraculo, mesasVtt });
 const atender = atenderMesa(servicos, papelNoServidor);

@@ -13,11 +13,14 @@ import {
 import {
   mensagemDaMesaSchema,
   type Bilhete,
+  type CombateDaMesa,
+  type CombateFeito,
   type ComandoDaMesa,
   type EstadoDaMesa,
   type FichaDaMesa,
   type MensagemDoBot,
   type NomesDoCatalogo,
+  type OrdemDeCombate,
   type RespostaDoBot,
 } from '@coalizao/compartilhado/mensagens.ts';
 import WebSocket from 'ws';
@@ -27,7 +30,7 @@ const CONFERIR_MS = 10_000;
 const REPETIR_ENDERECO_MS = 60_000;
 const APRESENTAR_MS = 15_000;
 const SILENCIO_MS = 45_000;
-const BILHETE_MS = 8_000;
+const PEDIDO_MS = 8_000;
 const MAX_MENSAGEM = 256 * 1024;
 
 export type Atender = (m: ComandoDaMesa) => Promise<Omit<RespostaDoBot, 'type' | 'pedido'>>;
@@ -38,6 +41,7 @@ export interface OpcoesLigacao {
   aoRolar(quem: string, texto: string): void;
   aoMudar?(aberta: MesaAberta | null): void;
   aoReceberFicha?(m: FichaDaMesa): void;
+  aoMudarCombate?(combate: CombateDaMesa | null): void;
   atender?: Atender;
   nomes?: NomesDoCatalogo;
   buscar?: Buscar;
@@ -67,11 +71,12 @@ export function enderecoPublico(endereco: string): boolean {
 export class LigacaoVtt {
   private readonly o: OpcoesLigacao;
   private readonly fim = new AbortController();
-  private readonly pedidos = new Map<string, (b: Bilhete | null) => void>();
+  private readonly pedidos = new Map<string, (b: Bilhete | CombateFeito | null) => void>();
   private ws: WebSocket | null = null;
   private aberta: MesaAberta | null = null;
   private ultimaTentativa = { endereco: '', em: 0 };
   avisoPerdido = false;
+  combate: CombateDaMesa | null | undefined;
 
   constructor(opcoes: OpcoesLigacao) {
     this.o = opcoes;
@@ -90,20 +95,30 @@ export class LigacaoVtt {
     this.ws?.terminate();
   }
 
-  pedirBilhete(personagem: string, conta: string): Promise<Bilhete | null> {
+  async pedirBilhete(personagem: string, conta: string): Promise<Bilhete | null> {
+    const r = await this.pedir((pedido) => ({ type: 'bot_entrada', pedido, personagem, conta }));
+    return r?.type === 'bot_bilhete' ? r : null;
+  }
+
+  async mandarNoCombate(ordem: OrdemDeCombate): Promise<CombateFeito | null> {
+    const r = await this.pedir((pedido) => ({ type: 'bot_combate_pedir', pedido, ordem }));
+    return r?.type === 'bot_combate_feito' ? r : null;
+  }
+
+  private pedir(montar: (pedido: string) => MensagemDoBot): Promise<Bilhete | CombateFeito | null> {
     if (!this.aberta) return Promise.resolve(null);
     const pedido = randomUUID();
     return new Promise((resolver) => {
-      const concluir = (b: Bilhete | null) => {
+      const concluir = (b: Bilhete | CombateFeito | null) => {
         clearTimeout(relogio);
         this.pedidos.delete(pedido);
         resolver(b);
       };
       const relogio = setTimeout(() => {
         concluir(null);
-      }, BILHETE_MS);
+      }, PEDIDO_MS);
       this.pedidos.set(pedido, concluir);
-      this.enviar({ type: 'bot_entrada', pedido, personagem, conta });
+      this.enviar(montar(pedido));
     });
   }
 
@@ -202,7 +217,11 @@ export class LigacaoVtt {
           adiarSilencio();
         } else if (m.type === 'bot_rolagem') {
           if (this.aberta) this.o.aoRolar(m.quem, m.texto);
-        } else if (m.type === 'bot_bilhete') {
+        } else if (m.type === 'bot_combate') {
+          if (!this.aberta) return;
+          this.combate = m.combate;
+          this.o.aoMudarCombate?.(m.combate);
+        } else if (m.type === 'bot_bilhete' || m.type === 'bot_combate_feito') {
           this.pedidos.get(m.pedido)?.(m);
         } else if (m.type === 'bot_comando') {
           this.atender(m).catch((erro: unknown) => {
@@ -219,6 +238,7 @@ export class LigacaoVtt {
           this.ultimaTentativa = { endereco: '', em: 0 };
         }
         this.aberta = null;
+        this.combate = undefined;
         this.ws = null;
         this.o.aoMudar?.(null);
         for (const concluir of [...this.pedidos.values()]) concluir(null);

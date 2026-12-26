@@ -19,6 +19,7 @@ import { abrirArmazenamento, type Armazenamento } from '../src/storage/index.ts'
 const catalogo = carregarCatalogo();
 const G = 'g1';
 const C = 'c1';
+const SEM_MESAS = { doCanal: () => undefined };
 const quem = (nome: string, extra: Partial<Combatente> = {}): Combatente => ({
   nome,
   bonus: 0,
@@ -102,7 +103,7 @@ describe('comandos de combate', () => {
       options: { getSubcommand: () => sub, getString: pegar, getInteger: pegar, getBoolean: pegar },
       reply: (m: unknown) => Promise.resolve(respostas.push(m)),
     };
-    await cmd.executar(i as never, { dados, catalogo } as unknown as Servicos);
+    await cmd.executar(i as never, { dados, catalogo, mesasVtt: SEM_MESAS } as unknown as Servicos);
     return JSON.stringify(respostas);
   }
 

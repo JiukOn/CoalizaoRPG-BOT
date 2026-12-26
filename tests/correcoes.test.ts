@@ -85,7 +85,13 @@ afterEach(() => {
 });
 
 function servicos(extra: Record<string, unknown> = {}): Servicos {
-  return { dados, catalogo, env: { DISCORD_GUILD_ID: G }, ...extra } as unknown as Servicos;
+  return {
+    dados,
+    mesasVtt: { doCanal: () => undefined },
+    catalogo,
+    env: { DISCORD_GUILD_ID: G },
+    ...extra,
+  } as unknown as Servicos;
 }
 
 const p = (nome: string, resultado: number) => ({ nome, bonus: 0, rolagem: resultado, resultado });

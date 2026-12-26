@@ -27,7 +27,8 @@ import {
 import { lerParticipantes, MAXIMO_PARTICIPANTES, numerarRepetidos } from '../../core/iniciativa.ts';
 import { ordenarIniciativa, rolarIniciativa } from '../../core/testes.ts';
 import { limparTexto } from '../../sheets/repositorio.ts';
-import { combateDoCanal, combatenteOuErro, sugerirCombatentes } from '../combate.ts';
+import { combateDoCanal, combatenteOuErro, mesaDoCombate, sugerirCombatentes } from '../combate.ts';
+import { passarNaMesa, usarNaMesa } from '../iniciativaDaMesa.ts';
 import {
   aguardar,
   exigirJogador,
@@ -207,7 +208,8 @@ function avancar(i: Interacao | Botao, s: Servicos, estado: Combate) {
 }
 
 async function clicar(i: Botao, s: Servicos): Promise<void> {
-  const [, acao, rodada, turno] = i.customId.split(SEP);
+  const [, acao, rodada, turno, onde] = i.customId.split(SEP);
+  if (onde === 'vtt') return passarNaMesa(i, s, Number(rodada), Number(turno));
   if (acao === 'entrar') return entrar(i, s);
   if (acao !== 'proximo') return;
   if (papel(i, s) !== 'mestre') throw new ErroUsuario('Só o mestre passa a vez.');
@@ -484,6 +486,8 @@ export const iniciativaCmd: Comando = {
 
   async executar(i, s) {
     const sub = i.options.getSubcommand();
+    const mesa = mesaDoCombate(i, s);
+    if (mesa) return usarNaMesa(i, s, mesa, sub);
     const salvar = (c: Combate) => {
       s.dados.iniciativas.salvar(i.guildId, i.channelId, c);
     };

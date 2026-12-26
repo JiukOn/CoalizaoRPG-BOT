@@ -1,3 +1,4 @@
+import { porIniciativa } from '@coalizao/compartilhado/iniciativa.ts';
 import { venceDificuldade } from '@coalizao/compartilhado/d20.ts';
 import type { Atributo } from './atributos.ts';
 import { classificarD20, type FaixaD20 } from './classificacao.ts';
@@ -286,9 +287,7 @@ export function rolarIniciativa(p: Participante, rng: Rng = rngPadrao): EntradaI
 
 /** Ordem de turno: maior resultado primeiro; empate decidido pelo maior bônus, depois pelo nome. */
 export function ordenarIniciativa(lista: readonly EntradaIniciativa[]): EntradaIniciativa[] {
-  return [...lista].sort(
-    (a, b) => b.resultado - a.resultado || b.bonus - a.bonus || a.nome.localeCompare(b.nome, 'pt'),
-  );
+  return [...lista].sort(porIniciativa);
 }
 
 // ---------------------------------------------------------------------------

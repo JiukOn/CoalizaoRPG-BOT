@@ -136,7 +136,7 @@ async function chamar(
     ...(opcoes.corpo
       ? {
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...opcoes.corpo, allowed_mentions: { parse: [] } }),
+          body: JSON.stringify({ allowed_mentions: { parse: [] }, ...opcoes.corpo }),
         }
       : {}),
   });
@@ -185,4 +185,30 @@ export async function publicarNoCanal(
   buscar: Buscar = fetch,
 ): Promise<void> {
   await chamar(webhook, '', { method: 'POST', corpo: { content } }, buscar);
+}
+
+export async function escreverNoCanal(
+  webhook: Webhook,
+  corpo: object,
+  buscar: Buscar = fetch,
+): Promise<string> {
+  const resposta = await chamar(webhook, '?wait=true', { method: 'POST', corpo }, buscar);
+  return z.object({ id: z.string() }).parse(await resposta.json()).id;
+}
+
+export async function trocarNoCanal(
+  webhook: Webhook,
+  mensagemId: string,
+  corpo: object,
+  buscar: Buscar = fetch,
+): Promise<void> {
+  await chamar(webhook, `/messages/${mensagemId}`, { method: 'PATCH', corpo }, buscar);
+}
+
+export async function apagarDoCanal(
+  webhook: Webhook,
+  mensagemId: string,
+  buscar: Buscar = fetch,
+): Promise<void> {
+  await chamar(webhook, `/messages/${mensagemId}`, { method: 'DELETE' }, buscar);
 }

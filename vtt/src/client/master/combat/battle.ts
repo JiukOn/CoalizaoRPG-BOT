@@ -1,7 +1,7 @@
 import { getEntityName } from '../../../rules/text.ts'
 import { finishCooldowns } from '../../../rules/abilityUses.ts'
 import { getFinalAttribute } from '../../../rules/attributes.ts'
-import { rollInitiative } from '../../../rules/combat.ts'
+import { byInitiative, rollInitiative } from '../../../rules/combat.ts'
 import { endTurn, startTurn } from '../../../rules/effectTurns.ts'
 import { getNearDeath, passNearDeathTurn } from '../../../rules/nearDeath.ts'
 import { passStealthTurn } from '../../../rules/stealth.ts'
@@ -28,8 +28,6 @@ export interface BattleStep {
 }
 
 export const NO_BATTLE: Battle = { order: [], round: 1, currentIndex: 0 }
-
-const byInitiative = (a: BattleEntry, b: BattleEntry) => b.initiativeTotal - a.initiativeTotal
 
 function rollFor(beings: TableBeing[]) {
   const rolled = rollInitiative(beings.map(being => ({ id: being.tableId, name: getEntityName(being.name), dex: getFinalAttribute(being, 'dex') })))
@@ -122,6 +120,15 @@ export function joinBattle(battle: Battle, newcomers: TableBeing[]): BattleStep 
     battle: { ...battle, order, currentIndex: Math.max(0, order.findIndex(({ id }) => id === currentId)) },
     updates: [],
     messages,
+  }
+}
+
+export function leaveBattle(battle: Battle, id: number, beings: TableBeing[]): BattleStep {
+  const name = battle.order.find(entry => entry.id === id)?.name
+  return {
+    battle: keepPresent(battle, beings.filter(({ tableId }) => tableId !== id)),
+    updates: [],
+    messages: name ? [`${name} saiu da iniciativa.`] : [],
   }
 }
 

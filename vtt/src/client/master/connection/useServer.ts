@@ -1,4 +1,4 @@
-import type { FichaDaMesa, FichasDoBot } from '@coalizao/compartilhado/mensagens.ts'
+import type { CombateFeito, FichaDaMesa, FichasDoBot } from '@coalizao/compartilhado/mensagens.ts'
 import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
 import type { NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts'
 import type { RollRequest } from '../../../protocol/rollRequests.ts'
@@ -41,6 +41,7 @@ export interface Server {
   setDiscordOpensInternet: (isOn: boolean) => void
   sheets: FichasDoBot | null
   sendSheet: (message: FichaDaMesa) => boolean
+  answerBattle: (message: CombateFeito) => boolean
   catalog: NomesDoCatalogo | null
   rollRequests: RollRequests
   sendCommand: (command: ComandoDoBot) => boolean

@@ -14,6 +14,7 @@ import { getCampaignId } from './campaignId.ts'
 import { BestiaryPage, HeroesPage, NpcsPage } from './catalog/BeingPages.tsx'
 import { getTable, type CatalogRecord } from './catalog/records.ts'
 import { AbilitiesPage, ItemsPage, PlacesPage } from './catalog/ReferencePages.tsx'
+import { useDiscordBattle } from './combat/useDiscordBattle.ts'
 import { useBattle } from './combat/useBattle.ts'
 import ServerPage from './connection/ServerPage.tsx'
 import { useServer } from './connection/useServer.ts'
@@ -57,11 +58,12 @@ export default function MasterScreen() {
 
   useTableLog(sessionCode, battle.round)
   useSheetSync()
+  useDiscordBattle({ controls, beings, onUpdate: update, onLog: writeLog })
 
   useEffect(() => {
     if (latestBattle.current === battle) return
     latestBattle.current = battle
-    if (isOnline) broadcast('turn_change', { ...battle, currentEntityName: battle.order[battle.currentIndex]?.name ?? '' })
+    if (isOnline) broadcast('turn_change', { ...battle, isFighting: battle.order.length > 0, currentEntityName: battle.order[battle.currentIndex]?.name ?? '' })
   }, [battle, isOnline, broadcast])
 
   useEffect(() => {
@@ -70,6 +72,7 @@ export default function MasterScreen() {
     const byInitiative = beings.toSorted((a, b) => (b.initiative ?? 0) - (a.initiative ?? 0))
     broadcast('game_state_update', {
       ...rest,
+      isFighting: order.length > 0,
       order: order.length > 0 ? order : byInitiative,
       entityMap: Object.fromEntries(beings.map(being => [being.tableId || being.id, being])),
     })
