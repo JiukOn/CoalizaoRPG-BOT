@@ -17,6 +17,7 @@ function QuestCard({ quest: { title, description, status, rewardXp = 0, rewardGo
       <div className={styles.row}>
         <h3>{title}</h3>
         {status === 'completed' && <span className="text-muted">Concluída</span>}
+        {status === 'failed' && <span className="text-muted">Fracassada</span>}
       </div>
       {description && <p>{description}</p>}
       {rewards.length > 0 && <p className="text-muted">Recompensa: {rewards.join(' e ')}</p>}

@@ -1,22 +1,22 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useLanguage } from '../../context/LanguageContext.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
 import { usePanels } from '@shared/components/Panels.jsx'
 import { sfx } from '@shared/utils/sfxPlayer.js'
 import ShareSessionModal from '../server/ShareSessionModal.jsx'
-import AmbientSoundModal from '../audio/AmbientSoundModal.jsx'
-import HandoutModal from '../campaign/HandoutModal.jsx'
-import QuestLogModal from '../campaign/QuestLogModal.jsx'
-import ScenePresentationModal from '../campaign/ScenePresentationModal.jsx'
+import Ambience from '@client/master/story/Ambience.tsx'
+import Handouts from '@client/master/story/Handouts.tsx'
+import Quests from '@client/master/story/Quests.tsx'
+import Scenes from '@client/master/story/Scenes.tsx'
+import Speech from '@client/master/story/Speech.tsx'
+import Journal from '@client/master/story/Journal.tsx'
+import { QUESTS_KEY, readList } from '@client/master/story/stored.ts'
 import SessionRecap from '@client/master/metrics/SessionRecap.tsx'
-import JournalModal from '../campaign/JournalModal.jsx'
 import InitiativeDeckModal from '../combat/InitiativeDeckModal.jsx'
 import GroupMovement from '@client/master/GroupMovement.tsx'
 import AuraActivation from '@client/master/AuraActivation.tsx'
 import BiomeModal from '../map/BiomeModal.jsx'
 import Conditions from '@client/master/table/Conditions.tsx'
-import NpcSpotlightModal from '../dialogue/NpcSpotlightModal.jsx'
-import { saveToStorage } from '@shared/utils/campaignStorage.js'
 import { useServer } from '../../context/ServerContext.jsx'
 import { db } from '@services/database.js'
 import { exportCampaignFile, restoreCampaignFile } from '@client/master/campaignFile.ts'
@@ -52,32 +52,15 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  const [handouts, setHandouts] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('vtt_campaign_handouts') || '[]')
-    } catch { return [] }
-  })
-
-  const [quests, setQuests] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('vtt_campaign_quests') || '[]')
-    } catch { return [] }
-  })
-
   const { sessionCode, wsUrl, serverIps, broadcast } = useServer()
 
   useEffect(() => {
-    saveToStorage('vtt_campaign_handouts', handouts)
-  }, [handouts])
+    const quests = readList(QUESTS_KEY)
+    if (serverOnline && quests.length > 0) broadcast('quest_update', { quests })
+  }, [serverOnline, broadcast])
 
-  useEffect(() => {
-    saveToStorage('vtt_campaign_quests', quests)
-  }, [quests])
-
-  const questsRef = useRef(quests)
-  useEffect(() => { questsRef.current = quests }, [quests])
-  useEffect(() => {
-    if (serverOnline && questsRef.current.length > 0) broadcast('quest_update', { quests: questsRef.current })
+  const shareQuests = useCallback((quests) => {
+    if (serverOnline) broadcast('quest_update', { quests })
   }, [serverOnline, broadcast])
 
   const fileInputRef = useRef(null)
@@ -282,57 +265,20 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
       )}
 
       {ambientModalOpen && (
-        <AmbientSoundModal
-          isOpen={ambientModalOpen}
+        <Ambience
           onClose={() => setAmbientModalOpen(false)}
-          currentTheme={currentAmbientTheme}
-          onBroadcastTheme={(theme, vol) => {
+          onChange={(theme, volume) => {
             setCurrentAmbientTheme(theme)
-            if (serverOnline && broadcast) {
-              broadcast('ambient_change', { theme, volume: vol })
-            }
+            if (serverOnline) broadcast('ambient_change', { theme, volume })
           }}
         />
       )}
 
-      {handoutModalOpen && (
-        <HandoutModal
-          isOpen={handoutModalOpen}
-          onClose={() => setHandoutModalOpen(false)}
-          handouts={handouts}
-          onSaveHandouts={setHandouts}
-          onRevealToPlayers={(handout) => {
-            const { image, ...text } = handout
-            return serverOnline && broadcast('handout_reveal', image ? handout : text)
-          }}
-        />
-      )}
+      {handoutModalOpen && <Handouts isOnline={serverOnline} onReveal={handout => broadcast('handout_reveal', handout)} onClose={() => setHandoutModalOpen(false)} />}
 
-      {questModalOpen && (
-        <QuestLogModal
-          isOpen={questModalOpen}
-          onClose={() => setQuestModalOpen(false)}
-          quests={quests}
-          onSaveQuests={setQuests}
-          onBroadcastQuests={(updatedQuests) => {
-            if (serverOnline && broadcast) {
-              broadcast('quest_update', { quests: updatedQuests })
-            }
-          }}
-        />
-      )}
+      {questModalOpen && <Quests onShare={shareQuests} onClose={() => setQuestModalOpen(false)} />}
 
-      {sceneModalOpen && (
-        <ScenePresentationModal
-          isOpen={sceneModalOpen}
-          onClose={() => setSceneModalOpen(false)}
-          onBroadcastScene={(scene) => {
-            if (serverOnline && broadcast) {
-              broadcast('scene_reveal', scene)
-            }
-          }}
-        />
-      )}
+      {sceneModalOpen && <Scenes isOnline={serverOnline} onReveal={scene => broadcast('scene_reveal', scene)} onClose={() => setSceneModalOpen(false)} />}
 
       {recapModalOpen && (
         <SessionRecap
@@ -342,12 +288,7 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
         />
       )}
 
-      {journalModalOpen && (
-        <JournalModal
-          isOpen={journalModalOpen}
-          onClose={() => setJournalModalOpen(false)}
-        />
-      )}
+      {journalModalOpen && <Journal onClose={() => setJournalModalOpen(false)} />}
 
       {initDeckModalOpen && (
         <InitiativeDeckModal
@@ -411,14 +352,12 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
       )}
 
       {spotlightModalOpen && (
-        <NpcSpotlightModal
-          isOpen={spotlightModalOpen}
+        <Speech
+          isOnline={serverOnline}
           onClose={() => setSpotlightModalOpen(false)}
-          onBroadcastDialogue={(payload) => {
-            if (serverOnline && broadcast) {
-              broadcast('npc_dialogue', payload)
-            }
-            window.dispatchEvent(new CustomEvent('vtt:npc_dialogue', { detail: payload }))
+          onSpeak={dialogue => {
+            if (serverOnline) broadcast('npc_dialogue', dialogue)
+            window.dispatchEvent(new CustomEvent('vtt:npc_dialogue', { detail: dialogue }))
           }}
         />
       )}
