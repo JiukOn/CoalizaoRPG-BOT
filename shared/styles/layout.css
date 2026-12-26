@@ -510,6 +510,10 @@
 .gate-title h1 { font-size: 3rem; line-height: 0.9; }
 .gate-title p { color: var(--text-muted); }
 .gate-card { flex-direction: column; align-items: stretch; gap: 16px; padding: 22px; }
+.gate-code { font-size: 1.8rem; letter-spacing: 0.2em; text-align: center; font-weight: 700; }
+.gate-row { display: flex; gap: 10px; }
+.gate-row label, .gate-grow { flex: 1; min-width: 0; }
+.gate-row .gate-port { flex: 0 0 92px; }
 .hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 46vh; overflow-y: auto; }
 .hero-choice {
   position: relative;

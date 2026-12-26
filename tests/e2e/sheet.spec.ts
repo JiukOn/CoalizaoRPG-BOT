@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addToTable, countTokens, joinAsPlayer, openMasterTable } from './table.ts'
+import { addToTable, countTokens, goToSection, joinAsPlayer, openMasterTable } from './table.ts'
 
 function readHero(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('vtp_tableEntities') ?? '[]')[0])
@@ -57,11 +57,11 @@ test('o jogador descansa, troca a arma, vende e gasta um ponto, e o Mestre ativa
   await player.getByRole('button', { name: 'Mercador' }).click()
   const purse = async () => Number((await readHero(page)).money ?? 0)
   const money = await purse()
-  await player.getByRole('button', { name: /^Vender/ }).click()
-  await player.getByRole('button', { name: /^\+\d+ ₾$/ }).first().click()
+  await player.getByRole('button', { name: /^Vender \(/ }).click()
+  await player.getByRole('button', { name: /^Vender .+ por \d+ ₾$/ }).first().click()
   await expect.poll(purse).toBeGreaterThan(money)
   await player.keyboard.press('Escape')
-  await expect(player.getByRole('button', { name: 'Fechar Loja' })).toHaveCount(0)
+  await expect(player.getByRole('dialog', { name: 'Mercador' })).toHaveCount(0)
 
   await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Mapa' }).click()
   await player.getByRole('button', { name: 'Vida e energia' }).click()
@@ -89,5 +89,56 @@ test('as anotações voltam quando o jogador recarrega a página', async ({ page
   await expect(player.getByText('Guardando...')).toHaveCount(0)
   await player.reload()
   await expect(await openNotes()).toHaveValue('O prefeito mentiu.')
+  await phone.close()
+})
+
+test('o convite leva o jogador direto aos heróis, e um convite errado explica o motivo', async ({ page, browser, request }) => {
+  await openMasterTable(page)
+  await addToTable(page, 'Personagens', 'Aurelio Calopsittus')
+  const { sessionCode } = await (await request.get('/api/status')).json()
+  const phone = await browser.newContext()
+  const player = await phone.newPage()
+  await player.goto(`/player.html?code=${sessionCode}`)
+  await player.getByRole('button', { name: 'Entrar na mesa' }).click()
+  await expect(player.getByRole('navigation', { name: 'Áreas do jogador' })).toBeVisible()
+
+  await player.goto('/player.html?code=AAAAAA')
+  await expect(player.getByRole('alert')).toBeVisible()
+  await expect(player.getByRole('button', { name: 'Encontrar a mesa' })).toBeEnabled()
+  await phone.close()
+})
+
+test('o jogador sobe de nível e guarda um item na mochila', async ({ page, browser, request }) => {
+  await openMasterTable(page)
+  await addToTable(page, 'Personagens', 'Aurelio Calopsittus')
+  await expect.poll(() => countTokens(page)).toBe(1)
+  const { level } = await readHero(page)
+  const { sessionCode } = await (await request.get('/api/status')).json()
+  const phone = await browser.newContext({ viewport: { width: 412, height: 915 } })
+  const player = await phone.newPage()
+  await joinAsPlayer(player, sessionCode, /Aurelio/)
+  await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Itens' }).click()
+  const bag = player.getByRole('region', { name: 'Itens' })
+  await bag.getByRole('button', { name: 'Adicionar item' }).click()
+  await player.getByLabel('Nome do item').fill('Corda velha')
+  await player.getByRole('button', { name: 'Guardar na mochila' }).click()
+  await expect(bag.getByText('Corda velha')).toBeVisible()
+  await player.getByRole('button', { name: 'Remover Corda velha' }).click()
+  await expect(bag.getByText('Corda velha')).toHaveCount(0)
+
+  await goToSection(page, 'Mapa')
+  await page.getByRole('button', { name: 'Iniciativa' }).click()
+  await page.getByRole('button', { name: 'Rolar Iniciativa' }).click()
+  await page.getByTitle('Distribuir XP do Encontro').click()
+  await page.getByRole('spinbutton').last().fill('500')
+  await page.getByRole('button', { name: /^Distribuir/ }).last().click()
+  await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Ficha' }).click()
+  await player.getByRole('button', { name: 'Subir de nível' }).click()
+  const window = player.getByRole('dialog', { name: `Subir para o nível ${level + 1}` })
+  const finish = window.getByRole('button', { name: 'Subir de nível' })
+  await expect(finish).toBeDisabled()
+  while (!await finish.isEnabled()) await window.getByRole('button', { name: 'Somar 1 em Vitalidade' }).click()
+  await finish.click()
+  await expect.poll(async () => (await readHero(page)).level).toBe(level + 1)
   await phone.close()
 })

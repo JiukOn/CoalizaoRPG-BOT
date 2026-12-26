@@ -14,8 +14,7 @@ import CampaignChoice from '@client/master/sync/CampaignChoice.tsx'
 import SyncNotice from '@client/master/sync/SyncNotice.tsx'
 import StorageNotice from '@client/master/StorageNotice.tsx'
 import { initErrorLogger } from '@shared/utils/errorLogger.js'
-import PlayerLoginPage from '@player/pages/PlayerLoginPage.jsx'
-import PlayerScreen from '@client/player/PlayerScreen.tsx'
+import PlayerApp from '@client/player/PlayerApp.tsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import '@shared/styles/index.css'
 import '@shared/styles/layout.css'
@@ -32,29 +31,6 @@ function useHashRoute() {
     return () => window.removeEventListener('hashchange', handler)
   }, [])
   return route
-}
-
-// ── Player app (no master-only providers needed) ──────────────────────────────
-function PlayerApp() {
-  const [session, setSession] = useState(null)
-
-  if (!session) {
-    return (
-      <ThemeProvider>
-        <LanguageProvider>
-          <PlayerLoginPage onConnect={setSession} />
-        </LanguageProvider>
-      </ThemeProvider>
-    )
-  }
-
-  return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <PlayerScreen session={session} onDisconnect={() => setSession(null)} />
-      </LanguageProvider>
-    </ThemeProvider>
-  )
 }
 
 // ── Master app ─────────────────────────────────────────────────────────────────

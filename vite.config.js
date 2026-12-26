@@ -21,8 +21,6 @@ export default defineConfig({
       '@shared': path.resolve(__dirname, 'shared'),
       // @master → master/src (master-only UI)
       '@master': path.resolve(__dirname, 'master/src'),
-      // @player → player/src (player-only UI)
-      '@player': path.resolve(__dirname, 'player/src'),
       // @services → database/services (database, dataSeeder)
       '@services': path.resolve(__dirname, 'database/services'),
       '@client': path.resolve(__dirname, 'src/client'),

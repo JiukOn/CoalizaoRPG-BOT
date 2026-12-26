@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import QuickMacrosBar from '@player/components/hud/QuickMacrosBar.jsx'
 import RichText from '@shared/components/RichText.jsx'
 import RollCard from '@shared/components/RollCard.jsx'
 import { resolveMacroCommand } from '@shared/utils/actionHotbar.js'
@@ -8,6 +7,7 @@ import { playSound } from '../sound.ts'
 import styles from './Chat.module.css'
 import { parseWhisper, type LogEntry } from './chat.ts'
 import { COMMAND_HELP, parseActionCommand } from './commands.ts'
+import Macros from './Macros.tsx'
 import type { TableEntity } from './session.ts'
 
 interface Props {
@@ -91,7 +91,7 @@ export default function Chat({ log, entity, playerName, names, onAction, onSay, 
           ))}
         </ol>
       </div>
-      <QuickMacrosBar onExecuteCommand={setDraft} />
+      <Macros onPick={setDraft} />
       <form className={styles.form} onSubmit={submit}>
         <input className="input" value={draft} onChange={event => setDraft(event.target.value)} aria-label="Mensagem" placeholder="Escreva ou role com /r 1d20" />
         <button type="submit" className="btn btn-primary" disabled={!draft.trim()}>Enviar</button>

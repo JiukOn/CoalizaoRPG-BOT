@@ -1,10 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import CraftingModal from '@player/components/character/CraftingModal.jsx'
-import LevelUpModal from '@player/components/character/LevelUpModal.jsx'
-import MerchantModal from '@player/components/character/MerchantModal.jsx'
-import PlayerHandoutOverlay from '@player/components/handouts/PlayerHandoutOverlay.jsx'
-import ActionBar from '@player/components/hud/ActionBar.jsx'
-import PlayerSceneOverlay from '@player/components/scenes/PlayerSceneOverlay.jsx'
 import ActionHotbar from '@shared/components/ActionHotbar.jsx'
 import DiceThrowOverlay from '@shared/components/DiceThrowOverlay.jsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
@@ -21,14 +15,20 @@ import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { METERS_PER_SQUARE } from '../../rules/pathfinding.ts'
 import { fileUrl } from '../serverAddress.ts'
 import { playSound } from '../sound.ts'
+import ActionBar from './ActionBar.tsx'
 import AttackPanel from './AttackPanel.tsx'
 import Chat from './Chat.tsx'
+import HandoutView from './HandoutView.tsx'
 import ItemsTab from './ItemsTab.tsx'
+import LevelUp from './LevelUp.tsx'
 import PlayerMap from './map/PlayerMap.tsx'
 import { placeOf } from './map/scene.ts'
+import Merchant from './Merchant.tsx'
 import QuestsTab from './QuestsTab.tsx'
 import RestPanel from './RestPanel.tsx'
+import SceneView from './SceneView.tsx'
 import SheetTab from './SheetTab.tsx'
+import Workshop from './Workshop.tsx'
 import { parseActionCommand } from './commands.ts'
 import { findMyHero, tableIdOf, type PlayerSession, type TableEntity } from './session.ts'
 import type { ConnectionStatus } from './useConnection.ts'
@@ -183,10 +183,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
         <ActionBar
           entity={hero}
           onAction={act}
-          targetId={targetId}
-          targetName={target?.name}
-          targetDistance={reach.distance}
-          targetCover={reach.cover}
+          aim={target && { id: tableIdOf(target), name: target.name, ...reach }}
           canAct={!inBattle || isMyTurn}
           onOpenSkills={openSkills}
           onOpenCombat={() => openPanel('ataque')}
@@ -273,16 +270,15 @@ function PlayerTable({ session, onDisconnect }: Props) {
       </nav>
 
       {diceThrow && <DiceThrowOverlay diceType={diceThrow.diceType} result={diceThrow.result} raw={diceThrow.raw ?? [diceThrow.result]} onFinish={() => setDiceThrow(null)} />}
-      {handout && <PlayerHandoutOverlay handout={handout} onClose={() => setHandout(null)} />}
-      {scene && <PlayerSceneOverlay scene={scene} onClose={() => setScene(null)} />}
+      {handout && <HandoutView handout={handout} onClose={() => setHandout(null)} />}
+      {scene && <SceneView scene={scene} onClose={() => setScene(null)} />}
       {dialogue && <NpcSpotlightOverlay dialogue={dialogue} onDismiss={() => setDialogue(null)} />}
       {openWindow === 'settings' && <SettingsModal isOpen onClose={closeWindow} />}
       {hero && openWindow === 'levelUp' && (
-        <LevelUpModal
-          isOpen
+        <LevelUp
           onClose={closeWindow}
           entity={hero}
-          onApply={(increases: Extract<PlayerActionInput, { kind: 'levelUp' }>['increases']) => {
+          onApply={increases => {
             playSound('turn_alert')
             act({ kind: 'levelUp', increases })
           }}
@@ -291,8 +287,8 @@ function PlayerTable({ session, onDisconnect }: Props) {
       {hero && openWindow === 'rest' && (
         <RestPanel entity={hero} report={restReport} onRest={() => act({ kind: 'rest' })} onClose={() => { closeWindow(); setRestReport(null) }} />
       )}
-      {hero && openWindow === 'merchant' && <MerchantModal isOpen onClose={closeWindow} playerEntity={hero} onAction={act} />}
-      {hero && openWindow === 'workshop' && <CraftingModal isOpen onClose={closeWindow} playerEntity={hero} onAction={act} />}
+      {hero && openWindow === 'merchant' && <Merchant onClose={closeWindow} entity={hero} onAction={act} />}
+      {hero && openWindow === 'workshop' && <Workshop onClose={closeWindow} entity={hero} onAction={act} />}
     </div>
   )
 }

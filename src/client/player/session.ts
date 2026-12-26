@@ -1,13 +1,24 @@
 import type { Entity } from '../../rules/entity.ts'
+import type { Item } from '../../rules/equipment.ts'
 import type { MapPatch, MapState } from '../../rules/mapPatch.ts'
 import { applyMapPatch } from '../../rules/mapPatch.ts'
 import type { MapEntity, PlayerMapData } from './map/scene.ts'
+
+export interface BagEntry extends Item {
+  id: string
+  name?: string
+  weight?: number
+  quantity?: number
+  cost?: number
+}
 
 export interface TableEntity extends Entity, MapEntity {
   surname?: string
   class?: string
   enr?: number
-  inventory?: { id: string, name?: unknown }[]
+  inventory?: BagEntry[]
+  money?: number
+  credits?: number
   stylePoint?: boolean
   creativityPoint?: boolean
 }

@@ -6,6 +6,7 @@ import type { ActionReport, PlayerActionInput, RestReport } from '../../protocol
 import { playSound } from '../sound.ts'
 import type { LogEntry } from './chat.ts'
 import type { Ping } from './map/PingLayer.tsx'
+import type { Scene } from './SceneView.tsx'
 import { changeTable, openTable, type PlayerSession, type TableChange, type TableSnapshot } from './session.ts'
 import { useConnection } from './useConnection.ts'
 
@@ -15,6 +16,7 @@ export interface Handout {
   type?: string
   content?: string
   author?: string
+  image?: string | null
 }
 
 export interface AttackResult {
@@ -55,7 +57,7 @@ type ServerMessage =
   | { type: 'ambient_music_change', mood?: Mood, data?: { mood?: Mood } }
   | { type: 'dice_roll', data: DiceThrow }
   | { type: 'handout_reveal', data: Handout }
-  | { type: 'scene_reveal', data: { title: string } }
+  | { type: 'scene_reveal', data: Scene }
   | { type: 'award_xp', data: { amount: number, reason?: string } }
   | { type: 'npc_dialogue', data?: Dialogue } & Partial<Dialogue>
   | { type: 'pong' }
@@ -71,7 +73,7 @@ export function useTable(session: PlayerSession) {
   const [pings, setPings] = useState<Ping[]>([])
   const [handouts, setHandouts] = useState<Handout[]>([])
   const [handout, setHandout] = useState<Handout | null>(null)
-  const [scene, setScene] = useState<{ title: string } | null>(null)
+  const [scene, setScene] = useState<Scene | null>(null)
   const [dialogue, setDialogue] = useState<Dialogue | null>(null)
   const [diceThrow, setDiceThrow] = useState<DiceThrow | null>(null)
   const [attackResult, setAttackResult] = useState<AttackResult | null>(null)

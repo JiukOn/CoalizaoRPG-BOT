@@ -11,8 +11,7 @@
       "@data/*": ["./database/infodata/*"],
       "@shared/*": ["./shared/*"],
       "@services/*": ["./database/services/*"],
-      "@master/*": ["./master/src/*"],
-      "@player/*": ["./player/src/*"]
+      "@master/*": ["./master/src/*"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,

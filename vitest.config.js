@@ -15,7 +15,6 @@ export default defineConfig({
       '@data': path.resolve(__dirname, 'database/infodata'),
       '@shared': path.resolve(__dirname, 'shared'),
       '@master': path.resolve(__dirname, 'master/src'),
-      '@player': path.resolve(__dirname, 'player/src'),
       '@services': path.resolve(__dirname, 'database/services'),
       '@client': path.resolve(__dirname, 'src/client'),
       '@rules': path.resolve(__dirname, 'src/rules'),

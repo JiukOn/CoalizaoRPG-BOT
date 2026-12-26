@@ -13,6 +13,7 @@ const BACKDROP = {
   padding: 16,
 }
 
+/** @param {any} props */
 export default function DialogLayer({ label, onClose, closeOnBackdrop = false, style, children }) {
   const layerRef = useRef(null)
   const closeRef = useRef(onClose)
