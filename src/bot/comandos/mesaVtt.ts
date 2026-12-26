@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import {
   cifrarAviso,
   escreverCodigo,
@@ -261,10 +261,11 @@ async function entregarLink(i: Interacao | Botao, s: Servicos, mesa: MesaVtt): P
   if (!i.deferred) await i.deferReply(EFEMERO);
   const comum = `${estado.endereco}/player.html?code=${estado.codigo}`;
   const personagem = personagemEmUso(i, s)?.aba;
-  const bilhete = personagem ? await ligacao.pedirBilhete(personagem) : null;
+  const conta = randomBytes(24).toString('base64url');
+  const bilhete = personagem ? await ligacao.pedirBilhete(personagem, conta) : null;
 
   if (personagem && bilhete?.situacao === 'pronto' && bilhete.bilhete) {
-    s.dados.mesas.registrarEntrada(mesa.mesa, i.user.id, personagem);
+    s.dados.mesas.registrarEntrada(mesa.mesa, i.user.id, personagem, conta);
     await responder(i, {
       embeds: [
         embed(`🚪 Sua entrada em ${mesa.nome}`, COR.sucesso).setDescription(

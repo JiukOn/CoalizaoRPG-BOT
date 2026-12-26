@@ -73,6 +73,21 @@ export function acharItem(c: Catalogo, texto: string): Item | undefined {
   return c.itens.exato(texto) ?? c.itens.sugerir(texto, 1)[0];
 }
 
+export function acharHabilidades(c: Catalogo, texto: string): Habilidade[] {
+  const m = /^([^|]+)\|(.+)$/.exec(texto);
+  const nome = m?.[2] ?? texto;
+  const achadas = c.habilidades.exatos(nome).filter((h) => !m || h.tipo === m[1]);
+  return (achadas.length ? achadas : c.habilidades.sugerir(nome, 1)).slice(0, 3);
+}
+
+export function acharEfeitos(c: Catalogo, texto: string): Efeito[] {
+  const id = /^#(\d+)$/.exec(texto);
+  const achados = id
+    ? c.efeitos.todos.filter((f) => f.id === Number(id[1]))
+    : c.efeitos.exatos(texto);
+  return (achados.length ? achados : c.efeitos.sugerir(texto, 1)).slice(0, 3);
+}
+
 // ---------------------------------------------------------------------------
 
 export const itemCmd: Comando = {
@@ -122,20 +137,13 @@ export const habilidadeCmd: Comando = {
     )
     .toJSON(),
   async executar(i, s) {
-    const texto = i.options.getString('nome', true);
-    // O autocompletar manda "TIPO|Nome" para separar homônimas de tipos diferentes.
-    const m = /^([^|]+)\|(.+)$/.exec(texto);
-    const tipo = m?.[1] ?? null;
-    const nome = m?.[2] ?? texto;
-    let achadas = s.catalogo.habilidades.exatos(nome);
-    if (tipo) achadas = achadas.filter((h) => h.tipo === tipo);
-    if (!achadas.length) achadas = s.catalogo.habilidades.sugerir(nome, 1);
+    const achadas = acharHabilidades(s.catalogo, i.options.getString('nome', true));
     if (!achadas.length) {
       throw new ErroUsuario(
         'Não encontrei essa habilidade. Use as sugestões do campo, ou veja todas com `/lista` na categoria Habilidades.',
       );
     }
-    await responder(i, { embeds: achadas.slice(0, 3).map(embedHabilidade) });
+    await responder(i, { embeds: achadas.map(embedHabilidade) });
   },
   async autocompletar(i, s) {
     const termo = i.options.getFocused();
@@ -159,18 +167,13 @@ export const efeitoCmd: Comando = {
     )
     .toJSON(),
   async executar(i, s) {
-    const texto = i.options.getString('nome', true);
-    const id = /^#(\d+)$/.exec(texto);
-    const achados = id
-      ? s.catalogo.efeitos.todos.filter((f) => f.id === Number(id[1]))
-      : s.catalogo.efeitos.exatos(texto);
-    const lista = achados.length ? achados : s.catalogo.efeitos.sugerir(texto, 1);
+    const lista = acharEfeitos(s.catalogo, i.options.getString('nome', true));
     if (!lista.length) {
       throw new ErroUsuario(
         'Não encontrei esse efeito. Use as sugestões do campo, ou veja todos com `/lista` na categoria Efeitos.',
       );
     }
-    await responder(i, { embeds: lista.slice(0, 3).map(embedEfeito) });
+    await responder(i, { embeds: lista.map(embedEfeito) });
   },
   async autocompletar(i, s) {
     const termo = i.options.getFocused();
@@ -257,6 +260,16 @@ const ESCOLHAS_CATEGORIA = Object.entries(CATEGORIAS).map(([value, c]) => ({
   value,
 }));
 
+export function paginaDaLista(c: Catalogo, cat: Categoria, pedida: number) {
+  const paginas = paginarLinhas(
+    cat.nomes(c).map((n) => `• ${n}`),
+    2000,
+  );
+  const total = Math.max(paginas.length, 1);
+  const pagina = Math.min(Math.max(pedida, 1), total);
+  return { pagina, total, texto: paginas[pagina - 1] ?? 'Esta lista está vazia.' };
+}
+
 export const listaCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('lista')
@@ -314,16 +327,15 @@ export const listaCmd: Comando = {
       throw new ErroUsuario(`Não encontrei "${nome}" em ${cat.titulo}. Use as sugestões do campo.`);
     }
 
-    const paginas = paginarLinhas(
-      cat.nomes(s.catalogo).map((n) => `• ${n}`),
-      2000,
+    const { pagina, total, texto } = paginaDaLista(
+      s.catalogo,
+      cat,
+      i.options.getInteger('página') ?? 1,
     );
-    const total = Math.max(paginas.length, 1);
-    const pagina = Math.min(i.options.getInteger('página') ?? 1, total);
     await responder(i, {
       embeds: [
         embed(`📚 ${cat.titulo}`, COR.principal)
-          .setDescription(paginas[pagina - 1] ?? 'Esta lista está vazia.')
+          .setDescription(texto)
           .setFooter({
             text: `Página ${pagina} de ${total} · Para ver os detalhes de um, preencha o campo nome`,
           }),

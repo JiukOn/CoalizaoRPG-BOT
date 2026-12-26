@@ -13,9 +13,11 @@ import {
 import {
   mensagemDaMesaSchema,
   type Bilhete,
+  type ComandoDaMesa,
   type EstadoDaMesa,
   type FichaDaMesa,
   type MensagemDoBot,
+  type RespostaDoBot,
 } from '@coalizao/compartilhado/mensagens.ts';
 import WebSocket from 'ws';
 import type { Log } from '../core/log.ts';
@@ -27,12 +29,15 @@ const SILENCIO_MS = 45_000;
 const BILHETE_MS = 8_000;
 const MAX_MENSAGEM = 256 * 1024;
 
+export type Atender = (m: ComandoDaMesa) => Promise<Omit<RespostaDoBot, 'type' | 'pedido'>>;
+
 export interface OpcoesLigacao {
   mesa: Pareamento;
   log: Log;
   aoRolar(quem: string, texto: string): void;
   aoMudar?(aberta: MesaAberta | null): void;
   aoReceberFicha?(m: FichaDaMesa): void;
+  atender?: Atender;
   buscar?: Buscar;
   conferirMs?: number;
   enderecoValido?: (endereco: string) => boolean;
@@ -83,7 +88,7 @@ export class LigacaoVtt {
     this.ws?.terminate();
   }
 
-  pedirBilhete(personagem: string): Promise<Bilhete | null> {
+  pedirBilhete(personagem: string, conta: string): Promise<Bilhete | null> {
     if (!this.aberta) return Promise.resolve(null);
     const pedido = randomUUID();
     return new Promise((resolver) => {
@@ -96,12 +101,17 @@ export class LigacaoVtt {
         concluir(null);
       }, BILHETE_MS);
       this.pedidos.set(pedido, concluir);
-      this.enviar({ type: 'bot_entrada', pedido, personagem });
+      this.enviar({ type: 'bot_entrada', pedido, personagem, conta });
     });
   }
 
   enviar(m: MensagemDoBot): void {
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(m));
+  }
+
+  private async atender(m: ComandoDaMesa): Promise<void> {
+    const resposta = await this.o.atender?.(m);
+    if (resposta) this.enviar({ type: 'bot_resposta', pedido: m.pedido, ...resposta });
   }
 
   private async vigiar(): Promise<void> {
@@ -189,6 +199,10 @@ export class LigacaoVtt {
           if (this.aberta) this.o.aoRolar(m.quem, m.texto);
         } else if (m.type === 'bot_bilhete') {
           this.pedidos.get(m.pedido)?.(m);
+        } else if (m.type === 'bot_comando') {
+          this.atender(m).catch((erro: unknown) => {
+            log.error('falha num comando vindo da mesa do VTT', { mesa: mesa.mesa, erro });
+          });
         } else if (this.aberta) {
           this.o.aoReceberFicha?.(m);
         }

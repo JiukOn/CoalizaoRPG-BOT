@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
+import BotAnswer from '../ui/BotAnswer.tsx'
 import RichText from '../ui/RichText.tsx'
 import RollResult from '../ui/RollResult.tsx'
 import { fillAttributes } from '../shortcuts.ts'
@@ -6,7 +8,7 @@ import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { playSound } from '../sound/effects.ts'
 import styles from './Chat.module.css'
 import { parseWhisper, type LogEntry } from './chat.ts'
-import { COMMAND_HELP, parseActionCommand } from './commands.ts'
+import { COMMAND_HELP, parseActionCommand, parseBotCommand } from './commands.ts'
 import Macros from './Macros.tsx'
 import type { TableEntity } from './session.ts'
 
@@ -17,6 +19,7 @@ interface Props {
   names: string[]
   onAction: (action: PlayerActionInput) => void
   onSay: (text: string, target?: string) => void
+  onAsk: (command: ComandoDoBot) => void
   onNote: (text: string) => void
   onClear: () => void
   onMeasure: () => void
@@ -28,7 +31,7 @@ function signature({ sender, target, isWhisper }: Extract<LogEntry, { kind: 'cha
   return sender === playerName ? `Sussurro para ${target}` : `Sussurro de ${sender}`
 }
 
-export default function Chat({ log, entity, playerName, names, onAction, onSay, onNote, onClear, onMeasure, onDamage }: Props) {
+export default function Chat({ log, entity, playerName, names, onAction, onSay, onAsk, onNote, onClear, onMeasure, onDamage }: Props) {
   const [draft, setDraft] = useState('')
 
   const run = (text: string): boolean => {
@@ -41,6 +44,11 @@ export default function Chat({ log, entity, playerName, names, onAction, onSay, 
     if (action) {
       playSound('dice_roll')
       onAction(action)
+      return true
+    }
+    const command = parseBotCommand(text)
+    if (command) {
+      onAsk(command)
       return true
     }
     if (!text.startsWith('/')) {
@@ -81,6 +89,7 @@ export default function Chat({ log, entity, playerName, names, onAction, onSay, 
             <li key={entry.id}>
               {entry.kind === 'roll' && <RollResult roll={entry.roll} time={entry.time} onDamage={onDamage} />}
               {entry.kind === 'event' && <div className={styles.entry}><time>{entry.time}</time><p><RichText text={entry.text} /></p></div>}
+              {entry.kind === 'bot' && <div className={`${styles.entry} ${entry.answer.todos ? '' : styles.whisper}`}><time>{entry.time}</time><p><BotAnswer answer={entry.answer} /></p></div>}
               {entry.kind === 'chat' && (
                 <div className={`${styles.entry} ${entry.isWhisper ? styles.whisper : ''}`}>
                   <time>{entry.time}</time>

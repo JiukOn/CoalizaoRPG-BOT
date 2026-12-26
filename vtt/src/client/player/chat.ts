@@ -1,8 +1,10 @@
+import type { BotAnswer } from '../../protocol/discord.ts'
 import type { RollCard } from '../../protocol/playerActions.ts'
 
 export type LogEntry = { id: string, time: string } & (
   | { kind: 'event', text: string }
   | { kind: 'roll', roll: RollCard }
+  | { kind: 'bot', answer: BotAnswer }
   | { kind: 'chat', text: string, sender: string, target?: string, isWhisper?: boolean }
 )
 

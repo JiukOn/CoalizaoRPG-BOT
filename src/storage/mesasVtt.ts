@@ -14,6 +14,13 @@ export interface RolagemVtt {
   criadoEm: number;
 }
 
+export interface ContaNaMesa {
+  usuarioId: string;
+  personagem: string;
+}
+
+const CONTA_VALE_MS = 24 * 60 * 60_000;
+
 interface Linha {
   id: string;
   guild_id: string;
@@ -111,12 +118,22 @@ export class MesasVtt {
     return linhas as unknown as RolagemVtt[];
   }
 
-  registrarEntrada(mesa: string, usuarioId: string, personagem: string): void {
+  registrarEntrada(mesa: string, usuarioId: string, personagem: string, conta: string): void {
     this.db
       .prepare(
-        'INSERT INTO entradas_vtt (mesa_id, usuario_id, personagem, criado_em) VALUES (?, ?, ?, ?)',
+        'INSERT INTO entradas_vtt (mesa_id, usuario_id, personagem, conta, criado_em) VALUES (?, ?, ?, ?, ?)',
       )
-      .run(mesa, usuarioId, personagem, this.agora());
+      .run(mesa, usuarioId, personagem, conta, this.agora());
+  }
+
+  quemEntrou(mesa: string, conta: string): ContaNaMesa | undefined {
+    const linha = this.db
+      .prepare(
+        `SELECT usuario_id AS usuarioId, personagem FROM entradas_vtt
+         WHERE mesa_id = ? AND conta = ? AND criado_em > ?`,
+      )
+      .get(mesa, conta, this.agora() - CONTA_VALE_MS);
+    return linha as ContaNaMesa | undefined;
   }
 
   limpar(idadeMs: number): void {

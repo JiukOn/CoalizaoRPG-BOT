@@ -1,4 +1,5 @@
 import type { FichaDaMesa, FichasDoBot } from '@coalizao/compartilhado/mensagens.ts'
+import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
 import { createContext, useContext } from 'react'
 import type { DiscordStatus } from '../../../protocol/discord.ts'
 import type { InternetStatus } from '../../../protocol/internet.ts'
@@ -33,6 +34,7 @@ export interface Server {
   setDiscordOpensInternet: (isOn: boolean) => void
   sheets: FichasDoBot | null
   sendSheet: (message: FichaDaMesa) => boolean
+  sendCommand: (command: ComandoDoBot) => boolean
   broadcast: Broadcast
 }
 

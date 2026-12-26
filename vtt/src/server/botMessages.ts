@@ -1,5 +1,6 @@
-import type { Bilhete, MensagemDaMesa, MensagemDoBot, MudancaDoBot, FichasDoBot } from '@coalizao/compartilhado/mensagens.ts'
+import type { Bilhete, MensagemDaMesa, MensagemDoBot, MudancaDoBot, FichasDoBot, RespostaDoBot } from '@coalizao/compartilhado/mensagens.ts'
 import { novoDesafio, provaConfere, provar } from '@coalizao/compartilhado/ligacao.ts'
+import { deliverAnswer } from './botCommands.ts'
 import { findHeroByCharacter } from './heroes.ts'
 import { log } from './log.ts'
 import type { Client, Room } from './room.ts'
@@ -39,7 +40,8 @@ export function answerBotAtDoor(room: Room, client: Client, message: MessageOf<'
   room.tellDiscord()
 }
 
-export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada'> | FichasDoBot | MudancaDoBot) {
+export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada'> | FichasDoBot | MudancaDoBot | RespostaDoBot) {
+  if (message.type === 'bot_resposta') return deliverAnswer(room, message)
   if (message.type === 'bot_fichas') {
     room.sheets = message
     return room.toHost(message)
@@ -49,10 +51,10 @@ export function answerBot(room: Room, client: Client, message: MessageOf<'bot_en
     if (host) room.send(host, message)
     return
   }
-  const { pedido, personagem } = message
+  const { pedido, personagem, conta } = message
   const answer = (result: Omit<Bilhete, 'type' | 'pedido'>) => room.send(client, { type: 'bot_bilhete', pedido, ...result } satisfies Bilhete)
   if (room.hosts().length === 0 && room.roster.length === 0) return answer({ situacao: 'sem_mestre' })
   const hero = findHeroByCharacter(room.roster, room.gameState, personagem)
   if (hero?.id == null) return answer({ situacao: 'sem_heroi' })
-  return answer({ situacao: 'pronto', heroi: hero.name.slice(0, 200), bilhete: room.tickets.issue(hero.id) })
+  return answer({ situacao: 'pronto', heroi: hero.name.slice(0, 200), bilhete: room.tickets.issue(hero.id, conta) })
 }

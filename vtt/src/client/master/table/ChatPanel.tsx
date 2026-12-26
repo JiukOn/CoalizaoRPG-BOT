@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import BotAnswer from '../../ui/BotAnswer.tsx'
 import RichText from '../../ui/RichText.tsx'
 import { Glyph } from '../../ui/Glyph.tsx'
 import chat from '../../player/Chat.module.css'
@@ -35,10 +36,12 @@ export default function ChatPanel({ messages, names, onSubmit, onClear }: Props)
       <div className={chat.log}>
         {messages.length === 0 && <p className="text-muted">Ninguém falou nada ainda. Escreva abaixo ou role com /r 1d20+2.</p>}
         <ol>
-          {messages.map(({ id, time, sender, text, type, target: to, isWhisper }) => (
+          {messages.map(({ id, time, sender, text, type, target: to, isWhisper, answer }) => (
             <li key={id} className={`${chat.entry} ${isWhisper ? chat.whisper : ''} ${type === 'roll' ? styles.roll : ''}`}>
               <time>{time}</time>
-              <p><strong>{sender}{to ? ` para ${to}` : ''}:</strong> <RichText text={text} /></p>
+              {answer
+                ? <p><BotAnswer answer={answer} /></p>
+                : <p><strong>{sender}{to ? ` para ${to}` : ''}:</strong> <RichText text={text} /></p>}
             </li>
           ))}
         </ol>

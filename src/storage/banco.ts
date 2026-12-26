@@ -210,6 +210,10 @@ export const MIGRACOES: readonly string[] = [
     UNIQUE (mesa_id, aba)
   ) STRICT;
   `,
+  `
+  ALTER TABLE entradas_vtt ADD COLUMN conta TEXT;
+  CREATE INDEX entradas_vtt_conta ON entradas_vtt (conta);
+  `,
 ];
 
 export type Banco = DatabaseSync;

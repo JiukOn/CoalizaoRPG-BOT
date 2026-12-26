@@ -7,6 +7,7 @@ on:
       - 'vtt/**'
       - 'compartilhado/**'
       - 'src/vtt/**'
+      - 'src/bot/comandosDaMesa.ts'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/vtt.yml'

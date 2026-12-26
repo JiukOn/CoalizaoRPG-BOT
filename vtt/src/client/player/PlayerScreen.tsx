@@ -20,6 +20,7 @@ import SpokenLine from '../SpokenLine.tsx'
 import { playSound } from '../sound/effects.ts'
 import ActionBar from './ActionBar.tsx'
 import AttackPanel from './AttackPanel.tsx'
+import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
 import Chat from './Chat.tsx'
 import HandoutView from './HandoutView.tsx'
 import ItemsTab from './ItemsTab.tsx'
@@ -32,7 +33,7 @@ import RestPanel from './RestPanel.tsx'
 import SceneView from './SceneView.tsx'
 import SheetTab from './SheetTab.tsx'
 import Workshop from './Workshop.tsx'
-import { parseActionCommand } from './commands.ts'
+import { askBot, parseActionCommand, parseBotCommand } from './commands.ts'
 import { findMyHero, tableIdOf, type PlayerSession } from './session.ts'
 import type { ConnectionStatus } from './useConnection.ts'
 import { useWakeLock } from '../useWakeLock.ts'
@@ -107,9 +108,16 @@ function PlayerTable({ session, onDisconnect }: Props) {
     if (!isSent) report('Sem conexão com a mesa. Sua mensagem não foi enviada.')
   }
 
+  const ask = (command: ComandoDoBot) => {
+    const note = askBot(command, content => send('bot_perguntar', content))
+    if (note) report(note)
+  }
+
   const runShortcut = (command: string) => {
     const action: PlayerActionInput | null = parseActionCommand(command)
+    const question = parseBotCommand(command)
     if (action) act(action)
+    else if (question) ask(question)
     else say(command)
   }
 
@@ -250,6 +258,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
           names={['Mestre', ...others.map(({ name = '' }) => name)].filter(Boolean)}
           onAction={act}
           onSay={say}
+          onAsk={ask}
           onNote={report}
           onClear={clearLog}
           onMeasure={measureLatency}

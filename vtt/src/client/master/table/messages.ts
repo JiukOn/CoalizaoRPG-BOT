@@ -1,3 +1,4 @@
+import type { BotAnswer } from '../../../protocol/discord.ts'
 import { generateUUID } from '../../uuid.ts'
 
 export interface ChatMessage {
@@ -8,6 +9,7 @@ export interface ChatMessage {
   type: 'chat' | 'roll'
   target?: string | null
   isWhisper?: boolean
+  answer?: BotAnswer
 }
 
 interface ChatEvent {
@@ -43,6 +45,8 @@ export function fromChat({ sender, from, text = '', target = null, isWhisper = f
 export function fromRoll({ from, data = {} }: RollEvent): ChatMessage {
   return { ...stamp(), sender: from || data.playerName || data.author || 'Jogador', text: `Rolou ${data.diceType || 'd20'}: ${data.result ?? '?'}`, type: 'roll' }
 }
+
+export const fromBot = (answer: BotAnswer): ChatMessage => ({ ...stamp(), sender: answer.titulo, text: answer.texto, type: 'chat', isWhisper: !answer.todos, answer })
 
 export const addMessage = (messages: ChatMessage[], message: ChatMessage) => [...messages, message].slice(-LIMIT)
 

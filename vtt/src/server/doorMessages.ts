@@ -57,7 +57,8 @@ function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
   }
 
   const isFromDiscord = Boolean(ticket || pass)
-  const invitedId = (ticket && room.tickets.readTicket(ticket)) || (pass && room.tickets.readPass(pass)) || null
+  const invitation = (ticket && room.tickets.readTicket(ticket)) || (pass && room.tickets.readPass(pass)) || null
+  const invitedId = invitation?.heroId ?? null
   if (isFromDiscord && !invitedId) return refuse('invalid_ticket', USED_LINK)
 
   const hero = findHero(room.roster, room.gameState, { characterId: invitedId ?? message.characterId, playerName: message.playerName })
@@ -87,6 +88,7 @@ function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
     playerId: previous?.playerId || client.playerId || randomUUID(),
     characterId: heroId,
     resumeToken: previous?.resumeToken || randomUUID(),
+    account: invitation?.account ?? previous?.account,
   } satisfies Partial<Client>)
   if (ticket) room.tickets.spend(ticket)
   log('info', `${playerName} entrou na mesa${isFromDiscord ? ' pelo Discord' : ''}.`)
@@ -97,7 +99,7 @@ function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
     playerName,
     characterId: heroId,
     resumeToken: client.resumeToken,
-    ...(invitedId && { pass: room.tickets.createPass(invitedId) }),
+    ...(invitation && { pass: room.tickets.createPass(invitation) }),
     ...room.sync.snapshot(client),
     quests: room.quests,
     notes: room.notes.load(playerName),

@@ -60,7 +60,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: '🗺️ Entrar na mesa virtual',
         valor:
-          '`/mesa ver` mostra as mesas do VTT que estão abertas. `/mesa entrar` manda um link só seu, que já abre com o seu personagem, sem senha.',
+          '`/mesa ver` mostra as mesas do VTT que estão abertas. `/mesa entrar` manda um link só seu, que já abre com o seu personagem, sem senha.\nLá dentro, o chat aceita `/oraculo`, `/ficha`, `/item`, `/habilidade`, `/efeito`, `/lista` e `/ia`. Só você vê a resposta; para mostrar à mesa, escreva `/oraculo todos` e a pergunta.',
       },
       {
         nome: '🛡️ Primeiros passos do mestre',

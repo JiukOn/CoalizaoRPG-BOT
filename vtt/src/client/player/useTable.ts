@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { generateUUID } from '../uuid.ts'
+import type { BotAnswer } from '../../protocol/discord.ts'
 import type { ActionReport, PlayerActionInput, RestReport } from '../../protocol/playerActions.ts'
 import type { Dialogue } from '../dialogue.ts'
 import { ambience, type Theme } from '../sound/ambience.ts'
@@ -49,6 +50,7 @@ type ServerMessage =
   | { type: 'award_xp', data: { amount: number, reason?: string } }
   | { type: 'npc_dialogue', data?: Dialogue } & Partial<Dialogue>
   | { type: 'pong' }
+  | BotAnswer
   | { type: 'chat_message', sender: string, text: string, isWhisper?: boolean, target?: string }
 
 type NewEntry = LogEntry extends infer Entry ? Entry extends LogEntry ? Omit<Entry, 'id' | 'time'> : never : never
@@ -163,6 +165,10 @@ export function useTable(session: PlayerSession) {
       }
       case 'pong':
         setLatency(Date.now() - pingedAt.current)
+        break
+      case 'bot_resposta':
+        write({ kind: 'bot', answer: message })
+        playSound('notification')
         break
       case 'chat_message': {
         const { sender, text, isWhisper, target } = message

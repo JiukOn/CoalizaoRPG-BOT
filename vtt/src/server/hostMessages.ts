@@ -1,5 +1,6 @@
 import type { HostMessage } from '../protocol/messages.ts'
 import { applyMapPatch } from '../rules/mapPatch.ts'
+import { askBot } from './botCommands.ts'
 import { relayChat } from './chat.ts'
 import { answerAtDoor } from './doorMessages.ts'
 import { applyEntityChanges } from './gameState.ts'
@@ -32,6 +33,9 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
       break
     case 'discord_opens_internet':
       if (client.isLocal) room.discord.setOpensInternet(message.isOn)
+      break
+    case 'bot_perguntar':
+      askBot(room, client, message)
       break
     case 'bot_ficha_atual':
       if (client !== room.hosts()[0]) break

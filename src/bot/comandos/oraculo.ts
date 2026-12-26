@@ -3,6 +3,7 @@ import {
   MessageFlags,
   SlashCommandBuilder,
   type Attachment,
+  type EmbedBuilder,
 } from 'discord.js';
 import type { Ficha } from '../../core/ficha.ts';
 import { nomeModelo, type Imagem } from '../../oraculo/provedores/tipos.ts';
@@ -12,7 +13,7 @@ import { ErroUsuario } from '../erros.ts';
 import type { Papel } from '../permissoes.ts';
 import { donoDaMemoria, SEM_CHAVE } from '../../oraculo/index.ts';
 import { ErroPlanilha } from '../../sheets/cliente.ts';
-import { ehServidorPrincipal } from '../servicos.ts';
+import { ehServidorPrincipal, type Servicos } from '../servicos.ts';
 import { COR, cortar, embed, LIMITE } from '../visual.ts';
 
 const TIPOS_IMAGEM = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
@@ -179,6 +180,63 @@ export function criarPrevia(
   };
 }
 
+export function esquecerConversa(s: Servicos, guildId: string, usuarioId: string): string {
+  for (const a of ['publico', 'mestre'] as const) {
+    s.dados.memoria.esquecer(guildId, donoDaMemoria(usuarioId, a));
+  }
+  return 'O Oráculo esqueceu sua conversa. A próxima pergunta começa do zero.';
+}
+
+export function embedDaMemoria(
+  s: Servicos,
+  guildId: string,
+  usuarioId: string,
+  acesso: Acesso,
+): EmbedBuilder {
+  const m = s.dados.memoria;
+  const perguntas = m
+    .historico(guildId, donoDaMemoria(usuarioId, acesso))
+    .filter((x) => x.papel === 'usuario');
+  const agora = Date.now();
+  const e = embed('🔮 Memória do Oráculo', COR.principal);
+  if (!perguntas.length) {
+    e.setDescription(
+      'O Oráculo não lembra de nenhuma conversa sua agora. A próxima pergunta começa do zero.',
+    );
+  } else {
+    e.setDescription(
+      cortar(
+        perguntas
+          .map((p, k) => `**${k + 1}.** ${cortar(p.texto, 150)} *(${quando(agora - p.criadoEm)})*`)
+          .join('\n'),
+        LIMITE.descricao,
+      ),
+    );
+    const primeira = perguntas[0]?.criadoEm ?? agora;
+    const horas = Math.max(1, Math.round((primeira + m.validadeMs - agora) / 3_600_000));
+    e.setFooter({
+      text: `Ele guarda as últimas ${m.limite / 2} perguntas com as respostas, por até ${Math.round(m.validadeMs / 3_600_000)} horas. A mais antiga sai em cerca de ${horas} ${horas === 1 ? 'hora' : 'horas'}. Use /oraculo esquecer para apagar tudo.`,
+    });
+  }
+  return e;
+}
+
+export function exigirPergunta(s: Servicos, guildId: string, usuarioId: string): void {
+  if (!s.oraculo.disponivel) {
+    throw new ErroUsuario('O Oráculo está desligado neste bot: falta a chave mestra.');
+  }
+  if (!s.oraculo.provedorDo(usuarioId)) throw new ErroUsuario(SEM_CHAVE);
+  s.oraculo.verificarLimites(guildId, usuarioId);
+}
+
+export function rodapeDaResposta(
+  r: { cortada: boolean; modelo: string },
+  ficha: Ficha | undefined,
+  semFicha: boolean,
+): string {
+  return `${ficha ? `Ficha de ${ficha.nome ?? ficha.aba} · ` : ''}${semFicha ? 'Sem a ficha, que não consegui abrir agora · ' : ''}${r.cortada ? 'Resposta cortada por tamanho · ' : ''}${nomeModelo(r.modelo)} · A palavra final é sempre do mestre`;
+}
+
 export const oraculoCmd: Comando = {
   dados: new SlashCommandBuilder()
     .setName('oraculo')
@@ -226,44 +284,15 @@ export const oraculoCmd: Comando = {
       ehServidorPrincipal(i.guildId, s.env),
     );
     if (i.options.getSubcommand() === 'esquecer') {
-      for (const a of ['publico', 'mestre'] as const) {
-        s.dados.memoria.esquecer(i.guildId, donoDaMemoria(i.user.id, a));
-      }
       await responder(i, {
         privado: true,
-        content: '🔮 O Oráculo esqueceu sua conversa. A próxima pergunta começa do zero.',
+        content: `🔮 ${esquecerConversa(s, i.guildId, i.user.id)}`,
       });
       return;
     }
 
     if (i.options.getSubcommand() === 'memoria') {
-      const m = s.dados.memoria;
-      const perguntas = m
-        .historico(i.guildId, donoDaMemoria(i.user.id, acesso))
-        .filter((x) => x.papel === 'usuario');
-      const agora = Date.now();
-      const e = embed('🔮 Memória do Oráculo', COR.principal);
-      if (!perguntas.length) {
-        e.setDescription(
-          'O Oráculo não lembra de nenhuma conversa sua agora. A próxima pergunta começa do zero.',
-        );
-      } else {
-        e.setDescription(
-          cortar(
-            perguntas
-              .map(
-                (p, k) => `**${k + 1}.** ${cortar(p.texto, 150)} *(${quando(agora - p.criadoEm)})*`,
-              )
-              .join('\n'),
-            LIMITE.descricao,
-          ),
-        );
-        const primeira = perguntas[0]?.criadoEm ?? agora;
-        const horas = Math.max(1, Math.round((primeira + m.validadeMs - agora) / 3_600_000));
-        e.setFooter({
-          text: `Ele guarda as últimas ${m.limite / 2} perguntas com as respostas, por até ${Math.round(m.validadeMs / 3_600_000)} horas. A mais antiga sai em cerca de ${horas} ${horas === 1 ? 'hora' : 'horas'}. Use /oraculo esquecer para apagar tudo.`,
-        });
-      }
+      const e = embedDaMemoria(s, i.guildId, i.user.id, acesso);
       await responder(i, { privado: true, embeds: [e] });
       return;
     }
@@ -272,13 +301,7 @@ export const oraculoCmd: Comando = {
     if (canal && canal !== i.channelId) {
       throw new ErroUsuario(`O Oráculo só responde em <#${canal}>.`);
     }
-    if (!s.oraculo.disponivel) {
-      throw new ErroUsuario('O Oráculo está desligado neste bot: falta a chave mestra.');
-    }
-    // Cada pessoa pergunta com a própria chave de IA.
-    if (!s.oraculo.provedorDo(i.user.id)) throw new ErroUsuario(SEM_CHAVE);
-
-    s.oraculo.verificarLimites(i.guildId, i.user.id);
+    exigirPergunta(s, i.guildId, i.user.id);
 
     const pergunta = i.options.getString('pergunta', true);
     const anexo = i.options.getAttachment('imagem');
@@ -333,7 +356,7 @@ export const oraculoCmd: Comando = {
     });
 
     // Respostas longas viram vários blocos (e, se preciso, mais de uma mensagem).
-    const rodape = `${ficha ? `Ficha de ${ficha.nome ?? ficha.aba} · ` : ''}${semFicha ? 'Sem a ficha, que não consegui abrir agora · ' : ''}${r.cortada ? 'Resposta cortada por tamanho · ' : ''}${nomeModelo(r.modelo)} · A palavra final é sempre do mestre`;
+    const rodape = rodapeDaResposta(r, ficha, semFicha);
     const embeds = embedsDaResposta(r.texto, pergunta, rodape);
     await responder(i, { embeds: embeds[0] ?? [] });
     for (const g of embeds.slice(1)) {

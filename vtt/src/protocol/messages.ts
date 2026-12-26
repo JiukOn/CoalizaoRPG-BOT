@@ -1,4 +1,4 @@
-import { fichaDaMesaSchema, olaDoBotSchema, provaDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
+import { fichaDaMesaSchema, olaDoBotSchema, pedidoAoBotSchema, provaDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
 import { z } from 'zod'
 import type { Entity } from '../rules/entity.ts'
 import { playerActionMessageSchema } from './playerActions.ts'
@@ -66,6 +66,7 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('discord_unpair') }),
   z.object({ type: z.literal('discord_opens_internet'), isOn: z.boolean() }),
   ...fichaDaMesaSchema.options,
+  pedidoAoBotSchema,
   z.object({ type: z.literal('game_state_update'), data: z.object({ ...turn, entityMap: z.record(z.string(), entity) }) }),
   z.object({ type: z.literal('map_update'), data: content }),
   z.object({ type: z.literal('map_patch'), data: z.object({ fields: content, revealed: z.array(z.string()), hidden: z.array(z.string()) }) }),
@@ -92,6 +93,7 @@ export const playerMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('attack_request'), data: z.object({ targetId: id, attackType: z.enum(['melee', 'ranged', 'magic']) }) }),
   z.object({ type: z.literal('apply_damage'), data: z.object({ targetId: id, amount: z.number().int().min(1).max(100) }) }),
   z.object({ type: z.literal('map_ping'), data: z.object(place) }),
+  pedidoAoBotSchema,
   z.object({ type: z.literal('notes_save'), notes: z.string() }),
   z.object({ type: z.literal('chat_message'), ...chat, text: chat.text.max(1000) }),
 ])

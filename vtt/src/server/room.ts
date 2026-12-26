@@ -4,6 +4,7 @@ import type { WebSocket } from 'ws'
 import type { InternetStatus } from '../protocol/internet.ts'
 import type { MapState } from '../rules/mapPatch.ts'
 import type { Access } from './access.ts'
+import type { Questions } from './botCommands.ts'
 import type { Catalog } from './catalog.ts'
 import type { Discord } from './discord.ts'
 import type { GameState, Id, TableEntity } from './gameState.ts'
@@ -23,6 +24,7 @@ export interface Client {
   playerId: string
   characterId: Id | null
   resumeToken: string
+  account?: string
 }
 
 interface Setup {
@@ -74,6 +76,7 @@ export function createRoom(setup: Setup) {
     mapState: null as MapState | null,
     roster: [] as TableEntity[],
     quests: [] as object[],
+    questions: new Map() as Questions,
     sheets: null as FichasDoBot | null,
 
     players: () => inRole('player'),

@@ -47,13 +47,13 @@ const TOAST_MS = 4500
 
 export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: Props) {
   const { mapOnly, setMapOnly, open } = usePanels()
-  const { sessionCode, isOnline, players, broadcast } = useServer()
+  const { sessionCode, isOnline, players, broadcast, sendCommand } = useServer()
   const { battle, next } = controls
   const [log, setLog] = useState<LogEntry[]>([])
   const [lastRoll, setLastRoll] = useState<{ value: number, label: string } | null>(null)
   const toast = useRef<ReturnType<typeof setTimeout>>(undefined)
   const names = players.map(({ name }) => name)
-  const chat = useMasterChat({ sessionCode, isOnline, names, broadcast })
+  const chat = useMasterChat({ sessionCode, isOnline, names, broadcast, sendCommand })
 
   const writeLog = useCallback((message: string) => {
     setLog(entries => [{ id: generateUUID(), time: clock(), message }, ...entries].slice(0, LOG_LIMIT))

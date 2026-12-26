@@ -1,4 +1,5 @@
 import type { PlayerMessage } from '../protocol/messages.ts'
+import { askBot } from './botCommands.ts'
 import { relayChat } from './chat.ts'
 import { answerAtDoor } from './doorMessages.ts'
 import { applyEntityChanges, filterMovement, findEntityKey, ownsEntity, tableIdOf, type TableEntity } from './gameState.ts'
@@ -83,6 +84,9 @@ export function answerPlayer(room: Room, client: Client, message: PlayerMessage)
       room.toPlayers(ping, client)
       break
     }
+    case 'bot_perguntar':
+      askBot(room, client, message)
+      break
     case 'notes_save':
       saveNotes(room, client, message.notes)
       break

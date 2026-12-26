@@ -1,9 +1,20 @@
 import 'dotenv/config';
-import { ActivityType, Client, Events, GatewayIntentBits, type Guild } from 'discord.js';
+import {
+  ActivityType,
+  Client,
+  DiscordAPIError,
+  Events,
+  GatewayIntentBits,
+  RESTJSONErrorCodes,
+  type Guild,
+} from 'discord.js';
 import { COMANDOS } from './bot/comandos/index.ts';
 import { esperarDiscord } from './bot/conexao.ts';
 import { registrarComandos } from './bot/registro.ts';
+import { atenderMesa } from './bot/comandosDaMesa.ts';
+import { papel } from './bot/comando.ts';
 import { criarRoteador } from './bot/roteador.ts';
+import type { Papel } from './bot/permissoes.ts';
 import { criarServicos, planilhaDoServidor, type Servicos } from './bot/servicos.ts';
 import { LigacoesVtt } from './vtt/ligacoes.ts';
 import { carregarEnv } from './config/env.ts';
@@ -51,6 +62,20 @@ if (env.DISCORD_GUILD_ID === undefined) {
 if (env.NODE_ENV === 'production' && env.ALLOWED_GUILD_IDS.length === 0) {
   log.warn('ALLOWED_GUILD_IDS vazio: o bot aceita qualquer servidor que o adicionar');
 }
+async function papelNoServidor(guildId: string, usuarioId: string): Promise<Papel> {
+  const guild = client.guilds.cache.get(guildId);
+  if (!guild) return 'nenhum';
+  try {
+    const member = await guild.members.fetch({ user: usuarioId, force: true });
+    return papel({ member, guildId }, servicos);
+  } catch (erro) {
+    if (erro instanceof DiscordAPIError && erro.code === RESTJSONErrorCodes.UnknownMember) {
+      return 'nenhum';
+    }
+    throw erro;
+  }
+}
+
 const mesasVtt = new LigacoesVtt({
   mesas: dados.mesas,
   log,
@@ -59,8 +84,10 @@ const mesasVtt = new LigacoesVtt({
     auditoria: dados.auditoria,
     repositorio: (guildId) => servicos.fichas(guildId),
   },
+  atender: (mesa, m) => atender(mesa, m),
 });
 const servicos: Servicos = criarServicos({ env, log, catalogo, dados, oraculo, mesasVtt });
+const atender = atenderMesa(servicos, papelNoServidor);
 const roteador = criarRoteador(COMANDOS, servicos);
 
 const client = new Client({

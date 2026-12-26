@@ -4,6 +4,7 @@ import { mensagemDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
 import { doorMessageSchema, hostMessageSchema, playerMessageSchema } from '../protocol/messages.ts'
 import { answerAtDoor } from './doorMessages.ts'
 import { answerBot } from './botMessages.ts'
+import { dropQuestions } from './botCommands.ts'
 import { answerHost } from './hostMessages.ts'
 import { isLocalRequest, originOf } from './localAccess.ts'
 import { describeError, log } from './log.ts'
@@ -62,7 +63,10 @@ export function acceptConnections(server: Server, room: Room) {
     ws.on('close', () => {
       if (!room.clients.delete(client) || client.role === 'unknown') return
       if (client.role === 'bot') {
-        if (room.bots().length === 0) room.sheets = null
+        if (room.bots().length === 0) {
+          room.sheets = null
+          dropQuestions(room)
+        }
         return room.tellDiscord()
       }
       room.tellBots()

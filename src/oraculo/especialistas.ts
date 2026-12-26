@@ -56,6 +56,7 @@ export function fichaEmTexto(f: Ficha): string {
   campo('Classe', f.classe);
   campo('Nível', f.nivel);
   campo('XP', f.xp ? `${f.xp.atual}${f.xp.proximo ? `/${f.xp.proximo}` : ''}` : null);
+  campo('Dinheiro', f.dinheiro);
   campo('Aura', f.aura);
   campo('Personalidade', f.personalidade);
   campo('Guilda', f.guilda);

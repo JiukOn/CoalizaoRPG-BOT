@@ -1,4 +1,5 @@
 import type { FichaDaMesa, FichasDoBot } from '@coalizao/compartilhado/mensagens.ts'
+import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DiscordStatus } from '../../../protocol/discord.ts'
 import type { InternetStatus } from '../../../protocol/internet.ts'
@@ -13,7 +14,7 @@ import { ServerContext, type Broadcast, type ConnectedPlayer, type Server, type 
 const CLOSED = 0
 const NO_INTERNET: InternetStatus = { state: 'closed' }
 const NO_DISCORD: DiscordStatus = { isPaired: false, isBotHere: false, opensInternet: false }
-const TABLE_EVENTS = new Set(['dice_roll', 'token_move', 'combat_event', 'chat_message', 'map_ping', 'bot_ficha_mudar'])
+const TABLE_EVENTS = new Set(['dice_roll', 'token_move', 'combat_event', 'chat_message', 'map_ping', 'bot_ficha_mudar', 'bot_resposta'])
 
 const url = socketUrl(findServer(window.location))
 
@@ -126,6 +127,8 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
 
   const sendSheet = useCallback(({ type, ...content }: FichaDaMesa) => connection.current?.send(type, content) ?? false, [])
 
+  const sendCommand = useCallback((command: ComandoDoBot) => connection.current?.send('bot_perguntar', command) ?? false, [])
+
   useWakeLock(players.length > 0 || internet.state === 'open')
 
   const status = readStatus(socketStatus, isMaster, refusal)
@@ -160,8 +163,9 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
     setDiscordOpensInternet: isOn => { connection.current?.send('discord_opens_internet', { isOn }) },
     sheets,
     sendSheet,
+    sendCommand,
     broadcast,
-  }), [status, sessionCode, addresses, players, refusal, internet, discord, sheets, sendSheet, broadcast, introduce])
+  }), [status, sessionCode, addresses, players, refusal, internet, discord, sheets, sendSheet, sendCommand, broadcast, introduce])
 
   return <ServerContext.Provider value={server}>{children}</ServerContext.Provider>
 }

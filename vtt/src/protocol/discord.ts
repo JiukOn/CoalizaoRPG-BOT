@@ -5,3 +5,12 @@ export interface DiscordStatus {
   name?: string
   problem?: string
 }
+
+export interface BotAnswer {
+  type: 'bot_resposta'
+  titulo: string
+  texto: string
+  rodape?: string
+  quem: string
+  todos: boolean
+}

@@ -1,3 +1,4 @@
+import { AJUDA_DOS_COMANDOS_DO_BOT, lerComandoDoBot, MAX_TEXTO_DO_COMANDO, type ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 
 const ROLL = /^\/(r|roll|gmroll|blind)\s+(\d*)d(4|20)\s*([+-]\s*\d+)?(?:\s+(.+))?$/i
@@ -10,7 +11,16 @@ export const COMMAND_HELP = [
   '**/oposto Aurelio +3 vs Mutante +1** compara dois testes.',
   '**/w Mestre Achei a chave** manda um sussurro.',
   '**/clear** limpa o seu histórico, e **/ping** mede a conexão.',
+  AJUDA_DOS_COMANDOS_DO_BOT,
 ].join('\n')
+
+export function askBot(command: ComandoDoBot, send: (command: ComandoDoBot) => boolean): string {
+  if (command.texto.length > MAX_TEXTO_DO_COMANDO) return `Sua mensagem passa de ${MAX_TEXTO_DO_COMANDO} letras. Encurte um pouco.`
+  if (!send(command)) return 'Sem conexão com a mesa. Tente de novo quando ela voltar.'
+  return command.comando === 'oraculo' ? 'O Oráculo está pensando. A resposta aparece aqui.' : ''
+}
+
+export { lerComandoDoBot as parseBotCommand }
 
 const toNumber = (text: string | undefined) => Number((text ?? '0').replace(/\s/g, '')) || 0
 

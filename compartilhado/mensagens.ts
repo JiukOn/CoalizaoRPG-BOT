@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COMANDOS_DO_BOT, MAX_TEXTO_DO_COMANDO } from './comandos.ts';
 
 const texto = z.string().max(200);
 
@@ -14,7 +15,25 @@ export const pedidoDeEntradaSchema = z.object({
   type: z.literal('bot_entrada'),
   pedido: texto,
   personagem: texto,
+  conta: texto.optional(),
 });
+
+export const respostaDoBotSchema = z.object({
+  type: z.literal('bot_resposta'),
+  pedido: texto,
+  titulo: z.string().max(300),
+  texto: z.string().max(60_000),
+  rodape: z.string().max(1000).optional(),
+  falhou: z.boolean().optional(),
+});
+
+const comando = {
+  comando: z.enum(COMANDOS_DO_BOT),
+  texto: z.string().max(MAX_TEXTO_DO_COMANDO),
+  todos: z.boolean(),
+};
+
+export const pedidoAoBotSchema = z.object({ type: z.literal('bot_perguntar'), ...comando });
 
 const heroi = z.string().min(1).max(100);
 const campo = z.string().min(1).max(300);
@@ -49,6 +68,7 @@ export const mensagemDoBotSchema = z.discriminatedUnion('type', [
   pedidoDeEntradaSchema,
   fichasDoBotSchema,
   mudancaDoBotSchema,
+  respostaDoBotSchema,
 ]);
 
 export const fichaDaMesaSchema = z.discriminatedUnion('type', [
@@ -85,12 +105,22 @@ export const mensagemDaMesaSchema = z.discriminatedUnion('type', [
     heroi: texto.optional(),
     bilhete: texto.optional(),
   }),
+  z.object({
+    type: z.literal('bot_comando'),
+    pedido: texto,
+    quem: texto,
+    mestre: z.boolean(),
+    conta: texto.optional(),
+    ...comando,
+  }),
   ...fichaDaMesaSchema.options,
 ]);
 
 export type MensagemDaMesa = z.infer<typeof mensagemDaMesaSchema>;
 export type EstadoDaMesa = Omit<Extract<MensagemDaMesa, { type: 'bot_mesa' }>, 'type'>;
 export type Bilhete = Extract<MensagemDaMesa, { type: 'bot_bilhete' }>;
+export type ComandoDaMesa = Extract<MensagemDaMesa, { type: 'bot_comando' }>;
+export type RespostaDoBot = z.infer<typeof respostaDoBotSchema>;
 export type FichaDaMesa = z.infer<typeof fichaDaMesaSchema>;
 export type FichasDoBot = z.infer<typeof fichasDoBotSchema>;
 export type FichaLigada = FichasDoBot['ligadas'][number];
