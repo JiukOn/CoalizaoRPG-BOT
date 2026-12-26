@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import DiceThrowOverlay from '@shared/components/DiceThrowOverlay.jsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
-import NpcSpotlightOverlay from '@shared/components/NpcSpotlightOverlay.jsx'
 import { DockButton, Panel, PanelsProvider, usePanels } from '@shared/components/Panels.jsx'
-import SettingsModal from '@shared/components/SettingsModal.jsx'
 import SkillShelf from '@shared/components/SkillShelf.jsx'
 import TurnStrip from '@shared/components/TurnStrip.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
@@ -13,7 +11,9 @@ import { withVitals } from '@shared/utils/vitals.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { METERS_PER_SQUARE } from '../../rules/pathfinding.ts'
 import { fileUrl } from '../serverAddress.ts'
+import Settings from '../Settings.tsx'
 import Shortcuts from '../Shortcuts.tsx'
+import SpokenLine from '../SpokenLine.tsx'
 import { playSound } from '../sound.ts'
 import ActionBar from './ActionBar.tsx'
 import AttackPanel from './AttackPanel.tsx'
@@ -271,8 +271,8 @@ function PlayerTable({ session, onDisconnect }: Props) {
       {diceThrow && <DiceThrowOverlay diceType={diceThrow.diceType} result={diceThrow.result} raw={diceThrow.raw ?? [diceThrow.result]} onFinish={() => setDiceThrow(null)} />}
       {handout && <HandoutView handout={handout} onClose={() => setHandout(null)} />}
       {scene && <SceneView scene={scene} onClose={() => setScene(null)} />}
-      {dialogue && <NpcSpotlightOverlay dialogue={dialogue} onDismiss={() => setDialogue(null)} />}
-      {openWindow === 'settings' && <SettingsModal isOpen onClose={closeWindow} />}
+      {dialogue && <SpokenLine dialogue={dialogue} onClose={() => setDialogue(null)} />}
+      {openWindow === 'settings' && <Settings onClose={closeWindow} />}
       {hero && openWindow === 'levelUp' && (
         <LevelUp
           onClose={closeWindow}

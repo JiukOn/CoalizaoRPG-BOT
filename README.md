@@ -21,6 +21,13 @@ Para levar a campanha para outro computador, copie a pasta `data` com a mesa fec
 
 Depois de baixar uma atualização, rode `npm install` antes de abrir a mesa.
 
+### Jogar com quem está longe
+
+Um servidor só atende a casa e a internet. Há dois caminhos:
+
+- **Rede virtual:** todo mundo instala Tailscale, ZeroTier ou Hamachi e entra com o link do botão Convidar.
+- **Hospedagem:** publique o projeto em um serviço que aceite Docker, defina `MASTER_PASSWORD` e guarde a pasta `/app/data` em um disco permanente. Depois abra o endereço do serviço, digite a senha em Servidor e mande o link do botão Convidar.
+
 ### Senha do Mestre
 
 Sem senha, só o computador que roda o servidor pode entrar como Mestre. Para abrir o painel em outra máquina, ou para usar o Docker, defina a variável `MASTER_PASSWORD` antes de iniciar e digite a mesma senha na aba Servidor.
@@ -29,8 +36,8 @@ Sem senha, só o computador que roda o servidor pode entrar como Mestre. Para ab
 
 | Comando | O que faz |
 | :--- | :--- |
-| `npm start` | Liga o servidor e a tela e abre o navegador |
-| `npm run dev` | O mesmo, sem abrir o navegador |
+| `npm start` | Prepara a tela, abre a mesa e o navegador |
+| `npm run dev` | Para programar: a tela muda assim que um arquivo é salvo |
 | `npm test` | Testa as regras e o servidor |
 | `npm run test:e2e` | Abre o VTT em um navegador e testa a mesa de ponta a ponta |
 | `npm run check` | Confere estilo, tipos, testes e build |
@@ -40,11 +47,10 @@ Sem senha, só o computador que roda o servidor pode entrar como Mestre. Para ab
 | Pasta | Conteúdo |
 | :--- | :--- |
 | `src/rules/` | Regras do COALIZÃO em TypeScript, usadas na tela e no servidor |
-| `src/server/` | Partes do servidor já em TypeScript |
-| `src/client/` | Telas novas do Mestre e do jogador |
+| `src/server/` | Dados, imagens e ações da mesa |
+| `src/client/` | Telas do Mestre, do jogador e o mapa |
 | `server/src/` | Entrada do servidor e mensagens da mesa |
-| `server/relay/` | Servidor opcional para jogar pela internet |
-| `master/`, `player/`, `shared/` | Telas que ainda vão migrar para `src/` |
+| `shared/` | Peças de tela, sons, ícones e estilos usados nos dois lados |
 | `database/infodata/` | Acervo em JSON: heróis, itens, habilidades, criaturas |
 | `src/protocol/` | Formato do que a tela e o servidor trocam |
 | `data/` | Campanha, cópias e histórico em SQLite, criados ao abrir a mesa e fora do Git |

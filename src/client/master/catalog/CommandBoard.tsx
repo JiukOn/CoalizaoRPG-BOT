@@ -1,6 +1,4 @@
 import { useState } from 'react'
-import { useCampaign } from '@master/context/CampaignContext.jsx'
-import { useLocalStorage } from '@shared/hooks/index.js'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import {
   COMMAND_COSTS, EMPTY_DOMAIN, TROOP_ROLES, TROOP_SIZES,
@@ -9,6 +7,8 @@ import {
 } from '../../../rules/domain.ts'
 import type { Command, DomainOutcome, DomainState, TroopSize } from '../../../rules/domain.ts'
 import { DIFFICULTIES } from '../../../rules/investigation.ts'
+import { useLocalStorage } from '../../useLocalStorage.ts'
+import { getCampaignId } from '../campaignId.ts'
 import { useRecords } from './records.ts'
 import { Section } from './Sheet.tsx'
 import styles from './Sheet.module.css'
@@ -52,14 +52,13 @@ function NumberField({ label, value, max, hint, onChange }: NumberFieldProps) {
 }
 
 export default function CommandBoard() {
-  const { activeCampaign } = useCampaign() as { activeCampaign: { id: number } | null }
-  const campaignId = activeCampaign?.id ?? 'coalizao'
+  const campaignId = getCampaignId()
   return <DomainBoard key={campaignId} campaignId={campaignId} />
 }
 
 function DomainBoard({ campaignId }: { campaignId: string | number }) {
   const { records } = useRecords('characters')
-  const [saved, setSaved] = useLocalStorage(`vtt_domain_${campaignId}`, { state: EMPTY_DOMAIN, entries: [] }) as [SavedDomain, (next: SavedDomain) => void]
+  const [saved, setSaved] = useLocalStorage<SavedDomain>(`vtt_domain_${campaignId}`, { state: EMPTY_DOMAIN, entries: [] })
   const [distance, setDistance] = useState(10)
   const [lowestDex, setLowestDex] = useState(1)
   const [highestDex, setHighestDex] = useState(2)

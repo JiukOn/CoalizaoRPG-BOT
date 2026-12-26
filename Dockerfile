@@ -7,6 +7,7 @@ RUN npm ci
 
 COPY . .
 
-EXPOSE 5173 3001 4001
+ENV PORT=5173
+EXPOSE 5173
 
-CMD ["npm", "run", "dev"]
+CMD ["node", "src/server/start.ts"]

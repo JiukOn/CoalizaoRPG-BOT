@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import { useLocalStorage } from '@shared/hooks/index.js'
 import { Glyph } from '@shared/icons/index.jsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { useLocalStorage } from '../../useLocalStorage.ts'
 import { matchesText } from './labels.ts'
 import type { CatalogRecord } from './records.ts'
 import styles from './Catalog.module.css'
@@ -66,7 +66,7 @@ export default function Catalog(props: Props) {
   const { id, noun, records, groupings = [], sidePages = [], startClosed = false, large = false, getSummary } = props
   const options = [...groupings, ALPHABETICAL]
   const [groupingId, setGroupingId] = useLocalStorage(`vtt_catalog_${id}_group`, options[0]?.id ?? 'nome')
-  const [toggled, setToggled] = useLocalStorage(`vtt_catalog_${id}_toggled`, [])
+  const [toggled, setToggled] = useLocalStorage<string[]>(`vtt_catalog_${id}_toggled`, [])
   const [query, setQuery] = useState('')
   const [opened, setOpened] = useState<{ record?: string | number, page?: string }>({ page: props.initialPage })
   const detail = useRef<HTMLElement>(null)

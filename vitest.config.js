@@ -14,7 +14,6 @@ export default defineConfig({
     alias: {
       '@data': path.resolve(__dirname, 'database/infodata'),
       '@shared': path.resolve(__dirname, 'shared'),
-      '@master': path.resolve(__dirname, 'master/src'),
       '@services': path.resolve(__dirname, 'database/services'),
       '@client': path.resolve(__dirname, 'src/client'),
       '@rules': path.resolve(__dirname, 'src/rules'),

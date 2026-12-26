@@ -3,6 +3,7 @@ import { ambientSynth } from '@shared/utils/ambientSynth.js'
 import { dynamicMusic } from '@shared/utils/ambientMusicSynth.js'
 import { generateUUID } from '@shared/utils/uuid.js'
 import type { ActionReport, PlayerActionInput, RestReport } from '../../protocol/playerActions.ts'
+import type { Dialogue } from '../dialogue.ts'
 import { playSound } from '../sound.ts'
 import type { LogEntry } from './chat.ts'
 import type { Ping } from '../map/PingLayer.tsx'
@@ -34,11 +35,6 @@ interface DiceThrow {
   diceType?: string
   result: number
   raw?: number[]
-}
-
-interface Dialogue {
-  speakerName: string
-  text: string
 }
 
 type Mood = Parameters<typeof dynamicMusic.setMood>[0]

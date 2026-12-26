@@ -60,7 +60,10 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
       ctx.restoreSessionCode(msg.sessionCode)
       log('info', `[WS] Host connected (client ${clientId})`)
       const ips = ctx.getLocalIPs ? ctx.getLocalIPs().map(n => n.address) : []
-      ws.send(JSON.stringify({ type: 'host_welcome', sessionCode: ctx.getSessionCode(), isMaster: true, ips, port: ctx.port }))
+      const players = [...ctx.clients.values()]
+        .filter(({ role }) => role === 'player')
+        .map(({ playerId, playerName }) => ({ id: playerId, name: playerName }))
+      ws.send(JSON.stringify({ type: 'host_welcome', sessionCode: ctx.getSessionCode(), isMaster: true, ips, players, port: ctx.port }))
       return true
     }
 

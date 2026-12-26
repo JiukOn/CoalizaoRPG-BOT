@@ -1,4 +1,4 @@
-import { logCombat, logDice } from '@master/services/telemetry.js'
+import { sendAttack, sendDice } from './serverLog.ts'
 
 export interface DiceEntry {
   kind: 'dice'
@@ -93,13 +93,15 @@ export function toAttackEntry(attack: Attack, at: number): AttackEntry {
 }
 
 export function recordDice(sessionCode: string, roll: DiceRoll & { modifier?: number }) {
-  append(toDiceEntries(roll, Date.now()))
-  void logDice(sessionCode, roll)
+  const entries = toDiceEntries(roll, Date.now())
+  append(entries)
+  sendDice(sessionCode, entries, Number(roll.modifier) || 0)
 }
 
 export function recordAttack(sessionCode: string, attack: Attack) {
-  append([toAttackEntry(attack, Date.now())])
-  void logCombat(sessionCode, attack as Required<Attack>)
+  const entry = toAttackEntry(attack, Date.now())
+  append([entry])
+  sendAttack(sessionCode, entry, { kind: attack.attackType, roll: attack.attackRoll, details: attack.details })
 }
 
 export function getDay(at: number): string {

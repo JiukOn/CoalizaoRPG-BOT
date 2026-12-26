@@ -1,14 +1,11 @@
 import { socketUrl, type ServerAddress } from '../serverAddress.ts'
 import type { PlayerSession, TableSnapshot } from './session.ts'
 
-export type ConnectionMode = 'local' | 'relay' | 'custom'
-
 export interface TableAddress {
-  mode: ConnectionMode
   host: string
   port: string
-  relay: string
-  custom: string
+  isOnline: boolean
+  online: string
 }
 
 export interface HeroChoice {
@@ -37,7 +34,6 @@ type Answer =
   | { type: 'error', message?: string }
 
 export const CODE_LENGTH = 6
-const SOCKET_ADDRESS = /^wss?:\/\/.+/
 const WAIT_MS = 8000
 
 export const cleanCode = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LENGTH)
@@ -51,14 +47,22 @@ export function readInvite({ search, hash }: Pick<Location, 'search' | 'hash'>):
   }
 }
 
-export function getTableUrl({ mode, host, port, relay, custom }: TableAddress, page: ServerAddress): string {
-  if (mode === 'local') {
+function readUrl(address: string): URL | null {
+  try {
+    return new URL(address.includes('://') ? address : `wss://${address}`)
+  } catch {
+    return null
+  }
+}
+
+export function getTableUrl({ host, port, isOnline, online }: TableAddress, page: ServerAddress): string {
+  if (!isOnline) {
     if (!host.trim()) throw new Error('Informe o endereço do Mestre.')
     return socketUrl({ ...page, host: host.trim(), port: port.trim() })
   }
-  const address = (mode === 'relay' ? relay : custom).trim()
-  if (!SOCKET_ADDRESS.test(address)) throw new Error('O endereço precisa começar com wss:// ou ws://. Peça ao Mestre o endereço completo.')
-  return address
+  const url = readUrl(online.trim().replace(/^http/, 'ws'))
+  if (!url || !/^wss?:$/.test(url.protocol)) throw new Error('Não entendi o endereço. Cole o link que o Mestre mandou.')
+  return `${url.protocol}//${url.host}`
 }
 
 function ask<Type extends 'welcome' | 'character_list'>(url: string, question: object, expected: Type) {

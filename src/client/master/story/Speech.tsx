@@ -3,18 +3,11 @@ import Modal from '@shared/components/Modal.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
 import { getSpeciesName } from '@shared/utils/catalogNames.js'
 import { getEntityName, getI18nText } from '@shared/utils/entityFormatting.js'
+import type { Dialogue } from '../../dialogue.ts'
 import { playSound } from '../../sound.ts'
 import { getElementName } from '../catalog/labels.ts'
 import { useRecords, type CatalogRecord } from '../catalog/records.ts'
 import styles from './Story.module.css'
-
-export interface Dialogue {
-  speakerName: string
-  speakerAvatar: string | null
-  speakerRole: string
-  text: string
-  emotion: string
-}
 
 interface Props {
   isOnline: boolean

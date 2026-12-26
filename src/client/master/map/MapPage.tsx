@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { useServer } from '@master/context/ServerContext.jsx'
 import { usePanels } from '@shared/components/Panels.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
@@ -19,6 +18,7 @@ import { placeOf } from '../../map/tokens.ts'
 import type { Point } from '../../map/view.ts'
 import WeatherLayer from '../../map/WeatherLayer.tsx'
 import AreaAttack, { type AreaOutcome } from '../AreaAttack.tsx'
+import { useServer } from '../connection/useServer.ts'
 import ContextMenu, { type MenuOption } from '../ContextMenu.tsx'
 import DungeonGenerator from '../DungeonGenerator.tsx'
 import { saveGridSize } from '../grid.ts'
@@ -67,9 +67,9 @@ const NEARBY_SQUARES = 3
 const inMeters = (meters: number) => `${meters.toFixed(1).replace('.', ',')} m`
 
 export default function MapPage({ beings, onChangeBeings, onUpdate, headerSlot, isBare, onOpenSheet, onFocus }: Props) {
-  const { serverOnline, broadcast } = useServer()
+  const { isOnline, broadcast } = useServer()
   const { setMapOnly } = usePanels()
-  const maps = useMaps(serverOnline, broadcast)
+  const maps = useMaps(isOnline, broadcast)
   const { map, change } = maps
   const { gridConfig: grid, wallSegments: walls } = map
   const surfaceRef = useRef<HTMLDivElement>(null)
@@ -112,12 +112,12 @@ export default function MapPage({ beings, onChangeBeings, onUpdate, headerSlot, 
   const signal = (place: Point) => {
     const ping = { ...place, color: PING_COLOR, author: MASTER }
     setPings(current => [...current, { ...ping, startTime: Date.now() }])
-    if (serverOnline) broadcast('map_ping', ping)
+    if (isOnline) broadcast('map_ping', ping)
   }
 
   const announce = (text: string) => {
     window.dispatchEvent(new CustomEvent('vtp:log', { detail: text.replaceAll('*', '') }))
-    if (serverOnline) broadcast('chat_message', { text, sender: MASTER })
+    if (isOnline) broadcast('chat_message', { text, sender: MASTER })
   }
 
   const showSheet = async (being: MapBeing) => {

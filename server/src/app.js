@@ -1,24 +1,4 @@
 /* global process */
-/**
- * VTP Coalizão — Local Server (Phase 7A, refactored v8.0)
- * Node.js + Express + WebSocket for player connections via LAN/VPN
- *
- * Architecture:
- *   - masterHandlers.js  — WS handlers for Master (host) messages
- *   - playerHandlers.js  — WS handlers for Player messages
- *   - serverLogger.js    — Persistent logging to logs/error/
- *   - autoSave.js        — Session auto-save heartbeat
- *   - sessionManager.js  — Code generation + IP detection
- *
- * Uso:
- *   npm run server          — inicia em modo produção
- *   npm run server:dev      — inicia com hot-reload (node --watch)
- *
- * Portas:
- *   HTTP/WS: 3001 (default) — configurável via env PORT
- *   Frontend (Vite dev): 5173 — rodando separadamente
- */
-
 import express from 'express'
 import http from 'http'
 import { WebSocketServer } from 'ws'
@@ -306,28 +286,8 @@ wss.once('error', (err) => {
 })
 
 server.listen(PORT, '0.0.0.0', () => {
-  const ips = getLocalIPs()
-  console.log('')
-  console.log('┌────────────────────────────────────────────────┐')
-  console.log('│   VTP Coalizão — Local Server v8.0             │')
-  console.log('├────────────────────────────────────────────────┤')
-  console.log(`│   Port      : ${PORT}`)
-  console.log(`│   Code      : ${sessionCode}`)
-  console.log(`│   Auth      : ${MASTER_PASSWORD ? 'Enabled' : 'Disabled'}`)
-  console.log('│   Network IPs:')
-  if (ips.length === 0) {
-    console.log('│     (no network interface detected)')
-  } else {
-    ips.forEach(n => console.log(`│     ${n.iface}: http://${n.address}:${PORT}`))
-  }
-  console.log('├────────────────────────────────────────────────┤')
-  console.log(`│   Saves     : ${SAVES_DIR}`)
-  console.log(`│   Logs      : ${LOGS_DIR}`)
-  console.log('├────────────────────────────────────────────────┤')
-  console.log('│   Host:    http://localhost:5173               │')
-  console.log(`│   Player:  http://{ip}:${PORT}/#/player        │`)
-  console.log('└────────────────────────────────────────────────┘')
-  console.log('')
+  log('info', `[Server] Porta ${PORT}, senha do Mestre ${MASTER_PASSWORD ? 'ligada' : 'desligada'}`)
+  for (const { address } of getLocalIPs()) console.log(`Na mesma rede: http://${address}:${PORT}`)
 })
 
 // Global exception resilience handlers (prevent server crash)
@@ -339,9 +299,11 @@ process.on('unhandledRejection', (reason) => {
   log('error', `[Server:UnhandledRejection] ${reason?.message || reason}`)
 })
 
-// Graceful shutdown
-process.on('SIGINT', () => {
-  log('info', '[Server] Shutting down...')
-  console.log('\n[Server] Shutting down...')
-  server.close(() => process.exit(0))
-})
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, () => {
+    log('info', '[Server] Mesa fechada.')
+    for (const { ws } of clients.values()) ws.terminate()
+    server.close(() => process.exit(0))
+    server.closeAllConnections()
+  })
+}

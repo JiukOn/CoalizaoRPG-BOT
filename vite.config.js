@@ -19,8 +19,6 @@ export default defineConfig({
       '@data': path.resolve(__dirname, 'database/infodata'),
       // @shared → shared (contexts, hooks, utils, components used by both master and player)
       '@shared': path.resolve(__dirname, 'shared'),
-      // @master → master/src (master-only UI)
-      '@master': path.resolve(__dirname, 'master/src'),
       // @services → database/services (database, dataSeeder)
       '@services': path.resolve(__dirname, 'database/services'),
       '@client': path.resolve(__dirname, 'src/client'),

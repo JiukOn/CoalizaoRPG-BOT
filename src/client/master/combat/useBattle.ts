@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react'
-import { useLocalStorage } from '@shared/hooks/index.js'
+import { useLocalStorage } from '../../useLocalStorage.ts'
 import type { TableBeing, UpdateBeing, WriteLog } from '../table/being.ts'
 import { endBattle, joinBattle, keepPresent, NO_BATTLE, passTurn, startBattle, type Battle, type BattleStep } from './battle.ts'
 
@@ -13,7 +13,7 @@ export interface BattleControls {
 }
 
 export function useBattle(beings: TableBeing[], onUpdate: UpdateBeing, onLog: WriteLog, onTurn: (tableId: number) => void): BattleControls {
-  const [stored, setStored] = useLocalStorage('vtp_battle', NO_BATTLE) as [Battle, (battle: Battle) => void]
+  const [stored, setStored] = useLocalStorage<Battle>('vtp_battle', NO_BATTLE)
   const battle = useMemo(() => keepPresent(stored, beings), [stored, beings])
   const late = battle.order.length > 0 ? beings.filter(({ tableId }) => !battle.order.some(({ id }) => id === tableId)) : []
 

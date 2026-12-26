@@ -1,56 +1,11 @@
 services:
-  # ── 1. Servidor Local / Gateway WebSocket (Node.js + Express) ───────────────
-  server:
+  mesa:
     build: .
-    container_name: vtt-server
-    command: npm run server:dev
-    ports:
-      - "3001:3001"
-    environment:
-      - PORT=3001
-      - MASTER_PASSWORD=${MASTER_PASSWORD:?Defina MASTER_PASSWORD para iniciar a mesa}
-    volumes:
-      - ./server:/app/server
-      - ./shared:/app/shared
-      - ./database:/app/database
-      - ./docs/logs:/app/docs/logs
-      - ./data:/app/data
-      - ./src:/app/src
-    restart: unless-stopped
-
-  # ── 2. Frontend Mestre & Jogador (Vite Dev Server) ──────────────────────────
-  frontend:
-    build: .
-    container_name: vtt-frontend
-    command: npx vite --host 0.0.0.0 --port 5173
+    container_name: vtt-coalizao
     ports:
       - "5173:5173"
     environment:
-      - VITE_API_TARGET=http://server:3001
+      - MASTER_PASSWORD=${MASTER_PASSWORD:?Defina MASTER_PASSWORD para iniciar a mesa}
     volumes:
-      - ./master:/app/master
-      - ./player:/app/player
-      - ./shared:/app/shared
-      - ./src:/app/src
-      - ./database:/app/database
-      - ./index.html:/app/index.html
-      - ./player.html:/app/player.html
-      - ./vite.config.js:/app/vite.config.js
-    depends_on:
-      - server
-    restart: unless-stopped
-
-  # ── 3. Servidor Relay Online (Opcional — testes de modo Relay na porta 4001) ─
-  relay:
-    build: .
-    container_name: vtt-relay
-    command: npm run relay:dev
-    ports:
-      - "4001:4001"
-    environment:
-      - PORT=4001
-    volumes:
-      - ./server/relay:/app/server/relay
-      - ./shared:/app/shared
-      - ./src:/app/src
+      - ./data:/app/data
     restart: unless-stopped

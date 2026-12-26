@@ -1,5 +1,5 @@
-const GATEWAY_PORT = '3001'
-const DEV_PORT = '5173'
+const TABLE_PORT = '5173'
+const DEV_SERVER_PORT = '3001'
 
 export interface PageAddress {
   protocol: string
@@ -17,9 +17,9 @@ function hostedOutsideTheTable(page: PageAddress) {
   return !page.protocol.startsWith('http') || page.hostname.endsWith('.github.io')
 }
 
-export function findServer(page: PageAddress): ServerAddress {
-  if (hostedOutsideTheTable(page)) return { secure: false, host: 'localhost', port: GATEWAY_PORT }
-  if (page.port === DEV_PORT) return { secure: false, host: page.hostname, port: GATEWAY_PORT }
+export function findServer(page: PageAddress, isDev = import.meta.env.DEV): ServerAddress {
+  if (hostedOutsideTheTable(page)) return { secure: false, host: 'localhost', port: TABLE_PORT }
+  if (isDev) return { secure: false, host: page.hostname, port: DEV_SERVER_PORT }
   const secure = page.protocol === 'https:'
   return { secure, host: page.hostname, port: page.port || (secure ? '443' : '80') }
 }

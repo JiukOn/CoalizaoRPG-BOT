@@ -6,6 +6,7 @@ export interface TableBeing extends Entity {
   tableId: number
   name: string | object
   enr?: number
+  initiative?: number
   money?: number
   credits?: number
   inventory?: BagItem[]

@@ -1,17 +1,32 @@
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { build } from 'vite'
 
-const root = fileURLToPath(new URL('../../', import.meta.url))
-const programs = [
-  ['server/src/index.js'],
-  ['node_modules/vite/bin/vite.js', ...process.argv.slice(2)],
-].map(args => spawn(process.execPath, args, { cwd: root, stdio: 'inherit' }))
-
-function stop(code: number | null) {
-  for (const program of programs) program.kill()
-  process.exitCode = code ?? 0
+const DEFAULT_PORT = '5173'
+const OPENERS: Partial<Record<NodeJS.Platform, [string, string[]]>> = {
+  win32: ['cmd', ['/c', 'start', '']],
+  darwin: ['open', []],
 }
 
-for (const program of programs) program.once('exit', stop)
-process.once('SIGINT', () => stop(0))
-process.once('SIGTERM', () => stop(0))
+const port = process.env.PORT ??= DEFAULT_PORT
+const address = `http://localhost:${port}`
+
+function openBrowser() {
+  const [program, args] = OPENERS[process.platform] ?? ['xdg-open', []]
+  spawn(program, [...args, address], { stdio: 'ignore', detached: true }).on('error', () => {}).unref()
+}
+
+async function waitForTable() {
+  const isReady = await fetch(`${address}/api/status`).then(({ ok }) => ok, () => false)
+  if (isReady) return
+  await new Promise(resolve => setTimeout(resolve, 200))
+  await waitForTable()
+}
+
+process.chdir(fileURLToPath(new URL('../../', import.meta.url)))
+console.log('Preparando a mesa...')
+await build({ logLevel: 'warn' })
+await import('../../server/src/index.js')
+await waitForTable()
+console.log(`A mesa está aberta em ${address}`)
+if (process.argv.includes('--open')) openBrowser()

@@ -10,8 +10,7 @@
     "paths": {
       "@data/*": ["./database/infodata/*"],
       "@shared/*": ["./shared/*"],
-      "@services/*": ["./database/services/*"],
-      "@master/*": ["./master/src/*"]
+      "@services/*": ["./database/services/*"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,

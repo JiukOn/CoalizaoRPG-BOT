@@ -15,7 +15,7 @@ import type { TableBeing, UpdateBeing, WriteLog } from './being.ts'
 import Effects from './Effects.tsx'
 import styles from './Table.module.css'
 
-type Shown = CatalogRecord & Partial<TableBeing>
+export type Shown = CatalogRecord & Partial<TableBeing>
 
 interface Props {
   entity: Shown | null

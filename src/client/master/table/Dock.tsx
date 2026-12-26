@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useServer } from '@master/context/ServerContext.jsx'
 import { DockButton, Panel, usePanels } from '@shared/components/Panels.jsx'
 import SkillShelf from '@shared/components/SkillShelf.jsx'
 import TurnStrip, { EntityMark } from '@shared/components/TurnStrip.jsx'
@@ -17,6 +16,7 @@ import { playSound } from '../../sound.ts'
 import CombatPanel from '../combat/CombatPanel.tsx'
 import InitiativePanel from '../combat/InitiativePanel.tsx'
 import type { BattleControls } from '../combat/useBattle.ts'
+import { useServer } from '../connection/useServer.ts'
 import { recordDice } from '../metrics/tableLog.ts'
 import type { TableBeing, UpdateBeing } from './being.ts'
 import ChatPanel from './ChatPanel.tsx'
@@ -33,13 +33,6 @@ interface Props {
   onUpdate: UpdateBeing
 }
 
-interface Server {
-  sessionCode: string
-  serverOnline: boolean
-  players: { id: string, name: string }[]
-  broadcast: (type: string, data: object) => unknown
-}
-
 interface LogEntry {
   id: string
   time: string
@@ -51,13 +44,13 @@ const TOAST_MS = 4500
 
 export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: Props) {
   const { mapOnly, setMapOnly, open } = usePanels()
-  const { sessionCode, serverOnline, players, broadcast } = useServer() as unknown as Server
+  const { sessionCode, isOnline, players, broadcast } = useServer()
   const { battle, next } = controls
   const [log, setLog] = useState<LogEntry[]>([])
   const [lastRoll, setLastRoll] = useState<{ value: number, label: string } | null>(null)
   const toast = useRef<ReturnType<typeof setTimeout>>(undefined)
   const names = players.map(({ name }) => name)
-  const chat = useMasterChat({ sessionCode, isOnline: serverOnline, names, broadcast })
+  const chat = useMasterChat({ sessionCode, isOnline, names, broadcast })
 
   const writeLog = useCallback((message: string) => {
     setLog(entries => [{ id: generateUUID(), time: clock(), message }, ...entries].slice(0, LOG_LIMIT))
@@ -83,7 +76,7 @@ export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: P
     }
   }, [writeLog])
 
-  const announce = (text: string) => { if (serverOnline) broadcast('chat_message', { text, sender: MASTER }) }
+  const announce = (text: string) => { if (isOnline) broadcast('chat_message', { text, sender: MASTER }) }
 
   const rollD20 = () => {
     const roll = rollFree({ sides: 20 })
@@ -110,7 +103,7 @@ export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: P
     if (Object.keys(changes).length > 0) onUpdate(focused.tableId, changes)
     if (getEntityKind(focused) !== 'hero') return `${skill.name} em ação. Só você vê, no Registro.`
     announce(message)
-    return `${skill.name} em ação. ${serverOnline ? 'A mesa já foi avisada.' : 'Está no Registro.'}`
+    return `${skill.name} em ação. ${isOnline ? 'A mesa já foi avisada.' : 'Está no Registro.'}`
   }
 
   return (
@@ -121,7 +114,7 @@ export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: P
         <InitiativePanel
           controls={controls}
           beings={beings}
-          isOnline={serverOnline}
+          isOnline={isOnline}
           onUpdate={onUpdate}
           onLog={writeLog}
           onAnnounce={announce}

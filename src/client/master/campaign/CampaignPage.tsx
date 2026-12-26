@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { useCampaign } from '@master/context/CampaignContext.jsx'
 import { db } from '@services/database.js'
-import { useLocalStorage } from '@shared/hooks/index.js'
 import { Glyph } from '@shared/icons/index.jsx'
+import { useLocalStorage } from '../../useLocalStorage.ts'
+import { getCampaignId } from '../campaignId.ts'
 import { exportCampaignFile, restoreCampaignFile } from '../campaignFile.ts'
 import Catalog from '../catalog/Catalog.tsx'
 import { getTable, useRecords } from '../catalog/records.ts'
@@ -84,20 +84,17 @@ function toDraft(record: CatalogRecord): SessionDraft {
 }
 
 export default function CampaignPage() {
-  const { activeCampaign } = useCampaign() as { activeCampaign: { id: number, name?: string } | null }
   const { records, reload } = useRecords('sessionNotes')
-  const [campaignName, setCampaignName] = useLocalStorage('vtt_campaign_name', activeCampaign?.name ?? 'Nova Campanha')
+  const [campaignName, setCampaignName] = useLocalStorage('vtt_campaign_name', 'Nova Campanha')
   const [notes, setNotes] = useLocalStorage('vtt_master_notes', '')
   const [editingId, setEditingId] = useState<string | number | null>(null)
   const [savedCount, setSavedCount] = useState(0)
 
-  const campaignId = activeCampaign?.id ?? 'coalizao'
-  const sessions = records?.filter(record => !activeCampaign || record.campaignId === campaignId)
-    .map((record): CatalogRecord => ({ ...record, name: String(record.title || `Sessão ${record.sessionNumber}`) })) ?? null
+  const sessions = records?.map((record): CatalogRecord => ({ ...record, name: String(record.title || `Sessão ${record.sessionNumber}`) })) ?? null
   const nextNumber = Math.max(0, ...(sessions ?? []).map(session => Number(session.sessionNumber) || 0)) + 1
 
   async function addSession(draft: SessionDraft) {
-    await getTable('sessionNotes').add({ ...draft, campaignId })
+    await getTable('sessionNotes').add({ ...draft, campaignId: getCampaignId() })
     await reload()
     setSavedCount(count => count + 1)
   }
@@ -149,7 +146,7 @@ export default function CampaignPage() {
         />
       </label>
       <p className={styles.hint}>
-        A campanha fica guardada neste navegador. Exporte uma cópia depois de cada sessão, porque limpar os dados do navegador apaga tudo.
+        A campanha fica guardada no servidor, com uma cópia por dia. Para ter uma cópia fora deste computador, exporte depois de cada sessão.
       </p>
     </div>
   )

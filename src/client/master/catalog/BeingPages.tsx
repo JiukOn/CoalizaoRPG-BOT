@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import { useCampaign } from '@master/context/CampaignContext.jsx'
 import Modal from '@shared/components/Modal.jsx'
 import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
@@ -11,6 +10,7 @@ import HeroForm from '../beings/HeroForm.tsx'
 import ClassEvolution, { canEvolve } from '../ClassEvolution.tsx'
 import CreatureForge from '../CreatureForge.tsx'
 import type { CreatureRecord } from '../acervo.ts'
+import { getCampaignId } from '../campaignId.ts'
 import Catalog from './Catalog.tsx'
 import type { Grouping } from './Catalog.tsx'
 import { ELEMENT_GLYPHS, getDietName, getElementName, getPlaceName, getSizeName, joinText, SIZE_ORDER } from './labels.ts'
@@ -67,12 +67,10 @@ function BeingActions({ record, extra, onAddToTable, onEdit, onDelete }: Omit<Be
 }
 
 export function HeroesPage({ onContextMenu, ...handlers }: BeingPageProps) {
-  const { activeCampaign } = useCampaign() as { activeCampaign: { id: number } | null }
-  const campaignId = activeCampaign?.id ?? 'coalizao'
   const { records, reload } = useRecords('characters')
   const [creating, setCreating] = useState(false)
   const [evolving, setEvolving] = useState<CatalogRecord | null>(null)
-  const heroes = records?.filter(record => record.campaignId === campaignId).map(record => ({ ...record, entityType: 'hero' })) ?? null
+  const heroes = records?.map(record => ({ ...record, entityType: 'hero' })) ?? null
 
   async function save(record: CatalogRecord, changes: Record<string, unknown>) {
     const table = getTable('characters')
@@ -115,7 +113,7 @@ export function HeroesPage({ onContextMenu, ...handlers }: BeingPageProps) {
       />
       <Modal isOpen={creating} onClose={() => setCreating(false)} title="Novo herói">
         <HeroForm
-          campaignId={campaignId}
+          campaignId={getCampaignId()}
           hero={null}
           onSave={() => { setCreating(false); void reload() }}
           onCancel={() => setCreating(false)}

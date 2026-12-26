@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
 import { findServer } from '../serverAddress.ts'
-import { cleanCode, CODE_LENGTH, findHeroes, getTableUrl, joinTable, readInvite, type ConnectionMode, type HeroChoice, type TableAddress } from './login.ts'
+import { cleanCode, CODE_LENGTH, findHeroes, getTableUrl, joinTable, readInvite, type HeroChoice, type TableAddress } from './login.ts'
 import type { PlayerSession } from './session.ts'
 
 interface Props {
@@ -15,7 +15,7 @@ interface FoundTable {
   heroes: HeroChoice[]
 }
 
-const MODES: [ConnectionMode, string][] = [['local', 'Mesma rede'], ['relay', 'Pela internet']]
+const PLACES: [boolean, string][] = [[false, 'Mesma rede'], [true, 'Pela internet']]
 const NAME_LIMIT = 40
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'Algo deu errado. Tente de novo.')
@@ -25,7 +25,7 @@ export default function Login({ onConnect }: Props) {
   const [invite] = useState(() => readInvite(window.location))
   const isInvited = invite.code.length === CODE_LENGTH
   const [code, setCode] = useState(invite.code)
-  const [address, setAddress] = useState<TableAddress>({ mode: invite.server ? 'custom' : 'local', host: page.host, port: page.port, relay: '', custom: invite.server })
+  const [address, setAddress] = useState<TableAddress>({ host: page.host, port: page.port, isOnline: Boolean(invite.server), online: invite.server })
   const [table, setTable] = useState<FoundTable | null>(null)
   const [isBusy, setIsBusy] = useState(isInvited)
   const [error, setError] = useState('')
@@ -117,24 +117,22 @@ function ErrorNotice({ text }: { text: string }) {
 }
 
 function AddressFields({ address, onChange }: { address: TableAddress, onChange: (changes: Partial<TableAddress>) => void }) {
-  const { mode, host, port, relay, custom } = address
-  const isCustom = mode === 'custom'
+  const { host, port, isOnline, online } = address
 
   return (
     <>
-      <div className="segmented" role="group" aria-label="Tipo de conexão">
-        {MODES.map(([id, label]) => (
-          <button key={id} type="button" className={mode === id ? 'is-on' : ''} aria-pressed={mode === id} onClick={() => onChange({ mode: id })}>{label}</button>
+      <div className="segmented" role="group" aria-label="Onde está a mesa">
+        {PLACES.map(([place, label]) => (
+          <button key={label} type="button" className={isOnline === place ? 'is-on' : ''} aria-pressed={isOnline === place} onClick={() => onChange({ isOnline: place })}>{label}</button>
         ))}
       </div>
-      {mode === 'relay' && (
+      {isOnline ? (
         <label>
-          <span className="input-label">Endereço da sala</span>
-          <input className="input" type="url" value={relay} onChange={event => onChange({ relay: event.target.value })} placeholder="wss://meu-relay.railway.app" />
-          <span className="text-muted">O Mestre tem esse endereço.</span>
+          <span className="input-label">Endereço da mesa</span>
+          <input className="input" value={online} onChange={event => onChange({ online: event.target.value })} placeholder="https://mesa.exemplo.com" inputMode="url" autoCapitalize="none" />
+          <span className="text-muted">É o link que o Mestre mandou.</span>
         </label>
-      )}
-      {mode === 'local' && (
+      ) : (
         <div className="gate-row">
           <label>
             <span className="input-label">Endereço do Mestre</span>
@@ -142,21 +140,10 @@ function AddressFields({ address, onChange }: { address: TableAddress, onChange:
           </label>
           <label className="gate-port">
             <span className="input-label">Porta</span>
-            <input className="input" type="number" value={port} onChange={event => onChange({ port: event.target.value })} min={1024} max={65535} />
+            <input className="input" type="number" value={port} onChange={event => onChange({ port: event.target.value })} min={1} max={65535} />
           </label>
         </div>
       )}
-      <div>
-        <button type="button" className="btn btn-ghost btn-sm" aria-expanded={isCustom} onClick={() => onChange({ mode: isCustom ? 'local' : 'custom' })}>
-          <Glyph name={isCustom ? 'acima' : 'abaixo'} size={14} /> Usar outro servidor
-        </button>
-        {isCustom && (
-          <label>
-            <span className="input-label">Endereço do servidor</span>
-            <input className="input" value={custom} onChange={event => onChange({ custom: event.target.value })} placeholder="ws://meuservidor.com:4000" />
-          </label>
-        )}
-      </div>
     </>
   )
 }

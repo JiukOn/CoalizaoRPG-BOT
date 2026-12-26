@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanCode, findHeroes, getTableUrl, joinTable, readInvite, type TableAddress } from './login.ts'
 
 const page = { secure: false, host: 'localhost', port: '3001' }
-const address: TableAddress = { mode: 'local', host: '192.168.0.10', port: '3001', relay: '', custom: '' }
+const address: TableAddress = { host: '192.168.0.10', port: '3001', isOnline: false, online: '' }
 
 class FakeSocket {
   static last: FakeSocket
@@ -33,11 +33,18 @@ describe('endereço da mesa', () => {
     expect(cleanCode('a b')).toBe('AB')
   })
 
-  it('monta o endereço da rede local e exige ws nos outros', () => {
+  it('monta o endereço da rede local', () => {
     expect(getTableUrl(address, page)).toBe('ws://192.168.0.10:3001')
-    expect(getTableUrl({ ...address, mode: 'relay', relay: ' wss://sala.app ' }, page)).toBe('wss://sala.app')
     expect(() => getTableUrl({ ...address, host: ' ' }, page)).toThrow('Informe o endereço')
-    expect(() => getTableUrl({ ...address, mode: 'custom', custom: 'http://sala.app' }, page)).toThrow('wss://')
+  })
+
+  it('aceita o link da mesa hospedada do jeito que ele vier', () => {
+    const online = (text: string) => getTableUrl({ ...address, isOnline: true, online: text }, page)
+    expect(online(' https://mesa.app/player.html?code=GH4K9X ')).toBe('wss://mesa.app')
+    expect(online('mesa.app')).toBe('wss://mesa.app')
+    expect(online('ws://10.0.0.2:4000')).toBe('ws://10.0.0.2:4000')
+    expect(() => online('')).toThrow('Cole o link')
+    expect(() => online('ftp://mesa.app')).toThrow('Cole o link')
   })
 })
 

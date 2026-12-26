@@ -13,6 +13,7 @@ interface Table {
   get: (id: string | number) => Promise<CatalogRecord | undefined>
   toArray: () => Promise<CatalogRecord[]>
   put: (record: CatalogRecord) => Promise<unknown>
+  update: (id: string | number, changes: object) => Promise<unknown>
   add: (record: Omit<CatalogRecord, 'id'>) => Promise<unknown>
   delete: (id: string | number) => Promise<void>
 }

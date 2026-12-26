@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test'
+import { addToTable, goToSection, joinAsPlayer, openMasterTable, openTool } from './table.ts'
+
+test('o Mestre recarrega a página e ainda vê quem está na mesa', async ({ page, browser }) => {
+  await openMasterTable(page)
+  await addToTable(page, 'Personagens', 'Aurelio Calopsittus')
+  await page.getByRole('button', { name: 'Convidar jogadores' }).click()
+  const invitation = page.getByRole('dialog', { name: 'Convidar jogadores' })
+  await expect(invitation.getByRole('img', { name: 'QR code para entrar na mesa' })).toBeVisible()
+  const code = await invitation.getByText(/^[A-Z0-9]{6}$/).innerText()
+  await page.keyboard.press('Escape')
+
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  const player = await context.newPage()
+  await joinAsPlayer(player, code, /Aurelio/)
+
+  await page.reload()
+  await goToSection(page, 'Servidor')
+  await expect(page.getByRole('heading', { name: 'Quem está na mesa' })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Aurelio' })).toBeVisible()
+  await expect(page.getByText(code, { exact: true })).toBeVisible()
+
+  await openTool(page, 'Narrativa', 'Fala de NPC')
+  const speech = page.getByRole('dialog', { name: 'Fala de NPC' })
+  await speech.getByLabel('Quem fala').selectOption({ label: 'Aladin' })
+  await speech.getByLabel('O que diz').fill('A ponte caiu, e o rio leva quem insiste.')
+  await speech.getByRole('button', { name: 'Mostrar a fala' }).click()
+  for (const screen of [page, player]) {
+    const line = screen.getByRole('status', { name: 'Fala de Aladin' })
+    await expect(line).toContainText('A ponte caiu')
+    await line.getByRole('button', { name: 'Fechar fala' }).click()
+    await expect(line).toBeHidden()
+  }
+  await context.close()
+})
+
+test('o tema e a cor escolhidos continuam depois de recarregar', async ({ page }) => {
+  await openMasterTable(page)
+  await openTool(page, 'Sessão', 'Configurações')
+  await page.getByRole('button', { name: 'Claro' }).click()
+  await page.getByRole('button', { name: 'Verdete' }).click()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'cyan')
+  await openTool(page, 'Sessão', 'Configurações')
+  await expect(page.getByRole('button', { name: 'Verdete' })).toHaveAttribute('aria-pressed', 'true')
+})
