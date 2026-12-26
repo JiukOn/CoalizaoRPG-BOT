@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent } from 'react'
-import { BASE_ITEMS } from '@data/items/index.js'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { BASE_ITEMS } from '@data/items/index.ts'
+import { getEntityName } from '../../../rules/text.ts'
 import type { AttackType } from '../../../rules/combat.ts'
 import { wearAttackerWeapon, wearDefenderGear } from '../../../rules/durability.ts'
 import type { Item } from '../../../rules/equipment.ts'

@@ -1,4 +1,4 @@
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../../rules/text.ts'
 import { getNearDeath, rollNearDeathResistance, setNearDeathCare } from '../../../rules/nearDeath.ts'
 import type { TableBeing, UpdateBeing, WriteLog } from '../table/being.ts'
 import styles from './Combat.module.css'

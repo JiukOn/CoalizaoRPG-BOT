@@ -1,23 +1,13 @@
 import { useState } from 'react'
-import { BASE_AURAS } from '@data/auras/index.js'
+import { BASE_AURAS } from '@data/auras/index.ts'
 import Modal from '../ui/Modal.tsx'
 import { Glyph } from '../ui/Glyph.tsx'
-import { getEntityName, getI18nText } from '@shared/utils/entityFormatting.js'
+import { getEntityName, getI18nText } from '../../rules/text.ts'
 import { AURA_TURNS, activateAura, auraRange, distanceMeters, sustainAura, sufferAura } from '../../rules/auras.ts'
 import type { AuraTrigger, Positioned } from '../../rules/auras.ts'
 import type { Entity } from '../../rules/entity.ts'
 import { readGridSize } from './grid.ts'
 import styles from './Generators.module.css'
-
-interface AuraRecord {
-  id: string
-  name: object
-  description: object
-  effect: object
-  resistance: object
-  icon: string
-  color: string
-}
 
 type TableEntity = Entity & Positioned & {
   tableId: number
@@ -33,11 +23,9 @@ interface Props {
   onAnnounce: (message: string) => void
 }
 
-const AURAS = BASE_AURAS as AuraRecord[]
-
 function auraOf(entity: TableEntity | undefined): string {
   const id = entity?.aura || entity?.auraId
-  return AURAS.find(aura => aura.id === id)?.id ?? AURAS[0]!.id
+  return BASE_AURAS.find(aura => aura.id === id)?.id ?? BASE_AURAS[0]!.id
 }
 
 export default function AuraActivation({ entities, onClose, onUpdateEntity, onAnnounce }: Props) {
@@ -45,7 +33,7 @@ export default function AuraActivation({ entities, onClose, onUpdateEntity, onAn
   const entity = entities.find(option => option.tableId === tableId)
   const [auraId, setAuraId] = useState(() => auraOf(entity))
   const [changed, setChanged] = useState<Record<number, boolean>>({})
-  const aura = AURAS.find(option => option.id === auraId) ?? AURAS[0]!
+  const aura = BASE_AURAS.find(option => option.id === auraId) ?? BASE_AURAS[0]!
 
   if (!entity) {
     return (
@@ -106,7 +94,7 @@ export default function AuraActivation({ entities, onClose, onUpdateEntity, onAn
           <label>
             <span className="input-label">Aura</span>
             <select className="input select" value={aura.id} onChange={event => setAuraId(event.target.value)}>
-              {AURAS.map(option => <option key={option.id} value={option.id}>{getI18nText(option.name)}</option>)}
+              {BASE_AURAS.map(option => <option key={option.id} value={option.id}>{getI18nText(option.name)}</option>)}
             </select>
           </label>
         </div>

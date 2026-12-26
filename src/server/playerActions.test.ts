@@ -4,7 +4,7 @@ import type { ActionReport, PlayerActionInput } from '../protocol/playerActions.
 import type { Entity } from '../rules/entity.ts'
 import { loadCatalog } from './catalog.ts'
 import { runPlayerAction } from './playerActions.ts'
-import type { GameState } from './playerSync.ts'
+import type { GameState } from './gameState.ts'
 
 interface Message {
   type: string
@@ -35,10 +35,10 @@ function setup(hero: object = {}, mapState: object = map) {
     catalog,
     sync: sync as never,
     toHost: payload => sent.host.push(payload as Message),
-    toPlayers: build => sent.others.push(build(ana) as Message),
-    toPlayer: payload => sent.self.push(payload as Message),
+    toPlayers: payload => sent.others.push(payload as Message),
+    send: (_player, payload) => sent.self.push(payload as Message),
   }, player, playerActionSchema.parse(action))
-  return { gameState, act, sent, sync, hero: () => gameState.entityMap![1] as unknown as Entity & { inventory: { quantity: number }[] } }
+  return { gameState, act, sent, sync, hero: () => gameState.entityMap[1] as unknown as Entity & { inventory: { quantity: number }[] } }
 }
 
 const nextDice = (faces: number, ...values: number[]) => {

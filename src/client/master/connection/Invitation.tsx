@@ -1,7 +1,7 @@
+import qrcode from 'qrcode-generator'
 import { useMemo, useState } from 'react'
 import { Glyph } from '../../ui/Glyph.tsx'
-import { copyToClipboard } from '@shared/utils/clipboard.js'
-import { generateQRCodeSvg } from '@shared/utils/qrCodeGenerator.js'
+import { copyToClipboard } from '../../clipboard.ts'
 import styles from './ServerPage.module.css'
 import { useServer } from './useServer.ts'
 
@@ -40,16 +40,15 @@ export default function Invitation() {
   }, [host, isLocal, url, sessionCode])
 
   const code = useMemo(() => {
-    try {
-      return generateQRCodeSvg(link, 220) as string
-    } catch {
-      return ''
-    }
+    const picture = qrcode(0, 'M')
+    picture.addData(link)
+    picture.make()
+    return picture.createSvgTag({ scalable: true, margin: 4 })
   }, [link])
 
   return (
     <section className={styles.invitation}>
-      {code && <div className={styles.qr} role="img" aria-label="QR code para entrar na mesa" dangerouslySetInnerHTML={{ __html: code }} />}
+      <div className={styles.qr} role="img" aria-label="QR code para entrar na mesa" dangerouslySetInnerHTML={{ __html: code }} />
       <div>
         <h2>Código da mesa</h2>
         <p className={styles.code}>{sessionCode || 'Aguarde'}</p>

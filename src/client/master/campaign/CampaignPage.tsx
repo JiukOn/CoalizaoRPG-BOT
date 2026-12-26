@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { db } from '@services/database.js'
+import { db } from '../database/database.ts'
 import { Glyph } from '../../ui/Glyph.tsx'
 import { useLocalStorage } from '../../useLocalStorage.ts'
 import { getCampaignId } from '../campaignId.ts'

@@ -1,4 +1,4 @@
-import { getAbilityName, listAbilities } from '../../shared/utils/abilityCatalog.js'
+import { getAbilityName, listAbilities } from '../content/abilities.ts'
 import { rollDice } from './dice.ts'
 import { setDurability } from './durability.ts'
 import type { WornItem } from './durability.ts'

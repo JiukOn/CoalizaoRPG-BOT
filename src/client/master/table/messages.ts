@@ -1,4 +1,4 @@
-import { generateUUID } from '@shared/utils/uuid.js'
+import { generateUUID } from '../../uuid.ts'
 
 export interface ChatMessage {
   id: string

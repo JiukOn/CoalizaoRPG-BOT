@@ -1,10 +1,11 @@
-import { findEntityKey, visibleKeysFor } from '../../shared/utils/sessionRules.js'
 import type { ActionLine, PlayerAction, RestReport } from '../protocol/playerActions.ts'
 import type { Entity } from '../rules/entity.ts'
 import type { BagItem } from '../rules/equipment.ts'
 import type { MapState } from '../rules/mapPatch.ts'
+import { getI18nText } from '../rules/text.ts'
 import type { Catalog } from './catalog.ts'
-import type { GameState } from './playerSync.ts'
+import { findEntityKey, type GameState, type Id } from './gameState.ts'
+import { visibleKeysFor } from './playerView.ts'
 
 export type Hero = Entity & {
   name: string
@@ -24,7 +25,7 @@ export type ActionOf<K extends PlayerAction['kind']> = Extract<PlayerAction, { k
 export interface Player {
   playerName: string
   playerId?: string
-  characterId?: string | number | null
+  characterId?: Id | null
 }
 
 export interface Table {
@@ -52,8 +53,9 @@ export type Resolution = Outcome | { refusal: string }
 
 export const bold = (name: string) => `**${name}**`
 
-export function findTarget({ gameState, mapState, characterId }: Context, targetId: string | number | null | undefined) {
+export function findTarget({ gameState, mapState, characterId }: Context, targetId: Id | null | undefined): Hero | null {
   const key = findEntityKey(gameState, targetId)
   if (key == null || !visibleKeysFor(gameState, mapState, characterId).has(key)) return null
-  return gameState!.entityMap![key] as unknown as Hero
+  const target = gameState?.entityMap[key]
+  return target ? { ...target, name: getI18nText(target.name) } as Hero : null
 }

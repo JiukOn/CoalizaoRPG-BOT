@@ -1,4 +1,4 @@
-import { getEntityName } from '../../shared/utils/entityFormatting.js'
+import { getEntityName } from './text.ts'
 import type { Attribute } from './attributes.ts'
 import type { Item } from './equipment.ts'
 

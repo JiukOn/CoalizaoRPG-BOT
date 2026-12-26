@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { ambientSynth } from '@shared/utils/ambientSynth.js'
-import { dynamicMusic } from '@shared/utils/ambientMusicSynth.js'
-import { generateUUID } from '@shared/utils/uuid.js'
+import { generateUUID } from '../uuid.ts'
 import type { ActionReport, PlayerActionInput, RestReport } from '../../protocol/playerActions.ts'
 import type { Dialogue } from '../dialogue.ts'
-import { playSound } from '../sound.ts'
+import { ambience, type Theme } from '../sound/ambience.ts'
+import { playSound } from '../sound/effects.ts'
+import { music, type Mood } from '../sound/music.ts'
 import type { Throw } from '../ui/DiceThrow.tsx'
 import type { LogEntry } from './chat.ts'
 import type { Ping } from '../map/PingLayer.tsx'
 import type { Scene } from './SceneView.tsx'
-import { changeTable, openTable, type PlayerSession, type TableChange, type TableSnapshot } from './session.ts'
+import { changeTable, openTable, type PlayerSession, type TableChange } from './session.ts'
 import { useConnection } from './useConnection.ts'
 
 export interface Handout {
@@ -32,19 +32,16 @@ export interface AttackResult {
   summary: string
 }
 
-type Mood = Parameters<typeof dynamicMusic.setMood>[0]
-
 type ServerMessage =
   | Exclude<TableChange, { type: 'resync' | 'turn_change' }>
-  | { type: 'resync' } & TableSnapshot
   | { type: 'turn_change', data: Extract<TableChange, { type: 'turn_change' }>['data'] & { currentEntityName?: string } }
   | { type: 'map_ping', data: Omit<Ping, 'startTime'> }
   | { type: 'action_result', data: ActionReport }
   | { type: 'attack_result', data: AttackResult }
   | { type: 'error', message: string }
   | { type: 'combat_event', data?: { summary?: string } }
-  | { type: 'ambient_change', data?: { theme?: Parameters<typeof ambientSynth.play>[0], volume?: number } }
-  | { type: 'ambient_music_change', mood?: Mood, data?: { mood?: Mood } }
+  | { type: 'ambient_change', data?: { theme?: Theme, volume?: number } }
+  | { type: 'ambient_music_change', data?: { mood?: Mood } }
   | { type: 'dice_roll', data: Throw }
   | { type: 'handout_reveal', data: Handout }
   | { type: 'scene_reveal', data: Scene }
@@ -102,12 +99,6 @@ export function useTable(session: PlayerSession) {
       case 'map_patch':
         change(message)
         break
-      case 'resync': {
-        const { gameState, mapState, quests } = message
-        change({ type: 'resync', snapshot: { gameState, mapState, quests } })
-        report('Mesa atualizada com o servidor.')
-        break
-      }
       case 'turn_change':
         change(message)
         report(`Rodada ${message.data.round}: vez de ${message.data.currentEntityName || 'alguém'}.`)
@@ -137,14 +128,12 @@ export function useTable(session: PlayerSession) {
         if (message.data?.summary) report(message.data.summary)
         break
       case 'ambient_change':
-        ambientSynth.play(message.data?.theme)
-        if (message.data?.volume !== undefined) ambientSynth.setVolume(message.data.volume)
+        if (message.data?.theme) ambience.play(message.data.theme)
+        if (message.data?.volume !== undefined) ambience.setVolume(message.data.volume)
         break
-      case 'ambient_music_change': {
-        const mood = message.mood ?? message.data?.mood
-        if (mood) dynamicMusic.setMood(mood)
+      case 'ambient_music_change':
+        if (message.data?.mood) music.play(message.data.mood)
         break
-      }
       case 'dice_roll':
         setDiceThrow(message.data)
         break

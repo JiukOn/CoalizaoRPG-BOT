@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { CLASS_DATA } from '@data/classes/index.js'
-import { getAbilityName } from '@shared/utils/abilityCatalog.js'
-import { getClassName } from '@shared/utils/catalogNames.js'
-import { getEntityName, getI18nText } from '@shared/utils/entityFormatting.js'
+import { CLASS_DATA } from '@data/classes/index.ts'
+import { getAbilityName } from '../../content/abilities.ts'
+import { getClassName } from '../../content/names.ts'
+import { getEntityName, getI18nText } from '../../rules/text.ts'
 import { ATTRIBUTE_KEYS } from '../../rules/attributes.ts'
 import { TRANSEVOLUTIONS, canTransevolve, evolve, getBaseSum, listEvolutions } from '../../rules/evolution.ts'
-import type { Evolver, GameClass } from '../../rules/evolution.ts'
+import type { Evolver } from '../../rules/evolution.ts'
 import styles from './Generators.module.css'
 
 type Hero = Evolver & { name?: string | object | null }
@@ -16,17 +16,15 @@ interface Props {
   onClose: () => void
 }
 
-const CLASSES = CLASS_DATA as GameClass[]
-
 export function canEvolve(hero: Hero): boolean {
-  return canTransevolve(hero) || listEvolutions(hero, CLASSES).length > 0
+  return canTransevolve(hero) || listEvolutions(hero, CLASS_DATA).length > 0
 }
 
 const formatMultiplier = (value: number) => String(value).replace('.', ',')
 
 export default function ClassEvolution({ hero, onSave, onClose }: Props) {
   const [chosen, setChosen] = useState('')
-  const evolutions = listEvolutions(hero, CLASSES)
+  const evolutions = listEvolutions(hero, CLASS_DATA)
   const target = evolutions.find(({ id }) => id === chosen)
   const isTransevolving = evolutions.length === 0
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { db } from '@services/database.js'
+import { db } from '../database/database.ts'
 
 export interface CatalogRecord {
   id: string | number

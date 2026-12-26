@@ -1,5 +1,4 @@
-import { consumeItem } from '../../shared/utils/consumables.js'
-import { getEntityName } from '../../shared/utils/sessionRules.js'
+import { consumeItem } from '../rules/consumables.ts'
 import type { ActionLine } from '../protocol/playerActions.ts'
 import { ATTRIBUTES, getAttributeBonus } from '../rules/attributes.ts'
 import type { Attribute } from '../rules/attributes.ts'
@@ -132,7 +131,7 @@ export function rollAttack(context: Context, action: ActionOf<'attack'>): Resolu
   const weaponName = weapon?.name || (isMelee ? 'Corpo a corpo' : 'À distância')
   const attribute = isMelee ? 'frc' : 'pre'
   const test = testAttribute(context, action, attribute, 'attack', getModificationBonuses(getWeaponModifications(hero), attribute).attack)
-  const targetName = target ? getEntityName(target) as string : ''
+  const targetName = target ? target.name : ''
   const against = target ? ` contra ${bold(targetName)}${distance === null ? '' : ` (${distance.toFixed(1).replace('.', ',')} m)`}` : ''
 
   const lines: ActionLine[] = [
@@ -218,7 +217,7 @@ export function rollRest({ hero, playerName }: Context): Outcome {
 export function useItem({ hero, playerName, catalog, gameState }: Context, { itemId }: ActionOf<'item'>): Resolution {
   const result = consumeItem(hero, itemId, catalog.items, { inCombat: Boolean(gameState?.order?.length) })
   if (!result) return { refusal: 'Esse item não está mais na sua mochila.' }
-  if (result.refusal) return { refusal: result.refusal }
+  if ('refusal' in result) return result
   return { lines: [{ text: `${bold(playerName)} ${result.message}` }], changes: result.changes as Partial<Hero> }
 }
 

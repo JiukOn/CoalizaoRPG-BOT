@@ -1,9 +1,9 @@
-import { getI18nText } from '../../shared/utils/entityFormatting.js'
+import { getI18nText, readableId } from './text.ts'
 import { getAbilityUse, registerUse } from './abilityUses.ts'
 import { canAct, getAuraEnergyCost, getEffects } from './effects.ts'
 import type { Entity } from './entity.ts'
 
-interface AbilityTraits {
+export interface AbilityTraits {
   [key: string]: unknown
   category?: string
   single_use?: boolean
@@ -42,8 +42,6 @@ type MaybeCaster = Caster | null | undefined
 
 const GROUP_ICONS: Record<string, string> = { legacy: 'magia', active: 'raio', myth: 'estrela', single_use: 'pergaminho', descent: 'coroa' }
 
-const textOf = (value: unknown, language = 'pt'): string => getI18nText(value, language)
-
 export function getAbilityGroup(ability: AbilityTraits | null | undefined): string {
   if (ability?.legacy?.islegacy) return 'legacy'
   if (ability?.myth?.ismyth) return 'myth'
@@ -57,7 +55,7 @@ function toSkill(ability: Ability): Skill {
   const energy = /^(\d+) ENR$/.exec(ability.cost || '')
   return {
     id: ability.id,
-    name: textOf(ability.name),
+    name: getI18nText(ability.name),
     icon: GROUP_ICONS[category] || 'raio',
     category,
     enrCost: energy ? Number(energy[1]) : 0,
@@ -65,7 +63,7 @@ function toSkill(ability: Ability): Skill {
     turnsDuration: ability.turns_duration || 0,
     turnsCooldown: ability.turns_cooldown || 0,
     singleUse: Boolean(ability.single_use),
-    desc: textOf(ability.description),
+    desc: getI18nText(ability.description),
   }
 }
 
@@ -83,12 +81,11 @@ export function createSkills(records: Ability[]) {
 
   const getAbility = (id: string) => abilities.get(id) || null
 
-  const getAbilityName = (id: string, language = 'pt'): string => {
+  const getAbilityName = (id: string): string => {
     if (!id) return ''
     const ability = getAbility(id)
-    if (ability) return textOf(ability.name, language)
-    const text = String(id).replace(/_/g, ' ').trim()
-    return text.charAt(0).toUpperCase() + text.slice(1)
+    if (ability) return getI18nText(ability.name)
+    return readableId(id)
   }
 
   const listAbilities = (value: unknown): Ability[] => {
@@ -123,7 +120,7 @@ export function createSkills(records: Ability[]) {
     const skill = getCastable(entity).find(({ id }) => id === skillId) || all[skillId]
     if (!skill) return refuse('Habilidade não encontrada.')
 
-    const casterName = textOf(entity.name) || 'Herói'
+    const casterName = getI18nText(entity.name) || 'Herói'
     const { cooldown = 0, spent } = getAbilityUse(entity, skill.id)
     if (!canAct(entity)) return refuse(`${casterName} não pode agir agora.`)
     if (spent) return refuse(`${skill.name} só pode ser usada uma vez, e já foi.`)

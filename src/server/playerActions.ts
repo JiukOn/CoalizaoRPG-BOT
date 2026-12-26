@@ -1,8 +1,8 @@
-import { applyEntityChanges, ownsEntity, viewEntity } from '../../shared/utils/sessionRules.js'
-import { withVitals } from '../../shared/utils/vitals.js'
 import type { ActionReport, PlayerAction } from '../protocol/playerActions.ts'
 import { canAct } from '../rules/effects.ts'
 import { isUnconscious } from '../rules/nearDeath.ts'
+import { withVitals } from '../rules/tableEntity.ts'
+import { applyEntityChanges, findOwnHero, tableIdOf, type GameState } from './gameState.ts'
 import type { ActionOf, Context, Hero, Player, Resolution, Table } from './actionContext.ts'
 import {
   rollAttack, rollAttribute, rollDispute, rollFreely, rollHiding, rollInvestigation, rollMove, rollRest, rollTravel, useItem,
@@ -10,7 +10,8 @@ import {
 import {
   addItem, buy, changeVitals, chooseProjectile, dropItem, equip, leaveStealth, levelUp, modifyWeapon, sayCatchphrase, sell, setQuantity, spendPoint, unequip, useSkill,
 } from './playerSheet.ts'
-import type { GameState, PlayerSync } from './playerSync.ts'
+import type { PlayerSync } from './playerSync.ts'
+import { viewEntity } from './playerView.ts'
 
 interface Announcer {
   gameState: GameState | null
@@ -18,9 +19,9 @@ interface Announcer {
   toHost: (payload: object) => void
 }
 
-interface Channel extends Table, Announcer {
-  toPlayers: (build: (player: Player) => object) => void
-  toPlayer: (payload: object) => void
+interface Channel<Actor extends Player> extends Table, Announcer {
+  toPlayers: (payload: object, except: Actor) => void
+  send: (player: Actor, payload: object) => void
 }
 
 const WITHOUT_HERO: PlayerAction['kind'][] = ['roll', 'opposed']
@@ -57,7 +58,7 @@ function resolveWithHero(context: Context, action: PlayerAction): Resolution {
 }
 
 export function resolvePlayerAction(table: Table, { playerName, characterId }: Player, action: PlayerAction): Resolution {
-  const own = findHero(table.gameState, characterId)
+  const own = findOwnHero(table.gameState, characterId)
   if (!own) {
     if (!WITHOUT_HERO.includes(action.kind)) return { refusal: 'Seu herói ainda não está na mesa.' }
     return action.kind === 'opposed' ? rollDispute(action) : rollFreely({ playerName }, action as ActionOf<'roll'>)
@@ -69,29 +70,25 @@ export function resolvePlayerAction(table: Table, { playerName, characterId }: P
   return resolveWithHero({ ...table, hero, playerName, characterId }, action)
 }
 
-function findHero(gameState: GameState | null, characterId: Player['characterId']) {
-  return Object.values(gameState?.entityMap ?? {}).find(entity => ownsEntity(characterId, entity))
-}
-
 function saveChanges({ gameState, sync, toHost }: Announcer, { playerName, playerId, characterId }: Player, changes: Partial<Hero>) {
-  const own = findHero(gameState, characterId)!
-  const updated = applyEntityChanges(gameState, own.tableId ?? own.id, changes)!
-  toHost({ type: 'token_move', data: { id: updated.entity.tableId ?? updated.entity.id, changes }, from: playerName, playerId })
-  sync.sendEntityChanges(updated, changes as Record<string, unknown>)
+  const own = findOwnHero(gameState, characterId)!
+  const updated = applyEntityChanges(gameState, tableIdOf(own), changes)!
+  toHost({ type: 'token_move', data: { id: tableIdOf(updated.entity), changes }, from: playerName, playerId })
+  sync.sendEntityChanges(updated, changes)
 }
 
 export function awardXp(announcer: Announcer, players: Iterable<Player>, amount: number) {
   for (const player of players) {
-    const hero = findHero(announcer.gameState, player.characterId)
+    const hero = findOwnHero(announcer.gameState, player.characterId)
     if (hero) saveChanges(announcer, player, { xp: (Number(hero.xp) || 0) + amount })
   }
 }
 
-export function runPlayerAction(channel: Channel, player: Player, action: PlayerAction) {
-  const { toHost, toPlayers, toPlayer } = channel
+export function runPlayerAction<Actor extends Player>(channel: Channel<Actor>, player: Actor, action: PlayerAction) {
+  const { toHost, toPlayers, send } = channel
   const outcome = resolvePlayerAction(channel, player, action)
   if ('refusal' in outcome) {
-    toPlayer({ type: 'error', code: 'action_refused', message: outcome.refusal })
+    send(player, { type: 'error', code: 'action_refused', message: outcome.refusal })
     return
   }
 
@@ -101,7 +98,7 @@ export function runPlayerAction(channel: Channel, player: Player, action: Player
 
   if (Object.keys(changes).length > 0) saveChanges(channel, player, changes)
 
-  toPlayer({ type: 'action_result', data: { lines, ...(rest ? { rest } : {}) } satisfies ActionReport })
+  send(player, { type: 'action_result', data: { lines, ...(rest ? { rest } : {}) } satisfies ActionReport })
 
   const say = (text: string) => ({ type: 'chat_message', sender: playerName, text, isWhisper: false, timestamp: new Date().toISOString() })
   if (secret) {
@@ -118,6 +115,6 @@ export function runPlayerAction(channel: Channel, player: Player, action: Player
   ]
   for (const notice of notices) {
     toHost(notice)
-    if (!masterOnly) toPlayers(() => notice)
+    if (!masterOnly) toPlayers(notice, player)
   }
 }

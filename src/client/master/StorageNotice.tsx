@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { STORAGE_FULL_EVENT } from '@shared/utils/campaignStorage.js'
+import { STORAGE_FULL_EVENT } from '../storage.ts'
 import styles from './sync/Sync.module.css'
 
 export default function StorageNotice() {

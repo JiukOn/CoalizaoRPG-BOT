@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { consumeItem } from '../../shared/utils/consumables.js'
+import { consumeItem } from './consumables.ts'
 import { finishCooldowns, passCooldowns } from './abilityUses.ts'
 import { speak } from './catchphrase.ts'
 import { getFinalAttribute } from './attributes.ts'
@@ -29,7 +29,8 @@ const hero = (extra: object = {}): Entity & { effects: ActiveEffect[] } => ({
 })
 const drink = (entity: Entity, id: string, inCombat = false) => {
   const result = consumeItem({ ...entity, inventory: [{ id, name: id, type: 'misc', quantity: 1 }] }, id, items, { inCombat })!
-  return { ...result, entity: { ...entity, ...result.changes } as ReturnType<typeof hero> }
+  const [changes, refusal] = 'refusal' in result ? [{}, result.refusal] : [result.changes, undefined]
+  return { refusal, entity: { ...entity, ...changes } as ReturnType<typeof hero> }
 }
 
 afterEach(() => vi.restoreAllMocks())

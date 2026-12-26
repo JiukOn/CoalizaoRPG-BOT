@@ -1,19 +1,13 @@
-import { viewEntityChanges, viewGameState, viewMapPatch, viewMapState, viewTurnChange, visibleKeysFor } from '../../shared/utils/sessionRules.js'
 import type { MapPatch, MapState } from '../rules/mapPatch.ts'
+import type { GameState, Id, TableEntity } from './gameState.ts'
 import { createMapImage } from './mapImage.ts'
-
-type Entity = Record<string, unknown>
-
-export interface GameState {
-  order?: Entity[]
-  round?: number
-  currentIndex?: number
-  entityMap?: Record<string, Entity>
-}
+import {
+  viewEntityChanges, viewGameState, viewMapPatch, viewMapState, viewTurnChange, visibleKeysFor, type TurnChange,
+} from './playerView.ts'
 
 interface Player {
   ws: { readyState: number, send: (data: string) => void }
-  characterId?: string | number | null
+  characterId?: Id | null
 }
 
 interface Table {
@@ -30,7 +24,7 @@ export function createPlayerSync({ players, gameState, mapState }: Table) {
   const lastSeen = new WeakMap<object, string>()
   const mapImage = createMapImage()
 
-  const linkImage = (fields: Entity): Entity => {
+  const linkImage = (fields: Record<string, unknown>): Record<string, unknown> => {
     if (!('imageData' in fields)) return fields
     const { imageData, ...others } = fields
     return { ...others, image: mapImage.publish(imageData) }
@@ -85,7 +79,7 @@ export function createPlayerSync({ players, gameState, mapState }: Table) {
       refreshAll()
     },
 
-    sendEntityChanges({ key, entity }: { key: string, entity: Entity }, changes: Entity, except: Player | null = null) {
+    sendEntityChanges({ key, entity }: { key: string, entity: TableEntity }, changes: Partial<TableEntity>, except: Player | null = null) {
       for (const player of players()) {
         const visible = look(player)
         if (refreshIfSightChanged(player, visible) || player === except || !visible.has(key)) continue
@@ -95,7 +89,7 @@ export function createPlayerSync({ players, gameState, mapState }: Table) {
       }
     },
 
-    sendTurnChange(data: Entity) {
+    sendTurnChange(data: TurnChange) {
       for (const player of players()) {
         send(player, { type: 'turn_change', data: viewTurnChange(data, player.characterId, gameState(), look(player)) })
       }

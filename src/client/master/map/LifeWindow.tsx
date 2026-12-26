@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Modal from '../../ui/Modal.tsx'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../../rules/text.ts'
 import { getCurrentHp, getMaxHp } from '../../../rules/attributes.ts'
 import type { TableBeing } from '../table/being.ts'
 import styles from './Map.module.css'

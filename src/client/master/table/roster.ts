@@ -1,4 +1,4 @@
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../../rules/text.ts'
 import { getEntityKind } from '../../../rules/entity.ts'
 import type { MapBeing } from '../map/useMapTools.ts'
 

@@ -1,4 +1,4 @@
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../../rules/text.ts'
 import { finishCooldowns } from '../../../rules/abilityUses.ts'
 import { getFinalAttribute } from '../../../rules/attributes.ts'
 import { rollInitiative } from '../../../rules/combat.ts'

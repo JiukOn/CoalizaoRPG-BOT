@@ -1,5 +1,5 @@
-import { getEntityName } from '../../shared/utils/entityFormatting.js'
-import { toInventoryItem } from '../../shared/utils/itemTypes.js'
+import { getEntityName } from './text.ts'
+import { toInventoryItem } from './items.ts'
 import { getCurrentHp, getMaxEnr, getMaxHp, mapAttributes } from './attributes.ts'
 import type { Attribute } from './attributes.ts'
 import type { Entity } from './entity.ts'

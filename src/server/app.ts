@@ -1,0 +1,78 @@
+import { existsSync } from 'node:fs'
+import http from 'node:http'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import express from 'express'
+import { createCampaignRoutes } from './campaignRoutes.ts'
+import { loadCatalog } from './catalog.ts'
+import { acceptConnections } from './connections.ts'
+import { createEngineRoutes } from './engineRoutes.ts'
+import { createErrorReports } from './errorReports.ts'
+import { isLocalRequest, listLocalAddresses } from './localAccess.ts'
+import { describeError, log, logFatal, openLog } from './log.ts'
+import { answerMapImage } from './mapImage.ts'
+import { createPlayerNotes } from './playerNotes.ts'
+import { createRoom } from './room.ts'
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url))
+const PAGES = join(ROOT, 'dist')
+const DATA = process.env.VTT_DATA_DIR || join(ROOT, 'data')
+const PORT = Number(process.env.PORT) || 3001
+const MASTER_PASSWORD = process.env.MASTER_PASSWORD || null
+
+openLog(join(ROOT, 'logs', 'error'))
+process.on('uncaughtException', error => {
+  logFatal(error)
+  process.exit(1)
+})
+process.on('unhandledRejection', reason => log('error', describeError(reason)))
+
+const room = createRoom({
+  masterPassword: MASTER_PASSWORD,
+  catalog: loadCatalog(),
+  notes: createPlayerNotes(join(DATA, 'anotacoes'), join(ROOT, 'database', 'saves')),
+})
+
+const app = express()
+app.use('/api/campaign', createCampaignRoutes(DATA, MASTER_PASSWORD))
+app.use(express.json({ limit: '1mb' }))
+app.use('/api/engine', createEngineRoutes(ROOT, DATA))
+app.use('/api/save-error-log', createErrorReports())
+app.get('/api/map-image/:id', answerMapImage(room.sync.findImage))
+app.get('/api/status', (req, res) => {
+  res.json({
+    online: true,
+    ...(isLocalRequest(req) ? { sessionCode: room.code } : {}),
+    playerCount: room.players().length,
+  })
+})
+
+if (existsSync(PAGES)) {
+  app.use(express.static(PAGES))
+  app.get(/^(?!\/api).*/, (_req, res) => { res.sendFile(join(PAGES, 'index.html')) })
+}
+
+const server = http.createServer(app)
+const sockets = acceptConnections(server, room)
+
+sockets.once('error', (error: NodeJS.ErrnoException) => {
+  log('error', error.code === 'EADDRINUSE'
+    ? `A porta ${PORT} já está em uso. Feche o outro VTT aberto ou escolha outra porta com PORT.`
+    : `O servidor não conseguiu iniciar: ${error.message}`)
+  process.exit(1)
+})
+
+server.listen(PORT, '0.0.0.0', () => {
+  log('info', `Servidor na porta ${PORT}, senha do Mestre ${MASTER_PASSWORD ? 'ligada' : 'desligada'}.`)
+  for (const address of listLocalAddresses()) console.log(`Na mesma rede: http://${address}:${PORT}`)
+})
+
+function close() {
+  log('info', 'Mesa fechada.')
+  for (const { ws } of room.clients) ws.terminate()
+  server.close(() => process.exit(0))
+  server.closeAllConnections()
+}
+
+process.once('SIGINT', close)
+process.once('SIGTERM', close)

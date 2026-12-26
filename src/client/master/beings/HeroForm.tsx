@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { BASE_AURAS } from '@data/auras/index.js'
-import { BASE_ITEMS } from '@data/items/index.js'
+import { BASE_AURAS } from '@data/auras/index.ts'
+import { BASE_ITEMS } from '@data/items/index.ts'
 import { Glyph } from '../../ui/Glyph.tsx'
-import { createBlankCharacter } from '@shared/utils/blankCharacter.js'
-import { getI18nText } from '@shared/utils/entityFormatting.js'
-import { toInventoryList } from '@shared/utils/tableEntity.js'
-import { TENDENCY_OPTIONS, toTendencyList } from '@shared/utils/tendencies.js'
+import { createBlankHero } from './blankHero.ts'
+import { getI18nText } from '../../../rules/text.ts'
+import { toInventoryList } from '../../../rules/items.ts'
+import { TENDENCY_OPTIONS, toTendencyList } from '../../../content/tendencies.ts'
 import { ATTRIBUTES, type Attribute } from '../../../rules/attributes.ts'
 import { changeOutfit, EQUIPMENT_SLOTS, findItemSlot, normalizeEquipment, resolveItem, type Equipment, type Item, type Wearer } from '../../../rules/equipment.ts'
 import { MAX_LEVEL } from '../../../rules/level.ts'
@@ -41,7 +41,7 @@ function findProblem(draft: HeroDraft, isNew: boolean): string {
 }
 
 function toRecord(draft: HeroDraft, hero: StoredBeing | null, campaignId: string | number): StoredBeing {
-  const base = { ...createBlankCharacter(campaignId), ...hero }
+  const base = { ...createBlankHero(campaignId), ...hero }
   const { equipment, ...changes } = toHeroChanges(draft, hero)
   const wearer = {
     ...base,

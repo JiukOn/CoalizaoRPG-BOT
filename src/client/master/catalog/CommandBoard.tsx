@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../../rules/text.ts'
 import {
   COMMAND_COSTS, EMPTY_DOMAIN, TROOP_ROLES, TROOP_SIZES,
   breakUnion, canStartWar, celebrate, collectTribute, commandLeft, commandLimit, councilTroops, dailyRations, extractResources,

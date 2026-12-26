@@ -4,7 +4,7 @@ import { Glyph } from '../ui/Glyph.tsx'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { canAct as canEntityAct, getBlock } from '../../rules/effects.ts'
 import { getNearDeath } from '../../rules/nearDeath.ts'
-import { playSound } from '../sound.ts'
+import { playSound } from '../sound/effects.ts'
 import MoreActions from './MoreActions.tsx'
 import type { TableEntity } from './session.ts'
 

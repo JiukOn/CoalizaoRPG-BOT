@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import express from 'express'
 import type { Response } from 'express'
 import type { ZodType } from 'zod'
-import { requireLocal } from '../../server/src/localAccess.js'
+import { requireLocal } from './localAccess.ts'
 import { createBackups } from './backups.ts'
 import { CombatEntrySchema, DiceEntrySchema, openSessionLog } from './sessionLog.ts'
 

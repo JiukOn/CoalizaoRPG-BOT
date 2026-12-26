@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import Modal from '../../ui/Modal.tsx'
-import { playSound } from '../../sound.ts'
+import { playSound } from '../../sound/effects.ts'
 import styles from './Combat.module.css'
 
 interface Props {

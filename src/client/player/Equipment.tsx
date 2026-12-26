@@ -1,5 +1,5 @@
 import { Glyph } from '../ui/Glyph.tsx'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../rules/text.ts'
 import { getWornItems, type WornItem } from '../../rules/durability.ts'
 import { EQUIPMENT_SLOTS, normalizeEquipment, resolveItem, type EquipmentSlot } from '../../rules/equipment.ts'
 import { ITEMS_BY_ID } from './items.ts'

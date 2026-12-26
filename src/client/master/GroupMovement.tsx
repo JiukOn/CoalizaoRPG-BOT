@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Modal from '../ui/Modal.tsx'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../rules/text.ts'
 import { getAttributeBonus } from '../../rules/attributes.ts'
 import { rollDice } from '../../rules/dice.ts'
 import { getEntityKind } from '../../rules/entity.ts'

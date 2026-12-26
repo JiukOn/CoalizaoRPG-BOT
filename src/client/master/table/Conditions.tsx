@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Modal from '../../ui/Modal.tsx'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../../rules/text.ts'
 import { getEntityKind } from '../../../rules/entity.ts'
 import type { TableBeing, UpdateBeing } from './being.ts'
 import Effects from './Effects.tsx'

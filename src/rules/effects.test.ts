@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { BASE_ITEMS } from '@data/items/index.js'
-import { ALL_EFFECTS } from '@data/effects/index.js'
+import { BASE_ITEMS } from '@data/items/index.ts'
+import { ALL_EFFECTS } from '@data/effects/index.ts'
 import { getFinalAttribute } from './attributes.ts'
 import { resolveAttack } from './combat.ts'
 import { getWornItems, wearAttackerWeapon, wearDefenderGear } from './durability.ts'
@@ -11,8 +11,10 @@ import { swapEquipment } from './equipment.ts'
 import type { Item, Wearer } from './equipment.ts'
 import { isUnconscious } from './nearDeath.ts'
 import { getRepairAbilities, repairItem } from './repair.ts'
-import { passStealthTurn, rollPerception, rollStealth } from './stealth.ts'
-import { filterPlayerChanges, resolvePlayerAttack, visibleKeysFor } from '../../shared/utils/sessionRules.js'
+import { passStealthTurn, rollPerception, rollStealth, type StealthLevel } from './stealth.ts'
+import { filterMovement } from '../server/gameState.ts'
+import { resolvePlayerAttack } from '../server/playerCombat.ts'
+import { visibleKeysFor } from '../server/playerView.ts'
 
 const ITEMS = new Map((BASE_ITEMS as (Item & { id: string })[]).map(item => [item.id, item]))
 
@@ -143,13 +145,13 @@ describe('efeitos nos atributos e nos testes', () => {
 })
 
 describe('efeitos no servidor e no descanso', () => {
-  const gameState = (attacker: Entity) => ({ entityMap: { h: attacker, c: { id: 'c', tableId: 'c', entityType: 'creature', name: 'Lobo', frc: 0 } } })
-  const request = (attacker: Entity) => resolvePlayerAttack({ gameState: gameState(attacker), characterId: 'h', playerName: 'A', targetId: 'c', attackType: 'melee' })
+  const gameState = (attacker: Entity) => ({ entityMap: { h: { ...attacker }, c: { id: 'c', tableId: 'c', entityType: 'creature', name: 'Lobo', frc: 0 } } })
+  const request = (attacker: Entity) => resolvePlayerAttack({ gameState: gameState(attacker), characterId: 'h', playerName: 'A' }, { targetId: 'c', attackType: 'melee' })
 
   it('quem está travado não ataca nem se move', () => {
     expect(request(withEffects('locked'))).toBeNull()
     expect(request(hero())).not.toBeNull()
-    expect(filterPlayerChanges({ mapX: 1, notes: 1 }, withEffects('locked'))).toEqual({})
+    expect(filterMovement({ mapX: 1, notes: 1 }, { ...withEffects('locked') })).toEqual({})
   })
 
   it('o descanso bom pede teste e o crítico não', () => {
@@ -179,7 +181,7 @@ describe('furtividade', () => {
   })
 
   it('esconde dos jogadores a criatura oculta, mas não a parcial', () => {
-    const state = (level: string) => ({ entityMap: { c: { id: 'c', entityType: 'creature', stealth: { active: true, level } } } })
+    const state = (level: StealthLevel) => ({ entityMap: { c: { id: 'c', entityType: 'creature', stealth: { active: true, level } } } })
     expect(visibleKeysFor(state('hidden'), null, 'h').size).toBe(0)
     expect(visibleKeysFor(state('partial'), null, 'h').size).toBe(1)
   })

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { describeFreeRoll, rollFree } from '../../../rules/freeRoll.ts'
 import { parseWhisper } from '../../player/chat.ts'
 import { parseActionCommand } from '../../player/commands.ts'
-import { playSound } from '../../sound.ts'
+import { playSound } from '../../sound/effects.ts'
 import { recordDice } from '../metrics/tableLog.ts'
 import { addMessage, fromChat, fromMaster, fromRoll, MASTER, readMessages, saveMessages, type ChatMessage } from './messages.ts'
 

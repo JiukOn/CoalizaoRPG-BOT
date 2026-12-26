@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { saveToStorage } from '@shared/utils/campaignStorage.js'
+import { saveToStorage } from '../storage.ts'
 import { findSpot, readLayout, type Layout, type PanelState } from './panelLayout.ts'
 import { PanelsContext, PHONE, type Panels } from './usePanels.ts'
 

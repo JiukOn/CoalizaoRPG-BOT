@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import Modal from '../../ui/Modal.tsx'
 import { Glyph } from '../../ui/Glyph.tsx'
-import { ambientSynth } from '@shared/utils/ambientSynth.js'
+import { ambience, type Theme } from '../../sound/ambience.ts'
 import styles from './Story.module.css'
-
-type Theme = NonNullable<Parameters<typeof ambientSynth.play>[0]>
 
 interface Props {
   onChange: (theme: string, volume: number) => void
@@ -21,24 +19,24 @@ const THEMES: { id: Theme, name: string, detail: string, icon: string }[] = [
 ]
 
 export default function Ambience({ onChange, onClose }: Props) {
-  const [theme, setTheme] = useState(() => ambientSynth.getTheme() as Theme)
-  const [volume, setVolume] = useState(() => ambientSynth.getVolume())
-  const [isMuted, setIsMuted] = useState(() => ambientSynth.isMuted())
+  const [theme, setTheme] = useState(ambience.current)
+  const [volume, setVolume] = useState(ambience.volume)
+  const [isMuted, setIsMuted] = useState(ambience.isMuted)
 
   const choose = (next: Theme) => {
     setTheme(next)
-    ambientSynth.play(next)
+    ambience.play(next)
     onChange(next, volume)
   }
 
   const changeVolume = (next: number) => {
     setVolume(next)
-    ambientSynth.setVolume(next)
+    ambience.setVolume(next)
     onChange(theme, next)
   }
 
   const mute = () => {
-    ambientSynth.setMuted(!isMuted)
+    ambience.mute(!isMuted)
     setIsMuted(!isMuted)
   }
 

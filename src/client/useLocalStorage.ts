@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { saveToStorage } from '@shared/utils/campaignStorage.js'
+import { saveToStorage } from './storage.ts'
 
 function read<T>(key: string, initial: T): T {
   try {

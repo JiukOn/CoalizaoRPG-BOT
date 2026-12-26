@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Modal from '../../ui/Modal.tsx'
 import { Glyph } from '../../ui/Glyph.tsx'
-import { generateUUID } from '@shared/utils/uuid.js'
+import { generateUUID } from '../../uuid.ts'
 import { getMarkerType, MARKER_TYPES } from '../../map/markers.ts'
 import type { Point } from '../../map/view.ts'
 import type { MapMarker } from './tableMap.ts'

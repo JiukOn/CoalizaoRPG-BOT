@@ -26,7 +26,7 @@ async function waitForTable() {
 process.chdir(fileURLToPath(new URL('../../', import.meta.url)))
 console.log('Preparando a mesa...')
 await build({ logLevel: 'warn' })
-await import('../../server/src/index.js')
+await import('./index.ts')
 await waitForTable()
 console.log(`A mesa está aberta em ${address}`)
 if (process.argv.includes('--open')) openBrowser()

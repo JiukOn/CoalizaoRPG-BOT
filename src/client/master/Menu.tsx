@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
 import DialogLayer from '../ui/DialogLayer.tsx'
 import { Glyph } from '../ui/Glyph.tsx'
-import { db } from '@services/database.js'
-import { ambientSynth } from '@shared/utils/ambientSynth.js'
-import { dynamicMusic, MUSIC_MOODS } from '@shared/utils/ambientMusicSynth.js'
-import { sfx } from '@shared/utils/sfxPlayer.js'
-import { playSound } from '../sound.ts'
+import { db } from './database/database.ts'
+import { ambience } from '../sound/ambience.ts'
+import { areEffectsMuted, muteEffects, playSound } from '../sound/effects.ts'
+import { MOODS, music, type Mood } from '../sound/music.ts'
 import { exportCampaignFile, restoreCampaignFile } from './campaignFile.ts'
 import { useServer } from './connection/useServer.ts'
 import { TABS, type TabId } from './tabs.ts'
@@ -18,8 +17,6 @@ interface Props {
   onTool: (tool: Tool) => void
   onClose: () => void
 }
-
-type Mood = keyof typeof MUSIC_MOODS
 
 const LAYER = { background: 'rgba(18, 10, 14, 0.55)', display: 'block', padding: 0, zIndex: 200 }
 
@@ -47,16 +44,21 @@ function Item({ label, icon, onClick }: { label: string, icon: string, onClick: 
 export default function Menu({ tab, onTab, onTelly, onTool, onClose }: Props) {
   const { isOnline, broadcast } = useServer()
   const fileInput = useRef<HTMLInputElement>(null)
-  const [isMuted, setIsMuted] = useState(() => sfx.isMuted())
-  const [mood, setMood] = useState(() => dynamicMusic.getMood() as Mood)
+  const [isMuted, setIsMuted] = useState(areEffectsMuted)
+  const [mood, setMood] = useState(music.current)
 
   const then = (run: () => void) => () => { run(); onClose() }
   const openTools = (tools: [Tool, string, string][]) => tools.map(([id, label, icon]) => <Item key={id} label={label} icon={icon} onClick={then(() => onTool(id))} />)
 
   const changeMood = (next: Mood) => {
     setMood(next)
-    dynamicMusic.setMood(next)
+    music.play(next)
     if (isOnline) broadcast('ambient_music_change', { mood: next })
+  }
+
+  const toggleEffects = () => {
+    muteEffects(!isMuted)
+    setIsMuted(!isMuted)
   }
 
   const exportCampaign = async () => {
@@ -103,12 +105,12 @@ export default function Menu({ tab, onTab, onTelly, onTool, onClose }: Props) {
         </details>
         <details>
           <summary>Som<Glyph name="abaixo" size={16} /></summary>
-          <Item label={ambientSynth.getTheme() === 'none' ? 'Ambiência' : 'Ambiência (tocando)'} icon="sinal" onClick={then(() => onTool('ambience'))} />
-          <Item label={isMuted ? 'Ligar efeitos sonoros' : 'Silenciar efeitos sonoros'} icon={isMuted ? 'mudo' : 'som'} onClick={() => setIsMuted(sfx.toggleMute())} />
+          <Item label={ambience.current() === 'none' ? 'Ambiência' : 'Ambiência (tocando)'} icon="sinal" onClick={then(() => onTool('ambience'))} />
+          <Item label={isMuted ? 'Ligar efeitos sonoros' : 'Silenciar efeitos sonoros'} icon={isMuted ? 'mudo' : 'som'} onClick={toggleEffects} />
           <label className="drawer-field">
             <span className="input-label">Clima da música</span>
             <select className="input select" value={mood} onChange={event => changeMood(event.target.value as Mood)}>
-              {Object.values(MUSIC_MOODS).map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              {MOODS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select>
           </label>
         </details>

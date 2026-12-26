@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { compressToWebP } from '@shared/utils/imageCompressor.js'
+import { shrinkPicture } from '../../pictures.ts'
 
 interface Props {
   className: string
@@ -14,7 +14,7 @@ export default function PictureInput({ className, children, onPick }: Props) {
 
   const read = async (file: File) => {
     try {
-      onPick(await compressToWebP(file, LIMITS))
+      onPick(await shrinkPicture(file, LIMITS))
       setFailed(false)
     } catch {
       setFailed(true)

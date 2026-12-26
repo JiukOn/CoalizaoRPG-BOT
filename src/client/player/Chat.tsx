@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import RichText from '../ui/RichText.tsx'
 import RollResult from '../ui/RollResult.tsx'
-import { resolveMacroCommand } from '@shared/utils/actionHotbar.js'
+import { fillAttributes } from '../shortcuts.ts'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
-import { playSound } from '../sound.ts'
+import { playSound } from '../sound/effects.ts'
 import styles from './Chat.module.css'
 import { parseWhisper, type LogEntry } from './chat.ts'
 import { COMMAND_HELP, parseActionCommand } from './commands.ts'
@@ -68,7 +68,7 @@ export default function Chat({ log, entity, playerName, names, onAction, onSay, 
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const text = resolveMacroCommand(draft.trim(), entity ?? {})
+    const text = fillAttributes(draft.trim(), entity ?? {})
     if (text && run(text)) setDraft('')
   }
 

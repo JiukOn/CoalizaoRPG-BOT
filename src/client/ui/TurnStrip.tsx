@@ -1,4 +1,4 @@
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../rules/text.ts'
 import { EntityMark } from './EntityMark.tsx'
 import { Glyph } from './Glyph.tsx'
 

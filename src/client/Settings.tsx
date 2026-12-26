@@ -1,17 +1,16 @@
 import { useState } from 'react'
 import Modal from './ui/Modal.tsx'
 import { Glyph } from './ui/Glyph.tsx'
-import { sfx } from '@shared/utils/sfxPlayer.js'
 import { ACCENTS, readAppearance, saveAppearance, type Appearance, type Theme } from './appearance.ts'
-import { playSound } from './sound.ts'
+import { areEffectsMuted, getEffectsVolume, muteEffects, playSound, setEffectsVolume } from './sound/effects.ts'
 import styles from './Settings.module.css'
 
 const THEMES: [Theme, string][] = [['dark', 'Escuro'], ['light', 'Claro']]
 
 export default function Settings({ onClose }: { onClose: () => void }) {
   const [appearance, setAppearance] = useState(() => readAppearance(localStorage))
-  const [volume, setVolume] = useState(() => Math.round(sfx.getVolume() * 100))
-  const [isMuted, setIsMuted] = useState(() => sfx.isMuted())
+  const [volume, setVolume] = useState(() => Math.round(getEffectsVolume() * 100))
+  const [isMuted, setIsMuted] = useState(areEffectsMuted)
 
   const change = (changes: Partial<Appearance>) => {
     const next = { ...appearance, ...changes }
@@ -21,12 +20,12 @@ export default function Settings({ onClose }: { onClose: () => void }) {
 
   const mute = (next: boolean) => {
     setIsMuted(next)
-    sfx.setMuted(next)
+    muteEffects(next)
   }
 
   const changeVolume = (next: number) => {
     setVolume(next)
-    sfx.setVolume(next / 100)
+    setEffectsVolume(next / 100)
     if (next > 0 && isMuted) mute(false)
   }
 

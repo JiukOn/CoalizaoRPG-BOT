@@ -80,7 +80,7 @@ beforeAll(async () => {
   const port = await findFreePort()
   folder = mkdtempSync(path.join(tmpdir(), 'vtt-mesa-'))
   url = `ws://127.0.0.1:${port}`
-  server = spawn(process.execPath, ['server/src/index.js'], { env: { ...process.env, PORT: String(port), VTT_DATA_DIR: folder, MASTER_PASSWORD: '' }, stdio: 'ignore' })
+  server = spawn(process.execPath, ['src/server/index.ts'], { env: { ...process.env, PORT: String(port), VTT_DATA_DIR: folder, MASTER_PASSWORD: '' }, stdio: 'ignore' })
   while (!await fetch(`http://127.0.0.1:${port}/api/status`).then(({ ok }) => ok, () => false)) await wait(100)
 }, 20_000)
 

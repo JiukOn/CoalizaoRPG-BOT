@@ -1,4 +1,4 @@
-import { isCommonLoot, toInventoryItem } from '../../shared/utils/itemTypes.js'
+import { isCommonLoot, toInventoryItem } from './items.ts'
 import type { ThreatLevel } from './encounter.ts'
 import type { BagItem, Item } from './equipment.ts'
 import { randomInt, type Random } from './random.ts'

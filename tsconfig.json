@@ -5,12 +5,8 @@
     "jsx": "react-jsx",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"],
-    "allowJs": true,
-    "checkJs": false,
     "paths": {
-      "@data/*": ["./database/infodata/*"],
-      "@shared/*": ["./shared/*"],
-      "@services/*": ["./database/services/*"]
+      "@data/*": ["./database/infodata/*"]
     },
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -20,5 +16,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "playwright.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "database/**/*.ts", "vite.config.ts", "playwright.config.ts"]
 }

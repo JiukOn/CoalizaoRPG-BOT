@@ -1,4 +1,4 @@
-import { getI18nText } from '../../shared/utils/entityFormatting.js'
+import { getI18nText } from './text.ts'
 import type { Attribute } from './attributes.ts'
 import { rollDice } from './dice.ts'
 import type { Entity } from './entity.ts'

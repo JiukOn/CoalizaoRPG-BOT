@@ -1,5 +1,5 @@
 import { drawGlyph } from '../../ui/glyphs.ts'
-import { getEntityInitials } from '@shared/utils/entityFormatting.js'
+import { getEntityInitial } from '../../../rules/text.ts'
 import { getEntityKind, type Entity } from '../../../rules/entity.ts'
 import { coverMap } from '../../../rules/mapImage.ts'
 import { tokenScale } from '../../../rules/size.ts'
@@ -127,7 +127,7 @@ export function paintToken(ctx: CanvasRenderingContext2D, entity: MapEntity, gri
   ctx.font = `600 ${size * 0.52}px "Grenze Gotisch", serif`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(getEntityInitials(entity.name), 0, size * 0.03)
+  ctx.fillText(getEntityInitial(entity.name), 0, size * 0.03)
   ctx.globalAlpha = 0.7
   entity.conditions?.forEach((condition, index) => {
     paintRing(ctx, { x: 0, y: 0 }, radius + 6 + index * 4, CONDITION_COLORS[condition] ?? '#FFFFFF', 2 / zoom)

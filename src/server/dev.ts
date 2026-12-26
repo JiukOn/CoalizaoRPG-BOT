@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const programs = [
-  ['server/src/index.js'],
+  ['src/server/index.ts'],
   ['node_modules/vite/bin/vite.js', ...process.argv.slice(2)],
 ].map(args => spawn(process.execPath, args, { cwd: root, stdio: 'inherit' }))
 

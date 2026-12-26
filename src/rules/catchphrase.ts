@@ -1,4 +1,4 @@
-import { getI18nText } from '../../shared/utils/entityFormatting.js'
+import { getI18nText } from './text.ts'
 import { getAbilityUse } from './abilityUses.ts'
 import { ATTRIBUTE_KEYS } from './attributes.ts'
 import type { Attribute } from './attributes.ts'

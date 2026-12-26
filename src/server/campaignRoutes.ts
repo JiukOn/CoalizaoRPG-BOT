@@ -1,6 +1,6 @@
 import express from 'express'
 import type { NextFunction, Request, Response } from 'express'
-import { isLocalRequest } from '../../server/src/localAccess.js'
+import { isLocalRequest } from './localAccess.ts'
 import { campaignBackupSchema, campaignChangesSchema, replaceCampaignSchema } from '../protocol/campaign.ts'
 import { CampaignConflict, openCampaignStore } from './campaignStore.ts'
 

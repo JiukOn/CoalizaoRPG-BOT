@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildMerchantCatalogs } from '../../shared/utils/merchantShop.js'
+import { buildShops } from '../rules/merchant.ts'
 import type { Item, ItemsById } from '../rules/equipment.ts'
 import { createSkills } from '../rules/skills.ts'
 import type { Ability, Skills } from '../rules/skills.ts'
@@ -35,7 +35,7 @@ export function loadCatalog(): Catalog {
     itemsById: new Map(items.map(item => [item.id, item])),
     skills: createSkills(readRecords<Ability>('skills')),
     modifications: getWeaponModificationOptions(readRecords<Modification>('modifications')),
-    goods: new Map(Object.values(buildMerchantCatalogs(items)).flatMap(shop => shop.items.map((item: Item) => [item.id!, item] as const))),
+    goods: new Map(buildShops(items).flatMap(shop => shop.items.map(item => [item.id!, item]))),
     tendencies: createTendencies(readRecords<{ id: string; name: unknown }>('tendencies')),
   }
 }

@@ -1,5 +1,5 @@
 import { Glyph } from '../../ui/Glyph.tsx'
-import { generateUUID } from '@shared/utils/uuid.js'
+import { generateUUID } from '../../uuid.ts'
 import type { Quest } from '../../player/session.ts'
 import Library from './Library.tsx'
 import { QUESTS_KEY, toggleObjective, useStoredList } from './stored.ts'

@@ -2,11 +2,11 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import ErrorBoundary from './client/ui/ErrorBoundary.tsx'
 import PanelsProvider from './client/ui/PanelsProvider.tsx'
-import { db } from '@services/database.js'
-import { seedDatabase } from '@services/dataSeeder.js'
-import { initErrorLogger } from '@shared/utils/errorLogger.js'
-import '@shared/styles/index.css'
-import '@shared/styles/layout.css'
+import { db } from './client/master/database/database.ts'
+import { seedDatabase } from './client/master/database/seed.ts'
+import { watchErrors } from './client/errorLog.ts'
+import './client/styles/index.css'
+import './client/styles/layout.css'
 import { restoreAppearance } from './client/appearance.ts'
 import ServerProvider from './client/master/connection/ServerProvider.tsx'
 import MasterScreen from './client/master/MasterScreen.tsx'
@@ -72,7 +72,7 @@ async function prepareMaster(): Promise<boolean> {
 }
 
 async function start() {
-  initErrorLogger()
+  watchErrors()
   restoreAppearance()
   if (!isPlayerPage() && !await prepareMaster()) return
   restoreAppearance()

@@ -8,16 +8,16 @@ import { usePanels } from '../ui/usePanels.ts'
 import SkillShelf from '../ui/SkillShelf.tsx'
 import TurnStrip from '../ui/TurnStrip.tsx'
 import { Glyph } from '../ui/Glyph.tsx'
-import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
+import { castSkill } from '../../content/abilities.ts'
 import { calculateCover } from '../../rules/cover.ts'
-import { withVitals } from '@shared/utils/vitals.js'
+import { withVitals } from '../../rules/tableEntity.ts'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { METERS_PER_SQUARE } from '../../rules/pathfinding.ts'
 import { fileUrl } from '../serverAddress.ts'
 import Settings from '../Settings.tsx'
 import Shortcuts from '../Shortcuts.tsx'
 import SpokenLine from '../SpokenLine.tsx'
-import { playSound } from '../sound.ts'
+import { playSound } from '../sound/effects.ts'
 import ActionBar from './ActionBar.tsx'
 import AttackPanel from './AttackPanel.tsx'
 import Chat from './Chat.tsx'
@@ -33,7 +33,7 @@ import SceneView from './SceneView.tsx'
 import SheetTab from './SheetTab.tsx'
 import Workshop from './Workshop.tsx'
 import { parseActionCommand } from './commands.ts'
-import { findMyHero, tableIdOf, type PlayerSession, type TableEntity } from './session.ts'
+import { findMyHero, tableIdOf, type PlayerSession } from './session.ts'
 import type { ConnectionStatus } from './useConnection.ts'
 import { useNotes } from './useNotes.ts'
 import { useTable } from './useTable.ts'
@@ -77,7 +77,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
 
   const entities = useMemo(() => Object.values(entityMap), [entityMap])
   const heroRecord = findMyHero(entityMap, session)
-  const hero = useMemo(() => withVitals(heroRecord) as TableEntity | null, [heroRecord])
+  const hero = useMemo(() => heroRecord && withVitals(heroRecord), [heroRecord])
   const heroId = hero && String(tableIdOf(hero))
   const others = entities.filter(entity => String(tableIdOf(entity)) !== heroId)
   const target = aimedId === null ? null : others.find(entity => String(tableIdOf(entity)) === String(aimedId)) ?? null
@@ -111,7 +111,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
   }
 
   const useSkill = (skill: { id: string, name: string }) => {
-    const { success, message } = castCoalizaoSkill(hero, skill.id)
+    const { success, message } = castSkill(hero, skill.id)
     playSound(success ? 'turn_alert' : 'combat_miss')
     if (!success) return message
     act({ kind: 'skill', skillId: skill.id, targetId })

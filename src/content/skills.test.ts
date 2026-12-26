@@ -1,0 +1,58 @@
+import { describe, it, expect } from 'vitest'
+import { ACTIVE_SKILLS, castSkill, getCastableSkills, getPassiveSkills } from './abilities.ts'
+
+describe('Coalizão Canonical Skills System', () => {
+  it('contains core active and legacy skills', () => {
+    expect(ACTIVE_SKILLS.energy_blade).toBeDefined()
+    expect(ACTIVE_SKILLS.seismic_shockwave).toBeDefined()
+    expect(ACTIVE_SKILLS.blade_skill).toBeDefined()
+    expect(ACTIVE_SKILLS.aimed_shot).toBeDefined()
+  })
+
+  it('casts skill when entity has sufficient ENR', () => {
+    const hero = { name: 'Aurelio', enr: 4, effects: [] }
+    const res = castSkill(hero, 'energy_blade')
+
+    expect(res.success).toBe(true)
+    expect(res.updatedPlayer.enr).toBe(3)
+    expect(res.updatedPlayer.effects).toMatchObject([{ id: 'energy_blade', turnsRemaining: 3 }])
+  })
+
+  it('rejects casting when ENR is insufficient', () => {
+    const exhaustedHero = { name: 'Aurelio', enr: 0, effects: [] }
+    const res = castSkill(exhaustedHero, 'energy_blade')
+
+    expect(res.success).toBe(false)
+    expect(res.message).toContain('Energia insuficiente')
+    expect(exhaustedHero.enr).toBe(0)
+  })
+
+  it('only offers the skills on the hero sheet', () => {
+    const hero = { abilities: { legacy: 'chord', active: { 1: 'dawn_song', 2: '' }, passive: { 1: 'luck' }, myth: '' } }
+    expect(getCastableSkills(hero).map(skill => skill.id)).toEqual(['chord', 'dawn_song'])
+    expect(getCastableSkills({})).toEqual([])
+  })
+
+  it('separates the passive skills on the sheet', () => {
+    const hero = { abilities: { legacy: 'chord', active: {}, passive: { 1: 'luck' }, myth: '' } }
+    expect(getPassiveSkills(hero).map(skill => skill.id)).toEqual(['luck'])
+  })
+
+  it('keeps custom skills that exist only on the sheet', () => {
+    const hero = { name: 'Ethan', enr: 5, abilities: [{ id: 'solo', name: 'Solo Final', category: 'active', cost: '2 ENR' }] }
+    const res = castSkill(hero, 'solo', 'Abismo')
+    expect(res.changes).toEqual({ enr: 3 })
+    expect(res.message).toContain('usou **Solo Final** em **Abismo**')
+  })
+
+  it('renews the effect instead of stacking it', () => {
+    const once = castSkill({ name: 'Aurelio', enr: 4 }, 'energy_blade').updatedPlayer
+    expect(castSkill(once, 'energy_blade').updatedPlayer.effects).toHaveLength(1)
+  })
+
+  it('does not charge energy that the rules do not ask for', () => {
+    expect(ACTIVE_SKILLS.seismic_shockwave?.enrCost).toBe(0)
+    expect(ACTIVE_SKILLS.magic_reinforcement?.enrCost).toBe(1)
+    expect(ACTIVE_SKILLS.blood_contract?.otherCost).toBe('10 XP')
+  })
+})

@@ -1,8 +1,7 @@
-import { CLASS_DATA } from '@data/classes/index.js'
-import { BASE_PERSONALITIES } from '@data/personalities/index.js'
-import { BASE_SPECIES } from '@data/species/index.js'
-import { getI18nText } from '@shared/utils/entityFormatting.js'
-import type { GameClass } from '../../../rules/evolution.ts'
+import { CLASS_DATA } from '@data/classes/index.ts'
+import { BASE_PERSONALITIES } from '@data/personalities/index.ts'
+import { BASE_SPECIES } from '@data/species/index.ts'
+import { getI18nText } from '../../../rules/text.ts'
 
 export interface Option {
   id: string
@@ -13,7 +12,7 @@ const byName = (a: Option, b: Option) => a.name.localeCompare(b.name, 'pt-BR')
 
 const toOptions = (records: { id: string, name: unknown }[]): Option[] => records.map(({ id, name }) => ({ id, name: getI18nText(name) }))
 
-export const CLASSES = CLASS_DATA as (GameClass & { lockEnr?: boolean })[]
+export const CLASSES = CLASS_DATA
 export const CLASS_OPTIONS = toOptions(CLASSES).sort(byName)
 export const PERSONALITY_OPTIONS = toOptions(BASE_PERSONALITIES)
 export const SPECIES_OPTIONS = toOptions(BASE_SPECIES)

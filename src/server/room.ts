@@ -1,0 +1,82 @@
+import { randomInt } from 'node:crypto'
+import type { WebSocket } from 'ws'
+import type { MapState } from '../rules/mapPatch.ts'
+import type { Catalog } from './catalog.ts'
+import type { GameState, Id, TableEntity } from './gameState.ts'
+import { log } from './log.ts'
+import type { createPlayerNotes } from './playerNotes.ts'
+import { createPlayerSync } from './playerSync.ts'
+
+export interface Client {
+  ws: WebSocket
+  role: 'unknown' | 'host' | 'player'
+  isLocal: boolean
+  playerName: string
+  playerId: string
+  characterId: Id | null
+  resumeToken: string
+}
+
+interface Setup {
+  masterPassword: string | null
+  catalog: Catalog
+  notes: ReturnType<typeof createPlayerNotes>
+}
+
+const OPEN = 1
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const CODE_LENGTH = 6
+const CODE = new RegExp(`^[A-Z0-9]{${CODE_LENGTH}}$`)
+
+const createCode = () => Array.from({ length: CODE_LENGTH }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join('')
+
+export type Room = ReturnType<typeof createRoom>
+
+export function createRoom(setup: Setup) {
+  const clients = new Set<Client>()
+  const inRole = (role: Client['role']) => [...clients].filter(client => client.role === role)
+
+  const send = ({ ws }: Client, payload: object) => {
+    if (ws.readyState === OPEN) ws.send(JSON.stringify(payload))
+  }
+
+  const room = {
+    ...setup,
+    clients,
+    code: createCode(),
+    gameState: null as GameState | null,
+    mapState: null as MapState | null,
+    roster: [] as TableEntity[],
+    quests: [] as object[],
+
+    players: () => inRole('player'),
+    hosts: () => inRole('host'),
+    send,
+
+    toHost(payload: object) {
+      for (const host of inRole('host')) send(host, payload)
+    },
+
+    toPlayers(payload: object, except?: Client) {
+      for (const player of inRole('player')) if (player !== except) send(player, payload)
+    },
+
+    renewCode() {
+      room.code = createCode()
+      room.toHost({ type: 'code_changed', sessionCode: room.code })
+      log('info', `Código novo da mesa: ${room.code}`)
+    },
+
+    restoreCode(code = '') {
+      if (CODE.test(code) && room.players().length === 0) room.code = code
+    },
+  }
+
+  const sync = createPlayerSync({
+    players: room.players,
+    gameState: () => room.gameState,
+    mapState: () => room.mapState,
+  })
+
+  return Object.assign(room, { sync })
+}

@@ -1,8 +1,9 @@
-import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
+import { BASE_MODIFICATIONS } from '@data/modifications/index.ts'
 import { Glyph } from '../../ui/Glyph.tsx'
-import { ABILITY_GROUPS, formatRequirements, getAbilityClassName, getAbilityGroup } from '@shared/utils/abilityCatalog.js'
-import { getEntityName, getI18nText } from '@shared/utils/entityFormatting.js'
-import { getItemGroup } from '@shared/utils/itemTypes.js'
+import { ABILITY_GROUPS, formatRequirements, getAbilityClassName } from '../../../content/abilities.ts'
+import { getAbilityGroup } from '../../../rules/skills.ts'
+import { getEntityName, getI18nText } from '../../../rules/text.ts'
+import { getItemGroup } from '../../../rules/items.ts'
 import CommandBoard from './CommandBoard.tsx'
 import Catalog from './Catalog.tsx'
 import type { Grouping } from './Catalog.tsx'
@@ -18,8 +19,6 @@ interface Modification {
   name: unknown
   description?: unknown
 }
-
-type AbilityGroup = keyof typeof ABILITY_GROUPS
 
 const MODIFICATIONS = new Map((BASE_MODIFICATIONS as Modification[]).map(modification => [modification.id, modification]))
 
@@ -43,7 +42,7 @@ const ABILITY_GROUPINGS: Grouping[] = [
     id: 'tipo',
     label: 'Por tipo',
     getGroup: record => getAbilityLabel(record),
-    order: ['active', 'passive', 'legacy', 'myth', 'single_use', 'descent'].map(key => ABILITY_GROUPS[key as AbilityGroup].label),
+    order: ['active', 'passive', 'legacy', 'myth', 'single_use', 'descent'].map(key => ABILITY_GROUPS[key]?.label ?? key),
   },
   { id: 'classe', label: 'Por classe', getGroup: record => getAbilityClassName(record) || 'Sem classe' },
 ]
@@ -63,7 +62,7 @@ const PLACE_GROUPINGS: Grouping[] = [
 ]
 
 function getAbilityLabel(record: CatalogRecord): string {
-  const group = getAbilityGroup(record) as AbilityGroup
+  const group = getAbilityGroup(record)
   return ABILITY_GROUPS[group]?.label ?? humanize(group)
 }
 

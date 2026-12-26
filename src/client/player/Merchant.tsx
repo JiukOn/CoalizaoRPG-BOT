@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { BASE_ITEMS } from '@data/items/index.js'
+import { BASE_ITEMS } from '@data/items/index.ts'
 import Modal from '../ui/Modal.tsx'
 import { Glyph } from '../ui/Glyph.tsx'
-import { getMoney } from '@shared/utils/money.js'
-import { buildMerchantCatalogs, getSellValue } from '@shared/utils/merchantShop.js'
+import { getMoney } from '../../rules/money.ts'
+import { buildShops, getSellValue } from '../../rules/merchant.ts'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
-import { playSound } from '../sound.ts'
+import { playSound } from '../sound/effects.ts'
 import type { BagEntry, TableEntity } from './session.ts'
 import styles from './Windows.module.css'
 
@@ -32,7 +32,7 @@ interface Shop {
   items: Ware[]
 }
 
-const SHOPS = Object.values(buildMerchantCatalogs(BASE_ITEMS)) as Shop[]
+const SHOPS = Object.values(buildShops(BASE_ITEMS)) as Shop[]
 const GLYPHS: Record<string, string> = { weapon: 'corpo', shield: 'ficha' }
 
 const describe = ({ damage, defense, weight }: Ware) => [damage && `Dano ${damage}`, defense && `Defesa ${defense}`, `${weight} kg`].filter(Boolean).join(', ')

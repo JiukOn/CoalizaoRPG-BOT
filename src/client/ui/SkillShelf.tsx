@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getCastableSkills, getPassiveSkills } from '@shared/utils/coalizaoSkills.js'
+import { getCastableSkills, getPassiveSkills } from '../../content/abilities.ts'
 import { getAbilityUse } from '../../rules/abilityUses.ts'
 import { getEnergyCost, type Skill } from '../../rules/skills.ts'
 import { Glyph } from './Glyph.tsx'

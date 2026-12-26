@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { db } from '@services/database.js'
+import { db } from '../database/database.ts'
 import { diffMap, type MapState } from '../../../rules/mapPatch.ts'
 import { emptyMap, openMap, storeMap, type StoredMap, type TableMap } from './tableMap.ts'
 

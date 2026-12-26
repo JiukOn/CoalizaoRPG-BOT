@@ -1,13 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import ErrorBoundary from '../ui/ErrorBoundary.tsx'
-import { initErrorLogger } from '@shared/utils/errorLogger.js'
-import '@shared/styles/index.css'
-import '@shared/styles/layout.css'
+import { watchErrors } from '../errorLog.ts'
+import '../styles/index.css'
+import '../styles/layout.css'
 import { restoreAppearance } from '../appearance.ts'
 import PlayerApp from './PlayerApp.tsx'
 
-initErrorLogger()
+watchErrors()
 restoreAppearance()
 
 const container = document.getElementById('root')

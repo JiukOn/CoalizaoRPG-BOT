@@ -1,4 +1,4 @@
-import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { getI18nText } from '../../../rules/text.ts'
 import { ATTRIBUTE_KEYS, mapAttributes, type Attribute, type AttributeValues } from '../../../rules/attributes.ts'
 import { getCatchphrase } from '../../../rules/catchphrase.ts'
 import { normalizeEquipment, type Equipment } from '../../../rules/equipment.ts'

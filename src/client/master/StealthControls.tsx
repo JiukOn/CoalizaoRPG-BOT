@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../rules/text.ts'
 import type { Entity } from '../../rules/entity.ts'
 import { STEALTH_MODES, VISIBLE, rollPerception, rollStealth } from '../../rules/stealth.ts'
 

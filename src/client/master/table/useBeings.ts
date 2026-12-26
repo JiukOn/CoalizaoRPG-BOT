@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
-import { toTableEntity } from '@shared/utils/tableEntity.js'
+import { getEntityName } from '../../../rules/text.ts'
+import { toTableEntity } from '../../../rules/tableEntity.ts'
 import { getEntityKind, isSameRecord, type Entity } from '../../../rules/entity.ts'
 import { clearNearDeathOnHeal } from '../../../rules/nearDeath.ts'
 import { useLocalStorage } from '../../useLocalStorage.ts'

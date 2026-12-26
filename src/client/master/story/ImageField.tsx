@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { compressToWebP } from '@shared/utils/imageCompressor.js'
+import { shrinkPicture } from '../../pictures.ts'
 import styles from './Story.module.css'
 
 interface Props {
@@ -15,7 +15,7 @@ export default function ImageField({ label, image, maxWidth, maxHeight, onChange
 
   const read = async (file: File) => {
     try {
-      onChange(await compressToWebP(file, { maxWidth, maxHeight, quality: 0.8 }))
+      onChange(await shrinkPicture(file, { maxWidth, maxHeight, quality: 0.8 }))
       setFailed(false)
     } catch {
       setFailed(true)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { BASE_ELEMENTS } from '@data/elements/index.js'
-import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { BASE_ELEMENTS } from '@data/elements/index.ts'
+import { getI18nText } from '../../../rules/text.ts'
 import { mapAttributes, type AttributeValues } from '../../../rules/attributes.ts'
 import { getDietName, getPlaceName, getSizeName, PLACE_OPTIONS } from '../catalog/labels.ts'
 import { getTable, type CatalogRecord } from '../catalog/records.ts'

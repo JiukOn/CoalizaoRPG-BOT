@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { BASE_ITEMS } from '@data/items/index.js'
-import { castCoalizaoSkill } from '../../shared/utils/coalizaoSkills.js'
-import { resolvePlayerAttack } from '../../shared/utils/sessionRules.js'
+import { BASE_ITEMS } from '@data/items/index.ts'
+import { castSkill } from '../content/abilities.ts'
+import { resolvePlayerAttack } from '../server/playerCombat.ts'
 import { finishCooldowns, releaseAbility } from './abilityUses.ts'
 import { resolveAttack } from './combat.ts'
 import { endTurn } from './effectTurns.ts'
@@ -23,20 +23,20 @@ describe('recarga das habilidades', () => {
   const caster = (abilityUses = {}) => ({ name: 'Kira', enr: 5, abilities: ['flames', 'thorny_defense', 'oracle'], abilityUses })
 
   it('recarrega pelo número de turnos da habilidade', () => {
-    let hero = castCoalizaoSkill(caster(), 'thorny_defense').updatedPlayer as Entity
+    let hero = castSkill(caster(), 'thorny_defense').updatedPlayer as Entity
     for (const left of [3, 2, 1]) {
       expect(hero.abilityUses).toEqual({ thorny_defense: { cooldown: left } })
-      expect(castCoalizaoSkill(hero, 'thorny_defense').success).toBe(false)
+      expect(castSkill(hero, 'thorny_defense').success).toBe(false)
       hero = { ...hero, ...endTurn(hero).changes }
     }
-    expect(castCoalizaoSkill(hero, 'thorny_defense').success).toBe(true)
+    expect(castSkill(hero, 'thorny_defense').success).toBe(true)
   })
 
   it('uso único não volta com o fim do combate, só pela mão do Mestre', () => {
-    const { updatedPlayer } = castCoalizaoSkill(caster({ flames: { cooldown: 1 } }), 'oracle')
+    const { updatedPlayer } = castSkill(caster({ flames: { cooldown: 1 } }), 'oracle')
     const rested = { ...updatedPlayer, abilityUses: finishCooldowns(updatedPlayer as Entity) }
     expect(rested.abilityUses).toEqual({ oracle: { spent: true } })
-    expect(castCoalizaoSkill(rested, 'oracle').success).toBe(false)
+    expect(castSkill(rested, 'oracle').success).toBe(false)
     expect(releaseAbility(rested as Entity, 'oracle')).toEqual({})
   })
 })
@@ -67,7 +67,7 @@ describe('projéteis', () => {
     expect([isOutOfProjectiles(once), isOutOfProjectiles(empty)]).toEqual([false, true])
     expect(empty.inventory).toEqual([{ id: 'compass', quantity: 1 }])
     const gameState = { entityMap: { h: empty, c: { id: 'c', entityType: 'creature', name: 'Lobo' } } }
-    expect(resolvePlayerAttack({ gameState, characterId: 'h', playerName: 'A', targetId: 'c', attackType: 'ranged' })).toBeNull()
+    expect(resolvePlayerAttack({ gameState, characterId: 'h', playerName: 'A' }, { targetId: 'c', attackType: 'ranged' })).toBeNull()
   })
 })
 

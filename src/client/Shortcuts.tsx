@@ -1,17 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { Entity } from '../rules/entity.ts'
 import Modal from './ui/Modal.tsx'
 import { Glyph } from './ui/Glyph.tsx'
-import { loadHotbar, resolveMacroCommand, saveHotbar } from '@shared/utils/actionHotbar.js'
+import { fillAttributes, loadShortcuts, saveShortcuts, type Shortcut } from './shortcuts.ts'
 import styles from './Shortcuts.module.css'
 
-interface Shortcut {
-  id: number
-  label: string
-  command: string
-}
-
 interface Props {
-  being: object | null | undefined
+  being: Entity | null | undefined
   onRun: (command: string) => void
 }
 
@@ -19,11 +14,11 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
 export default function Shortcuts({ being, onRun }: Props) {
-  const [shortcuts, setShortcuts] = useState(() => loadHotbar() as Shortcut[])
+  const [shortcuts, setShortcuts] = useState(loadShortcuts)
   const [draft, setDraft] = useState<Shortcut | null>(null)
 
   const run = useCallback((shortcut: Shortcut | undefined) => {
-    if (shortcut?.command) onRun(resolveMacroCommand(shortcut.command, being ?? undefined))
+    if (shortcut?.command) onRun(fillAttributes(shortcut.command, being))
   }, [being, onRun])
 
   useEffect(() => {
@@ -42,7 +37,7 @@ export default function Shortcuts({ being, onRun }: Props) {
     const saved = { ...draft, label: draft.label.trim() || `Atalho ${draft.id}`, command: draft.command.trim() }
     const next = shortcuts.map(shortcut => (shortcut.id === saved.id ? saved : shortcut))
     setShortcuts(next)
-    saveHotbar(next)
+    saveShortcuts(next)
     setDraft(null)
   }
 

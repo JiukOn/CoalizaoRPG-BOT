@@ -6,16 +6,16 @@ import SkillShelf from '../../ui/SkillShelf.tsx'
 import { EntityMark } from '../../ui/EntityMark.tsx'
 import TurnStrip from '../../ui/TurnStrip.tsx'
 import { Glyph } from '../../ui/Glyph.tsx'
-import { castCoalizaoSkill } from '@shared/utils/coalizaoSkills.js'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
-import { generateUUID } from '@shared/utils/uuid.js'
-import { withVitals } from '@shared/utils/vitals.js'
+import { castSkill } from '../../../content/abilities.ts'
+import { getEntityName } from '../../../rules/text.ts'
+import { generateUUID } from '../../uuid.ts'
+import { withVitals } from '../../../rules/tableEntity.ts'
 import { releaseAbility } from '../../../rules/abilityUses.ts'
 import { getCurrentHp } from '../../../rules/attributes.ts'
 import { getEntityKind } from '../../../rules/entity.ts'
 import { describeFreeRoll, rollFree } from '../../../rules/freeRoll.ts'
 import Shortcuts from '../../Shortcuts.tsx'
-import { playSound } from '../../sound.ts'
+import { playSound } from '../../sound/effects.ts'
 import CombatPanel from '../combat/CombatPanel.tsx'
 import InitiativePanel from '../combat/InitiativePanel.tsx'
 import type { BattleControls } from '../combat/useBattle.ts'
@@ -91,7 +91,8 @@ export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: P
     toast.current = setTimeout(() => setLastRoll(null), TOAST_MS)
   }
 
-  const focused = withVitals(beings.find(({ tableId }) => String(tableId) === String(focusedId))) as TableBeing | undefined
+  const chosen = beings.find(({ tableId }) => String(tableId) === String(focusedId))
+  const focused = chosen && withVitals(chosen)
 
   const runShortcut = (command: string) => {
     if (chat.run(command)) open('conversa')
@@ -99,7 +100,7 @@ export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: P
 
   const useSkill = (skill: { id: string, name: string }) => {
     if (!focused) return ''
-    const { success, message, changes } = castCoalizaoSkill(focused, skill.id)
+    const { success, message, changes } = castSkill(focused, skill.id)
     playSound(success ? 'turn_alert' : 'combat_miss')
     writeLog(message.replaceAll('*', ''))
     if (!success) return message

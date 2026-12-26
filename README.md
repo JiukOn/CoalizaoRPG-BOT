@@ -47,13 +47,14 @@ Sem senha, só o computador que roda o servidor pode entrar como Mestre. Para ab
 | Pasta | Conteúdo |
 | :--- | :--- |
 | `src/rules/` | Regras do COALIZÃO em TypeScript, usadas na tela e no servidor |
-| `src/server/` | Dados, imagens e ações da mesa |
-| `src/client/` | Telas do Mestre, do jogador e o mapa |
-| `server/src/` | Entrada do servidor e mensagens da mesa |
-| `shared/` | Peças de tela, sons, ícones e estilos usados nos dois lados |
+| `src/content/` | Leitura do acervo pelas telas e pelo servidor |
+| `src/server/` | Servidor da mesa: conexões, ações do jogador e campanha |
+| `src/client/` | Telas do Mestre e do jogador, mapa, sons e estilos |
+| `src/client/ui/` | Peças comuns das telas: janelas, ícones, dados |
+| `public/` | Ícone da página e o que instala o VTT no celular |
 | `database/infodata/` | Acervo em JSON: heróis, itens, habilidades, criaturas |
 | `src/protocol/` | Formato do que a tela e o servidor trocam |
 | `data/` | Campanha, cópias e histórico em SQLite, criados ao abrir a mesa e fora do Git |
-| `tests/e2e/`, `infra/tests/` | Testes |
+| `tests/e2e/` | Testes no navegador. Os de regra ficam ao lado do código, em `.test.ts` |
 
 O Ficha.txt vence qualquer divergência de regra.

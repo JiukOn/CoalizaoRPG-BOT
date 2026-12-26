@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { movementRange, shortMovement } from './movement.ts'
-import { BASE_AURAS } from '@data/auras/index.js'
+import { BASE_AURAS } from '@data/auras/index.ts'
 import { activateAura, auraRange } from './auras.ts'
 import { applyRest } from './rest.ts'
 

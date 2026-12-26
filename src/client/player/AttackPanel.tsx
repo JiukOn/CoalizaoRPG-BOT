@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Glyph } from '../ui/Glyph.tsx'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../rules/text.ts'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { findLauncher, getLoaded, listProjectiles } from '../../rules/projectiles.ts'
 import { ITEMS_BY_ID } from './items.ts'

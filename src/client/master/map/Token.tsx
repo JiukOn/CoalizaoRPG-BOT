@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import Portrait from '../../ui/Portrait.tsx'
 import { Glyph } from '../../ui/Glyph.tsx'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../../rules/text.ts'
 import { getCurrentHp, getMaxHp } from '../../../rules/attributes.ts'
 import { getEntityKind } from '../../../rules/entity.ts'
 import { tokenScale } from '../../../rules/size.ts'

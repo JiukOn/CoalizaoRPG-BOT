@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { playSound } from '../../sound.ts'
+import { playSound } from '../../sound/effects.ts'
 
 const LIMITS = [60, 90, 0, 30]
 const WARNING_SECONDS = 10

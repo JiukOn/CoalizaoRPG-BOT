@@ -1,6 +1,6 @@
-import AMBIENTS from '@data/ambients/index.js'
-import ELEMENTS from '@data/elements/index.js'
-import { getI18nText } from '@shared/utils/entityFormatting.js'
+import { BASE_DOMAINS as AMBIENTS } from '@data/ambients/index.ts'
+import { BASE_ELEMENTS as ELEMENTS } from '@data/elements/index.ts'
+import { getI18nText, simplify } from '../../../rules/text.ts'
 
 interface Named {
   id: string
@@ -36,7 +36,7 @@ export const ELEMENT_GLYPHS: Record<string, string> = {
 }
 
 export function toKey(value: unknown): string {
-  return getI18nText(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+  return simplify(getI18nText(value))
 }
 
 export function humanize(value: unknown): string {

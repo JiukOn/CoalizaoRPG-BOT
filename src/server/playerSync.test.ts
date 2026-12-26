@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { applyMapPatch } from '../rules/mapPatch.ts'
 import type { MapState } from '../rules/mapPatch.ts'
+import type { GameState } from './gameState.ts'
 import { createPlayerSync } from './playerSync.ts'
-import type { GameState } from './playerSync.ts'
 
 interface StateView { entityMap: Record<string, unknown>, currentEntityName?: string }
 interface PatchView { fields: Record<string, unknown> }
@@ -16,8 +16,8 @@ function openTable() {
   const player = { characterId: 'ana', ws: { readyState: 1, send: (raw: string) => { inbox.push(JSON.parse(raw)) } } }
   const sync = createPlayerSync({ players: () => [player], gameState: () => game, mapState: () => map })
   const move = (key: string, mapX: number) => {
-    const entity = { ...game.entityMap![key], mapX }
-    game.entityMap![key] = entity
+    const entity = { ...game.entityMap[key], mapX }
+    game.entityMap[key] = entity
     sync.sendEntityChanges({ key, entity }, { mapX })
   }
   const patchMap = (patch: Parameters<typeof applyMapPatch>[1]) => {

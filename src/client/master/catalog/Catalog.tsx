@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { Glyph } from '../../ui/Glyph.tsx'
-import { getEntityName } from '@shared/utils/entityFormatting.js'
+import { getEntityName } from '../../../rules/text.ts'
 import { useLocalStorage } from '../../useLocalStorage.ts'
 import { matchesText } from './labels.ts'
 import type { CatalogRecord } from './records.ts'

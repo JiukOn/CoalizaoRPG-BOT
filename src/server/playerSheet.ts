@@ -1,6 +1,5 @@
-import { buyItemFromMerchant, sellItemToMerchant } from '../../shared/utils/merchantShop.js'
-import { getMoney, refusePrice, setMoney } from '../../shared/utils/money.js'
-import { getEntityName } from '../../shared/utils/sessionRules.js'
+import { buyItem, sellItem } from '../rules/merchant.ts'
+import { getMoney, refusePrice, setMoney } from '../rules/money.ts'
 import { randomUUID } from 'node:crypto'
 import type { Attribute } from '../rules/attributes.ts'
 import { speak } from '../rules/catchphrase.ts'
@@ -71,7 +70,7 @@ export function useSkill(context: Context, { skillId, targetId }: ActionOf<'skil
   const { hero, catalog: { skills } } = context
   if (!skills.getCastable(hero).some(({ id }) => id === skillId)) return { refusal: 'Essa habilidade não está na sua ficha.' }
   const target = findTarget(context, targetId)
-  const { success, message, changes } = skills.cast(hero, skillId, target ? getEntityName(target) : '')
+  const { success, message, changes } = skills.cast(hero, skillId, target ? target.name : '')
   return success ? { lines: [{ text: message }], changes } : { refusal: message }
 }
 
@@ -134,14 +133,14 @@ export function dropItem(context: Context, action: ActionOf<'dropItem'>): Resolu
 export function buy(context: Context, { itemId }: ActionOf<'buy'>): Resolution {
   const item = context.catalog.goods.get(itemId)
   if (!item) return { refusal: 'O mercador não vende esse item.' }
-  const { success, message, changes } = buyItemFromMerchant(context.hero, item)
-  return success ? tell(context, message, changes) : { refusal: message }
+  const trade = buyItem(context.hero, item)
+  return 'refusal' in trade ? trade : tell(context, trade.message, trade.changes)
 }
 
 export function sell(context: Context, action: ActionOf<'sell'>): Resolution {
   if (!findInBag(context, action)) return GONE
-  const { message, changes } = sellItemToMerchant(context.hero, action.index)
-  return tell(context, message, changes)
+  const trade = sellItem(context.hero, action.index)
+  return 'refusal' in trade ? trade : tell(context, trade.message, trade.changes)
 }
 
 export function modifyWeapon(context: Context, { modificationId }: ActionOf<'modifyWeapon'>): Resolution {

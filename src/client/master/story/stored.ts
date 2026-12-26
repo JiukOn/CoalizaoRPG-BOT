@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { saveToStorage } from '@shared/utils/campaignStorage.js'
+import { saveToStorage } from '../../storage.ts'
 import type { Quest } from '../../player/session.ts'
 
 export const QUESTS_KEY = 'vtt_campaign_quests'
