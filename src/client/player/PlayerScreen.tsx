@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import ActionHotbar from '@shared/components/ActionHotbar.jsx'
 import DiceThrowOverlay from '@shared/components/DiceThrowOverlay.jsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import NpcSpotlightOverlay from '@shared/components/NpcSpotlightOverlay.jsx'
@@ -14,6 +13,7 @@ import { withVitals } from '@shared/utils/vitals.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { METERS_PER_SQUARE } from '../../rules/pathfinding.ts'
 import { fileUrl } from '../serverAddress.ts'
+import Shortcuts from '../Shortcuts.tsx'
 import { playSound } from '../sound.ts'
 import ActionBar from './ActionBar.tsx'
 import AttackPanel from './AttackPanel.tsx'
@@ -257,7 +257,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
       </Panel>
 
       <Panel id="atalhos" title="Atalhos" icon="comando" width={380} keepMounted>
-        <ActionHotbar docked entity={hero} onExecuteCommand={runShortcut} />
+        <Shortcuts being={hero} onRun={runShortcut} />
       </Panel>
 
       <nav className="plate player-tabs" aria-label="Áreas do jogador">

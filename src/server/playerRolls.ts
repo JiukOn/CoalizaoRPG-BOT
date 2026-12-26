@@ -11,6 +11,7 @@ import { calmMind } from '../rules/effectTurns.ts'
 import { canMove, getBlock, rollMovementDie, rollTest } from '../rules/effects.ts'
 import type { TestAction } from '../rules/effects.ts'
 import { findEquippedWeapon } from '../rules/equipment.ts'
+import { describeFreeRoll, MODE_TAGS, rollFree } from '../rules/freeRoll.ts'
 import { investigate } from '../rules/investigation.ts'
 import { longMovement, shortMovement } from '../rules/movement.ts'
 import { rollOpposed } from '../rules/opposed.ts'
@@ -22,8 +23,6 @@ import { bold, findTarget } from './actionContext.ts'
 import type { ActionOf, Context, Hero, Outcome, Resolution } from './actionContext.ts'
 
 type TestAsk = Pick<ActionOf<'attribute'>, 'mode' | 'tendency'>
-
-const MODE_TAGS: Record<string, string> = { advantage: ' (Vantagem)', disadvantage: ' (Desvantagem)', normal: '' }
 
 const signed = (value: number) => (value >= 0 ? `+${value}` : `${value}`)
 
@@ -59,22 +58,17 @@ function testAttribute(context: Context, ask: TestAsk, attribute: Attribute, act
   }
 }
 
-export function rollFree({ playerName }: Pick<Context, 'playerName'>, action: ActionOf<'roll'>): Outcome {
-  const { sides, modifier, label, mode, secret } = action
-  const picks = mode !== 'normal' && sides === 20 && action.count === 1
-  const raw = rollDice(picks ? 2 : action.count, sides)
-  const kept = picks ? (mode === 'advantage' ? Math.max(...raw) : Math.min(...raw)) : raw.reduce((sum, die) => sum + die, 0)
-  const result = kept + modifier
-  const classification = action.count === 1 ? (sides === 20 ? classifyD20 : classifyD4)(kept) : undefined
-  const formula = `${action.count}d${sides}${modifier === 0 ? '' : signed(modifier)}${picks ? MODE_TAGS[mode] : ''}`
-  const text = `${bold(playerName)} rolou ${formula}${label ? `, ${label}` : ''}: [${raw.join(', ')}] = ${bold(String(result))}${classification ? `, *${classification.label}*` : ''}`
+export function rollFreely({ playerName }: Pick<Context, 'playerName'>, { secret, label, ...options }: ActionOf<'roll'>): Outcome {
+  const roll = rollFree(options)
+  const text = describeFreeRoll(playerName, roll, label)
   if (secret) {
     return { lines: [{ text: `Rolagem secreta${label ? `, ${label},` : ''} enviada ao Mestre.` }], secret: `Rolagem secreta. ${text}` }
   }
+  const { formula, result, raw, classification } = roll
   return {
     lines: [{
       text,
-      roll: { rollerName: playerName, diceType: formula, result, raw, modifier, ...(classification ? { classification } : {}), ...(label ? { note: label } : {}) },
+      roll: { rollerName: playerName, diceType: formula, result, raw, modifier: options.modifier, ...(classification ? { classification } : {}), ...(label ? { note: label } : {}) },
     }],
   }
 }

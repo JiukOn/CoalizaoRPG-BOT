@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 
 const openLayers = []
 
@@ -41,7 +42,7 @@ export default function DialogLayer({ label, onClose, closeOnBackdrop = false, s
     }
   }, [])
 
-  return (
+  return createPortal(
     <div
       ref={layerRef}
       role="dialog"
@@ -54,6 +55,7 @@ export default function DialogLayer({ label, onClose, closeOnBackdrop = false, s
       }}
     >
       {children}
-    </div>
+    </div>,
+    document.body,
   )
 }

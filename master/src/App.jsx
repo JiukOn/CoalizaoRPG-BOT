@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Header from './components/layout/Header.jsx'
 import MainContent from './components/layout/MainContent.jsx'
-import MesaDock from './components/layout/MesaDock.jsx'
+import { useBattle } from '@client/master/combat/useBattle.ts'
+import Dock from '@client/master/table/Dock.tsx'
+import SheetPanel from '@client/master/table/SheetPanel.tsx'
 import { usePanels } from '@shared/components/Panels.jsx'
-import DetailPanel from './components/layout/DetailPanel.jsx'
 import ContextMenu from './components/ui/ContextMenu.jsx'
 import ErrorBoundary from '@shared/components/ErrorBoundary.jsx'
 import NpcSpotlightOverlay from '@shared/components/NpcSpotlightOverlay.jsx'
@@ -53,6 +54,8 @@ async function loadItemsById() {
   }
 }
 
+const writeLog = message => window.dispatchEvent(new CustomEvent('vtp:log', { detail: message }))
+
 function App() {
   const [activeTab, setActiveTab] = useState('mapa')
   const { mapOnly, open: openPanel } = usePanels()
@@ -64,7 +67,6 @@ function App() {
   const [generatorModalOpen, setGeneratorModalOpen] = useState(false)
 
   const [tableEntities, setTableEntities] = useLocalStorage('vtp_tableEntities', [])
-  const combatStateRef = useRef({ order: null, round: 1, currentIndex: 0 })
 
   const [currentDialogue, setCurrentDialogue] = useState(null)
 
@@ -135,6 +137,15 @@ function App() {
     }
   }, [serverOnline, broadcast, setTableEntities])
 
+  const controls = useBattle(tableEntities, handleUpdateTableEntity, writeLog, setFocusedTokenId)
+  const { battle } = controls
+  const battleRef = useRef(battle)
+  useEffect(() => {
+    if (battleRef.current === battle) return
+    battleRef.current = battle
+    if (serverOnline) broadcast('turn_change', { ...battle, currentEntityName: battle.order[battle.currentIndex]?.name || '' })
+  }, [battle, serverOnline, broadcast])
+
   const [editingCharacter, setEditingCharacter] = useState(null)
   const [editingEntity, setEditingEntity] = useState(null)
 
@@ -183,25 +194,6 @@ function App() {
     })
   }
 
-  // ── Broadcast initiative/turn changes ─────────────────────────────────────
-  // Exposed via window event so InitiativeTracker can trigger it without prop-drilling
-  useEffect(() => {
-    const handler = (evt) => {
-      if (evt.detail) {
-        combatStateRef.current = {
-          order: evt.detail.order || combatStateRef.current.order,
-          round: evt.detail.round ?? combatStateRef.current.round,
-          currentIndex: evt.detail.currentIndex ?? combatStateRef.current.currentIndex,
-        }
-      }
-      if (serverOnline) {
-        broadcast('turn_change', evt.detail)
-      }
-    }
-    window.addEventListener('vtp:turn_change', handler)
-    return () => window.removeEventListener('vtp:turn_change', handler)
-  }, [serverOnline, broadcast])
-
   // ── Apply player token moves from server ───────────────────────────────────
   useEffect(() => {
     const handler = (evt) => {
@@ -224,7 +216,7 @@ function App() {
       if (!data?.attackType) return
       recordAttack(sessionCode, {
         ...data,
-        round: combatStateRef.current.round,
+        round: battleRef.current.round,
         target: data.defender,
         details: data.summary,
       })
@@ -246,9 +238,8 @@ function App() {
     })
     const defaultOrder = [...tableEntities].sort((a, b) => (Number(b.initiative) || 0) - (Number(a.initiative) || 0))
     broadcast('game_state_update', {
-      order: combatStateRef.current.order?.length ? combatStateRef.current.order : defaultOrder,
-      round: combatStateRef.current.round || 1,
-      currentIndex: combatStateRef.current.currentIndex || 0,
+      ...battleRef.current,
+      order: battleRef.current.order.length > 0 ? battleRef.current.order : defaultOrder,
       entityMap
     })
   }, [tableEntities, serverOnline, broadcast])
@@ -368,21 +359,21 @@ function App() {
         <MainContent>
           <ErrorBoundary key={activeTab}>{renderPage()}</ErrorBoundary>
         </MainContent>
-        {onMap && <DetailPanel
+        {onMap && <SheetPanel
           entity={selectedEntity}
+          beings={tableEntities}
           onAddToTable={handleAddToTable}
-          onLog={message => window.dispatchEvent(new CustomEvent('vtp:log', { detail: message }))}
-          tableEntities={tableEntities}
-          onUpdateTableEntity={handleUpdateTableEntity}
+          onUpdate={handleUpdateTableEntity}
+          onLog={writeLog}
         />}
       </div>
       <ErrorBoundary>
-        <MesaDock
+        <Dock
           onMap={onMap}
-          tableEntities={tableEntities}
-          onUpdateTableEntity={handleUpdateTableEntity}
-          focusedTokenId={focusedTokenId}
-          onFocusToken={setFocusedTokenId}
+          beings={tableEntities}
+          controls={controls}
+          focusedId={focusedTokenId}
+          onUpdate={handleUpdateTableEntity}
         />
       </ErrorBoundary>
 
