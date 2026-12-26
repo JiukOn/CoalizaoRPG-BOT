@@ -14,7 +14,7 @@ import InitiativeDeckModal from '../combat/InitiativeDeckModal.jsx'
 import GroupMovement from '@client/master/GroupMovement.tsx'
 import AuraActivation from '@client/master/AuraActivation.tsx'
 import BiomeModal from '../map/BiomeModal.jsx'
-import ConditionManagerModal from '../combat/ConditionManagerModal.jsx'
+import Conditions from '@client/master/table/Conditions.tsx'
 import NpcSpotlightModal from '../dialogue/NpcSpotlightModal.jsx'
 import { saveToStorage } from '@shared/utils/campaignStorage.js'
 import { useServer } from '../../context/ServerContext.jsx'
@@ -398,10 +398,10 @@ export default function Header({ tabs, activeTab, onTabChange, serverOnline = fa
       )}
 
       {conditionModalOpen && (
-        <ConditionManagerModal
+        <Conditions
           onClose={() => setConditionModalOpen(false)}
-          entities={tableEntities}
-          onUpdateEntity={onUpdateTableEntity}
+          beings={tableEntities}
+          onUpdate={onUpdateTableEntity}
           onAnnounce={(summary) => {
             if (serverOnline && broadcast) {
               broadcast('chat_message', { text: summary, sender: 'Mestre' })

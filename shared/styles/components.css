@@ -67,7 +67,7 @@
   font-size: 1rem;
   transition: border-color var(--transition-fast);
 }
-.panel .input, .modal .input { background: var(--bg-tertiary); }
+.panel .input, .modal .input { background-color: var(--bg-tertiary); }
 .input:hover { border-bottom-color: var(--text-muted); }
 .input:focus { outline: none; border-bottom-color: var(--border-focus); }
 .input::placeholder { color: var(--text-muted); }

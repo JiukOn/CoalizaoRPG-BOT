@@ -1,0 +1,108 @@
+.stack {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.stack p {
+  margin: 0;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.roll {
+  background: var(--bg-tertiary);
+}
+
+.dice {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dice li {
+  display: grid;
+  justify-items: center;
+  padding: 8px 4px;
+  background: var(--bg-tertiary);
+  color: var(--color-warning);
+  font-size: 0.9rem;
+}
+
+.dice strong {
+  font-size: 1.3rem;
+}
+
+.dice [data-type='critical'],
+.dice [data-type='good'] {
+  color: var(--color-success);
+}
+
+.dice [data-type='bad'],
+.dice [data-type='disaster'] {
+  color: var(--color-danger);
+}
+
+.dice [data-unused='true'] {
+  opacity: 0.45;
+}
+
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.owner p {
+  flex: 1;
+  margin: 0;
+}
+
+.effects {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.effects li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg-tertiary);
+}
+
+.effects li[data-active='true'] {
+  background: var(--accent-subtle);
+}
+
+.effects li > div {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+
+.effects small {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.effects .note {
+  color: var(--color-warning);
+}
+
+.turns {
+  display: grid;
+  gap: 4px;
+}

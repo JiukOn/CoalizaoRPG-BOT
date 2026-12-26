@@ -5,7 +5,7 @@ import { canAct } from '../rules/effects.ts'
 import { isUnconscious } from '../rules/nearDeath.ts'
 import type { ActionOf, Context, Hero, Player, Resolution, Table } from './actionContext.ts'
 import {
-  rollAttack, rollAttribute, rollDispute, rollFree, rollHiding, rollInvestigation, rollMove, rollRest, rollTravel, useItem,
+  rollAttack, rollAttribute, rollDispute, rollFreely, rollHiding, rollInvestigation, rollMove, rollRest, rollTravel, useItem,
 } from './playerRolls.ts'
 import {
   addItem, buy, changeVitals, chooseProjectile, dropItem, equip, leaveStealth, levelUp, modifyWeapon, sayCatchphrase, sell, setQuantity, spendPoint, unequip, useSkill,
@@ -37,7 +37,7 @@ function resolveWithHero(context: Context, action: PlayerAction): Resolution {
     case 'rest': return rollRest(context)
     case 'item': return useItem(context, action)
     case 'opposed': return rollDispute(action)
-    case 'roll': return rollFree(context, action)
+    case 'roll': return rollFreely(context, action)
     case 'vitals': return changeVitals(context, action)
     case 'point': return spendPoint(context, action)
     case 'catchphrase': return sayCatchphrase(context, action)
@@ -60,7 +60,7 @@ export function resolvePlayerAction(table: Table, { playerName, characterId }: P
   const own = findHero(table.gameState, characterId)
   if (!own) {
     if (!WITHOUT_HERO.includes(action.kind)) return { refusal: 'Seu herói ainda não está na mesa.' }
-    return action.kind === 'opposed' ? rollDispute(action) : rollFree({ playerName }, action as ActionOf<'roll'>)
+    return action.kind === 'opposed' ? rollDispute(action) : rollFreely({ playerName }, action as ActionOf<'roll'>)
   }
   const hero = withVitals(viewEntity(own, characterId)) as Hero
   if (NEEDS_ACTION.includes(action.kind) && (isUnconscious(hero) || !canAct(hero))) {

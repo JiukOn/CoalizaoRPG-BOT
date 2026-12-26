@@ -22,9 +22,9 @@ test('o herói fala a frase, chega ao nível 5 e evolui de classe', async ({ pag
   await player.getByRole('button', { name: /^Falar a frase/ }).click()
   await expect.poll(async () => (await readHero(page)).effects?.map((effect: { id: string }) => effect.id)).toEqual(['catchphrase'])
 
-  await page.getByTitle('Distribuir XP do Encontro').click()
-  await page.getByRole('spinbutton').last().fill('500')
-  await page.getByRole('button', { name: /^Distribuir/ }).last().click()
+  await page.getByRole('button', { name: 'Dar XP' }).click()
+  await page.getByLabel('XP para cada jogador').fill('500')
+  await page.getByRole('button', { name: 'Distribuir XP' }).click()
   await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Ficha' }).click()
   await player.getByRole('button', { name: 'Subir de nível' }).click()
   const levelUp = player.getByRole('dialog', { name: 'Subir para o nível 5' }).getByRole('button', { name: 'Subir de nível' })
