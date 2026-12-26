@@ -1,0 +1,10 @@
+*
+!package.json
+!package-lock.json
+!compartilhado
+!vtt
+**/node_modules
+**/dist
+vtt/data
+vtt/logs
+vtt/docs/captures

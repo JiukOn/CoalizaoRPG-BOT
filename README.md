@@ -6,23 +6,27 @@ Bot de Discord do RPG de mesa **Coalizão**: fichas de personagem (Google Sheets
 
 ## Estrutura
 
-| Pasta          | Conteúdo                                                                                                                                                                |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/`         | Código novo (TypeScript, executado direto pelo Node, sem etapa de build)                                                                                                |
-| `src/core/`    | Regras e dados do jogo, sem dependência do Discord                                                                                                                      |
-| `src/config/`  | Leitura e validação das variáveis de ambiente                                                                                                                           |
-| `src/sheets/`  | Leitura e escrita da planilha de fichas (layout em `layout.ts`)                                                                                                         |
-| `src/storage/` | Banco SQLite: vínculos jogador↔personagem, configurações, auditoria                                                                                                     |
-| `src/bot/`     | Slash commands do Discord e o roteador de interações                                                                                                                    |
-| `src/oraculo/` | Oráculo (IA): seleção de contexto, prompt, adaptadores e cofre de chaves                                                                                                |
-| `knowledge/`   | Textos do Oráculo: `public/` versionado (história em `public/historia/`, um arquivo por evento); `mestre/` fica fora do Git; `fontes/` guarda os originais e não é lida |
-| `data/`        | Dados do jogo em JSON (itens, habilidades, efeitos, classes…)                                                                                                           |
-| `tests/`       | Testes automatizados (Vitest)                                                                                                                                           |
-| `scripts/`     | Ferramentas de linha de comando (ex.: validação dos dados)                                                                                                              |
-| `site/`        | Site do GitHub Pages (VitePress): guias e referência                                                                                                                    |
-| `docs/`        | Documentação, plano de migração e [deploy](docs/DEPLOY.md)                                                                                                              |
-| `deploy/`      | Serviços do systemd e scripts da VM da Azure                                                                                                                            |
-| `.github/`     | CI e atualização automática de dependências                                                                                                                             |
+| Pasta            | Conteúdo                                                                                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/`           | Código novo (TypeScript, executado direto pelo Node, sem etapa de build)                                                                                                |
+| `src/core/`      | Regras e dados do jogo, sem dependência do Discord                                                                                                                      |
+| `src/config/`    | Leitura e validação das variáveis de ambiente                                                                                                                           |
+| `src/sheets/`    | Leitura e escrita da planilha de fichas (layout em `layout.ts`)                                                                                                         |
+| `src/storage/`   | Banco SQLite: vínculos jogador↔personagem, configurações, auditoria                                                                                                     |
+| `src/bot/`       | Slash commands do Discord e o roteador de interações                                                                                                                    |
+| `src/oraculo/`   | Oráculo (IA): seleção de contexto, prompt, adaptadores e cofre de chaves                                                                                                |
+| `knowledge/`     | Textos do Oráculo: `public/` versionado (história em `public/historia/`, um arquivo por evento); `mestre/` fica fora do Git; `fontes/` guarda os originais e não é lida |
+| `data/`          | Dados do jogo em JSON (itens, habilidades, efeitos, classes…)                                                                                                           |
+| `tests/`         | Testes automatizados (Vitest)                                                                                                                                           |
+| `scripts/`       | Ferramentas de linha de comando (ex.: validação dos dados)                                                                                                              |
+| `site/`          | Site do GitHub Pages (VitePress): guias e referência                                                                                                                    |
+| `docs/`          | Documentação, plano de migração e [deploy](docs/DEPLOY.md)                                                                                                              |
+| `deploy/`        | Serviços do systemd e scripts da VM da Azure                                                                                                                            |
+| `compartilhado/` | Regras em TypeScript usadas pelo bot e pelo VTT                                                                                                                         |
+| `vtt/`           | [VTT Coalizão](vtt/README.md), a mesa virtual, com dependências, testes e estilo próprios                                                                               |
+| `.github/`       | CI e atualização automática de dependências                                                                                                                             |
+
+Mudança só em `vtt/` roda apenas os testes do VTT e não reinicia o bot. Mudança em `compartilhado/` ou nas dependências testa os dois e reinicia o bot.
 
 ## Requisitos
 

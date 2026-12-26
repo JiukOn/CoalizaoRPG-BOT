@@ -1,4 +1,5 @@
 node_modules/
+vtt/
 coverage/
 dist/
 package-lock.json

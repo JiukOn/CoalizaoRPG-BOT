@@ -20,6 +20,7 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
+    "@coalizao/compartilhado": "1.0.0",
     "@fontsource/alegreya-sans": "^6.0.0",
     "@fontsource/grenze-gotisch": "^6.0.0",
     "compression": "^1.8.2",

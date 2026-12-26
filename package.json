@@ -5,6 +5,10 @@
   "description": "Bot de Discord do RPG Coalizão: fichas, rolagens, testes e Oráculo.",
   "license": "UNLICENSED",
   "type": "module",
+  "workspaces": [
+    "compartilhado",
+    "vtt"
+  ],
   "engines": {
     "node": ">=26.0.0"
   },
@@ -27,6 +31,7 @@
     "site:preview": "vitepress preview site"
   },
   "dependencies": {
+    "@coalizao/compartilhado": "1.0.0",
     "@anthropic-ai/sdk": "^1.24.0",
     "discord.js": "^14.28.1",
     "dotenv": "^18.0.10",

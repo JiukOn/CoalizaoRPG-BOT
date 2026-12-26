@@ -1,3 +1,4 @@
+import { bonusDe, valorFinalDe } from '@coalizao/compartilhado/atributos.ts'
 import { getEffectLoss } from './effects.ts'
 import { getEntityKind } from './entity.ts'
 import type { Entity } from './entity.ts'
@@ -27,12 +28,11 @@ export function mapAttributes(getValue: (key: Attribute) => number): AttributeVa
 }
 
 export function calculateFinalValue(base: unknown, multiplier: unknown = 1, modifier: unknown = 0): number {
-  if (toNumber(base) <= 0) return 0
-  return toNumber(base) * toNumber(multiplier) + toNumber(modifier)
+  return valorFinalDe(toNumber(base), toNumber(multiplier), toNumber(modifier))
 }
 
 export function getBonus(finalValue: unknown): number {
-  return Math.trunc(toNumber(finalValue) / 5)
+  return bonusDe(toNumber(finalValue))
 }
 
 export function getFinalAttribute(entity: MaybeEntity, key: Attribute): number {

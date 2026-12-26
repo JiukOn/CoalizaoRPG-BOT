@@ -1,6 +1,8 @@
 services:
   mesa:
-    build: .
+    build:
+      context: ..
+      dockerfile: vtt/Dockerfile
     container_name: vtt-coalizao
     ports:
       - "5173:5173"

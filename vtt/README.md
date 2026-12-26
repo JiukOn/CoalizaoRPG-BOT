@@ -7,19 +7,29 @@ Mesa virtual para o RPG COALIZÃO (d20 e d4): mapa com névoa, fichas, combate, 
 Você precisa do Node.js 22.18 ou mais novo. A versão LTS de [nodejs.org](https://nodejs.org) serve.
 
 ```bash
-git clone https://github.com/JiukOn/VTT-Coalizao.git
-cd VTT-Coalizao
-npm install
+git clone https://github.com/JiukOn/CoalizaoRPG-BOT.git
+cd CoalizaoRPG-BOT/vtt
+npm ci
 npm start
 ```
 
 O navegador abre em `http://localhost:5173`. No Windows, `.\vtt start` faz o mesmo que `npm start`.
 
+O VTT mora no mesmo repositório do bot. Todos os comandos e caminhos deste guia valem a partir da pasta `vtt`.
+
 A campanha fica guardada no servidor, em `data/campanha.db`, e abre em qualquer navegador desse computador. Se o servidor cair, o navegador guarda as mudanças e as envia quando ele voltar. O servidor também faz uma cópia por dia em `data/copias`, e cada uma pode ser aberta em Campanha > Importar.
 
 Para levar a campanha para outro computador, copie a pasta `data` com a mesa fechada ou use Campanha > Exportar campanha.
 
-Depois de baixar uma atualização, rode `npm install` antes de abrir a mesa.
+Depois de baixar uma atualização, rode `npm ci` antes de abrir a mesa.
+
+### Quem usava o repositório VTT-Coalizao
+
+1. Feche a mesa antiga.
+2. Baixe este repositório e rode `npm ci` na pasta `vtt`, como acima, sem abrir a mesa ainda.
+3. Copie a pasta `data` do VTT antigo para dentro da pasta `vtt`.
+4. Abra com `npm start` no mesmo navegador de sempre e confira a campanha.
+5. Guarde a pasta antiga até ter certeza de que está tudo certo.
 
 ### Jogar com quem está longe
 
@@ -27,7 +37,7 @@ Um servidor só atende a casa e a internet. Há três caminhos:
 
 - **Link temporário:** clique em Convidar e em **Abrir para a internet**. O VTT cria um link da Cloudflare, sem conta, e os jogadores não instalam nada. O link muda a cada vez e deixa de valer quando você fecha a mesa. O botão só aparece no computador que roda o servidor. A Cloudflare não garante esse serviço o tempo todo, então vale ter a rede virtual como reserva.
 - **Rede virtual:** todo mundo instala Tailscale, ZeroTier ou Hamachi e entra com o link do botão Convidar.
-- **Hospedagem:** publique o projeto em um serviço que aceite Docker, defina `MASTER_PASSWORD` e guarde a pasta `/app/data` em um disco permanente. Depois abra o endereço do serviço, digite a senha em Servidor e mande o link do botão Convidar.
+- **Hospedagem:** publique o repositório em um serviço que aceite Docker, com a raiz do repositório como contexto e `vtt/Dockerfile` como arquivo, defina `MASTER_PASSWORD` e guarde a pasta `/app/data` em um disco permanente. Depois abra o endereço do serviço, digite a senha em Servidor e mande o link do botão Convidar.
 
 ### Se algo cair
 
@@ -56,6 +66,7 @@ Sem senha, só o computador que roda o servidor pode entrar como Mestre. Para ab
 
 | Pasta | Conteúdo |
 | :--- | :--- |
+| `../compartilhado/` | Regras usadas também pelo bot |
 | `src/rules/` | Regras do COALIZÃO em TypeScript, usadas na tela e no servidor |
 | `src/content/` | Leitura do acervo pelas telas e pelo servidor |
 | `src/server/` | Servidor da mesa: conexões, ações do jogador e campanha |

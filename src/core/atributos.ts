@@ -1,3 +1,7 @@
+import { valorFinalDe } from '@coalizao/compartilhado/atributos.ts';
+
+export { bonusDe } from '@coalizao/compartilhado/atributos.ts';
+
 export const ATRIBUTOS = ['VIT', 'DEX', 'CRM', 'FRC', 'INT', 'RES', 'PRE', 'ENR'] as const;
 
 export type Atributo = (typeof ATRIBUTOS)[number];
@@ -30,13 +34,7 @@ export interface LinhaAtributo {
  * `SE(base <= 0; 0; base × múltiplo + valor+ − valor−)`.
  */
 export function valorFinal({ multiplo, base, mais, menos }: LinhaAtributo): number {
-  if (base <= 0) return 0;
-  return base * multiplo + mais - menos;
-}
-
-/** Bônus do atributo: +1 a cada 5 pontos finais (`QUOCIENTE(final; 5)` na planilha). */
-export function bonusDe(final: number): number {
-  return Math.trunc(final / 5);
+  return valorFinalDe(base, multiplo, mais - menos);
 }
 
 /** Pontos de atributo recebidos ao chegar em cada nível (o nível 1 é a criação, com 25 pontos). */

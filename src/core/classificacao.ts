@@ -3,7 +3,9 @@
  * Esta é a única tabela usada pelo bot: teste, investigação, furtividade e descanso partem dela.
  */
 
-export type ClasseD20 = 'desastre' | 'ruim' | 'normal' | 'bom' | 'critico';
+import { classeDoD20, type ClasseD20 } from '@coalizao/compartilhado/d20.ts';
+
+export type { ClasseD20 };
 
 export interface FaixaD20 {
   classe: ClasseD20;
@@ -60,7 +62,7 @@ function validarNatural(natural: number, faces: number): void {
 /** Classifica o valor natural (sem bônus) de um d20. */
 export function classificarD20(natural: number): FaixaD20 {
   validarNatural(natural, 20);
-  const faixa = FAIXAS_D20.find((f) => natural >= f.min && natural <= f.max);
+  const faixa = FAIXAS_D20.find((f) => f.classe === classeDoD20(natural));
   if (!faixa) throw new RangeError(`sem faixa para ${natural}`);
   return faixa;
 }

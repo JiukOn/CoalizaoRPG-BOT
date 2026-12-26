@@ -1,3 +1,4 @@
+import { classeDoD20, type ClasseD20 } from '@coalizao/compartilhado/d20.ts'
 import { randomInt } from './random.ts'
 import type { Random } from './random.ts'
 
@@ -6,6 +7,14 @@ export type RollType = 'critical' | 'good' | 'neutral' | 'bad' | 'disaster'
 export interface RollClass {
   label: string
   type: RollType
+}
+
+const D20_CLASSES: Record<ClasseD20, RollClass> = {
+  critico: { label: 'Crítico!', type: 'critical' },
+  bom: { label: 'Bom', type: 'good' },
+  normal: { label: 'Normal', type: 'neutral' },
+  ruim: { label: 'Ruim', type: 'bad' },
+  desastre: { label: 'Desastre!', type: 'disaster' },
 }
 
 export function rollDie(faces: number, random: Random = Math.random): number {
@@ -20,11 +29,7 @@ export function rollDice(count: number, faces: number, random: Random = Math.ran
 }
 
 export function classifyD20(value: number): RollClass {
-  if (value >= 20) return { label: 'Crítico!', type: 'critical' }
-  if (value >= 13) return { label: 'Bom', type: 'good' }
-  if (value >= 10) return { label: 'Normal', type: 'neutral' }
-  if (value >= 2) return { label: 'Ruim', type: 'bad' }
-  return { label: 'Desastre!', type: 'disaster' }
+  return D20_CLASSES[classeDoD20(value)]
 }
 
 export function classifyD4(value: number): RollClass {

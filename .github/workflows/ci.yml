@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['vtt/**', '.github/workflows/vtt.yml']
   pull_request:
+    paths-ignore: ['vtt/**', '.github/workflows/vtt.yml']
 
 permissions:
   contents: read

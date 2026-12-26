@@ -2,12 +2,13 @@
 
 O bot roda na VM `CoalizaoBotUS` (Ubuntu 24.04, Standard_B2ats_v2, região North Central US) como um serviço do systemd. A região fica perto dos servidores do Discord e do Google: as chamadas levam ~100 ms, contra ~330–680 ms na South Africa North usada antes.
 
-A VM **não tem IP público** (o IP fixo Standard era o único item cobrado, ~US$ 3,6/mês). A sub-rede `snet-bot` tem a saída padrão da Azure ligada (`defaultOutboundAccess=true`), então o bot sai para a internet por um IP implícito da Microsoft, sem custo. Não há entrada: manutenção é por `az vm run-command` (veja Operação). O GitHub Actions faz três coisas:
+A VM **não tem IP público** (o IP fixo Standard era o único item cobrado, ~US$ 3,6/mês). A sub-rede `snet-bot` tem a saída padrão da Azure ligada (`defaultOutboundAccess=true`), então o bot sai para a internet por um IP implícito da Microsoft, sem custo. Não há entrada: manutenção é por `az vm run-command` (veja Operação). O GitHub Actions faz quatro coisas:
 
 | Workflow | Quando | O que faz |
 |---|---|---|
-| `ci.yml` | todo push e PR | tipos, lint, formatação, testes, dados e partida do bot com dados falsos |
+| `ci.yml` | push e PR, menos os que só mexem em `vtt/` | tipos, lint, formatação, testes, dados e partida do bot com dados falsos |
 | `deploy.yml` | CI aprovado na `main` (ou manual) | aponta o ramo `producao` para o commit aprovado e, se a VM estiver ligada, reinicia o bot |
+| `vtt.yml` | push e PR que mexem em `vtt/`, `compartilhado/` ou nas dependências | testa o VTT, sem publicar nada |
 | `sessao.yml` | manual, ou agendado como reserva | liga (`az vm start`) ou desaloca (`az vm deallocate`) a VM |
 
 Quem cumpre o horário (liga às 14:00 e desliga às 03:00, em Brasília) é a própria Azure, com dois Logic Apps criados por `deploy/agenda-azure.json` (Passo 4).
