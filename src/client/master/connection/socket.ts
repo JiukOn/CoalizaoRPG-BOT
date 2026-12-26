@@ -1,3 +1,5 @@
+import { watchLiveness } from '../../liveness.ts'
+
 export type SocketStatus = 'closed' | 'connecting' | 'open' | 'failed'
 
 export interface ServerMessage {
@@ -16,9 +18,8 @@ export interface Connection {
 }
 
 const FIRST_RETRY_MS = 2000
-const LAST_RETRY_MS = 30_000
+const LAST_RETRY_MS = 10_000
 const RETRY_GROWTH = 1.5
-const PING_MS = 25_000
 
 function parse(text: unknown): ServerMessage | null {
   try {
@@ -32,7 +33,7 @@ function parse(text: unknown): ServerMessage | null {
 export function connect(url: string, { onStatus, onMessage }: Listeners): Connection {
   let socket: WebSocket | null = null
   let retry: ReturnType<typeof setTimeout> | undefined
-  let ping: ReturnType<typeof setInterval> | undefined
+  let stopWatching = () => {}
   let delay = FIRST_RETRY_MS
   let isOver = false
 
@@ -50,21 +51,25 @@ export function connect(url: string, { onStatus, onMessage }: Listeners): Connec
       onStatus('failed')
       return
     }
+    const current = socket
+    const drop = () => {
+      stopWatching()
+      current.onmessage = current.onclose = null
+      current.close()
+      onStatus('failed')
+      retry = setTimeout(open, delay)
+      delay = Math.min(delay * RETRY_GROWTH, LAST_RETRY_MS)
+    }
     socket.onopen = () => {
       delay = FIRST_RETRY_MS
-      ping = setInterval(() => send('ping'), PING_MS)
+      stopWatching = watchLiveness(current, drop)
       onStatus('open')
     }
     socket.onmessage = ({ data }) => {
       const message = parse(data)
       if (message && message.type !== 'pong') onMessage(message)
     }
-    socket.onclose = () => {
-      clearInterval(ping)
-      onStatus('failed')
-      retry = setTimeout(open, delay)
-      delay = Math.min(delay * RETRY_GROWTH, LAST_RETRY_MS)
-    }
+    socket.onclose = drop
   }
 
   open()
@@ -75,7 +80,7 @@ export function connect(url: string, { onStatus, onMessage }: Listeners): Connec
       if (isOver) return
       isOver = true
       clearTimeout(retry)
-      clearInterval(ping)
+      stopWatching()
       if (!socket) return
       const last = socket
       last.onmessage = last.onclose = null

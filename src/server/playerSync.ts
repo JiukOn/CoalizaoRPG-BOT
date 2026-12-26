@@ -1,6 +1,6 @@
 import type { MapPatch, MapState } from '../rules/mapPatch.ts'
 import type { GameState, Id, TableEntity } from './gameState.ts'
-import { createMapImage } from './mapImage.ts'
+import type { Pictures } from './pictures.ts'
 import {
   viewEntityChanges, viewGameState, viewMapPatch, viewMapState, viewTurnChange, visibleKeysFor, type TurnChange,
 } from './playerView.ts'
@@ -14,20 +14,26 @@ interface Table {
   players: () => Iterable<Player>
   gameState: () => GameState | null
   mapState: () => MapState | null
+  pictures: Pictures
 }
 
 const OPEN = 1
 
 export type PlayerSync = ReturnType<typeof createPlayerSync>
 
-export function createPlayerSync({ players, gameState, mapState }: Table) {
+export function createPlayerSync({ players, gameState, mapState, pictures }: Table) {
   const lastSeen = new WeakMap<object, string>()
-  const mapImage = createMapImage()
 
   const linkImage = (fields: Record<string, unknown>): Record<string, unknown> => {
     if (!('imageData' in fields)) return fields
     const { imageData, ...others } = fields
-    return { ...others, image: mapImage.publish(imageData) }
+    return { ...others, image: pictures.publish(imageData) }
+  }
+
+  const linkState = (state: ReturnType<typeof viewGameState>) => state && {
+    ...state,
+    order: state.order.map(pictures.linkEntity),
+    entityMap: Object.fromEntries(Object.entries(state.entityMap).map(([key, entity]) => [key, pictures.linkEntity(entity)])),
   }
 
   const viewMap = () => {
@@ -43,7 +49,7 @@ export function createPlayerSync({ players, gameState, mapState }: Table) {
 
   const viewState = (player: Player, visible = look(player)) => {
     lastSeen.set(player.ws, [...visible].join())
-    return viewGameState(gameState(), player.characterId, visible)
+    return linkState(viewGameState(gameState(), player.characterId, visible))
   }
 
   const refreshIfSightChanged = (player: Player, visible: Set<string>): boolean => {
@@ -59,8 +65,6 @@ export function createPlayerSync({ players, gameState, mapState }: Table) {
 
   return {
     snapshot: (player: Player) => ({ gameState: viewState(player), mapState: viewMap() }),
-
-    findImage: mapImage.find,
 
     sendState() {
       for (const player of players()) send(player, { type: 'game_state', data: viewState(player) })
@@ -85,13 +89,14 @@ export function createPlayerSync({ players, gameState, mapState }: Table) {
         if (refreshIfSightChanged(player, visible) || player === except || !visible.has(key)) continue
         const visibleChanges = viewEntityChanges(entity, changes, player.characterId)
         if (Object.keys(visibleChanges).length === 0) continue
-        send(player, { type: 'entity_update', data: { id: key, changes: visibleChanges } })
+        send(player, { type: 'entity_update', data: { id: key, changes: pictures.linkEntity(visibleChanges) } })
       }
     },
 
     sendTurnChange(data: TurnChange) {
       for (const player of players()) {
-        send(player, { type: 'turn_change', data: viewTurnChange(data, player.characterId, gameState(), look(player)) })
+        const turn = viewTurnChange(data, player.characterId, gameState(), look(player))
+        send(player, { type: 'turn_change', data: { ...turn, ...(turn.order && { order: turn.order.map(pictures.linkEntity) }) } })
       }
     },
   }

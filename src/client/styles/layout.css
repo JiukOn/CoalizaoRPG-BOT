@@ -343,6 +343,22 @@
 }
 .map-empty h2 { font-size: 1.9rem; }
 
+.connection-notice {
+  position: fixed;
+  z-index: 400;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: min(640px, 92vw);
+  padding: 12px 16px;
+}
+.connection-notice p { margin: 0; }
+.connection-notice .btn { flex-shrink: 0; }
+
 .turn-strip {
   position: absolute;
   top: 8px;

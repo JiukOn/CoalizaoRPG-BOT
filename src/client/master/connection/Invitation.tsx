@@ -4,6 +4,7 @@ import type { InternetStatus } from '../../../protocol/internet.ts'
 import { Glyph } from '../../ui/Glyph.tsx'
 import { copyToClipboard } from '../../clipboard.ts'
 import styles from './ServerPage.module.css'
+import { getPublicInvite } from './publicInvite.ts'
 import { useServer } from './useServer.ts'
 
 const LOCAL_HOSTS = /^(localhost|127\.0\.0\.1)$/
@@ -17,7 +18,7 @@ const INTERNET_TEXT: Record<InternetStatus['state'], string> = {
   failed: 'Não consegui abrir a mesa para a internet.',
 }
 
-function CopyButton({ text, label }: { text: string, label: string }) {
+export function CopyButton({ text, label }: { text: string, label: string }) {
   const [copied, setCopied] = useState(false)
 
   async function copy() {
@@ -58,7 +59,7 @@ export default function Invitation() {
   const publicAddress = isLocal ? internet.address : undefined
 
   const link = useMemo(() => {
-    if (publicAddress) return `${new URL('player.html', publicAddress).href}?${new URLSearchParams({ code: sessionCode }).toString()}`
+    if (publicAddress) return getPublicInvite(publicAddress, sessionCode)
     const page = new URL('player.html', window.location.href.split('#')[0])
     if (isLocal) page.hostname = host
     page.search = new URLSearchParams({ code: sessionCode, server: url.replace(LOCAL_ADDRESS, host) }).toString()

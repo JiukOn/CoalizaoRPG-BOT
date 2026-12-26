@@ -9,6 +9,7 @@ import type { Throw } from '../ui/DiceThrow.tsx'
 import type { LogEntry } from './chat.ts'
 import type { Ping } from '../map/PingLayer.tsx'
 import type { Scene } from './SceneView.tsx'
+import { readMessage, releaseMessages } from './inbox.ts'
 import { changeTable, openTable, type PlayerSession, type TableChange } from './session.ts'
 import { useConnection } from './useConnection.ts'
 
@@ -74,7 +75,7 @@ export function useTable(session: PlayerSession) {
   }, [])
   const report = useCallback((text: string) => write({ kind: 'event', text }), [write])
 
-  const { ws, status, leave } = useConnection(session, snapshot => change({ type: 'resync', snapshot }))
+  const { ws, status, problem, retry, leave } = useConnection(session, snapshot => change({ type: 'resync', snapshot }))
 
   const send = useCallback((type: string, payload: object = {}) => {
     if (ws.readyState !== WebSocket.OPEN) return false
@@ -171,10 +172,12 @@ export function useTable(session: PlayerSession) {
   }, [report, write])
 
   useEffect(() => {
-    const listen = ({ data }: MessageEvent<string>) => receive(JSON.parse(data))
+    const read = (text: string) => receive(readMessage<ServerMessage>(text, session.wsUrl))
+    const listen = ({ data }: MessageEvent<string>) => read(data)
+    releaseMessages(ws).forEach(read)
     ws.addEventListener('message', listen)
     return () => ws.removeEventListener('message', listen)
-  }, [ws, receive])
+  }, [ws, receive, session.wsUrl])
 
   useEffect(() => {
     const timer = setInterval(measureLatency, 5000)
@@ -182,7 +185,7 @@ export function useTable(session: PlayerSession) {
   }, [measureLatency])
 
   return {
-    table, status, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
+    table, status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
     send, act, report, leave, measureLatency, setPings, setHandout, setScene, setDialogue, setDiceThrow, setAttackResult, setRestReport,
     clearLog: () => setLog([]),
   }

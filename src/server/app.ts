@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs'
 import http from 'node:http'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import compression from 'compression'
 import express from 'express'
 import { createAccess } from './access.ts'
@@ -11,19 +10,20 @@ import { acceptConnections } from './connections.ts'
 import { createEngineRoutes } from './engineRoutes.ts'
 import { createErrorReports } from './errorReports.ts'
 import { createInternet } from './internet.ts'
+import { linkInternet } from './internetLink.ts'
 import { isLocalRequest, listLocalAddresses } from './localAccess.ts'
 import { describeError, log, logFatal, openLog } from './log.ts'
-import { answerMapImage } from './mapImage.ts'
+import { DATA, LOGS, ROOT, TUNNEL } from './paths.ts'
+import { answerPicture } from './pictures.ts'
 import { createPlayerNotes } from './playerNotes.ts'
 import { createRoom } from './room.ts'
+import { FATAL } from './supervisor.ts'
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const PAGES = join(ROOT, 'dist')
-const DATA = process.env.VTT_DATA_DIR || join(ROOT, 'data')
 const PORT = Number(process.env.PORT) || 3001
 const MASTER_PASSWORD = process.env.MASTER_PASSWORD || null
 
-openLog(join(ROOT, 'logs', 'error'))
+openLog(LOGS)
 process.on('uncaughtException', error => {
   logFatal(error)
   process.exit(1)
@@ -33,7 +33,7 @@ process.on('unhandledRejection', reason => log('error', describeError(reason)))
 const access = createAccess(MASTER_PASSWORD)
 const room = createRoom({
   access,
-  openInternet: onChange => createInternet({ port: PORT, folder: join(DATA, 'tunel'), onChange }),
+  openInternet: onChange => (process.send ? linkInternet(onChange) : createInternet({ port: PORT, folder: TUNNEL, onChange })),
   catalog: loadCatalog(),
   notes: createPlayerNotes(join(DATA, 'anotacoes'), join(ROOT, 'database', 'saves')),
 })
@@ -43,7 +43,7 @@ app.use('/api/campaign', createCampaignRoutes(DATA, access))
 app.use(express.json({ limit: '1mb' }))
 app.use('/api/engine', createEngineRoutes(ROOT, DATA, access))
 app.use('/api/save-error-log', createErrorReports({ access, code: () => room.code }))
-app.get('/api/map-image/:id', answerMapImage(room.sync.findImage))
+app.get('/api/map-image/:id', answerPicture(room.pictures.find))
 app.get('/api/status', (req, res) => {
   res.json({
     online: true,
@@ -65,7 +65,7 @@ sockets.once('error', (error: NodeJS.ErrnoException) => {
   log('error', error.code === 'EADDRINUSE'
     ? `A porta ${PORT} já está em uso. Feche o outro VTT aberto ou escolha outra porta com PORT.`
     : `O servidor não conseguiu iniciar: ${error.message}`)
-  process.exit(1)
+  process.exit(FATAL)
 })
 
 server.listen(PORT, '0.0.0.0', () => {
@@ -73,7 +73,11 @@ server.listen(PORT, '0.0.0.0', () => {
   for (const address of listLocalAddresses()) console.log(`Na mesma rede: http://${address}:${PORT}`)
 })
 
+let isClosing = false
+
 function close() {
+  if (isClosing) return
+  isClosing = true
   log('info', 'Mesa fechada.')
   room.internet.close()
   for (const { ws } of room.clients) ws.terminate()
@@ -81,6 +85,7 @@ function close() {
   server.closeAllConnections()
 }
 
-process.once('SIGINT', close)
-process.once('SIGTERM', close)
-process.once('SIGHUP', close)
+process.on('SIGINT', close)
+process.on('SIGTERM', close)
+process.on('SIGHUP', close)
+process.once('disconnect', close)

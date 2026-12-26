@@ -35,6 +35,7 @@ import Workshop from './Workshop.tsx'
 import { parseActionCommand } from './commands.ts'
 import { findMyHero, tableIdOf, type PlayerSession } from './session.ts'
 import type { ConnectionStatus } from './useConnection.ts'
+import { useWakeLock } from '../useWakeLock.ts'
 import { useNotes } from './useNotes.ts'
 import { useTable } from './useTable.ts'
 import styles from './Sheet.module.css'
@@ -67,13 +68,15 @@ function PlayerTable({ session, onDisconnect }: Props) {
   const { open: openPanel, close: closePanel, modeOf } = usePanels()
   const {
     table: { order, round, currentIndex, entityMap, mapData, quests },
-    status, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
+    status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
     send, act, report, leave, measureLatency, setPings, setHandout, setScene, setDialogue, setDiceThrow, setAttackResult, setRestReport, clearLog,
   } = useTable(session)
   const [section, setSection] = useState<SheetSection>('ficha')
   const [openWindow, setOpenWindow] = useState<Window | null>(null)
   const [aimedId, setAimedId] = useState<string | number | null>(null)
   const notes = useNotes(session.notes ?? '', status === 'connected', text => send('notes_save', { notes: text }))
+
+  useWakeLock(true)
 
   const entities = useMemo(() => Object.values(entityMap), [entityMap])
   const heroRecord = findMyHero(entityMap, session)
@@ -180,6 +183,15 @@ function PlayerTable({ session, onDisconnect }: Props) {
           <button type="button" className="btn btn-ghost btn-icon" onClick={exit} title="Sair da sessão" aria-label="Sair da sessão"><Glyph name="sair" /></button>
         </div>
       </div>
+
+      {status !== 'connected' && (
+        <div className="plate connection-notice" role="alert">
+          <p>{status === 'error'
+            ? `${problem} Saia da sessão e entre de novo.`
+            : `A conexão com a mesa caiu, e estou tentando voltar. ${problem || 'Se demorar, peça o link novo ao Mestre.'}`}</p>
+          {status === 'reconnecting' && <button type="button" className="btn btn-secondary btn-sm" onClick={retry}>Tentar agora</button>}
+        </div>
+      )}
 
       {hero ? (
         <ActionBar

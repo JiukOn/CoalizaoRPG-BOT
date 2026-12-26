@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 const SAVE_AFTER_MS = 1500
 
-export function useNotes(initial: string, isConnected: boolean, save: (notes: string) => void) {
+export function useNotes(initial: string, isConnected: boolean, save: (notes: string) => boolean) {
   const [notes, setNotes] = useState(initial)
   const [isSaved, setIsSaved] = useState(true)
   const unsaved = useRef<string | null>(null)
@@ -10,8 +10,7 @@ export function useNotes(initial: string, isConnected: boolean, save: (notes: st
   useEffect(() => { saveRef.current = save }, [save])
 
   const flush = useCallback(() => {
-    if (unsaved.current === null) return
-    saveRef.current(unsaved.current)
+    if (unsaved.current === null || !saveRef.current(unsaved.current)) return
     unsaved.current = null
     setIsSaved(true)
   }, [])

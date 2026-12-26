@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { InternetStatus } from '../../../protocol/internet.ts'
 import { reportToTable } from '../../errorLog.ts'
+import { applyMapPatch, type MapPatch, type MapState } from '../../../rules/mapPatch.ts'
+import { useWakeLock } from '../../useWakeLock.ts'
 import { findServer, socketUrl } from '../../serverAddress.ts'
 import { keepMasterPassword, readMasterPassword } from './masterPassword.ts'
 import { connect, type Connection, type ServerMessage, type SocketStatus } from './socket.ts'
@@ -29,6 +31,7 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
   const [internet, setInternet] = useState(NO_INTERNET)
   const connection = useRef<Connection | null>(null)
   const code = useRef('')
+  const lastMap = useRef<MapState | null>(null)
 
   const introduce = useCallback(() => {
     const masterPassword = readMasterPassword()
@@ -54,6 +57,7 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
       setInternet(welcome.internet ?? NO_INTERNET)
       setRefusal('')
       setIsMaster(true)
+      if (lastMap.current) connection.current?.send('map_update', { data: lastMap.current })
     } else if (type === 'code_changed') {
       keepCode(String(message.sessionCode))
     } else if (type === 'internet_status') {
@@ -101,8 +105,13 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
 
   const broadcast = useCallback<Broadcast>((type, content) => {
     const message = type === 'roster_update' ? content : { data: content }
-    return connection.current?.send(type, message) ?? false
+    const isSent = connection.current?.send(type, message) ?? false
+    if (isSent && type === 'map_update') lastMap.current = content as MapState
+    if (isSent && type === 'map_patch' && lastMap.current) lastMap.current = applyMapPatch(lastMap.current, content as MapPatch)
+    return isSent
   }, [])
+
+  useWakeLock(players.length > 0 || internet.state === 'open')
 
   const status = readStatus(socketStatus, isMaster, refusal)
   const server = useMemo<Server>(() => ({

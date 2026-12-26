@@ -12,6 +12,7 @@ class FakeSocket {
   onclose: (() => void) | null = null
   sent: unknown[] = []
   close = vi.fn()
+  addEventListener = vi.fn()
 
   constructor() {
     FakeSocket.last = this

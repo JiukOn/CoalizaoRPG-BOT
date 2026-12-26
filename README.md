@@ -29,6 +29,15 @@ Um servidor só atende a casa e a internet. Há três caminhos:
 - **Rede virtual:** todo mundo instala Tailscale, ZeroTier ou Hamachi e entra com o link do botão Convidar.
 - **Hospedagem:** publique o projeto em um serviço que aceite Docker, defina `MASTER_PASSWORD` e guarde a pasta `/app/data` em um disco permanente. Depois abra o endereço do serviço, digite a senha em Servidor e mande o link do botão Convidar.
 
+### Se algo cair
+
+- **Servidor:** o `npm start` abre a mesa de novo sozinho e mantém o link da internet.
+- **Link da internet:** o VTT cria outro e avisa o Mestre, com um botão para copiar o endereço novo.
+- **Jogador sem conexão:** a tela avisa e tenta voltar sozinha.
+- **Mestre fora por um instante:** o que os jogadores fizeram espera por ele no servidor.
+
+O motivo de cada queda fica em `logs/error`.
+
 ### Senha do Mestre
 
 Sem senha, só o computador que roda o servidor pode entrar como Mestre. Para abrir o painel em outra máquina, ou para usar o Docker, defina a variável `MASTER_PASSWORD` antes de iniciar e digite a mesma senha na aba Servidor.

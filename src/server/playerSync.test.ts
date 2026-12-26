@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyMapPatch } from '../rules/mapPatch.ts'
 import type { MapState } from '../rules/mapPatch.ts'
 import type { GameState } from './gameState.ts'
+import { createPictures } from './pictures.ts'
 import { createPlayerSync } from './playerSync.ts'
 
 interface StateView { entityMap: Record<string, unknown>, currentEntityName?: string }
@@ -14,7 +15,8 @@ function openTable() {
   let map: MapState = { fogEnabled: true, gridConfig: { size: 50 }, wallSegments: [], revealedCells: [] }
   const inbox: { type: string, data: StateView & PatchView }[] = []
   const player = { characterId: 'ana', ws: { readyState: 1, send: (raw: string) => { inbox.push(JSON.parse(raw)) } } }
-  const sync = createPlayerSync({ players: () => [player], gameState: () => game, mapState: () => map })
+  const pictures = createPictures()
+  const sync = createPlayerSync({ players: () => [player], gameState: () => game, mapState: () => map, pictures })
   const move = (key: string, mapX: number) => {
     const entity = { ...game.entityMap[key], mapX }
     game.entityMap[key] = entity
@@ -24,7 +26,7 @@ function openTable() {
     map = applyMapPatch(map, patch)
     sync.sendMapPatch(patch)
   }
-  return { sync, player, inbox, move, patchMap }
+  return { sync, pictures, player, inbox, move, patchMap }
 }
 
 describe('o que cada jogador recebe', () => {
@@ -51,7 +53,7 @@ describe('o que cada jogador recebe', () => {
   })
 
   it('manda o endereço da imagem do mapa, não a imagem', () => {
-    const { sync, player, inbox, patchMap } = openTable()
+    const { sync, pictures, player, inbox, patchMap } = openTable()
     const picture = `data:image/png;base64,${Buffer.from('mapa da taverna').toString('base64')}`
     patchMap({ fields: { imageData: picture }, revealed: [], hidden: [] })
     const { fields } = inbox.find(m => m.type === 'map_patch')!.data
@@ -59,10 +61,10 @@ describe('o que cada jogador recebe', () => {
     expect(sync.snapshot(player).mapState).toMatchObject(fields)
     expect(JSON.stringify(sync.snapshot(player))).not.toContain('base64')
     const id = String(fields.image).split('/').at(-1)!
-    expect(sync.findImage(id)?.bytes.toString()).toBe('mapa da taverna')
+    expect(pictures.find(id)?.bytes.toString()).toBe('mapa da taverna')
     patchMap({ fields: { imageData: null }, revealed: [], hidden: [] })
     expect(sync.snapshot(player).mapState).toMatchObject({ image: null })
-    expect(sync.findImage('outra')).toBeNull()
+    expect(pictures.find('outra')).toBeNull()
   })
 
   it('mostra o inimigo quando o Mestre revela o lugar ou desliga a névoa', () => {

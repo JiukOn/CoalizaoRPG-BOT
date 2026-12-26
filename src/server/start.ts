@@ -1,6 +1,10 @@
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
+import { createInternet } from './internet.ts'
+import { openLog } from './log.ts'
+import { LOGS, ROOT, TUNNEL } from './paths.ts'
+import { superviseServer } from './supervisor.ts'
 
 const DEFAULT_PORT = '5173'
 const OPENERS: Partial<Record<NodeJS.Platform, [string, string[]]>> = {
@@ -23,10 +27,16 @@ async function waitForTable() {
   await waitForTable()
 }
 
-process.chdir(fileURLToPath(new URL('../../', import.meta.url)))
+process.chdir(ROOT)
+openLog(LOGS)
 console.log('Preparando a mesa...')
 await build({ logLevel: 'warn' })
-await import('./index.ts')
+const server = superviseServer({
+  program: fileURLToPath(new URL('./index.ts', import.meta.url)),
+  openInternet: onChange => createInternet({ port: Number(port), folder: TUNNEL, onChange }),
+  onEnd: code => process.exit(code),
+})
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, server.stop)
 await waitForTable()
 console.log(`A mesa está aberta em ${address}`)
 if (process.argv.includes('--open')) openBrowser()

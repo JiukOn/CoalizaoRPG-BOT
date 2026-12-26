@@ -10,6 +10,8 @@ class FakeSocket {
   onclose: (() => void) | null = null
   sent: string[] = []
   close = vi.fn()
+  addEventListener = vi.fn()
+  removeEventListener = vi.fn()
 
   constructor() {
     FakeSocket.all.push(this)
@@ -37,6 +39,8 @@ describe('conexão do Mestre com a mesa', () => {
     vi.useFakeTimers()
     FakeSocket.all = []
     vi.stubGlobal('WebSocket', FakeSocket)
+    vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    vi.stubGlobal('window', new EventTarget())
   })
   afterEach(() => {
     vi.useRealTimers()

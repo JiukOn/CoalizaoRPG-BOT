@@ -9,7 +9,8 @@ import { answerPlayer } from './playerMessages.ts'
 import type { Client, Room } from './room.ts'
 
 const MAX_MESSAGE = 100 * 1024 * 1024
-const HEARTBEAT_MS = 30_000
+const HEARTBEAT_MS = 15_000
+const COMPRESSION = { threshold: 1024, serverNoContextTakeover: true, clientNoContextTakeover: true }
 
 function parse(text: string): unknown {
   try {
@@ -37,7 +38,7 @@ function receive(room: Room, client: Client, text: string) {
 }
 
 export function acceptConnections(server: Server, room: Room) {
-  const sockets = new WebSocketServer({ server, maxPayload: MAX_MESSAGE })
+  const sockets = new WebSocketServer({ server, maxPayload: MAX_MESSAGE, perMessageDeflate: COMPRESSION })
   const alive = new WeakSet<WebSocket>()
 
   const heartbeat = setInterval(() => {

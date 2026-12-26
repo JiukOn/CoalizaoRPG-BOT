@@ -60,6 +60,33 @@ test('o Mestre abre a mesa para a internet e o convite passa a levar o link novo
   await expect(invitation.getByText('no mesmo Wi-Fi')).toBeVisible()
 })
 
+test('o jogador é avisado da queda e volta sozinho para a mesa', async ({ page, browser }) => {
+  await openMasterTable(page)
+  await addToTable(page, 'Personagens', 'Aurelio Calopsittus')
+  await page.getByRole('button', { name: 'Convidar jogadores' }).click()
+  const code = await page.getByRole('dialog', { name: 'Convidar jogadores' }).getByText(/^[A-Z0-9]{6}$/).innerText()
+
+  const context = await browser.newContext({ serviceWorkers: 'block' })
+  const player = await context.newPage()
+  let isDown = false
+  let drop = async () => {}
+  await player.routeWebSocket(/localhost:3001/, async socket => {
+    if (isDown) return socket.close()
+    socket.connectToServer()
+    drop = () => socket.close()
+  })
+  await joinAsPlayer(player, code, /Aurelio/)
+  isDown = true
+  await drop()
+  const notice = player.getByText('A conexão com a mesa caiu')
+  await expect(notice).toBeVisible()
+  isDown = false
+  await player.getByRole('button', { name: 'Tentar agora' }).click()
+  await expect(notice).toBeHidden()
+  await expect(player.getByRole('status', { name: 'Conectado' })).toBeVisible()
+  await context.close()
+})
+
 test('o tema e a cor escolhidos continuam depois de recarregar', async ({ page }) => {
   await openMasterTable(page)
   await openTool(page, 'Sessão', 'Configurações')

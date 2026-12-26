@@ -8,6 +8,7 @@ import type { GameState, Id, TableEntity } from './gameState.ts'
 import type { Internet } from './internet.ts'
 import { log } from './log.ts'
 import type { createPlayerNotes } from './playerNotes.ts'
+import { createPictures } from './pictures.ts'
 import { createPlayerSync } from './playerSync.ts'
 
 export interface Client {
@@ -29,6 +30,9 @@ interface Setup {
 }
 
 const OPEN = 1
+const MAX_WAITING_BYTES = 16 * 1024 * 1024
+const MAX_MISSED = 200
+const KEPT_FOR_MASTER = new Set(['token_move', 'combat_event', 'dice_roll', 'chat_message'])
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const CODE_LENGTH = 6
 const CODE = new RegExp(`^[A-Z0-9]{${CODE_LENGTH}}$`)
@@ -41,13 +45,21 @@ export function createRoom(setup: Setup) {
   const clients = new Set<Client>()
   const inRole = (role: Client['role']) => [...clients].filter(client => client.role === role)
 
-  const send = ({ ws }: Client, payload: object) => {
-    if (ws.readyState === OPEN) ws.send(JSON.stringify(payload))
+  const pictures = createPictures()
+  let missed: object[] = []
+
+  const send = ({ ws, role, playerName }: Client, payload: object) => {
+    if (ws.readyState !== OPEN) return
+    ws.send(JSON.stringify(payload))
+    if (role !== 'player' || ws.bufferedAmount <= MAX_WAITING_BYTES) return
+    log('warn', `A conexão de ${playerName} não está dando conta e vai recomeçar.`)
+    ws.terminate()
   }
 
   const room = {
     ...setup,
     clients,
+    pictures,
     code: createCode(),
     gameState: null as GameState | null,
     mapState: null as MapState | null,
@@ -59,7 +71,14 @@ export function createRoom(setup: Setup) {
     send,
 
     toHost(payload: object) {
-      for (const host of inRole('host')) send(host, payload)
+      const hosts = inRole('host')
+      for (const host of hosts) send(host, payload)
+      if (hosts.length === 0 && 'type' in payload && KEPT_FOR_MASTER.has(String(payload.type))) missed = [...missed, payload].slice(-MAX_MISSED)
+    },
+
+    tellMissed(host: Client) {
+      for (const payload of missed) send(host, payload)
+      missed = []
     },
 
     toPlayers(payload: object, except?: Client) {
@@ -81,6 +100,7 @@ export function createRoom(setup: Setup) {
     players: room.players,
     gameState: () => room.gameState,
     mapState: () => room.mapState,
+    pictures,
   })
 
   const internet = setup.openInternet(status => room.toHost({ type: 'internet_status', internet: status }))

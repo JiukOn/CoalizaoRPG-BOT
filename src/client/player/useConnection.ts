@@ -1,17 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { onWake, watchLiveness } from '../liveness.ts'
+import { holdMessages, readMessage } from './inbox.ts'
 import type { PlayerSession, TableSnapshot } from './session.ts'
 
 export type ConnectionStatus = 'connected' | 'reconnecting' | 'error'
 
 const BASE_DELAY_MS = 1500
-const MAX_DELAY_MS = 30000
+const MAX_DELAY_MS = 15_000
+const ANSWER_LIMIT_MS = 10_000
+
+type Answer =
+  | { type: 'welcome', resumeToken?: string } & TableSnapshot
+  | { type: 'error', code?: string, message?: string }
 
 export function useConnection(session: PlayerSession, onResync: (snapshot: TableSnapshot) => void) {
   const [ws, setWs] = useState(session.ws)
   const [status, setStatus] = useState<ConnectionStatus>('connected')
+  const [problem, setProblem] = useState('')
   const onResyncRef = useRef(onResync)
   const resumeTokenRef = useRef(session.resumeToken)
   const leavingRef = useRef(false)
+  const hurryRef = useRef(() => {})
 
   useEffect(() => { onResyncRef.current = onResync }, [onResync])
 
@@ -19,20 +28,31 @@ export function useConnection(session: PlayerSession, onResync: (snapshot: Table
     let socket: WebSocket | null = null
     let timer: ReturnType<typeof setTimeout> | undefined
     let delay = BASE_DELAY_MS
-    let stopped = false
+    let isOver = false
 
     const schedule = () => {
-      if (stopped || leavingRef.current) return
+      if (isOver || leavingRef.current) return
+      clearTimeout(timer)
       setStatus('reconnecting')
       timer = setTimeout(connect, delay)
       delay = Math.min(delay * 1.6, MAX_DELAY_MS)
     }
 
     const connect = () => {
-      let joined = false
-      let fatal = false
+      timer = undefined
+      let isDone = false
       const current = new WebSocket(session.wsUrl)
       socket = current
+
+      const giveUp = (refusal = '') => {
+        if (isDone) return
+        isDone = true
+        clearTimeout(limit)
+        current.close()
+        if (!isOver) setProblem(refusal)
+        schedule()
+      }
+      const limit = setTimeout(giveUp, ANSWER_LIMIT_MS)
 
       current.onopen = () => {
         current.send(JSON.stringify({
@@ -45,33 +65,56 @@ export function useConnection(session: PlayerSession, onResync: (snapshot: Table
         }))
       }
       current.onmessage = ({ data }) => {
-        if (joined) return
-        const message = JSON.parse(data)
+        if (isDone || isOver) return
+        const message = readMessage<Answer>(data, session.wsUrl)
         if (message.type === 'welcome') {
-          joined = true
+          isDone = true
+          clearTimeout(limit)
+          current.onmessage = current.onclose = null
+          holdMessages(current)
           resumeTokenRef.current = message.resumeToken
           setWs(current)
           setStatus('connected')
+          setProblem('')
           onResyncRef.current(message)
-        } else if (message.type === 'error') {
-          fatal = message.code === 'wrong_password'
+        } else if (message.type === 'error' && message.code === 'wrong_password') {
+          isDone = true
+          clearTimeout(limit)
           current.close()
+          setProblem(message.message ?? '')
+          setStatus('error')
+        } else if (message.type === 'error') {
+          giveUp(message.message)
         }
       }
-      current.onclose = () => {
-        if (joined || stopped) return
-        if (fatal) setStatus('error')
-        else schedule()
-      }
+      current.onclose = () => giveUp()
     }
 
-    ws.addEventListener('close', schedule)
-    if (ws.readyState === WebSocket.CLOSED) schedule()
+    const drop = () => {
+      stopWatching()
+      ws.removeEventListener('close', drop)
+      ws.close()
+      schedule()
+    }
+    const hurry = () => {
+      if (timer === undefined) return
+      clearTimeout(timer)
+      delay = BASE_DELAY_MS
+      connect()
+    }
+
+    ws.addEventListener('close', drop)
+    const stopWatching = watchLiveness(ws, drop)
+    const ignoreWake = onWake(hurry)
+    hurryRef.current = hurry
+    if (ws.readyState === WebSocket.CLOSED) drop()
 
     return () => {
-      stopped = true
+      isOver = true
       clearTimeout(timer)
-      ws.removeEventListener('close', schedule)
+      stopWatching()
+      ignoreWake()
+      ws.removeEventListener('close', drop)
       if (socket?.readyState === WebSocket.CONNECTING) socket.close()
     }
   }, [ws, session])
@@ -80,6 +123,7 @@ export function useConnection(session: PlayerSession, onResync: (snapshot: Table
     leavingRef.current = true
     ws.close()
   }, [ws])
+  const retry = useCallback(() => hurryRef.current(), [])
 
-  return { ws, status, leave }
+  return { ws, status, problem, retry, leave }
 }

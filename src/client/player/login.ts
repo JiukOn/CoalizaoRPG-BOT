@@ -1,4 +1,5 @@
 import { socketUrl, type ServerAddress } from '../serverAddress.ts'
+import { holdMessages, readMessage } from './inbox.ts'
 import type { PlayerSession, TableSnapshot } from './session.ts'
 
 export interface TableAddress {
@@ -85,7 +86,7 @@ function ask<Type extends 'welcome' | 'character_list'>(url: string, question: o
     ws.onmessage = ({ data }) => {
       let answer: Answer
       try {
-        answer = JSON.parse(data)
+        answer = readMessage<Answer>(data, url)
       } catch {
         fail('Não entendi a resposta do servidor. Confira o endereço.')
         return
@@ -93,6 +94,7 @@ function ask<Type extends 'welcome' | 'character_list'>(url: string, question: o
       if (answer.type === 'error') fail(answer.message || 'O servidor recusou a entrada.')
       if (answer.type !== expected) return
       finish()
+      if (answer.type === 'welcome') holdMessages(ws)
       resolve({ ws, answer: answer as Extract<Answer, { type: Type }> })
     }
   })

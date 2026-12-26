@@ -36,6 +36,7 @@ function welcomeHost(room: Room, client: Client, { sessionCode, masterPassword }
     internet: room.internet.status(),
     players: room.players().map(({ playerId, playerName }) => ({ id: playerId, name: playerName })),
   })
+  room.tellMissed(client)
 }
 
 function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
@@ -73,7 +74,7 @@ function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
     playerName,
     playerId: previous?.playerId || client.playerId || randomUUID(),
     characterId: heroId,
-    resumeToken: randomUUID(),
+    resumeToken: previous?.resumeToken || randomUUID(),
   } satisfies Partial<Client>)
   log('info', `${playerName} entrou na mesa.`)
 
@@ -108,7 +109,7 @@ export function answerAtDoor(room: Room, client: Client, message: DoorMessage) {
       } else if (message.type === 'join') {
         welcomePlayer(room, client, message)
       } else {
-        room.send(client, { type: 'character_list', characters: listHeroes(room.roster, room.gameState) })
+        room.send(client, { type: 'character_list', characters: listHeroes(room.roster, room.gameState).map(room.pictures.linkEntity) })
       }
     }
   }

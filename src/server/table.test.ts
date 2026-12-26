@@ -4,7 +4,7 @@ import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import WebSocket from 'ws'
 
 interface Message {
@@ -32,6 +32,7 @@ const state = {
 let server: ChildProcess
 let folder: string
 let url: string
+let sockets: WebSocket[] = []
 
 function findFreePort(): Promise<number> {
   return new Promise(resolve => {
@@ -44,6 +45,7 @@ function findFreePort(): Promise<number> {
 
 async function connect(from?: string) {
   const ws = new WebSocket(url, from ? { headers: { 'X-Forwarded-For': from } } : {})
+  sockets.push(ws)
   const inbox: Message[] = []
   let wake = () => {}
   ws.on('message', raw => {
@@ -83,6 +85,14 @@ beforeAll(async () => {
   server = spawn(process.execPath, ['src/server/index.ts'], { env: { ...process.env, PORT: String(port), VTT_DATA_DIR: folder, MASTER_PASSWORD: '' }, stdio: 'ignore' })
   while (!await fetch(`http://127.0.0.1:${port}/api/status`).then(({ ok }) => ok, () => false)) await wait(100)
 }, 20_000)
+
+afterEach(async () => {
+  await Promise.all(sockets.filter(ws => ws.readyState !== WebSocket.CLOSED).map(ws => new Promise(resolve => {
+    ws.once('close', resolve)
+    ws.close()
+  })))
+  sockets = []
+})
 
 afterAll(async () => {
   const stopped = new Promise(resolve => server.once('exit', resolve))
@@ -198,5 +208,36 @@ describe('mesa no servidor', () => {
     master.ws.close()
     expect((await openTable()).welcome.internet).toEqual({ state: 'closed' })
     player.ws.close()
+  })
+
+  it('conta ao Mestre o que os jogadores fizeram enquanto ele estava fora', async () => {
+    const { master, code } = await openTable()
+    const player = await join(code)
+    await player.next('welcome')
+    master.ws.close()
+    await wait(100)
+    player.send({ type: 'token_move', data: { id: 1, changes: { mapX: 42 } } })
+    player.send({ type: 'chat_message', text: 'Cadê o Mestre?' })
+    await player.next('chat_message')
+    const back = await openTable()
+    expect((await back.master.next('token_move')).data).toEqual({ id: 1, changes: { mapX: 42 } })
+    expect((await back.master.next('chat_message')).text).toBe('Cadê o Mestre?')
+    player.ws.close()
+    await back.master.next('player_left')
+  })
+
+  it('manda as imagens dos personagens por endereço, e não dentro de cada mensagem', async () => {
+    const { master, code } = await openTable()
+    const picture = Buffer.from('imagem de teste')
+    const pictured = structuredClone(state) as { order: object[], entityMap: Record<string, object> }
+    pictured.entityMap[1] = { ...pictured.entityMap[1], avatar: `data:image/webp;base64,${picture.toString('base64')}` }
+    master.send({ type: 'game_state_update', data: pictured })
+    const player = await join(code)
+    const { avatar } = (await player.next('welcome')).gameState?.entityMap[1] as { avatar: string }
+    expect(avatar).toMatch(/^\/api\/map-image\/\w{64}$/)
+    const response = await fetch(`${url.replace('ws', 'http')}${avatar}`)
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(picture)
+    player.ws.close()
+    await master.next('player_left')
   })
 })

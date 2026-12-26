@@ -8,6 +8,7 @@ import { watchErrors } from './client/errorLog.ts'
 import './client/styles/index.css'
 import './client/styles/layout.css'
 import { restoreAppearance } from './client/appearance.ts'
+import InternetNotice from './client/master/connection/InternetNotice.tsx'
 import ServerProvider from './client/master/connection/ServerProvider.tsx'
 import MasterScreen from './client/master/MasterScreen.tsx'
 import StorageNotice from './client/master/StorageNotice.tsx'
@@ -24,6 +25,7 @@ function MasterApp() {
       <PanelsProvider storageKey="vtt_paineis_mestre">
         <MasterScreen />
         <SyncNotice />
+        <InternetNotice />
         <StorageNotice />
       </PanelsProvider>
     </ServerProvider>
