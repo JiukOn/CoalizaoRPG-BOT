@@ -1,3 +1,4 @@
+import { olaDoBotSchema, provaDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
 import { z } from 'zod'
 import type { Entity } from '../rules/entity.ts'
 import { playerActionMessageSchema } from './playerActions.ts'
@@ -49,9 +50,11 @@ const join = z.object({
   characterId: id.optional(),
   characterPassword: z.string().optional(),
   resumeToken: z.string().optional(),
+  ticket: z.string().max(100).optional(),
+  pass: z.string().max(500).optional(),
 })
 
-export const doorMessageSchema = z.discriminatedUnion('type', [ping, hostHello, getCharacters, join])
+export const doorMessageSchema = z.discriminatedUnion('type', [ping, hostHello, getCharacters, join, olaDoBotSchema, provaDoBotSchema])
 
 export const hostMessageSchema = z.discriminatedUnion('type', [
   ping,
@@ -59,6 +62,9 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('new_code_request') }),
   z.object({ type: z.literal('internet_open') }),
   z.object({ type: z.literal('internet_close') }),
+  z.object({ type: z.literal('discord_pair'), code: z.string().max(2000) }),
+  z.object({ type: z.literal('discord_unpair') }),
+  z.object({ type: z.literal('discord_opens_internet'), isOn: z.boolean() }),
   z.object({ type: z.literal('game_state_update'), data: z.object({ ...turn, entityMap: z.record(z.string(), entity) }) }),
   z.object({ type: z.literal('map_update'), data: content }),
   z.object({ type: z.literal('map_patch'), data: z.object({ fields: content, revealed: z.array(z.string()), hidden: z.array(z.string()) }) }),

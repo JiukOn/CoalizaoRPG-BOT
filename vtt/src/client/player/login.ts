@@ -20,10 +20,13 @@ export interface Invite {
   code: string
   name: string
   server: string
+  ticket: string
 }
 
 interface Welcome extends TableSnapshot {
   type: 'welcome'
+  playerName?: string
+  pass?: string
   playerId: string
   characterId?: string | number | null
   resumeToken?: string
@@ -36,6 +39,15 @@ type Answer =
 
 export const CODE_LENGTH = 6
 const WAIT_MS = 8000
+const TICKET_NAME = 'Discord'
+const PASS_KEY = 'vtp_discordPass'
+
+function readPass(ticket: string): string | undefined {
+  const [owner, pass] = (sessionStorage.getItem(PASS_KEY) ?? '').split(' ')
+  return owner === ticket ? pass : undefined
+}
+
+const keepPass = (ticket: string, pass: string) => sessionStorage.setItem(PASS_KEY, `${ticket} ${pass}`)
 
 export const cleanCode = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LENGTH)
 
@@ -45,6 +57,7 @@ export function readInvite({ search, hash }: Pick<Location, 'search' | 'hash'>):
     code: cleanCode(params.get('code') ?? params.get('room') ?? ''),
     name: params.get('name') ?? '',
     server: params.get('server') ?? '',
+    ticket: /(?:^#|&)entrada=([\w-]+)/.exec(hash)?.[1] ?? '',
   }
 }
 
@@ -106,7 +119,16 @@ export async function findHeroes(url: string, campaignCode: string): Promise<Her
   return (answer.characters ?? []).map(hero => (typeof hero === 'string' ? { id: hero, name: hero } : hero))
 }
 
-export async function joinTable(url: string, campaignCode: string, hero: { id: string | number | null, name: string }, password: string): Promise<PlayerSession> {
+export async function joinWithTicket(url: string, campaignCode: string, ticket: string): Promise<PlayerSession> {
+  const pass = readPass(ticket)
+  const session = await joinTable(url, campaignCode, { id: null, name: TICKET_NAME }, '', pass ? { pass } : { ticket })
+  if (session.pass) keepPass(ticket, session.pass)
+  return session
+}
+
+export async function joinTable(
+  url: string, campaignCode: string, hero: { id: string | number | null, name: string }, password: string, credential: { ticket?: string, pass?: string } = {},
+): Promise<PlayerSession> {
   const playerName = hero.name.trim()
   const { ws, answer } = await ask(url, {
     type: 'join',
@@ -114,16 +136,18 @@ export async function joinTable(url: string, campaignCode: string, hero: { id: s
     campaignCode,
     characterId: hero.id ?? undefined,
     characterPassword: password || undefined,
+    ...credential,
   }, 'welcome')
-  const { playerId, characterId, resumeToken, gameState, mapState, quests, notes } = answer
+  const { playerId, characterId, resumeToken, pass, gameState, mapState, quests, notes } = answer
   return {
     ws,
     wsUrl: url,
     playerId,
-    playerName,
+    playerName: answer.playerName ?? playerName,
     characterId: characterId ?? hero.id,
     characterPassword: password,
     resumeToken,
+    pass,
     campaignCode,
     gameState,
     mapState,

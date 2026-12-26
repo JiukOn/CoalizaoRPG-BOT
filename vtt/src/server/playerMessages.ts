@@ -38,6 +38,7 @@ function attack(room: Room, client: Client, request: DataOf<'attack_request'>) {
   const event = { type: 'combat_event', data, ...signatureOf(client) }
   room.toHost(event)
   room.toPlayers(event, client)
+  room.tellRoll(client.playerName, data.summary)
   room.send(client, { type: 'attack_result', data })
 }
 

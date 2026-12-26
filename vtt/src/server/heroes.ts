@@ -16,6 +16,18 @@ export function findHero(roster: TableEntity[], gameState: GameState | null, { c
   return heroes.find(hero => isSameText(nameOf(hero), playerName) || isSameText(fullNameOf(hero), playerName)) ?? null
 }
 
+const simplify = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
+
+export function findHeroByCharacter(roster: TableEntity[], gameState: GameState | null, character: string) {
+  const wanted = simplify(character)
+  const unique = new Map(heroesOf(roster, gameState).map(hero => [String(hero.id), hero]))
+  const heroes = [...unique.values()]
+  const named = heroes.filter(hero => simplify(fullNameOf(hero)) === wanted)
+  const found = named.length > 0 ? named : heroes.filter(hero => simplify(nameOf(hero)) === wanted)
+  const [hero] = found
+  return hero && found.length === 1 ? { id: hero.id, name: nameOf(hero) } : null
+}
+
 export function checkHeroPassword(hero: TableEntity, password = ''): boolean {
   const expected = passwordOf(hero)
   return !expected || expected === password.trim()

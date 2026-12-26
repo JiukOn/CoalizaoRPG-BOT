@@ -62,6 +62,7 @@ export function useConnection(session: PlayerSession, onResync: (snapshot: Table
           characterId: session.characterId ?? undefined,
           characterPassword: session.characterPassword || undefined,
           resumeToken: resumeTokenRef.current || undefined,
+          pass: session.pass,
         }))
       }
       current.onmessage = ({ data }) => {
@@ -77,7 +78,7 @@ export function useConnection(session: PlayerSession, onResync: (snapshot: Table
           setStatus('connected')
           setProblem('')
           onResyncRef.current(message)
-        } else if (message.type === 'error' && message.code === 'wrong_password') {
+        } else if (message.type === 'error' && ['wrong_password', 'invalid_ticket'].includes(message.code ?? '')) {
           isDone = true
           clearTimeout(limit)
           current.close()

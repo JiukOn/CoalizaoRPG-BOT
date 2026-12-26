@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import { createInternet } from './internet.ts'
 import { openLog } from './log.ts'
-import { LOGS, ROOT, TUNNEL } from './paths.ts'
+import { readPairing } from './pairing.ts'
+import { LOGS, PAIRING, ROOT, TUNNEL } from './paths.ts'
 import { superviseServer } from './supervisor.ts'
 
 const DEFAULT_PORT = '5173'
@@ -34,6 +35,7 @@ await build({ logLevel: 'warn' })
 const server = superviseServer({
   program: fileURLToPath(new URL('./index.ts', import.meta.url)),
   openInternet: onChange => createInternet({ port: Number(port), folder: TUNNEL, onChange }),
+  opensInternet: readPairing(PAIRING)?.opensInternet,
   onEnd: code => process.exit(code),
 })
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, server.stop)

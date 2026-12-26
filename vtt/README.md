@@ -39,6 +39,15 @@ Um servidor só atende a casa e a internet. Há três caminhos:
 - **Rede virtual:** todo mundo instala Tailscale, ZeroTier ou Hamachi e entra com o link do botão Convidar.
 - **Hospedagem:** publique o repositório em um serviço que aceite Docker, com a raiz do repositório como contexto e `vtt/Dockerfile` como arquivo, defina `MASTER_PASSWORD` e guarde a pasta `/app/data` em um disco permanente. Depois abra o endereço do serviço, digite a senha em Servidor e mande o link do botão Convidar.
 
+### Ligar ao Discord
+
+1. No Discord, o mestre usa `/mesa conectar` com o nome da mesa. O bot responde em particular com um código.
+2. No VTT, abra a mesa, vá em **Servidor**, cole o código em **Discord** e clique em **Ligar ao Discord**.
+
+É uma vez só. A mesa passa a abrir para a internet sozinha quando você liga o VTT (dá para desmarcar), e o bot a encontra mesmo quando o link muda. As rolagens públicas aparecem no canal escolhido, e cada jogador entra com `/mesa entrar`, direto no próprio herói. O nome do herói precisa ser igual ao da ficha. Rolagens secretas e sussurros não saem do VTT.
+
+A ligação fica em `data/discord.json`. Não compartilhe esse arquivo nem o código. Com o bot desligado, o VTT funciona normalmente.
+
 ### Se algo cair
 
 - **Servidor:** o `npm start` abre a mesa de novo sozinho e mantém o link da internet.

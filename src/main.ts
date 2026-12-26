@@ -5,6 +5,7 @@ import { esperarDiscord } from './bot/conexao.ts';
 import { registrarComandos } from './bot/registro.ts';
 import { criarRoteador } from './bot/roteador.ts';
 import { criarServicos, planilhaDoServidor } from './bot/servicos.ts';
+import { LigacoesVtt } from './vtt/ligacoes.ts';
 import { carregarEnv } from './config/env.ts';
 import { carregarCatalogo } from './core/catalogo.ts';
 import { criarLog } from './core/log.ts';
@@ -50,7 +51,8 @@ if (env.DISCORD_GUILD_ID === undefined) {
 if (env.NODE_ENV === 'production' && env.ALLOWED_GUILD_IDS.length === 0) {
   log.warn('ALLOWED_GUILD_IDS vazio: o bot aceita qualquer servidor que o adicionar');
 }
-const servicos = criarServicos({ env, log, catalogo, dados, oraculo });
+const mesasVtt = new LigacoesVtt({ mesas: dados.mesas, log });
+const servicos = criarServicos({ env, log, catalogo, dados, oraculo, mesasVtt });
 const roteador = criarRoteador(COMANDOS, servicos);
 
 const client = new Client({
@@ -97,6 +99,7 @@ client.once(Events.ClientReady, (c) => {
       log.error('não consegui registrar os comandos', { erro });
     }
     for (const guild of c.guilds.cache.values()) await conferirServidor(guild);
+    mesasVtt.iniciar((guildId) => c.guilds.cache.has(guildId));
     await aquecerPlanilhas(c.guilds.cache.map((g) => g.id));
   })();
 });
@@ -144,6 +147,7 @@ async function encerrar(sinal: string): Promise<void> {
   encerrando = true;
   log.info('encerrando', { sinal });
   clearInterval(faxina);
+  mesasVtt.parar();
   await client.destroy();
   dados.fechar();
   process.exit(0);

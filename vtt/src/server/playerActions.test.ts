@@ -27,7 +27,7 @@ function setup(hero: object = {}, mapState: object = map) {
       2: { id: 'boss', tableId: 2, name: 'Chefe', entityType: 'creature', hp: 50, mapX: 5000, mapY: 0 },
     },
   }
-  const sent = { host: [] as Message[], others: [] as Message[], self: [] as Message[] }
+  const sent = { host: [] as Message[], others: [] as Message[], self: [] as Message[], rolls: [] as string[] }
   const sync = { sendEntityChanges: vi.fn() }
   const act = (action: PlayerActionInput, player: typeof ana | (Omit<typeof ana, 'characterId'> & { characterId: null }) = ana) => runPlayerAction({
     gameState,
@@ -35,6 +35,7 @@ function setup(hero: object = {}, mapState: object = map) {
     catalog,
     sync: sync as never,
     toHost: payload => sent.host.push(payload as Message),
+    tellRoll: (_who, text) => sent.rolls.push(text),
     toPlayers: payload => sent.others.push(payload as Message),
     send: (_player, payload) => sent.self.push(payload as Message),
   }, player, playerActionSchema.parse(action))

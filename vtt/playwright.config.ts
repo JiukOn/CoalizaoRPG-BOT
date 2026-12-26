@@ -1,9 +1,13 @@
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defineConfig } from '@playwright/test'
+import { DISCORD_LINK } from './tests/e2e/discordLink.ts'
 
 const PORT = 3001
+const data = mkdtempSync(join(tmpdir(), 'vtt-e2e-'))
+
+writeFileSync(join(data, 'discord.json'), JSON.stringify({ link: DISCORD_LINK, opensInternet: false }))
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -22,7 +26,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm run server',
     url: `http://localhost:${PORT}/api/status`,
-    env: { PORT: String(PORT), VTT_DATA_DIR: mkdtempSync(join(tmpdir(), 'vtt-e2e-')) },
+    env: { PORT: String(PORT), VTT_DATA_DIR: data },
     reuseExistingServer: false,
   },
 })

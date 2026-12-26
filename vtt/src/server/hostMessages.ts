@@ -21,6 +21,18 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
     case 'internet_close':
       room.internet.close()
       break
+    case 'discord_pair':
+      if (!room.discord.pair(message.code)) break
+      for (const bot of room.bots()) bot.ws.close()
+      if (client.isLocal) void room.internet.open()
+      break
+    case 'discord_unpair':
+      room.discord.unpair()
+      for (const bot of room.bots()) bot.ws.close()
+      break
+    case 'discord_opens_internet':
+      if (client.isLocal) room.discord.setOpensInternet(message.isOn)
+      break
     case 'game_state_update':
       room.gameState = message.data
       room.sync.sendState()

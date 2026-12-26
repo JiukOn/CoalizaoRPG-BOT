@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { EntityMark } from '../ui/EntityMark.tsx'
 import { Glyph } from '../ui/Glyph.tsx'
 import { findServer } from '../serverAddress.ts'
-import { cleanCode, CODE_LENGTH, findHeroes, getTableUrl, joinTable, readInvite, type HeroChoice, type TableAddress } from './login.ts'
+import { cleanCode, CODE_LENGTH, findHeroes, getTableUrl, joinTable, joinWithTicket, readInvite, type HeroChoice, type TableAddress } from './login.ts'
 import type { PlayerSession } from './session.ts'
 
 interface Props {
@@ -38,8 +38,21 @@ export default function Login({ onConnect }: Props) {
   useEffect(() => {
     if (!isInvited) return
     let isCurrent = true
-    search(invite.code)
-      .then(found => { if (isCurrent) setTable(found) })
+    const enter = async () => {
+      if (invite.ticket) {
+        try {
+          const session = await joinWithTicket(getTableUrl(address, page), invite.code, invite.ticket)
+          if (isCurrent) onConnect(session)
+          else session.ws.close()
+          return
+        } catch (reason) {
+          if (isCurrent) setError(messageOf(reason))
+        }
+      }
+      const found = await search(invite.code)
+      if (isCurrent) setTable(found)
+    }
+    enter()
       .catch(reason => { if (isCurrent) setError(messageOf(reason)) })
       .finally(() => { if (isCurrent) setIsBusy(false) })
     return () => { isCurrent = false }

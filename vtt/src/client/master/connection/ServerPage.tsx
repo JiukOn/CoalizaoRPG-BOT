@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Glyph } from '../../ui/Glyph.tsx'
 import { Section } from '../catalog/Sheet.tsx'
 import sheet from '../catalog/Sheet.module.css'
+import DiscordLink from './DiscordLink.tsx'
 import Invitation from './Invitation.tsx'
 import ServerCopies from './ServerCopies.tsx'
 import styles from './ServerPage.module.css'
@@ -59,6 +60,7 @@ export default function ServerPage() {
           {players.length > 0 && <ul className={styles.players}>{players.map(({ id, name }) => <li key={id}>{name || 'Sem nome'}</li>)}</ul>}
         </section>
       )}
+      {isOnline && <DiscordLink />}
       <div>
         {isOnline && <Section title="Conexão"><ConnectionForm /></Section>}
         <Section title="Precisa de ajuda para conectar?" open={!isOnline}>

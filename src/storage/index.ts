@@ -1,5 +1,6 @@
 import { Acessos, Assumidos } from './acessos.ts';
 import { abrirBanco, type Banco } from './banco.ts';
+import { MesasVtt } from './mesasVtt.ts';
 import { PreferenciasIa } from './preferenciasIa.ts';
 import { Auditoria, Iniciativas, MemoriaOraculo, type OpcoesMemoria } from './registros.ts';
 import { Servidores } from './servidores.ts';
@@ -20,6 +21,7 @@ export interface Armazenamento {
   preferenciasIa: PreferenciasIa;
   auditoria: Auditoria;
   testes: TestesPedidos;
+  mesas: MesasVtt;
   /** Apaga dados vencidos; chamado periodicamente pelo bot. */
   limpar(): void;
   fechar(): void;
@@ -39,6 +41,7 @@ export function abrirArmazenamento(
   const acessos = new Acessos(db, agora);
   const assumidos = new Assumidos(db, agora);
   const testes = new TestesPedidos(db, agora);
+  const mesas = new MesasVtt(db, agora);
   return {
     db,
     servidores: new Servidores(db, agora),
@@ -50,7 +53,9 @@ export function abrirArmazenamento(
     preferenciasIa: new PreferenciasIa(db, agora),
     auditoria,
     testes,
+    mesas,
     limpar() {
+      mesas.limpar(365 * DIA);
       testes.limpar(2 * DIA);
       memoria.limpar();
       iniciativas.limpar(2 * DIA);

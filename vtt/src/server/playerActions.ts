@@ -22,9 +22,11 @@ interface Announcer {
 interface Channel<Actor extends Player> extends Table, Announcer {
   toPlayers: (payload: object, except: Actor) => void
   send: (player: Actor, payload: object) => void
+  tellRoll: (who: string, text: string) => void
 }
 
 const WITHOUT_HERO: PlayerAction['kind'][] = ['roll', 'opposed']
+const ROLLS: PlayerAction['kind'][] = ['roll', 'attribute', 'investigate', 'stealth', 'attack', 'move', 'travel', 'rest', 'opposed']
 const NEEDS_ACTION: PlayerAction['kind'][] = ['investigate', 'stealth', 'attack', 'move', 'travel', 'item', 'vitals', 'skill', 'catchphrase']
 
 function resolveWithHero(context: Context, action: PlayerAction): Resolution {
@@ -85,7 +87,7 @@ export function awardXp(announcer: Announcer, players: Iterable<Player>, amount:
 }
 
 export function runPlayerAction<Actor extends Player>(channel: Channel<Actor>, player: Actor, action: PlayerAction) {
-  const { toHost, toPlayers, send } = channel
+  const { toHost, toPlayers, send, tellRoll } = channel
   const outcome = resolvePlayerAction(channel, player, action)
   if ('refusal' in outcome) {
     send(player, { type: 'error', code: 'action_refused', message: outcome.refusal })
@@ -113,6 +115,7 @@ export function runPlayerAction<Actor extends Player>(channel: Channel<Actor>, p
     ]),
     ...(event ? [{ type: 'combat_event', data: event, ...signature }] : []),
   ]
+  if (!masterOnly && ROLLS.includes(action.kind)) tellRoll(playerName, lines.map(({ text }) => text).join('\n'))
   for (const notice of notices) {
     toHost(notice)
     if (!masterOnly) toPlayers(notice, player)

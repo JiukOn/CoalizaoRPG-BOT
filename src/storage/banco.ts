@@ -164,6 +164,40 @@ export const MIGRACOES: readonly string[] = [
   `
   ALTER TABLE iniciativas ADD COLUMN rodada INTEGER NOT NULL DEFAULT 1;
   `,
+  `
+  CREATE TABLE mesas_vtt (
+    id             TEXT PRIMARY KEY,
+    guild_id       TEXT NOT NULL,
+    nome           TEXT NOT NULL,
+    chave_nome     TEXT NOT NULL,
+    canal_id       TEXT NOT NULL,
+    webhook_id     TEXT NOT NULL,
+    webhook_token  TEXT NOT NULL,
+    mensagem_id    TEXT NOT NULL,
+    chave          TEXT NOT NULL,
+    criado_por     TEXT NOT NULL,
+    criado_em      INTEGER NOT NULL,
+    UNIQUE (guild_id, chave_nome)
+  ) STRICT;
+
+  CREATE TABLE rolagens_vtt (
+    id         INTEGER PRIMARY KEY,
+    mesa_id    TEXT NOT NULL REFERENCES mesas_vtt (id) ON DELETE CASCADE,
+    quem       TEXT NOT NULL,
+    texto      TEXT NOT NULL,
+    criado_em  INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX rolagens_vtt_mesa ON rolagens_vtt (mesa_id, criado_em);
+
+  CREATE TABLE entradas_vtt (
+    id          INTEGER PRIMARY KEY,
+    mesa_id     TEXT NOT NULL REFERENCES mesas_vtt (id) ON DELETE CASCADE,
+    usuario_id  TEXT NOT NULL,
+    personagem  TEXT NOT NULL,
+    criado_em   INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX entradas_vtt_mesa ON entradas_vtt (mesa_id, criado_em);
+  `,
 ];
 
 export type Banco = DatabaseSync;

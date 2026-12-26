@@ -8,12 +8,13 @@ import { createCampaignRoutes } from './campaignRoutes.ts'
 import { loadCatalog } from './catalog.ts'
 import { acceptConnections } from './connections.ts'
 import { createEngineRoutes } from './engineRoutes.ts'
+import { createDiscord } from './discord.ts'
 import { createErrorReports } from './errorReports.ts'
 import { createInternet } from './internet.ts'
 import { linkInternet } from './internetLink.ts'
 import { isLocalRequest, listLocalAddresses } from './localAccess.ts'
 import { describeError, log, logFatal, openLog } from './log.ts'
-import { DATA, LOGS, ROOT, TUNNEL } from './paths.ts'
+import { DATA, LOGS, PAIRING, ROOT, TUNNEL } from './paths.ts'
 import { answerPicture } from './pictures.ts'
 import { createPlayerNotes } from './playerNotes.ts'
 import { createRoom } from './room.ts'
@@ -34,6 +35,7 @@ const access = createAccess(MASTER_PASSWORD)
 const room = createRoom({
   access,
   openInternet: onChange => (process.send ? linkInternet(onChange) : createInternet({ port: PORT, folder: TUNNEL, onChange })),
+  openDiscord: onChange => createDiscord({ file: PAIRING, onChange }),
   catalog: loadCatalog(),
   notes: createPlayerNotes(join(DATA, 'anotacoes'), join(ROOT, 'database', 'saves')),
 })
@@ -75,17 +77,18 @@ server.listen(PORT, '0.0.0.0', () => {
 
 let isClosing = false
 
-function close() {
+async function close() {
   if (isClosing) return
   isClosing = true
   log('info', 'Mesa fechada.')
   room.internet.close()
   for (const { ws } of room.clients) ws.terminate()
+  await room.discord.close()
   server.close(() => process.exit(0))
   server.closeAllConnections()
 }
 
-process.on('SIGINT', close)
-process.on('SIGTERM', close)
-process.on('SIGHUP', close)
-process.once('disconnect', close)
+process.on('SIGINT', () => { void close() })
+process.on('SIGTERM', () => { void close() })
+process.on('SIGHUP', () => { void close() })
+process.once('disconnect', () => { void close() })

@@ -1,13 +1,16 @@
 import { randomUUID } from 'node:crypto'
 import type { DoorMessage } from '../protocol/messages.ts'
+import { answerBotAtDoor } from './botMessages.ts'
 import { checkHeroPassword, findHero, listHeroes } from './heroes.ts'
 import { listLocalAddresses } from './localAccess.ts'
 import { log } from './log.ts'
 import type { Client, Room } from './room.ts'
+import { getI18nText } from '../rules/text.ts'
 
 type MessageOf<Type extends DoorMessage['type']> = Extract<DoorMessage, { type: Type }>
 
 const MAX_PLAYERS = 8
+const USED_LINK = 'Este link já foi usado ou venceu. Peça outro com /mesa entrar, no Discord.'
 const TOO_MANY = 'Muitas tentativas. Espere um minuto e tente de novo.'
 
 function findHostRefusal({ access }: Room, { isLocal, origin }: Client, password: string | undefined): string {
@@ -34,13 +37,15 @@ function welcomeHost(room: Room, client: Client, { sessionCode, masterPassword }
     sessionCode: room.code,
     ips: listLocalAddresses(),
     internet: room.internet.status(),
+    discord: room.discordStatus(),
     players: room.players().map(({ playerId, playerName }) => ({ id: playerId, name: playerName })),
   })
   room.tellMissed(client)
+  room.tellBots()
 }
 
 function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
-  const { playerName, characterId, characterPassword, resumeToken } = message
+  const { characterPassword, resumeToken, ticket, pass } = message
   const refuse = (code: string, text: string) => room.send(client, { type: 'error', code, message: text })
 
   const previous = resumeToken ? room.players().find(player => player.resumeToken === resumeToken) : undefined
@@ -50,8 +55,14 @@ function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
     return refuse('host_offline', 'O Mestre ainda não está conectado. Tente novamente em alguns segundos.')
   }
 
-  const hero = findHero(room.roster, room.gameState, { characterId, playerName })
-  if (hero) {
+  const isFromDiscord = Boolean(ticket || pass)
+  const invitedId = (ticket && room.tickets.readTicket(ticket)) || (pass && room.tickets.readPass(pass)) || null
+  if (isFromDiscord && !invitedId) return refuse('invalid_ticket', USED_LINK)
+
+  const hero = findHero(room.roster, room.gameState, { characterId: invitedId ?? message.characterId, playerName: message.playerName })
+  if (invitedId && !hero) return refuse('hero_missing', 'Seu herói não está mais nesta mesa. Fale com o Mestre.')
+  const playerName = invitedId && hero ? getI18nText(hero.name) : message.playerName
+  if (hero && !invitedId) {
     const verdict = room.access.tryHeroPassword(client.origin, String(hero.id), checkHeroPassword(hero, characterPassword))
     if (verdict === 'blocked') return refuse('too_many_attempts', TOO_MANY)
     if (verdict === 'wrong') {
@@ -76,7 +87,8 @@ function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
     characterId: heroId,
     resumeToken: previous?.resumeToken || randomUUID(),
   } satisfies Partial<Client>)
-  log('info', `${playerName} entrou na mesa.`)
+  if (ticket) room.tickets.spend(ticket)
+  log('info', `${playerName} entrou na mesa${isFromDiscord ? ' pelo Discord' : ''}.`)
 
   room.send(client, {
     type: 'welcome',
@@ -84,11 +96,13 @@ function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
     playerName,
     characterId: heroId,
     resumeToken: client.resumeToken,
+    ...(invitedId && { pass: room.tickets.createPass(invitedId) }),
     ...room.sync.snapshot(client),
     quests: room.quests,
     notes: room.notes.load(playerName),
   })
   room.toHost({ type: 'player_joined', playerName, playerId: client.playerId })
+  room.tellBots()
 }
 
 export function answerAtDoor(room: Room, client: Client, message: DoorMessage) {
@@ -98,6 +112,10 @@ export function answerAtDoor(room: Room, client: Client, message: DoorMessage) {
       return
     case 'host_hello':
       welcomeHost(room, client, message)
+      return
+    case 'bot_ola':
+    case 'bot_prova':
+      answerBotAtDoor(room, client, message)
       return
     case 'get_characters':
     case 'join': {

@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { DiscordStatus } from '../../../protocol/discord.ts'
 import type { InternetStatus } from '../../../protocol/internet.ts'
 
 export type ServerStatus = 'closed' | 'connecting' | 'online' | 'failed' | 'refused'
@@ -25,6 +26,10 @@ export interface Server {
   internet: InternetStatus
   openInternet: () => void
   closeInternet: () => void
+  discord: DiscordStatus
+  pairDiscord: (code: string) => void
+  unpairDiscord: () => void
+  setDiscordOpensInternet: (isOn: boolean) => void
   broadcast: Broadcast
 }
 

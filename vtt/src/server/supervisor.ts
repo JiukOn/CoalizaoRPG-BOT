@@ -13,9 +13,10 @@ interface Setup {
   program: string
   openInternet: (onChange: (status: InternetStatus) => void) => Internet
   onEnd: (code: number) => void
+  opensInternet?: boolean
 }
 
-export function superviseServer({ program, openInternet, onEnd }: Setup) {
+export function superviseServer({ program, openInternet, onEnd, opensInternet = false }: Setup) {
   let child: ChildProcess | null = null
   let restart: ReturnType<typeof setTimeout> | undefined
   let isStopping = false
@@ -51,6 +52,7 @@ export function superviseServer({ program, openInternet, onEnd }: Setup) {
   }
 
   run()
+  if (opensInternet) void internet.open()
 
   return {
     process: () => child,

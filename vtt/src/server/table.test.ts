@@ -1,10 +1,11 @@
 import { spawn, type ChildProcess } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { novaChave, provar } from '@coalizao/compartilhado/ligacao.ts'
 import WebSocket from 'ws'
 
 interface Message {
@@ -20,6 +21,7 @@ interface Message {
   [key: string]: unknown
 }
 
+const link = { mesa: 'mesa-de-teste', nome: 'Quinta', webhookId: '123456', webhookToken: 'a'.repeat(60), mensagemId: '654321', chave: novaChave() }
 const hero = { id: 'ana', name: 'Ana', password: '1234' }
 const state = {
   order: [],
@@ -78,9 +80,19 @@ async function join(campaignCode: string, extra = {}) {
   return player
 }
 
+async function joinAsBot(key = link.chave) {
+  const bot = await connect('203.0.113.9')
+  bot.send({ type: 'bot_ola', mesa: link.mesa, desafio: 'nosso' })
+  const { desafio, prova } = await bot.next('bot_desafio')
+  expect(prova).toBe(provar(link.chave, 'vtt', 'nosso', String(desafio)))
+  bot.send({ type: 'bot_prova', prova: provar(key, 'bot', String(desafio), 'nosso') })
+  return bot
+}
+
 beforeAll(async () => {
   const port = await findFreePort()
   folder = mkdtempSync(path.join(tmpdir(), 'vtt-mesa-'))
+  writeFileSync(path.join(folder, 'discord.json'), JSON.stringify({ link, opensInternet: false }))
   url = `ws://127.0.0.1:${port}`
   server = spawn(process.execPath, ['src/server/index.ts'], { env: { ...process.env, PORT: String(port), VTT_DATA_DIR: folder, MASTER_PASSWORD: '' }, stdio: 'ignore' })
   while (!await fetch(`http://127.0.0.1:${port}/api/status`).then(({ ok }) => ok, () => false)) await wait(100)
@@ -224,6 +236,49 @@ describe('mesa no servidor', () => {
     expect((await back.master.next('chat_message')).text).toBe('Cadê o Mestre?')
     player.ws.close()
     await back.master.next('player_left')
+  })
+
+  it('recusa um bot sem a chave da ligação', async () => {
+    const { master } = await openTable()
+    const intruder = await joinAsBot(novaChave())
+    expect((await intruder.next('error')).code).toBe('bot_refused')
+    master.ws.close()
+  })
+
+  it('conta ao bot só o que é público e deixa o jogador entrar pelo Discord uma vez', async () => {
+    const { master, code } = await openTable()
+    const bot = await joinAsBot()
+    expect(await bot.next('bot_mesa')).toMatchObject({ codigo: code, mestre: true, jogadores: [] })
+    expect((await master.next('discord_status')).discord).toMatchObject({ isBotHere: true, name: 'Quinta' })
+
+    bot.send({ type: 'bot_entrada', pedido: '1', personagem: 'Chefe' })
+    expect(await bot.next('bot_bilhete')).toEqual({ type: 'bot_bilhete', pedido: '1', situacao: 'sem_heroi' })
+    bot.send({ type: 'bot_entrada', pedido: '2', personagem: 'ÁNA' })
+    const { bilhete: ticket } = await bot.next('bot_bilhete')
+
+    const enter = async (credential: object) => {
+      const player = await connect('198.51.100.7')
+      player.send({ type: 'join', campaignCode: code, playerName: 'Discord', ...credential })
+      return player
+    }
+    const player = await enter({ ticket, characterId: 'boss' })
+    const { characterId, playerName, pass } = await player.next('welcome')
+    expect({ characterId, playerName }).toEqual({ characterId: 'ana', playerName: 'Ana' })
+    expect((await bot.next('bot_mesa')).jogadores).toEqual(['Ana'])
+
+    player.send({ type: 'player_action', data: { kind: 'roll', sides: 20, label: 'Segredo', secret: true } })
+    player.send({ type: 'player_action', data: { kind: 'roll', sides: 20, label: 'Salto' } })
+    const roll = await bot.next('bot_rolagem')
+    expect(roll).toMatchObject({ quem: 'Ana', texto: expect.stringContaining('Salto') })
+    expect(JSON.stringify(roll)).not.toContain('Segredo')
+
+    player.ws.close()
+    await master.next('player_left')
+    expect((await (await enter({ ticket })).next('error')).code).toBe('invalid_ticket')
+    const back = await enter({ pass })
+    expect((await back.next('welcome')).characterId).toBe('ana')
+    back.ws.close()
+    await master.next('player_left')
   })
 
   it('manda as imagens dos personagens por endereço, e não dentro de cada mensagem', async () => {

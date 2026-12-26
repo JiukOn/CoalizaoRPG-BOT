@@ -109,6 +109,13 @@
   color: var(--color-danger);
 }
 
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .help {
   display: grid;
   gap: 8px;

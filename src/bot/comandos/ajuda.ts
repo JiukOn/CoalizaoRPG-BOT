@@ -58,6 +58,11 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
         ].join('\n'),
       },
       {
+        nome: '🗺️ Entrar na mesa virtual',
+        valor:
+          '`/mesa ver` mostra as mesas do VTT que estão abertas. `/mesa entrar` manda um link só seu, que já abre com o seu personagem, sem senha.',
+      },
+      {
         nome: '🛡️ Primeiros passos do mestre',
         valor: [
           '**1.** Um administrador conecta a planilha com `/configurar planilha`.',
@@ -377,6 +382,11 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
         nome: 'Pedir um teste',
         valor:
           '`/mestre teste`: escolha o atributo e escreva a dificuldade, que fica escondida. O bot publica um botão e cada jogador rola uma vez, com o próprio personagem. Dá para pedir a uma pessoa só.',
+      },
+      {
+        nome: 'Ligar o VTT ao Discord',
+        valor:
+          '`/mesa conectar`: dá um código para colar na aba Servidor do VTT, uma vez só. Depois, o bot encontra a mesa sozinho e publica as rolagens públicas no canal escolhido. Rolagens secretas ficam só no VTT. `/mesa desconectar` desfaz a ligação.',
       },
       {
         nome: 'Jogar como um personagem',

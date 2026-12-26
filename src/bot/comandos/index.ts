@@ -5,6 +5,7 @@ import { comandosDados } from './dados.ts';
 import { fichaCmd } from './ficha.ts';
 import { iaCmd } from './ia.ts';
 import { inventarioCmd } from './inventario.ts';
+import { mesaCmd } from './mesaVtt.ts';
 import { iniciativaCmd } from './iniciativa.ts';
 import { configurarCmd } from './mesa.ts';
 import { mestreCmd } from './mestre.ts';
@@ -24,6 +25,7 @@ export const COMANDOS: readonly Comando[] = [
   guildaCmd,
   ...comandosCatalogo,
   iniciativaCmd,
+  mesaCmd,
   oraculoCmd,
   iaCmd,
   configurarCmd,

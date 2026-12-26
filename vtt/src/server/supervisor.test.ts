@@ -35,6 +35,18 @@ it('religa o servidor que caiu sem fechar o link', async () => {
   expect(internet.close).toHaveBeenCalled()
 })
 
+it('abre o link sozinho só quando a mesa pede', async () => {
+  const open = vi.fn(async () => {})
+  const internet = { status: () => ({ state: 'closed' }) satisfies InternetStatus, open, close: vi.fn() }
+  const onEnd = vi.fn()
+  const program = join(folder, 'servidor.cjs')
+  writeFileSync(program, "process.once('disconnect', () => process.exit(0))")
+  const server = superviseServer({ program, openInternet: () => internet, onEnd, opensInternet: true })
+  expect(open).toHaveBeenCalledTimes(1)
+  server.stop()
+  await vi.waitFor(() => expect(onEnd).toHaveBeenCalled(), 5000)
+})
+
 it('não insiste quando o servidor diz que não pode abrir', async () => {
   const { onEnd } = supervise('process.exit(2)')
   await vi.waitFor(() => expect(onEnd).toHaveBeenCalledWith(2), 5000)

@@ -29,7 +29,8 @@ class FakeSocket {
 
 describe('endereço da mesa', () => {
   it('lê o convite na busca e no hash', () => {
-    expect(readInvite({ search: '?code=gh4k9x&server=ws://mesa:3001', hash: '' })).toEqual({ code: 'GH4K9X', name: '', server: 'ws://mesa:3001' })
+    expect(readInvite({ search: '?code=gh4k9x&server=ws://mesa:3001', hash: '' })).toEqual({ code: 'GH4K9X', name: '', server: 'ws://mesa:3001', ticket: '' })
+    expect(readInvite({ search: '?code=gh4k9x', hash: '#entrada=ab-C_1' })).toMatchObject({ code: 'GH4K9X', ticket: 'ab-C_1' })
     expect(readInvite({ search: '', hash: '#/player?room=ab-12cd9' })).toMatchObject({ code: 'AB12CD' })
     expect(cleanCode('a b')).toBe('AB')
   })

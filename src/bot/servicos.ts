@@ -6,6 +6,7 @@ import type { Oraculo } from '../oraculo/index.ts';
 import { ClientePlanilha } from '../sheets/cliente.ts';
 import { RepositorioFichas } from '../sheets/repositorio.ts';
 import type { Armazenamento } from '../storage/index.ts';
+import type { LigacoesVtt } from '../vtt/ligacoes.ts';
 import { ErroUsuario } from './erros.ts';
 
 /** Tudo de que os comandos precisam, criado uma vez na inicialização. */
@@ -15,6 +16,7 @@ export interface Servicos {
   catalogo: Catalogo;
   dados: Armazenamento;
   oraculo: Oraculo;
+  mesasVtt: LigacoesVtt;
   /** E-mail da conta de serviço, para dizer com quem compartilhar a planilha. */
   emailContaServico: string;
   /** Fichas da planilha configurada para o servidor. */
@@ -76,6 +78,7 @@ export function criarServicos(base: {
   catalogo: Catalogo;
   dados: Armazenamento;
   oraculo: Oraculo;
+  mesasVtt: LigacoesVtt;
 }): Servicos {
   const { env, dados } = base;
   const credenciais = JSON.parse(readFileSync(env.GOOGLE_CREDENTIALS_FILE, 'utf8')) as {

@@ -1,19 +1,22 @@
 import { randomInt } from 'node:crypto'
+import type { MensagemDaMesa } from '@coalizao/compartilhado/mensagens.ts'
 import type { WebSocket } from 'ws'
 import type { InternetStatus } from '../protocol/internet.ts'
 import type { MapState } from '../rules/mapPatch.ts'
 import type { Access } from './access.ts'
 import type { Catalog } from './catalog.ts'
+import type { Discord } from './discord.ts'
 import type { GameState, Id, TableEntity } from './gameState.ts'
 import type { Internet } from './internet.ts'
 import { log } from './log.ts'
 import type { createPlayerNotes } from './playerNotes.ts'
 import { createPictures } from './pictures.ts'
 import { createPlayerSync } from './playerSync.ts'
+import { createTickets } from './tickets.ts'
 
 export interface Client {
   ws: WebSocket
-  role: 'unknown' | 'host' | 'player'
+  role: 'unknown' | 'host' | 'player' | 'bot'
   isLocal: boolean
   origin: string
   playerName: string
@@ -25,6 +28,7 @@ export interface Client {
 interface Setup {
   access: Access
   openInternet: (onChange: (status: InternetStatus) => void) => Internet
+  openDiscord: (onChange: () => void) => Discord
   catalog: Catalog
   notes: ReturnType<typeof createPlayerNotes>
 }
@@ -32,6 +36,7 @@ interface Setup {
 const OPEN = 1
 const MAX_WAITING_BYTES = 16 * 1024 * 1024
 const MAX_MISSED = 200
+const MAX_ROLL_TEXT = 1500
 const KEPT_FOR_MASTER = new Set(['token_move', 'combat_event', 'dice_roll', 'chat_message'])
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const CODE_LENGTH = 6
@@ -56,10 +61,14 @@ export function createRoom(setup: Setup) {
     ws.terminate()
   }
 
+  const discord = setup.openDiscord(() => room.tellDiscord())
+
   const room = {
     ...setup,
     clients,
     pictures,
+    discord,
+    tickets: createTickets(() => discord.link()?.chave ?? null),
     code: createCode(),
     gameState: null as GameState | null,
     mapState: null as MapState | null,
@@ -68,6 +77,7 @@ export function createRoom(setup: Setup) {
 
     players: () => inRole('player'),
     hosts: () => inRole('host'),
+    bots: () => inRole('bot'),
     send,
 
     toHost(payload: object) {
@@ -85,9 +95,30 @@ export function createRoom(setup: Setup) {
       for (const player of inRole('player')) if (player !== except) send(player, payload)
     },
 
+    discordStatus: () => ({ ...discord.status(), isBotHere: inRole('bot').length > 0 }),
+
+    tellDiscord() {
+      room.toHost({ type: 'discord_status', discord: room.discordStatus() })
+    },
+
+    tellBots() {
+      const state = {
+        type: 'bot_mesa',
+        codigo: room.code,
+        mestre: inRole('host').length > 0,
+        jogadores: inRole('player').map(({ playerName }) => playerName),
+      } satisfies MensagemDaMesa
+      for (const bot of inRole('bot')) send(bot, state)
+    },
+
+    tellRoll(quem: string, texto: string) {
+      for (const bot of inRole('bot')) send(bot, { type: 'bot_rolagem', quem, texto: texto.slice(0, MAX_ROLL_TEXT) } satisfies MensagemDaMesa)
+    },
+
     renewCode() {
       room.code = createCode()
       room.toHost({ type: 'code_changed', sessionCode: room.code })
+      room.tellBots()
       log('info', `Código novo da mesa: ${room.code}`)
     },
 
@@ -103,7 +134,10 @@ export function createRoom(setup: Setup) {
     pictures,
   })
 
-  const internet = setup.openInternet(status => room.toHost({ type: 'internet_status', internet: status }))
+  const internet = setup.openInternet(status => {
+    room.toHost({ type: 'internet_status', internet: status })
+    if (status.state !== 'opening') discord.announce(status.address ?? null)
+  })
 
   return Object.assign(room, { sync, internet })
 }

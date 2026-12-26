@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { DiscordStatus } from '../../../protocol/discord.ts'
 import type { InternetStatus } from '../../../protocol/internet.ts'
 import { reportToTable } from '../../errorLog.ts'
 import { applyMapPatch, type MapPatch, type MapState } from '../../../rules/mapPatch.ts'
@@ -10,6 +11,7 @@ import { ServerContext, type Broadcast, type ConnectedPlayer, type Server, type 
 
 const CLOSED = 0
 const NO_INTERNET: InternetStatus = { state: 'closed' }
+const NO_DISCORD: DiscordStatus = { isPaired: false, isBotHere: false, opensInternet: false }
 const TABLE_EVENTS = new Set(['dice_roll', 'token_move', 'combat_event', 'chat_message', 'map_ping'])
 
 const url = socketUrl(findServer(window.location))
@@ -29,6 +31,7 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
   const [addresses, setAddresses] = useState<string[]>([])
   const [players, setPlayers] = useState<ConnectedPlayer[]>([])
   const [internet, setInternet] = useState(NO_INTERNET)
+  const [discord, setDiscord] = useState(NO_DISCORD)
   const connection = useRef<Connection | null>(null)
   const code = useRef('')
   const lastMap = useRef<MapState | null>(null)
@@ -50,11 +53,12 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
   const receive = useCallback((message: ServerMessage) => {
     const { type } = message
     if (type === 'host_welcome') {
-      const welcome = message as unknown as { sessionCode: string, ips?: string[], internet?: InternetStatus, players?: ConnectedPlayer[] }
+      const welcome = message as unknown as { sessionCode: string, ips?: string[], internet?: InternetStatus, discord?: DiscordStatus, players?: ConnectedPlayer[] }
       keepCode(welcome.sessionCode)
       setAddresses(welcome.ips ?? [])
       setPlayers(welcome.players ?? [])
       setInternet(welcome.internet ?? NO_INTERNET)
+      setDiscord(welcome.discord ?? NO_DISCORD)
       setRefusal('')
       setIsMaster(true)
       if (lastMap.current) connection.current?.send('map_update', { data: lastMap.current })
@@ -62,6 +66,8 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
       keepCode(String(message.sessionCode))
     } else if (type === 'internet_status') {
       setInternet(message.internet as InternetStatus)
+    } else if (type === 'discord_status') {
+      setDiscord(message.discord as DiscordStatus)
     } else if (type === 'player_joined') {
       const joined = { id: String(message.playerId), name: String(message.playerName) }
       setPlayers(current => [...current.filter(({ id }) => id !== joined.id), joined])
@@ -139,8 +145,12 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
     internet,
     openInternet: () => { connection.current?.send('internet_open') },
     closeInternet: () => { connection.current?.send('internet_close') },
+    discord,
+    pairDiscord: code => { connection.current?.send('discord_pair', { code }) },
+    unpairDiscord: () => { connection.current?.send('discord_unpair') },
+    setDiscordOpensInternet: isOn => { connection.current?.send('discord_opens_internet', { isOn }) },
     broadcast,
-  }), [status, sessionCode, addresses, players, refusal, internet, broadcast, introduce])
+  }), [status, sessionCode, addresses, players, refusal, internet, discord, broadcast, introduce])
 
   return <ServerContext.Provider value={server}>{children}</ServerContext.Provider>
 }
