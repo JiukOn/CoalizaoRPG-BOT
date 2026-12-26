@@ -19,5 +19,11 @@
     "enr": 1
   },
   "legacyAbilityId": "soul_cut",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "swordsman"
+    ]
+  },
   "isCustom": false
 }

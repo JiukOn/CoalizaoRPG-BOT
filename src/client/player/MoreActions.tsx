@@ -6,6 +6,8 @@ import { getEntityName } from '@shared/utils/entityFormatting.js'
 import { getTendencyName, toTendencyList } from '@shared/utils/tendencies.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { ATTRIBUTES, getAttributeBonus } from '../../rules/attributes.ts'
+import type { Attribute } from '../../rules/attributes.ts'
+import { getCatchphrase, hasSpoken } from '../../rules/catchphrase.ts'
 import { findLauncher, getLoaded, listProjectiles } from '../../rules/projectiles.ts'
 import { STEALTH_MODES } from '../../rules/stealth.ts'
 import type { RollMode, TestInput } from './ActionBar.tsx'
@@ -53,6 +55,9 @@ export default function MoreActions({ entity, mode, tendency, onMode, onTendency
   const projectiles = listProjectiles(entity, ITEMS_BY_ID)
   const loaded = getLoaded(entity) ?? (findLauncher(entity, ITEMS_BY_ID) ? projectiles[0] : null)
 
+  const phrase = getCatchphrase(entity)
+  const say = (attribute?: Attribute) => rollAndClose({ kind: 'catchphrase', attribute })
+
   const rollAndClose = (action: PlayerActionInput) => {
     onRoll(action)
     onClose()
@@ -75,6 +80,18 @@ export default function MoreActions({ entity, mode, tendency, onMode, onTendency
         <button type="button" className="rail-choice" onClick={onOpenCombat}><Glyph name="alvo" /> <span>Ataque completo<small>O VTT rola a defesa</small></span></button>
         <button type="button" className="rail-choice" onClick={onOpenHotbar}><Glyph name="comando" /> Atalhos (1 a 9)</button>
       </div>
+      {phrase && (
+        <Group title="Frase de efeito">
+          <p>“{phrase.text}” Dá +{phrase.value} nos testes por 2 turnos. {hasSpoken(entity) ? 'Você já falou neste combate: para repetir, precisa passar de 16 no 1d20.' : 'Vale no seu turno, uma vez por combate, e não gasta a ação.'}</p>
+          {phrase.attribute
+            ? <button type="button" className="rail-choice" onClick={() => say()}><Glyph name="estrela" /> <span>Falar a frase<small>+{phrase.value} {phrase.attribute.toUpperCase()}</small></span></button>
+            : (
+              <div className="segmented" role="group" aria-label="Atributo da frase de efeito">
+                {ATTRIBUTES.map(({ key, abbr, name }) => <button key={key} type="button" title={`Falar com +${phrase.value} em ${name}`} onClick={() => say(key)}>{abbr}</button>)}
+              </div>
+            )}
+        </Group>
+      )}
       {tendencies.length > 0 && (
         <Group title="Tendências">
           <p>Se o teste combina com uma delas, marque antes de rolar para ter Vantagem.</p>

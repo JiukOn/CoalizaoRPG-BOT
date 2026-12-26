@@ -4,20 +4,20 @@
     "pt-br": "Canivete Suíço",
     "en-us": "Swiss Army Knife"
   },
-  "category": "general",
-  "type": "Item Diverso",
+  "category": "weapons",
+  "type": "Arma",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Um canivete com várias ferramentas. Causa 1d4 - 2 de dano.",
+    "en-us": "A pocket knife with several tools. Deals 1d4 - 2 damage."
   },
   "rarity": "comum",
   "stats": {},
-  "damage": "",
+  "damage": "1d4 - 2",
   "defense": null,
   "range": null,
   "dpMax": null,
   "modifications": [],
-  "price": 0,
+  "price": 10,
   "weight": 0,
   "isCustom": false
 }

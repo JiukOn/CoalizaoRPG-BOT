@@ -7,8 +7,8 @@
   "category": "general",
   "type": "Item Diverso",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Um refil que devolve todo o DP do Spray de Tinta Azul.",
+    "en-us": "A refill that restores all the DP of the Blue Ink Spray."
   },
   "rarity": "comum",
   "stats": {},
@@ -17,7 +17,7 @@
   "range": null,
   "dpMax": null,
   "modifications": [],
-  "price": 0,
+  "price": 5,
   "weight": 0,
   "isCustom": false
 }

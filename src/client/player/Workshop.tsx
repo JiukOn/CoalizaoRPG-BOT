@@ -1,9 +1,10 @@
 import { BASE_MODIFICATIONS } from '@data/modifications/index.js'
 import Modal from '@shared/components/Modal.jsx'
+import { getMoney } from '@shared/utils/money.js'
 import { getEntityName } from '@shared/utils/entityFormatting.js'
 import type { PlayerActionInput } from '../../protocol/playerActions.ts'
 import { findEquippedWeapon } from '../../rules/equipment.ts'
-import { getWeaponModificationOptions, type Modification } from '../../rules/weaponModifications.ts'
+import { MODIFICATION_PRICE, getWeaponModificationOptions, type Modification } from '../../rules/weaponModifications.ts'
 import { playSound } from '../sound.ts'
 import { ITEMS_BY_ID } from './items.ts'
 import type { TableEntity } from './session.ts'
@@ -24,6 +25,8 @@ export default function Workshop({ entity, onAction, onClose }: Props) {
   const currentId = weapon?.modifications?.[0]
   const current = (BASE_MODIFICATIONS as Modification[]).find(({ id }) => id === currentId)
 
+  const canPay = getMoney(entity) >= MODIFICATION_PRICE
+
   const modify = (modificationId: string | null) => {
     playSound('turn_alert')
     onAction({ kind: 'modifyWeapon', modificationId })
@@ -32,7 +35,7 @@ export default function Workshop({ entity, onAction, onClose }: Props) {
   return (
     <Modal isOpen onClose={onClose} title="Oficina de armas">
       <div className={styles.window}>
-        <p className="text-muted">Cada arma pode ter uma modificação. Combine com o Mestre antes.</p>
+        <p className="text-muted">Cada arma pode ter uma modificação. Aplicar custa {MODIFICATION_PRICE} ₾, e você tem {getMoney(entity)} ₾.</p>
         {!weapon && <p>Equipe uma arma para poder modificá-la.</p>}
         {weapon && (
           <>
@@ -46,7 +49,7 @@ export default function Workshop({ entity, onAction, onClose }: Props) {
                   <span><strong>{getEntityName(name)}</strong><small>{getEntityName(description)}</small></span>
                   {id === currentId
                     ? <span className="text-muted">Em uso</span>
-                    : <button type="button" className="btn btn-primary btn-sm" onClick={() => modify(id)} aria-label={`${current ? 'Trocar por' : 'Aplicar'} ${getEntityName(name)}`}>{current ? 'Trocar' : 'Aplicar'}</button>}
+                    : <button type="button" className="btn btn-primary btn-sm" disabled={!canPay} onClick={() => modify(id)} aria-label={`${current ? 'Trocar por' : 'Aplicar'} ${getEntityName(name)}`}>{current ? 'Trocar' : 'Aplicar'}</button>}
                 </li>
               ))}
             </ul>

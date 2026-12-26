@@ -7,8 +7,8 @@
   "category": "vestments",
   "type": "Vestimenta - Mãos / Acessório das Mãos",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Uma pulseira de prata de fabricação élfica.",
+    "en-us": "A silver bracelet of elven make."
   },
   "rarity": "comum",
   "stats": {},
@@ -19,7 +19,7 @@
   "modifications": [
     "bonded"
   ],
-  "price": 0,
+  "price": 15,
   "weight": 0,
   "isCustom": false
 }

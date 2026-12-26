@@ -38,7 +38,7 @@ function setup(hero: object = {}, mapState: object = map) {
     toPlayers: build => sent.others.push(build(ana) as Message),
     toPlayer: payload => sent.self.push(payload as Message),
   }, player, playerActionSchema.parse(action))
-  return { act, sent, sync, hero: () => gameState.entityMap![1] as unknown as Entity & { inventory: { quantity: number }[] } }
+  return { gameState, act, sent, sync, hero: () => gameState.entityMap![1] as unknown as Entity & { inventory: { quantity: number }[] } }
 }
 
 const nextDice = (faces: number, ...values: number[]) => {
@@ -183,12 +183,27 @@ describe('mudanças da ficha no servidor', () => {
     expect(hero()).toMatchObject({ enr: 2, effects: [{ id: 'energy_blade' }] })
   })
 
+  it('só aceita a frase de efeito em combate e no turno do herói', () => {
+    const { act, sent, hero, gameState } = setup({ catchphrase: { 'pt-br': 'Vamos!', attribute_id: 'frc', value: 1 } })
+    act({ kind: 'catchphrase' })
+    expect(sent.self.at(-1)!.code).toBe('action_refused')
+    gameState.order = [{ id: 2 }, { id: 1 }]
+    gameState.currentIndex = 0
+    act({ kind: 'catchphrase' })
+    expect(sent.self.at(-1)!.code).toBe('action_refused')
+    gameState.currentIndex = 1
+    act({ kind: 'catchphrase' })
+    expect(hero().effects).toMatchObject([{ id: 'catchphrase', turnsRemaining: 2 }])
+  })
+
   it('veste, guarda e modifica a arma', () => {
     const weapon = catalog.items.find(item => item.type === 'Arma' && item.damage)!
-    const { act, hero } = setup({ inventory: [{ id: weapon.id, name: 'Arma', damage: weapon.damage, type: 'weapon', quantity: 1 }] })
+    const { act, sent, hero } = setup({ ouris: 150, inventory: [{ id: weapon.id, name: 'Arma', damage: weapon.damage, type: 'weapon', quantity: 1 }] })
     act({ kind: 'equip', index: 0, itemId: weapon.id! })
     act({ kind: 'modifyWeapon', modificationId: 'sharpened' })
-    expect(hero()).toMatchObject({ inventory: [], weaponModifications: ['sharpened'] })
+    expect(hero()).toMatchObject({ inventory: [], weaponModifications: ['sharpened'], money: 50 })
+    act({ kind: 'modifyWeapon', modificationId: 'heavy' })
+    expect(sent.self.at(-1)!.code).toBe('action_refused')
     act({ kind: 'unequip', slot: 'Right Hand' })
     expect(hero()).toMatchObject({ weaponDamage: '', inventory: [{ id: weapon.id }] })
   })

@@ -18,6 +18,12 @@
     "pre": 1,
     "enr": 1.5
   },
-  "legacyAbilityId": "revealing_tome",
+  "legacyAbilityId": null,
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "cultist"
+    ]
+  },
   "isCustom": false
 }

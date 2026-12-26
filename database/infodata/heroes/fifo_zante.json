@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Hora da caça!",
     "en-us": "Time for the hunt!",
-    "attribute_id": "frc"
+    "attribute_id": "frc",
+    "value": 1
   },
   "inventory": {
     "1": "undefined_egg",

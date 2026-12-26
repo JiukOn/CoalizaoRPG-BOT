@@ -7,13 +7,11 @@
   "category": "vestments",
   "type": "Vestimenta - Corpo",
   "description": {
-    "pt-br": "Um blazer de pano leve. Concede +1 CRM.",
-    "en-us": "A light cloth blazer. Grants +1 CRM."
+    "pt-br": "Um blazer de pano leve.",
+    "en-us": "A light cloth blazer."
   },
   "rarity": "comum",
-  "stats": {
-    "crm": 1
-  },
+  "stats": {},
   "damage": "",
   "defense": null,
   "range": null,

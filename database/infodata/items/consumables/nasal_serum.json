@@ -4,11 +4,11 @@
     "pt-br": "Soro Nasal",
     "en-us": "Nasal Saline"
   },
-  "category": "general",
-  "type": "Item Diverso",
+  "category": "consumables",
+  "type": "Consumível",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Um soro para o nariz que acaba com a Náusea.",
+    "en-us": "A nasal serum that ends Nausea."
   },
   "rarity": "comum",
   "stats": {},
@@ -17,7 +17,7 @@
   "range": null,
   "dpMax": null,
   "modifications": [],
-  "price": 0,
+  "price": 15,
   "weight": 0,
   "isCustom": false
 }

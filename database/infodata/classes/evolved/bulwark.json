@@ -1,0 +1,29 @@
+{
+  "id": "bulwark",
+  "name": {
+    "pt-br": "Baluarte",
+    "en-us": "Bulwark"
+  },
+  "description": {
+    "pt-br": "Um defensor que virou a própria muralha. Quem fica atrás dele chega em casa inteiro.",
+    "en-us": "A defender who became the wall itself. Whoever stands behind them gets home in one piece."
+  },
+  "multipliers": {
+    "vit": 2.5,
+    "dex": 1.5,
+    "crm": 1.5,
+    "frc": 2,
+    "int": 1,
+    "res": 1.5,
+    "pre": 1,
+    "enr": 1
+  },
+  "legacyAbilityId": "living_wall",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "defender"
+    ]
+  },
+  "isCustom": false
+}

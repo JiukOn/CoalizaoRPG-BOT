@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Pense antes de fazer...",
     "en-us": "Think before you act...",
-    "attribute_id": "int"
+    "attribute_id": "int",
+    "value": 1
   },
   "inventory": {
     "1": "empty_becker",

@@ -37,6 +37,7 @@ export interface Entity extends Partial<AttributeValues> {
   species?: string
   speciesPrimary?: string
   tendencies?: unknown
+  catchphrase?: string | object | null
 }
 
 type MaybeEntity = Entity | null | undefined

@@ -42,6 +42,7 @@ export function getFinalAttribute(entity: MaybeEntity, key: Attribute): number {
     entity.multipliers?.[key] ?? 1,
     entity.tempModifiers?.[key],
   )
+  if (value === 0) return 0 - toNumber(entity.attributeLosses?.[key]) - Math.max(0, getEffectLoss(entity, key))
   return value - toNumber(entity.attributeLosses?.[key]) - getEffectLoss(entity, key)
 }
 

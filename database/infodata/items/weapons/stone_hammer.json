@@ -4,20 +4,20 @@
     "pt-br": "Martelo de Pedra",
     "en-us": "Stone Hammer"
   },
-  "category": "general",
-  "type": "Item Diverso",
+  "category": "weapons",
+  "type": "Arma",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Um martelo rústico de pedra. Causa 1d4 - 1 de dano.",
+    "en-us": "A crude stone hammer. Deals 1d4 - 1 damage."
   },
   "rarity": "comum",
   "stats": {},
-  "damage": "",
+  "damage": "1d4 - 1",
   "defense": null,
   "range": null,
   "dpMax": null,
   "modifications": [],
-  "price": 0,
+  "price": 15,
   "weight": 0,
   "isCustom": false
 }

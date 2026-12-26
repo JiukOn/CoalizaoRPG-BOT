@@ -7,19 +7,17 @@
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Uma lança de aço resistente. Concede +1 FRC. Causa 1d4 + 1 de dano.",
-    "en-us": "A sturdy steel spear. Grants +1 FRC. Deals 1d4 + 1 damage."
+    "pt-br": "Uma lança de aço resistente. Causa 1d4 + 1 de dano.",
+    "en-us": "A sturdy steel spear. Deals 1d4 + 1 damage."
   },
   "rarity": "comum",
-  "stats": {
-    "frc": 1
-  },
+  "stats": {},
   "damage": "1d4 + 1",
   "defense": null,
   "range": null,
   "dpMax": 18,
   "modifications": [],
-  "price": 20,
+  "price": 180,
   "weight": 3,
   "isCustom": false
 }

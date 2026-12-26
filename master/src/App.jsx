@@ -64,6 +64,8 @@ function App() {
   const [generatorModalOpen, setGeneratorModalOpen] = useState(false)
 
   const [tableEntities, setTableEntities] = useLocalStorage('vtp_tableEntities', [])
+  const tableRef = useRef(tableEntities)
+  useEffect(() => { tableRef.current = tableEntities }, [tableEntities])
   const combatStateRef = useRef({ order: null, round: 1, currentIndex: 0 })
 
   const [currentDialogue, setCurrentDialogue] = useState(null)
@@ -99,34 +101,27 @@ function App() {
   }
 
   useEffect(() => {
-    const syncPoints = ({ detail: { id, stylePoint, creativityPoint } }) => {
+    const syncHero = ({ detail: { id, changes } }) => {
       setTableEntities(prev => prev.map(entity => (
-        entity.id === id ? { ...entity, stylePoint, creativityPoint } : entity
+        entity.id === id ? toTableEntity({ ...entity, ...changes }) : entity
       )))
     }
-    window.addEventListener('vtp:points_changed', syncPoints)
-    return () => window.removeEventListener('vtp:points_changed', syncPoints)
+    window.addEventListener('vtp:hero_changed', syncHero)
+    return () => window.removeEventListener('vtp:hero_changed', syncHero)
   }, [setTableEntities])
 
   const handleUpdateTableEntity = useCallback((id, changes) => {
     const updates = clearNearDeathOnHeal(changes)
-    let matchedCharId = null
-    setTableEntities(prev => prev.map(e => {
-      if (e.tableId === id || e.id === id) {
-        if (e.id != null && getEntityKind(e) === 'hero') {
-          matchedCharId = e.id
-        }
-        return { ...e, ...updates }
-      }
-      return e
-    }))
+    const isTarget = e => e.tableId === id || e.id === id
+    const hero = tableRef.current.find(e => isTarget(e) && e.id != null && getEntityKind(e) === 'hero')
+    setTableEntities(prev => prev.map(e => (isTarget(e) ? { ...e, ...updates } : e)))
 
     setSelectedEntity(prev =>
       prev && (prev.tableId === id || prev.id === id) ? { ...prev, ...updates } : prev
     )
 
-    if (matchedCharId != null && db.characters) {
-      db.characters.update(matchedCharId, updates).catch(() => {})
+    if (hero && db.characters) {
+      db.characters.update(hero.id, updates).catch(() => {})
     }
 
     // Broadcast HP/effect/position changes to connected players

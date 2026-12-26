@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Vou Bordar uma Flor para o seu Túmulo!",
     "en-us": "I'll Embroider a Flower for Your Tombstone!",
-    "attribute_id": "frc"
+    "attribute_id": "frc",
+    "value": 1
   },
   "inventory": {
     "1": "sun_embroidered_cloth",

@@ -19,5 +19,11 @@
     "enr": 1.5
   },
   "legacyAbilityId": "flow_manipulation",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "archer"
+    ]
+  },
   "isCustom": false
 }

@@ -19,5 +19,11 @@
     "enr": 1.5
   },
   "legacyAbilityId": "living_chronicle",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "registrar"
+    ]
+  },
   "isCustom": false
 }

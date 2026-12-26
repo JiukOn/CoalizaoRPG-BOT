@@ -7,17 +7,17 @@
   "category": "weapons",
   "type": "Arma",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Uma machadinha simples de mão. Causa 1d4 - 1 de dano.",
+    "en-us": "A simple hand hatchet. Deals 1d4 - 1 damage."
   },
   "rarity": "comum",
   "stats": {},
-  "damage": "",
+  "damage": "1d4 - 1",
   "defense": null,
   "range": null,
   "dpMax": 5,
   "modifications": [],
-  "price": 0,
+  "price": 50,
   "weight": 0,
   "isCustom": false
 }

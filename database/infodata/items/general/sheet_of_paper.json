@@ -7,8 +7,8 @@
   "category": "general",
   "type": "Item Diverso",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Uma folha de papel em branco.",
+    "en-us": "A blank sheet of paper."
   },
   "rarity": "comum",
   "stats": {},
@@ -17,7 +17,7 @@
   "range": null,
   "dpMax": null,
   "modifications": [],
-  "price": 0,
+  "price": 1,
   "weight": 0,
   "isCustom": false
 }

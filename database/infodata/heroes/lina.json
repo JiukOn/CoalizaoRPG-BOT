@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Caralho!!!!!",
     "en-us": "Holy shit!!!!!",
-    "attribute_id": ""
+    "attribute_id": "",
+    "value": 1
   },
   "inventory": {
     "1": "oracle_scroll",

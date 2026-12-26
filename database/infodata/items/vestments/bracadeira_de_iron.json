@@ -7,19 +7,17 @@
   "category": "vestments",
   "type": "Vestimenta - Mãos / Acessório das Mãos",
   "description": {
-    "pt-br": "Um bracelete de ferro resistente. Concede +1 RES.",
-    "en-us": "A sturdy iron bracelet. Grants +1 RES."
+    "pt-br": "Um bracelete de ferro resistente.",
+    "en-us": "A sturdy iron bracelet."
   },
   "rarity": "comum",
-  "stats": {
-    "res": 1
-  },
+  "stats": {},
   "damage": "",
   "defense": null,
   "range": null,
   "dpMax": 5,
   "modifications": [],
-  "price": 15,
+  "price": 50,
   "weight": 1,
   "isCustom": false
 }

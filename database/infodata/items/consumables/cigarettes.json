@@ -7,8 +7,8 @@
   "category": "consumables",
   "type": "Consumível",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Um cigarro que concede +2 no próximo teste para encerrar a Ansiedade.",
+    "en-us": "A cigarette that grants +2 to the next test to end Anxiety."
   },
   "rarity": "comum",
   "stats": {},
@@ -17,7 +17,7 @@
   "range": null,
   "dpMax": null,
   "modifications": [],
-  "price": 0,
+  "price": 5,
   "weight": 0,
   "isCustom": false
 }

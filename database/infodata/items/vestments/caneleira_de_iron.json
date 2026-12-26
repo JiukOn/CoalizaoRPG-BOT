@@ -7,19 +7,17 @@
   "category": "vestments",
   "type": "Vestimenta - Perna",
   "description": {
-    "pt-br": "Caneleira de ferro. Concede +1 RES.",
-    "en-us": "An iron shin guard. Grants +1 RES."
+    "pt-br": "Caneleira de ferro.",
+    "en-us": "An iron shin guard."
   },
   "rarity": "comum",
-  "stats": {
-    "res": 1
-  },
+  "stats": {},
   "damage": "",
   "defense": null,
   "range": null,
   "dpMax": 5,
   "modifications": [],
-  "price": 18,
+  "price": 50,
   "weight": 2,
   "isCustom": false
 }

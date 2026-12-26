@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Bola um pra mim!",
     "en-us": "Roll one for me!",
-    "attribute_id": "res"
+    "attribute_id": "res",
+    "value": 1
   },
   "inventory": {
     "1": "black_market_coin",

@@ -2,6 +2,8 @@ import { getEntityName } from '../../shared/utils/entityFormatting.js'
 import type { Attribute } from './attributes.ts'
 import type { Item } from './equipment.ts'
 
+export const MODIFICATION_PRICE = 100
+
 export interface Modification {
   id: string
   name: string | object

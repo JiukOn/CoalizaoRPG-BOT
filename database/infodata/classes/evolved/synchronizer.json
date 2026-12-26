@@ -19,5 +19,11 @@
     "enr": 0
   },
   "legacyAbilityId": "synchrony",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "tamer"
+    ]
+  },
   "isCustom": false
 }

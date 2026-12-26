@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Puta, preciso fumar!",
     "en-us": "Damn, I need a smoke!",
-    "attribute_id": "res"
+    "attribute_id": "res",
+    "value": 2
   },
   "inventory": {
     "1": {

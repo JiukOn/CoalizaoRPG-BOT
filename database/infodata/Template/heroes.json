@@ -95,7 +95,9 @@
   "personalityId": "",
   "catchphrase": {
     "pt-br": "",
-    "en-us": ""
+    "en-us": "",
+    "attribute_id": "",
+    "value": 1
   },
   "inventory": {
     "1": "",

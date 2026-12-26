@@ -147,11 +147,16 @@ const RULES: Record<string, EffectRule> = {
   hyperfocus: losesControl,
 }
 
-export function rollInactivation(entity: Entity) {
+export function rollInactivation(entity: Entity, effectId = '') {
   const roll = d20()
-  const bonus = getAttributeBonus(entity, 'res')
+  const calming = getEffects(entity).reduce((sum, { calms }) => sum + (calms && (calms.effect ?? effectId) === effectId ? calms.value : 0), 0)
+  const bonus = getAttributeBonus(entity, 'res') + calming
   const challenge = d20() + 5
   return { roll, bonus, total: roll + bonus, challenge, passed: roll + bonus > challenge }
+}
+
+function spendCalming(effects: ActiveEffect[], tested: ActiveEffect) {
+  return effects.filter(({ calms }) => !calms?.once || (calms.effect ?? tested.id) !== tested.id)
 }
 
 function countUndeath(state: TurnState) {
@@ -174,9 +179,9 @@ function countUndeath(state: TurnState) {
 function tryToInactivate(state: TurnState) {
   for (const effect of state.effects) {
     if (effect.category !== ACTIVE_PSYCHOLOGICAL || (effect.turnsActive ?? 0) < TURNS_UNTIL_TEST) continue
-    const { total, challenge, passed } = rollInactivation({ ...state.entity, effects: state.effects })
+    const { total, challenge, passed } = rollInactivation({ ...state.entity, effects: state.effects }, effect.id)
     state.messages.push(`${effectName(effect)}, teste de RES: ${total} contra ${challenge}. ${passed ? 'O efeito passou.' : 'O efeito continua.'}`)
-    if (passed) state.effects = state.effects.filter(current => current !== effect)
+    state.effects = spendCalming(state.effects, effect).filter(current => !passed || current !== effect)
   }
 }
 
@@ -233,8 +238,9 @@ export function calmMind(entity: Entity, restResult: 'good' | 'critical'): TurnO
   const target = effects.find(effect => effect.category === ACTIVE_PSYCHOLOGICAL)
   if (!target) return { changes: {}, messages: [] }
   if (restResult === 'good') {
-    const { total, challenge, passed } = rollInactivation(entity)
-    if (!passed) return { changes: {}, messages: [`${effectName(target)} continua: ${total} contra ${challenge}.`] }
+    const { total, challenge, passed } = rollInactivation(entity, target.id)
+    const spent = spendCalming(effects, target)
+    if (!passed) return { changes: spent.length === effects.length ? {} : { effects: spent }, messages: [`${effectName(target)} continua: ${total} contra ${challenge}.`] }
   }
   return {
     changes: { effects: effects.filter(effect => effect !== target) },

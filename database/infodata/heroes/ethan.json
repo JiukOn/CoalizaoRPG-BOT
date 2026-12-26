@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Te desafio a me acompanhar!",
     "en-us": "I dare you to follow me!",
-    "attribute_id": "dex"
+    "attribute_id": "dex",
+    "value": 1
   },
   "inventory": {
     "1": "bottle_with_water",

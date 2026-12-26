@@ -7,8 +7,8 @@
   "category": "materials",
   "type": "Material",
   "description": {
-    "pt-br": "Item das fichas dos jogadores, ainda sem descrição nas regras.",
-    "en-us": "An item from the player sheets, not yet described in the rules."
+    "pt-br": "Um núcleo de energia grande. Vale por 2 Núcleos Médios.",
+    "en-us": "A large energy core. Worth 2 Medium Cores."
   },
   "rarity": "comum",
   "stats": {},

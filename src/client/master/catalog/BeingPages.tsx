@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import CharacterForm from '@master/components/characters/CharacterForm.jsx'
-import EvolutionModal from '@master/components/characters/EvolutionModal.jsx'
 import EntityForm from '@master/components/entities/EntityForm.jsx'
 import { useCampaign } from '@master/context/CampaignContext.jsx'
 import Modal from '@shared/components/Modal.jsx'
@@ -9,6 +8,7 @@ import { EntityMark } from '@shared/components/TurnStrip.jsx'
 import { Glyph } from '@shared/icons/index.jsx'
 import { getClassName, getPersonalityName } from '@shared/utils/catalogNames.js'
 import { getI18nText } from '@shared/utils/entityFormatting.js'
+import ClassEvolution, { canEvolve } from '../ClassEvolution.tsx'
 import CreatureForge from '../CreatureForge.tsx'
 import type { CreatureRecord } from '../acervo.ts'
 import Catalog from './Catalog.tsx'
@@ -79,7 +79,7 @@ export function HeroesPage({ onContextMenu, ...handlers }: BeingPageProps) {
     const updated = { ...(await table.get(record.id) ?? record), ...changes }
     await table.put(updated)
     window.dispatchEvent(new CustomEvent('vtp:roster_changed'))
-    window.dispatchEvent(new CustomEvent('vtp:points_changed', { detail: updated }))
+    window.dispatchEvent(new CustomEvent('vtp:hero_changed', { detail: { id: record.id, changes } }))
   }
 
   return (
@@ -98,9 +98,9 @@ export function HeroesPage({ onContextMenu, ...handlers }: BeingPageProps) {
             key={record.id}
             record={record}
             {...handlers}
-            extra={Number(record.level) >= 5 && !record.evolution && (
+            extra={canEvolve(record) && (
               <button type="button" className="btn btn-secondary" onClick={() => setEvolving(record)}>
-                {Number(record.level) >= 10 ? 'TransEvoluir' : 'Evoluir classe'}
+                Evoluir classe
               </button>
             )}
           />
@@ -121,11 +121,11 @@ export function HeroesPage({ onContextMenu, ...handlers }: BeingPageProps) {
           onCancel={() => setCreating(false)}
         />
       </Modal>
-      <Modal isOpen={Boolean(evolving)} onClose={() => setEvolving(null)} title={Number(evolving?.level) >= 10 ? 'TransEvolução' : 'Evolução de classe'}>
+      <Modal isOpen={Boolean(evolving)} onClose={() => setEvolving(null)} title="Evolução de classe">
         {evolving && (
-          <EvolutionModal
-            character={evolving}
-            onSave={(updated: CatalogRecord) => { void save(evolving, updated); setEvolving(null) }}
+          <ClassEvolution
+            hero={evolving}
+            onSave={changes => { void save(evolving, changes); setEvolving(null) }}
             onClose={() => setEvolving(null)}
           />
         )}

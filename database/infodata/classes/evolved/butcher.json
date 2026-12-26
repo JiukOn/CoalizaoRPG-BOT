@@ -19,5 +19,11 @@
     "enr": 0.5
   },
   "legacyAbilityId": "precise_cut",
+  "evolved_class": {
+    "isevolved": true,
+    "class_base_id": [
+      "fighter"
+    ]
+  },
   "isCustom": false
 }

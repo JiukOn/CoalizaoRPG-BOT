@@ -98,7 +98,8 @@
   "catchphrase": {
     "pt-br": "Sinta o Pulso da Minha Criação",
     "en-us": "Feel the Pulse of My Creation",
-    "attribute_id": "enr"
+    "attribute_id": "enr",
+    "value": 1
   },
   "inventory": {
     "1": "war_bow",

@@ -12,7 +12,7 @@ import { canMove, getBlock, rollMovementDie, rollTest } from '../rules/effects.t
 import type { TestAction } from '../rules/effects.ts'
 import { findEquippedWeapon } from '../rules/equipment.ts'
 import { investigate } from '../rules/investigation.ts'
-import { longMovement, shortMovement } from '../rules/movement.ts'
+import { getTravelBonus, longMovement, shortMovement } from '../rules/movement.ts'
 import { rollOpposed } from '../rules/opposed.ts'
 import { findLauncher, getLoaded, listProjectiles, spendProjectile } from '../rules/projectiles.ts'
 import { applyRest } from '../rules/rest.ts'
@@ -206,7 +206,7 @@ export function rollMove({ hero, playerName }: Context): Resolution {
 
 export function rollTravel({ hero, playerName }: Context): Outcome {
   const { roll, notes } = rollMovementDie(hero)
-  const kilometers = longMovement(roll, getAttributeBonus(hero, 'dex'))
+  const kilometers = longMovement(roll, getAttributeBonus(hero, 'dex'), getTravelBonus(hero))
   return { lines: [{ text: `${bold(playerName)}, viagem do dia: 1d4 = ${roll}, até **${kilometers} km**.${notes.map(note => ` ${note}.`).join('')}` }] }
 }
 
@@ -221,9 +221,10 @@ export function rollRest({ hero, playerName }: Context): Outcome {
   }
 }
 
-export function useItem({ hero, playerName, catalog }: Context, { itemId }: ActionOf<'item'>): Resolution {
-  const result = consumeItem(hero, itemId, catalog.items)
+export function useItem({ hero, playerName, catalog, gameState }: Context, { itemId }: ActionOf<'item'>): Resolution {
+  const result = consumeItem(hero, itemId, catalog.items, { inCombat: Boolean(gameState?.order?.length) })
   if (!result) return { refusal: 'Esse item não está mais na sua mochila.' }
+  if (result.refusal) return { refusal: result.refusal }
   return { lines: [{ text: `${bold(playerName)} ${result.message}` }], changes: result.changes as Partial<Hero> }
 }
 

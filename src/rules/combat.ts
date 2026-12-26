@@ -80,12 +80,13 @@ export function rollDamage(attacker: MaybeEntity, attackType: string, defense: n
   const damageBonus = (isUnarmed ? Math.max(0, Math.floor(attributeBonus / 2)) : attributeBonus) + modificationBonus
   const damageRoll = rollDice(count, faces).reduce((sum, value) => sum + value, 0) + modifier
   const weaknessLoss = hasEffect(attacker, 'weakness') ? rollOne(4) : 0
+  const isDoubled = hasEffect(attacker, 'double_potion')
   return {
     damageFormula: weapon ? formula.trim() : '1d4',
     damageRoll,
     damageBonus,
     weaknessLoss,
-    damage: Math.max(0, damageRoll + damageBonus - weaknessLoss - defense),
+    damage: Math.max(0, damageRoll + damageBonus - weaknessLoss - defense) * (isDoubled ? 2 : 1),
   }
 }
 
@@ -113,6 +114,7 @@ export function resolveAttack({ attacker, defender, attackType = 'melee', damage
     + getModificationBonuses(getWeaponModifications(attacker), attackAttr).attack
   const attackTotal = attackRoll + attackBonus
   const defense = getDefense(defender, type, defenseBonus)
+  const isDoubled = hasEffect(attacker, 'double_potion')
   const hit = attackRoll !== 1 && (attackRoll === 20 || attackTotal >= defense)
   return {
     attackType: type,
@@ -124,7 +126,7 @@ export function resolveAttack({ attacker, defender, attackType = 'melee', damage
     attackTotal,
     defense,
     hit,
-    notes: test.notes,
+    notes: isDoubled ? [...test.notes, 'Poção do Dobro: dano em dobro'] : test.notes,
     selfDamage: test.selfDamage,
     ...(hit ? rollDamage(attacker, type, defense, damageFormula || undefined) : { damage: 0 }),
   }
