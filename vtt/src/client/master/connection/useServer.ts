@@ -41,6 +41,7 @@ export interface Server {
   setDiscordOpensInternet: (isOn: boolean) => void
   sheets: FichasDoBot | null
   sendSheet: (message: FichaDaMesa) => boolean
+  publishStory: (texto: string) => boolean
   answerBattle: (message: CombateFeito) => boolean
   catalog: NomesDoCatalogo | null
   rollRequests: RollRequests

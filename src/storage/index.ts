@@ -5,6 +5,7 @@ import { MesasVtt } from './mesasVtt.ts';
 import { PreferenciasIa } from './preferenciasIa.ts';
 import { Auditoria, Iniciativas, MemoriaOraculo, type OpcoesMemoria } from './registros.ts';
 import { Servidores } from './servidores.ts';
+import { SessoesVtt } from './sessoesVtt.ts';
 import { TestesPedidos } from './testes.ts';
 import { Vinculos } from './vinculos.ts';
 
@@ -24,6 +25,7 @@ export interface Armazenamento {
   testes: TestesPedidos;
   mesas: MesasVtt;
   fichasVtt: FichasVtt;
+  sessoes: SessoesVtt;
   /** Apaga dados vencidos; chamado periodicamente pelo bot. */
   limpar(): void;
   fechar(): void;
@@ -44,6 +46,7 @@ export function abrirArmazenamento(
   const assumidos = new Assumidos(db, agora);
   const testes = new TestesPedidos(db, agora);
   const mesas = new MesasVtt(db, agora);
+  const sessoes = new SessoesVtt(db, agora);
   return {
     db,
     servidores: new Servidores(db, agora),
@@ -57,8 +60,10 @@ export function abrirArmazenamento(
     testes,
     mesas,
     fichasVtt: new FichasVtt(db, agora),
+    sessoes,
     limpar() {
       mesas.limpar(365 * DIA);
+      sessoes.limpar(365 * DIA);
       testes.limpar(2 * DIA);
       memoria.limpar();
       iniciativas.limpar(2 * DIA);

@@ -162,6 +162,20 @@ const estado = {
   jogadores: z.array(texto).max(20),
 };
 
+export const TIPOS_DE_ACONTECIMENTO = [
+  'missao',
+  'documento',
+  'cena',
+  'nivel',
+  'critico',
+  'queda',
+] as const;
+
+export const resumoDaSessaoSchema = z.object({
+  type: z.literal('bot_resumo'),
+  texto: z.string().trim().min(1).max(4000),
+});
+
 export const mensagemDaMesaSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('bot_desafio'), desafio: texto, prova: texto }),
   z.object({ type: z.literal('bot_mesa'), ...estado }),
@@ -187,6 +201,13 @@ export const mensagemDaMesaSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('bot_combate'), combate: combateSchema.nullable() }),
   combateFeitoSchema,
+  z.object({
+    type: z.literal('bot_acontecimento'),
+    tipo: z.enum(TIPOS_DE_ACONTECIMENTO),
+    titulo: z.string().min(1).max(300),
+    texto: z.string().max(1500).optional(),
+  }),
+  resumoDaSessaoSchema,
   ...fichaDaMesaSchema.options,
 ]);
 
@@ -198,6 +219,7 @@ export type CombateDaMesa = z.infer<typeof combateSchema>;
 export type OrdemDeCombate = z.infer<typeof ordemDeCombateSchema>;
 export type PedidoDeCombate = z.infer<typeof pedidoDeCombateSchema>;
 export type CombateFeito = z.infer<typeof combateFeitoSchema>;
+export type Acontecimento = Omit<Extract<MensagemDaMesa, { type: 'bot_acontecimento' }>, 'type'>;
 export type RespostaDoBot = z.infer<typeof respostaDoBotSchema>;
 export type CatalogoDoBot = z.infer<typeof catalogoDoBotSchema>;
 export type NomesDoCatalogo = Omit<CatalogoDoBot, 'type'>;

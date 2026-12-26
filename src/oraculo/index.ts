@@ -368,6 +368,7 @@ export class Oraculo {
       pergunta: p.texto,
       acesso: p.acesso,
       historico,
+      sessoes: this.dados.sessoes.contadas(p.guildId),
       comImagem: p.imagem !== undefined,
       ...(p.ficha ? { ficha: p.ficha } : {}),
     });

@@ -1,9 +1,12 @@
 import type { Catalogo } from '../core/catalogo.ts';
 import type { Ficha } from '../core/ficha.ts';
+import { chaveBusca } from '../core/text.ts';
+import type { SessaoContada } from '../storage/sessoesVtt.ts';
 import type { Acesso, BaseConhecimento } from './conhecimento.ts';
 import { fichaEmTexto, semDescricaoNaFicha, vocabularioCompleto } from './especialistas.ts';
 import { consultarEspecialistas, orientacao, planejar, type Plano } from './orquestrador.ts';
 import type { Mensagem } from './provedores/tipos.ts';
+import { escolherSessoes, sessoesEmTexto } from './sessoes.ts';
 import { calculosDaFicha } from './requisitos.ts';
 
 export { entradasDoCatalogo, fichaEmTexto } from './especialistas.ts';
@@ -35,6 +38,7 @@ export interface EntradaPrompt {
   acesso: Acesso;
   ficha?: Ficha;
   historico: Mensagem[];
+  sessoes?: readonly SessaoContada[];
   comImagem?: boolean;
 }
 
@@ -48,7 +52,15 @@ export async function montarPrompt(
   catalogo: Catalogo,
   e: EntradaPrompt,
 ): Promise<{ sistema: string; contexto: string; mensagens: Mensagem[]; plano: Plano }> {
-  const plano = planejar(base, { ...e, vocabulario: vocabularioCompleto(base, catalogo) });
+  const lido = planejar(base, { ...e, vocabulario: vocabularioCompleto(base, catalogo) });
+  const sessoes = escolherSessoes(e.sessoes ?? [], lido);
+  const nasSessoes = chaveBusca(sessoes.map((s) => s.texto).join(' '));
+  const desconhecidos = lido.desconhecidos.filter((n) => !nasSessoes.includes(chaveBusca(n)));
+  const plano = {
+    ...lido,
+    desconhecidos,
+    semMaterial: lido.semMaterial && desconhecidos.length > 0,
+  };
   const blocos =
     plano.conversa || plano.semMaterial
       ? []
@@ -72,7 +84,8 @@ export async function montarPrompt(
   }
 
   const contexto = blocos.map((b) => b.conteudo);
-  if (!blocos.length && !plano.conversa) {
+  if (sessoes.length) contexto.push(sessoesEmTexto(sessoes));
+  if (!contexto.length && !plano.conversa) {
     contexto.push('<informacoes>\nNada foi encontrado sobre esta pergunta.\n</informacoes>');
   }
   contexto.push(orientacao(plano));

@@ -49,7 +49,7 @@ export const TOKENS_POR_TAMANHO: Record<Tamanho, number> = {
 };
 
 const SOBRE_HISTORIA =
-  /\b(?:historias?|aconteceu|acontecimentos?|campanha|cronologia|linha do tempo|eventos?|guerras?|batalhas?|lutas?|mortes?|morreu|morreram|matou|mataram|sumiu|sumiram|grupos?|onde (?:o grupo|eles|estamos)|quem (?:e|era|foi)|personage(?:m|ns)|ordem)\b/;
+  /\b(?:historias?|aconteceu|acontecimentos?|campanha|cronologia|linha do tempo|sess(?:ao|oes)|eventos?|guerras?|batalhas?|lutas?|mortes?|morreu|morreram|matou|mataram|sumiu|sumiram|grupos?|onde (?:o grupo|eles|estamos)|quem (?:e|era|foi)|personage(?:m|ns)|ordem)\b/;
 const SOBRE_REGRAS =
   /\b(?:regras?|testes?|dados?|d20|rolar|rolage(?:m|ns)|bonus|atributos?|dificuldades?|vantage(?:m|ns)|desvantage(?:m|ns)|fichas?|nive(?:l|is)|xp|pontos?|classes?|evolu\w*|habilidades?|item|itens|auras?|efeitos?|condic(?:ao|oes)|furtividade|investiga\w*|combates?|ataques?|defesas?|danos?|ac(?:ao|oes)|turnos?|criar|criacao|cust[ao]\w*|precos?|compr\w+|vend\w+|armas?|escudos?|armaduras?|vestimentas?|roupas?|espadas?|consumive(?:l|is)|venenos?|equipa\w*|modifica\w*|iniciativa|esquiva\w*|movimentacao|descans\w*|carga|durabilidade|critico|ouris|transevolu\w*)\b/;
 const PERSONAGEM_DE_REGRA =

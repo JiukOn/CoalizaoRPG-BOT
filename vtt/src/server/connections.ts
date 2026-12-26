@@ -5,6 +5,7 @@ import { doorMessageSchema, hostMessageSchema, playerMessageSchema } from '../pr
 import { answerAtDoor } from './doorMessages.ts'
 import { answerBot } from './botMessages.ts'
 import { dropQuestions } from './botCommands.ts'
+import { watchHeroes } from './highlights.ts'
 import { answerHost } from './hostMessages.ts'
 import { isLocalRequest, originOf } from './localAccess.ts'
 import { describeError, log } from './log.ts'
@@ -35,6 +36,7 @@ function receive(room: Room, client: Client, text: string) {
   try {
     answer(room, client, content)
     room.tellBattle()
+    watchHeroes(room)
   } catch (error) {
     const type = String((content as { type?: unknown } | null)?.type)
     log('warn', `Mensagem ${type} recusada (${client.playerName || client.role}): ${describeError(error)}`)

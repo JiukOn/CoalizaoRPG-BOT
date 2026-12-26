@@ -4,11 +4,13 @@ import type { Log } from '../core/log.ts';
 import type { RepositorioFichas } from '../sheets/repositorio.ts';
 import type { FichasVtt } from '../storage/fichasVtt.ts';
 import type { MesasVtt, MesaVtt } from '../storage/mesasVtt.ts';
+import type { SessoesVtt } from '../storage/sessoesVtt.ts';
 import type { Auditoria } from '../storage/registros.ts';
 import { FichasDaMesa } from './fichas.ts';
 import { LigacaoVtt, type Atender } from './ligacao.ts';
 import { Mural } from './mural.ts';
 import { PainelDeCombate, type Desenhar } from './painel.ts';
+import { SessaoDaMesa, type DesenhoDaSessao } from './sessao.ts';
 
 interface OpcoesFichas {
   pares: FichasVtt;
@@ -18,6 +20,12 @@ interface OpcoesFichas {
   juntarMs?: number;
 }
 
+interface OpcoesSessoes {
+  sessoes: SessoesVtt;
+  desenho: DesenhoDaSessao;
+  fecharMs?: number;
+}
+
 interface Opcoes {
   mesas: MesasVtt;
   log: Log;
@@ -25,6 +33,7 @@ interface Opcoes {
   conferirMs?: number;
   juntarMs?: number;
   fichas?: OpcoesFichas;
+  sessao?: OpcoesSessoes;
   atender?: (mesa: MesaVtt, m: ComandoDaMesa) => ReturnType<Atender>;
   nomes?: NomesDoCatalogo;
   desenhar?: (mesa: MesaVtt, ...p: Parameters<Desenhar>) => ReturnType<Desenhar>;
@@ -37,6 +46,7 @@ interface Ativa {
   mural: Mural;
   painel: PainelDeCombate | null;
   fichas: FichasDaMesa | null;
+  sessao: SessaoDaMesa | null;
 }
 
 export interface MesaDoCanal {
@@ -59,7 +69,7 @@ export class LigacoesVtt {
 
   ligar(mesa: MesaVtt): void {
     this.desligar(mesa.mesa);
-    const { mesas, fichas: opcoesFichas, atender, desenhar, ...comuns } = this.o;
+    const { mesas, fichas: opcoesFichas, sessao: opcoesSessao, atender, desenhar, ...comuns } = this.o;
     const mural = new Mural({ mesa, ...comuns });
     const painel =
       desenhar &&
@@ -75,6 +85,16 @@ export class LigacoesVtt {
           ligacao.enviar(m);
         },
       });
+    const sessao =
+      opcoesSessao &&
+      new SessaoDaMesa({
+        ...opcoesSessao,
+        ...comuns,
+        mesa,
+        escrever: (texto) => {
+          mural.escrever(texto);
+        },
+      });
     const ligacao: LigacaoVtt = new LigacaoVtt({
       mesa,
       ...comuns,
@@ -83,9 +103,17 @@ export class LigacoesVtt {
         mesas.registrarRolagem(mesa.mesa, quem, texto);
         mural.escrever(texto);
       },
-      aoMudar: (aberta) => fichas?.mudar(aberta),
+      aoMudar: (aberta) => {
+        fichas?.mudar(aberta);
+        sessao?.mudar(aberta);
+      },
+      aoAcontecer: (a) => sessao?.receber(a),
+      aoContar: (texto) => sessao?.contarAtual(texto),
       aoReceberFicha: (m) => fichas?.receber(m),
-      aoMudarCombate: (combate) => painel?.mudar(combate),
+      aoMudarCombate: (combate) => {
+        painel?.mudar(combate);
+        sessao?.combate(combate);
+      },
     });
     this.ativas.set(mesa.mesa, {
       mesa,
@@ -93,7 +121,9 @@ export class LigacoesVtt {
       mural,
       painel: painel ?? null,
       fichas: fichas ?? null,
+      sessao: sessao ?? null,
     });
+    sessao?.iniciar();
     ligacao.iniciar();
   }
 
@@ -103,11 +133,16 @@ export class LigacoesVtt {
     ativa?.mural.parar();
     ativa?.painel?.parar();
     ativa?.fichas?.parar();
+    ativa?.sessao?.parar();
     this.ativas.delete(mesa);
   }
 
   de(mesa: string): LigacaoVtt | undefined {
     return this.ativas.get(mesa)?.ligacao;
+  }
+
+  sessaoDe(mesa: string): SessaoDaMesa | null {
+    return this.ativas.get(mesa)?.sessao ?? null;
   }
 
   doCanal(guildId: string, canalId: string): MesaDoCanal | undefined {

@@ -45,7 +45,7 @@ function InvitationWindow({ onClose }: { onClose: () => void }) {
 }
 
 export default function ToolWindow({ tool, beings, onUpdate, onAdd, onSpeak, onClose }: Props) {
-  const { isOnline, broadcast } = useServer()
+  const { isOnline, broadcast, discord, publishStory } = useServer()
   const send = (type: string) => (content: object) => { if (isOnline) broadcast(type, content) }
   const announce = (text: string) => send('chat_message')({ text, sender: MASTER })
 
@@ -58,7 +58,7 @@ export default function ToolWindow({ tool, beings, onUpdate, onAdd, onSpeak, onC
     case 'quests': return <Quests onShare={quests => send('quest_update')({ quests })} onClose={onClose} />
     case 'scenes': return <Scenes isOnline={isOnline} onReveal={send('scene_reveal')} onClose={onClose} />
     case 'journal': return <Journal onClose={onClose} />
-    case 'recap': return <SessionRecap online={isOnline} onClose={onClose} onSend={announce} />
+    case 'recap': return <SessionRecap online={isOnline} onClose={onClose} onSend={announce} isBotHere={discord.isBotHere} onPublish={publishStory} />
     case 'auras': return <AuraActivation entities={beings} onClose={onClose} onUpdateEntity={onUpdate} onAnnounce={announce} />
     case 'movement': return <GroupMovement entities={beings} onClose={onClose} onAnnounce={announce} />
     case 'conditions': return <Conditions beings={beings} onUpdate={onUpdate} onAnnounce={announce} onClose={onClose} />

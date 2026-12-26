@@ -27,7 +27,7 @@ function setup(hero: object = {}, mapState: object = map) {
       2: { id: 'boss', tableId: 2, name: 'Chefe', entityType: 'creature', hp: 50, mapX: 5000, mapY: 0 },
     },
   }
-  const sent = { host: [] as Message[], others: [] as Message[], self: [] as Message[], rolls: [] as string[] }
+  const sent = { host: [] as Message[], others: [] as Message[], self: [] as Message[], rolls: [] as string[], highlights: [] as string[] }
   const sync = { sendEntityChanges: vi.fn() }
   const act = (action: PlayerActionInput, player: typeof ana | (Omit<typeof ana, 'characterId'> & { characterId: null }) = ana) => runPlayerAction({
     gameState,
@@ -36,6 +36,7 @@ function setup(hero: object = {}, mapState: object = map) {
     sync: sync as never,
     toHost: payload => sent.host.push(payload as Message),
     tellRoll: (_who, text) => sent.rolls.push(text),
+    tellHighlight: ({ titulo }) => sent.highlights.push(titulo),
     toPlayers: payload => sent.others.push(payload as Message),
     send: (_player, payload) => sent.self.push(payload as Message),
   }, player, playerActionSchema.parse(action))
@@ -51,6 +52,16 @@ beforeEach(() => { vi.restoreAllMocks() })
 afterEach(() => { vi.restoreAllMocks() })
 
 describe('ações do jogador no servidor', () => {
+  it('conta um 20 no d20, menos o que foi rolado em segredo', () => {
+    const { act, sent } = setup()
+    nextDice(20, 20, 20, 19)
+    act({ kind: 'roll', sides: 20, label: 'Escondido', secret: true })
+    expect(sent.highlights).toEqual([])
+    act({ kind: 'roll', sides: 20, label: 'Salto' })
+    act({ kind: 'roll', sides: 20, label: 'Salto' })
+    expect(sent.highlights).toEqual(['Ana tirou 20 no d20'])
+  })
+
   it('rola o dado e mostra o mesmo resultado para todos', () => {
     const { act, sent } = setup()
     nextDice(20, 17)

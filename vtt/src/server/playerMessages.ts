@@ -3,6 +3,7 @@ import { askBot } from './botCommands.ts'
 import { relayChat } from './chat.ts'
 import { answerAtDoor } from './doorMessages.ts'
 import { applyEntityChanges, filterMovement, findEntityKey, ownsEntity, tableIdOf, type TableEntity } from './gameState.ts'
+import { describeCritical } from './highlights.ts'
 import { describeError, log } from './log.ts'
 import { runPlayerAction } from './playerActions.ts'
 import { applyPlayerDamage, resolvePlayerAttack } from './playerCombat.ts'
@@ -41,6 +42,7 @@ function attack(room: Room, client: Client, request: DataOf<'attack_request'>) {
   room.toHost(event)
   room.toPlayers(event, client)
   room.tellRoll(client.playerName, data.summary)
+  if (data.attackRoll === 20) room.tellHighlight(describeCritical(client.playerName))
   room.send(client, { type: 'attack_result', data })
 }
 

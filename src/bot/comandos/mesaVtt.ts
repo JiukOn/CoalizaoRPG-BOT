@@ -17,6 +17,7 @@ import {
   type TextChannel,
 } from 'discord.js';
 import type { MesaVtt } from '../../storage/mesasVtt.ts';
+import type { SessaoVtt } from '../../storage/sessoesVtt.ts';
 import type { MesaAberta } from '../../vtt/ligacao.ts';
 import {
   adiar,
@@ -30,13 +31,18 @@ import {
   SEP,
   type Botao,
   type Comando,
+  type Formulario,
   type Interacao,
 } from '../comando.ts';
 import { ErroUsuario } from '../erros.ts';
 import type { Servicos } from '../servicos.ts';
+import {
+  CAMPO_DA_HISTORIA,
+  formularioDaSessao,
+  PREFIXO_DA_MESA as PREFIXO,
+} from '../sessaoDaMesa.ts';
 import { caberNaMensagem, COR, cortar, embed, LIMITE, seguro } from '../visual.ts';
 
-const PREFIXO = 'mesa';
 const MAX_MESAS = 10;
 const MAX_NOME = 40;
 const MAX_BOTOES = 5;
@@ -343,7 +349,64 @@ async function desconectar(i: Interacao, s: Servicos): Promise<void> {
   await responder(i, {
     embeds: [
       embed('🔌 Mesa desligada', COR.sucesso).setDescription(
-        `**${seguro(mesa.nome)}** não está mais ligada ao Discord, e o histórico de rolagens dela foi apagado do bot. No VTT nada mudou.`,
+        `**${seguro(mesa.nome)}** não está mais ligada ao Discord, e o bot apagou o histórico de rolagens e os resumos de sessão dela, que o Oráculo também esqueceu. No VTT nada mudou.`,
+      ),
+    ],
+  });
+}
+
+async function resumo(i: Interacao, s: Servicos): Promise<void> {
+  exigirMestre(i, s);
+  const nome = i.options.getString('mesa');
+  const mesas = nome ? [mesaPeloNome(i.guildId, s, nome)] : s.dados.mesas.doServidor(i.guildId);
+  const [sessao] = mesas
+    .flatMap((m) => s.dados.sessoes.ultima(m.mesa) ?? [])
+    .sort((a, b) => b.abertaEm - a.abertaEm);
+  if (!sessao) {
+    throw new ErroUsuario(
+      'Ainda não vi nenhuma sessão. Quando a mesa do VTT abrir ligada ao Discord, dá para contar aqui o que aconteceu.',
+    );
+  }
+  await i.showModal(formularioDaSessao(sessao));
+}
+
+function sessaoDoServidor(
+  i: Botao | Formulario,
+  s: Servicos,
+): { sessao: SessaoVtt; mesa: MesaVtt } {
+  const sessao = s.dados.sessoes.obter(Number(i.customId.split(SEP)[2]));
+  const mesa = s.dados.mesas.doServidor(i.guildId).find((m) => m.mesa === sessao?.mesa);
+  if (!sessao || !mesa) throw new ErroUsuario('Essa sessão não está mais guardada.');
+  return { sessao, mesa };
+}
+
+async function contarSessao(i: Formulario, s: Servicos): Promise<void> {
+  exigirMestre(i, s);
+  const { sessao, mesa } = sessaoDoServidor(i, s);
+  const texto = i.fields.getTextInputValue(CAMPO_DA_HISTORIA).trim();
+  await i.deferReply(EFEMERO);
+  s.dados.auditoria.registrar({
+    guildId: i.guildId,
+    usuarioId: i.user.id,
+    acao: 'mesa.resumo',
+    alvo: mesa.nome,
+  });
+  const contada = s.mesasVtt.sessaoDe(mesa.mesa)?.contar(sessao.id, texto, i.user.id);
+  const publicou = await contada?.then(
+    () => true,
+    (erro: unknown) => {
+      s.log.warn('não consegui publicar o resumo da sessão', { mesa: mesa.mesa, erro });
+      return false;
+    },
+  );
+  if (publicou === undefined) throw new ErroUsuario('Essa mesa não está ligada agora.');
+  const guardado = texto
+    ? 'O Oráculo já pode contar isso a quem perguntar.'
+    : 'O Oráculo esqueceu o resumo dessa sessão.';
+  await responder(i, {
+    embeds: [
+      embed(texto ? '📖 Resumo guardado' : '🧹 Resumo apagado', COR.sucesso).setDescription(
+        publicou ? guardado : `${guardado} Só não consegui atualizar a mensagem no canal da mesa.`,
       ),
     ],
   });
@@ -354,6 +417,7 @@ const ACOES: Record<string, (i: Interacao, s: Servicos) => Promise<void>> = {
   ver,
   entrar,
   historico,
+  resumo,
   desconectar,
 };
 
@@ -386,6 +450,20 @@ export const mesaCmd: Comando = {
             .setName('mesa')
             .setDescription('Nome da mesa')
             .setRequired(true)
+            .setMaxLength(MAX_NOME)
+            .setAutocomplete(true),
+        ),
+    )
+    .addSubcommand((sc) =>
+      sc
+        .setName('resumo')
+        .setDescription(
+          'Só o mestre: conta o que aconteceu na última sessão, no canal e ao Oráculo',
+        )
+        .addStringOption((o) =>
+          o
+            .setName('mesa')
+            .setDescription('Nome da mesa (se vazio, usa a última que abriu)')
             .setMaxLength(MAX_NOME)
             .setAutocomplete(true),
         ),
@@ -441,11 +519,18 @@ export const mesaCmd: Comando = {
     );
   },
 
+  formularios: { prefixo: PREFIXO, executar: contarSessao },
+
   botoes: {
     prefixo: PREFIXO,
     async executar(i, s) {
+      const [, acao, id] = i.customId.split(SEP);
+      if (acao === 'resumo') {
+        exigirMestre(i, s);
+        await i.showModal(formularioDaSessao(sessaoDoServidor(i, s).sessao));
+        return;
+      }
       exigirJogador(i, s);
-      const id = i.customId.split(SEP)[2];
       const mesa = s.dados.mesas.doServidor(i.guildId).find((m) => m.mesa === id);
       if (!mesa) throw new ErroUsuario('Essa mesa não está mais ligada a este servidor.');
       await entregarLink(i, s, mesa);

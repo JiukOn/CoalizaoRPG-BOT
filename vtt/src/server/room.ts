@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto'
-import type { CatalogoDoBot, FichasDoBot, MensagemDaMesa } from '@coalizao/compartilhado/mensagens.ts'
+import type { Acontecimento, CatalogoDoBot, FichasDoBot, MensagemDaMesa } from '@coalizao/compartilhado/mensagens.ts'
 import type { WebSocket } from 'ws'
 import type { InternetStatus } from '../protocol/internet.ts'
 import type { RollRequest } from '../protocol/rollRequests.ts'
@@ -9,6 +9,7 @@ import type { Questions } from './botCommands.ts'
 import type { Catalog } from './catalog.ts'
 import type { Discord } from './discord.ts'
 import type { GameState, Id, TableEntity } from './gameState.ts'
+import type { HeroMarks } from './highlights.ts'
 import type { Internet } from './internet.ts'
 import { log } from './log.ts'
 import type { createPlayerNotes } from './playerNotes.ts'
@@ -85,6 +86,8 @@ export function createRoom(setup: Setup) {
     rollRequests: [] as RollRequest[],
     catalogNames: null as CatalogoDoBot | null,
     sheets: null as FichasDoBot | null,
+    heroMarks: new Map() as HeroMarks,
+    revealed: new Set<string>(),
 
     players: () => inRole('player'),
     hosts: () => inRole('host'),
@@ -143,6 +146,10 @@ export function createRoom(setup: Setup) {
         for (const bot of inRole('bot')) send(bot, message)
       }, BATTLE_SETTLE_MS)
       battleTimer.unref()
+    },
+
+    tellHighlight(highlight: Acontecimento) {
+      for (const bot of inRole('bot')) send(bot, { type: 'bot_acontecimento', ...highlight } satisfies MensagemDaMesa)
     },
 
     tellRoll(quem: string, texto: string) {

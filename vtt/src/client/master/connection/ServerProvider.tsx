@@ -138,6 +138,8 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
 
   const answerBattle = useCallback(({ type, ...content }: CombateFeito) => connection.current?.send(type, content) ?? false, [])
 
+  const publishStory = useCallback((texto: string) => connection.current?.send('bot_resumo', { texto }) ?? false, [])
+
   const sendCommand = useCallback((command: ComandoDoBot) => connection.current?.send('bot_perguntar', command) ?? false, [])
 
   useWakeLock(players.length > 0 || internet.state === 'open')
@@ -175,11 +177,12 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
     sheets,
     sendSheet,
     answerBattle,
+    publishStory,
     catalog,
     rollRequests,
     sendCommand,
     broadcast,
-  }), [status, sessionCode, addresses, players, refusal, internet, discord, sheets, catalog, rollRequests, sendSheet, answerBattle, sendCommand, broadcast, introduce])
+  }), [status, sessionCode, addresses, players, refusal, internet, discord, sheets, catalog, rollRequests, sendSheet, answerBattle, publishStory, sendCommand, broadcast, introduce])
 
   return <ServerContext.Provider value={server}>{children}</ServerContext.Provider>
 }

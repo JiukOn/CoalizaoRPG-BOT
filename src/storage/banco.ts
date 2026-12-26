@@ -214,6 +214,30 @@ export const MIGRACOES: readonly string[] = [
   ALTER TABLE entradas_vtt ADD COLUMN conta TEXT;
   CREATE INDEX entradas_vtt_conta ON entradas_vtt (conta);
   `,
+  `
+  CREATE TABLE sessoes_vtt (
+    id INTEGER PRIMARY KEY,
+    mesa_id TEXT NOT NULL REFERENCES mesas_vtt (id) ON DELETE CASCADE,
+    aberta_em INTEGER NOT NULL,
+    vista_em INTEGER NOT NULL,
+    fechada INTEGER NOT NULL DEFAULT 0,
+    jogadores TEXT NOT NULL DEFAULT '[]',
+    aviso_id TEXT,
+    historia_id TEXT,
+    texto TEXT,
+    aprovado_por TEXT,
+    aprovado_em INTEGER
+  ) STRICT;
+  CREATE INDEX sessoes_vtt_mesa ON sessoes_vtt (mesa_id);
+  CREATE TABLE acontecimentos_vtt (
+    id INTEGER PRIMARY KEY,
+    sessao_id INTEGER NOT NULL REFERENCES sessoes_vtt (id) ON DELETE CASCADE,
+    tipo TEXT NOT NULL,
+    titulo TEXT NOT NULL,
+    criado_em INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX acontecimentos_vtt_sessao ON acontecimentos_vtt (sessao_id);
+  `,
 ];
 
 export type Banco = DatabaseSync;

@@ -1,4 +1,4 @@
-import { combateFeitoSchema, fichaDaMesaSchema, olaDoBotSchema, pedidoAoBotSchema, provaDoBotSchema } from '@coalizao/compartilhado/mensagens.ts'
+import { combateFeitoSchema, fichaDaMesaSchema, olaDoBotSchema, pedidoAoBotSchema, provaDoBotSchema, resumoDaSessaoSchema } from '@coalizao/compartilhado/mensagens.ts'
 import { z } from 'zod'
 import type { Entity } from '../rules/entity.ts'
 import { rollRequestAnswerSchema, rollRequestCancelSchema, rollRequestSchema } from './rollRequests.ts'
@@ -72,6 +72,7 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   rollRequestCancelSchema,
   pedidoAoBotSchema,
   combateFeitoSchema,
+  resumoDaSessaoSchema,
   z.object({ type: z.literal('game_state_update'), data: z.object({ ...turn, entityMap: z.record(z.string(), entity) }) }),
   z.object({ type: z.literal('map_update'), data: content }),
   z.object({ type: z.literal('map_patch'), data: z.object({ fields: content, revealed: z.array(z.string()), hidden: z.array(z.string()) }) }),
@@ -79,7 +80,7 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('turn_change'), data: z.object({ ...turn, currentEntityName: z.unknown() }) }),
   z.object({ type: z.literal('roster_update'), characters: z.array(entity) }),
   z.object({ type: z.literal('award_xp'), data: z.object({ amount: z.number().nonnegative(), reason: z.string().optional() }) }),
-  z.object({ type: z.literal('quest_update'), data: z.object({ quests: z.array(content) }) }),
+  z.object({ type: z.literal('quest_update'), data: z.object({ quests: z.array(content), isSync: z.boolean().optional() }) }),
   z.object({ type: z.literal('chat_message'), data: z.object({ ...chat, sender: z.string().default('Mestre') }) }),
   z.object({ type: z.literal('map_ping'), data: z.object(place) }),
   relayed('ambient_change'),

@@ -12,6 +12,8 @@ import {
 } from './playerSheet.ts'
 import type { PlayerSync } from './playerSync.ts'
 import { viewEntity } from './playerView.ts'
+import { describeCritical, isCritical } from './highlights.ts'
+import type { Room } from './room.ts'
 
 interface Announcer {
   gameState: GameState | null
@@ -23,6 +25,7 @@ interface Channel<Actor extends Player> extends Table, Announcer {
   toPlayers: (payload: object, except: Actor) => void
   send: (player: Actor, payload: object) => void
   tellRoll: (who: string, text: string) => void
+  tellHighlight: Room['tellHighlight']
 }
 
 const WITHOUT_HERO: PlayerAction['kind'][] = ['roll', 'opposed']
@@ -87,7 +90,7 @@ export function awardXp(announcer: Announcer, players: Iterable<Player>, amount:
 }
 
 export function runPlayerAction<Actor extends Player>(channel: Channel<Actor>, player: Actor, action: PlayerAction): Outcome | null {
-  const { toHost, toPlayers, send, tellRoll } = channel
+  const { toHost, toPlayers, send, tellRoll, tellHighlight } = channel
   const outcome = resolvePlayerAction(channel, player, action)
   if ('refusal' in outcome) {
     send(player, { type: 'error', code: 'action_refused', message: outcome.refusal })
@@ -116,6 +119,7 @@ export function runPlayerAction<Actor extends Player>(channel: Channel<Actor>, p
     ...(event ? [{ type: 'combat_event', data: event, ...signature }] : []),
   ]
   if (!masterOnly && ROLLS.includes(action.kind)) tellRoll(playerName, lines.map(({ text }) => text).join('\n'))
+  if (!masterOnly && isCritical(outcome)) tellHighlight(describeCritical(playerName))
   for (const notice of notices) {
     toHost(notice)
     if (!masterOnly) toPlayers(notice, player)

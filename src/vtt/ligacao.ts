@@ -12,6 +12,7 @@ import {
 } from '@coalizao/compartilhado/ligacao.ts';
 import {
   mensagemDaMesaSchema,
+  type Acontecimento,
   type Bilhete,
   type CombateDaMesa,
   type CombateFeito,
@@ -42,6 +43,8 @@ export interface OpcoesLigacao {
   aoMudar?(aberta: MesaAberta | null): void;
   aoReceberFicha?(m: FichaDaMesa): void;
   aoMudarCombate?(combate: CombateDaMesa | null): void;
+  aoAcontecer?(a: Acontecimento): void;
+  aoContar?(texto: string): void;
   atender?: Atender;
   nomes?: NomesDoCatalogo;
   buscar?: Buscar;
@@ -227,6 +230,10 @@ export class LigacaoVtt {
           this.atender(m).catch((erro: unknown) => {
             log.error('falha num comando vindo da mesa do VTT', { mesa: mesa.mesa, erro });
           });
+        } else if (m.type === 'bot_acontecimento') {
+          if (this.aberta) this.o.aoAcontecer?.(m);
+        } else if (m.type === 'bot_resumo') {
+          if (this.aberta) this.o.aoContar?.(m.texto);
         } else if (this.aberta) {
           this.o.aoReceberFicha?.(m);
         }

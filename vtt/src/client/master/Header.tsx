@@ -29,7 +29,7 @@ export default function Header({ tab, beings, onTab, onTelly, onSlotReady, onUpd
 
   useEffect(() => {
     const quests = readList(QUESTS_KEY)
-    if (isOnline && quests.length > 0) broadcast('quest_update', { quests })
+    if (isOnline && quests.length > 0) broadcast('quest_update', { quests, isSync: true })
   }, [isOnline, broadcast])
 
   return (

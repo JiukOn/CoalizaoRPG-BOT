@@ -6,6 +6,7 @@ import { answerAtDoor } from './doorMessages.ts'
 import { applyEntityChanges } from './gameState.ts'
 import { awardXp } from './playerActions.ts'
 import { cancelRollRequest, requestRoll } from './rollRequests.ts'
+import { tellQuests, tellReveal } from './highlights.ts'
 import type { Client, Room } from './room.ts'
 
 export function answerHost(room: Room, client: Client, message: HostMessage) {
@@ -49,6 +50,7 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
       if (client !== room.hosts()[0]) break
       for (const bot of room.bots()) room.send(bot, message)
       break
+    case 'bot_resumo':
     case 'bot_ficha_ligar':
     case 'bot_ficha_desligar':
     case 'bot_ficha_decidir':
@@ -95,6 +97,7 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
       room.toPlayers(message)
       break
     case 'quest_update':
+      if (!message.data.isSync) tellQuests(room, message.data.quests)
       room.quests = message.data.quests
       room.toPlayers({ type: 'quest_update', quests: room.quests })
       break
@@ -104,9 +107,12 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
     case 'map_ping':
     case 'ambient_change':
     case 'ambient_music_change':
-    case 'handout_reveal':
-    case 'scene_reveal':
     case 'npc_dialogue':
       room.toPlayers(message)
+      break
+    case 'handout_reveal':
+    case 'scene_reveal':
+      room.toPlayers(message)
+      tellReveal(room, message)
   }
 }

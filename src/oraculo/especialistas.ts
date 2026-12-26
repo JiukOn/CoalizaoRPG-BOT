@@ -39,7 +39,7 @@ const CORTE_EVENTOS = 0.35;
 export function limpar(texto: string): string {
   return texto
     .replace(
-      /<\/?(?:ficha|regras?|eventos?|documento|personage(?:ns|m)|catalogo|linha_do_tempo|orientacao|informacoes)[^>]*>/gi,
+      /<\/?(?:ficha|regras?|eventos?|documento|personage(?:ns|m)|catalogo|linha_do_tempo|sess(?:oes|ao)|orientacao|informacoes)[^>]*>/gi,
       '',
     )
     .trim();
