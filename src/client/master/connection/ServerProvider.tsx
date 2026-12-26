@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { InternetStatus } from '../../../protocol/internet.ts'
+import { reportToTable } from '../../errorLog.ts'
 import { findServer, socketUrl } from '../../serverAddress.ts'
+import { keepMasterPassword, readMasterPassword } from './masterPassword.ts'
 import { connect, type Connection, type ServerMessage, type SocketStatus } from './socket.ts'
 import { ServerContext, type Broadcast, type ConnectedPlayer, type Server, type ServerStatus } from './useServer.ts'
 
 const CLOSED = 0
-const PASSWORD_KEY = 'vtp_masterPassword'
+const NO_INTERNET: InternetStatus = { state: 'closed' }
 const TABLE_EVENTS = new Set(['dice_roll', 'token_move', 'combat_event', 'chat_message', 'map_ping'])
 
 const url = socketUrl(findServer(window.location))
@@ -23,11 +26,12 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
   const [sessionCode, setSessionCode] = useState('')
   const [addresses, setAddresses] = useState<string[]>([])
   const [players, setPlayers] = useState<ConnectedPlayer[]>([])
+  const [internet, setInternet] = useState(NO_INTERNET)
   const connection = useRef<Connection | null>(null)
   const code = useRef('')
 
   const introduce = useCallback(() => {
-    const masterPassword = sessionStorage.getItem(PASSWORD_KEY)
+    const masterPassword = readMasterPassword()
     connection.current?.send('host_hello', {
       ...(code.current && { sessionCode: code.current }),
       ...(masterPassword && { masterPassword }),
@@ -37,19 +41,23 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
   const keepCode = useCallback((next: string) => {
     code.current = next
     setSessionCode(next)
+    reportToTable(next)
   }, [])
 
   const receive = useCallback((message: ServerMessage) => {
     const { type } = message
     if (type === 'host_welcome') {
-      const welcome = message as unknown as { sessionCode: string, ips?: string[], players?: ConnectedPlayer[] }
+      const welcome = message as unknown as { sessionCode: string, ips?: string[], internet?: InternetStatus, players?: ConnectedPlayer[] }
       keepCode(welcome.sessionCode)
       setAddresses(welcome.ips ?? [])
       setPlayers(welcome.players ?? [])
+      setInternet(welcome.internet ?? NO_INTERNET)
       setRefusal('')
       setIsMaster(true)
     } else if (type === 'code_changed') {
       keepCode(String(message.sessionCode))
+    } else if (type === 'internet_status') {
+      setInternet(message.internet as InternetStatus)
     } else if (type === 'player_joined') {
       const joined = { id: String(message.playerId), name: String(message.playerName) }
       setPlayers(current => [...current.filter(({ id }) => id !== joined.id), joined])
@@ -69,6 +77,7 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
     const leave = () => {
       setIsMaster(false)
       setPlayers([])
+      setInternet(NO_INTERNET)
     }
     queueMicrotask(() => {
       if (!isCurrent) return
@@ -108,15 +117,21 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
       setRefusal('')
       setAttempt(Date.now())
     },
-    close: () => setAttempt(CLOSED),
+    close: () => {
+      connection.current?.send('internet_close')
+      setAttempt(CLOSED)
+    },
     enter: password => {
-      sessionStorage.setItem(PASSWORD_KEY, password)
+      keepMasterPassword(password)
       setRefusal('')
       introduce()
     },
     renewCode: () => { connection.current?.send('new_code_request') },
+    internet,
+    openInternet: () => { connection.current?.send('internet_open') },
+    closeInternet: () => { connection.current?.send('internet_close') },
     broadcast,
-  }), [status, sessionCode, addresses, players, refusal, broadcast, introduce])
+  }), [status, sessionCode, addresses, players, refusal, internet, broadcast, introduce])
 
   return <ServerContext.Provider value={server}>{children}</ServerContext.Provider>
 }

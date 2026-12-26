@@ -1,8 +1,11 @@
 import { randomInt } from 'node:crypto'
 import type { WebSocket } from 'ws'
+import type { InternetStatus } from '../protocol/internet.ts'
 import type { MapState } from '../rules/mapPatch.ts'
+import type { Access } from './access.ts'
 import type { Catalog } from './catalog.ts'
 import type { GameState, Id, TableEntity } from './gameState.ts'
+import type { Internet } from './internet.ts'
 import { log } from './log.ts'
 import type { createPlayerNotes } from './playerNotes.ts'
 import { createPlayerSync } from './playerSync.ts'
@@ -11,6 +14,7 @@ export interface Client {
   ws: WebSocket
   role: 'unknown' | 'host' | 'player'
   isLocal: boolean
+  origin: string
   playerName: string
   playerId: string
   characterId: Id | null
@@ -18,7 +22,8 @@ export interface Client {
 }
 
 interface Setup {
-  masterPassword: string | null
+  access: Access
+  openInternet: (onChange: (status: InternetStatus) => void) => Internet
   catalog: Catalog
   notes: ReturnType<typeof createPlayerNotes>
 }
@@ -78,5 +83,7 @@ export function createRoom(setup: Setup) {
     mapState: () => room.mapState,
   })
 
-  return Object.assign(room, { sync })
+  const internet = setup.openInternet(status => room.toHost({ type: 'internet_status', internet: status }))
+
+  return Object.assign(room, { sync, internet })
 }

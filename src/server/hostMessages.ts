@@ -15,6 +15,12 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
     case 'new_code_request':
       room.renewCode()
       break
+    case 'internet_open':
+      if (client.isLocal) void room.internet.open()
+      break
+    case 'internet_close':
+      room.internet.close()
+      break
     case 'game_state_update':
       room.gameState = message.data
       room.sync.sendState()

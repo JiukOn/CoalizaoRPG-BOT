@@ -36,6 +36,13 @@ export function isLocalRequest({ headers, socket }: Origin): boolean {
     && [headers.origin, headers.host].every(address => !address || isTableHost(getHostname(address)))
 }
 
+export function originOf({ headers, socket }: Origin): string {
+  const remote = socket.remoteAddress ?? ''
+  const forwarded = headers['x-forwarded-for']
+  const address = isLoopback(remote) && forwarded ? String(forwarded).split(',').at(-1)!.trim() : remote
+  return address.includes(':') && !address.includes('.') ? address.split(':').slice(0, 4).join(':') : address
+}
+
 export function requireLocal(req: Request, res: Response, next: NextFunction) {
   if (isLocalRequest(req)) return next()
   return res.status(403).json({ error: 'Disponível apenas na máquina do Mestre.' })

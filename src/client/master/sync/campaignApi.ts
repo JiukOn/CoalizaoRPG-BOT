@@ -1,3 +1,4 @@
+import { masterHeaders } from '../connection/masterPassword.ts'
 import type { CampaignBackup, CampaignChanges } from '../../../protocol/campaign.ts'
 
 const URL = '/api/campaign'
@@ -7,12 +8,11 @@ export class CampaignChangedElsewhere extends Error {}
 export class ServerRefused extends Error {}
 
 async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const password = sessionStorage.getItem('vtp_masterPassword')
   const response = await fetch(`${URL}${path}`, {
     method,
     headers: {
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-      ...(password ? { 'X-Master-Password': encodeURIComponent(password) } : {}),
+      ...masterHeaders(),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     ...(path === '/token' ? { signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS) } : {}),

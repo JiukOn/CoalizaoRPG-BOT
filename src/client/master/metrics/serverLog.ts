@@ -1,3 +1,4 @@
+import { masterHeaders } from '../connection/masterPassword.ts'
 import type { AttackEntry, DiceEntry } from './tableLog.ts'
 
 const CLOSED_TABLE = 'OFFLINE'
@@ -5,7 +6,7 @@ const CLOSED_TABLE = 'OFFLINE'
 function post(path: string, entry: object) {
   fetch(`/api/engine/db/${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...masterHeaders() },
     body: JSON.stringify(entry),
   }).catch(() => {})
 }

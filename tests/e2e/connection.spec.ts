@@ -34,6 +34,32 @@ test('o Mestre recarrega a página e ainda vê quem está na mesa', async ({ pag
   await context.close()
 })
 
+test('o Mestre abre a mesa para a internet e o convite passa a levar o link novo', async ({ page }) => {
+  const address = 'https://mesa-de-teste.trycloudflare.com'
+  await page.routeWebSocket(/localhost:3001/, socket => {
+    const server = socket.connectToServer()
+    socket.onMessage(message => {
+      const { type } = JSON.parse(String(message))
+      if (!type.startsWith('internet_')) return server.send(message)
+      const internet = type === 'internet_open' ? { state: 'open', address } : { state: 'closed' }
+      return socket.send(JSON.stringify({ type: 'internet_status', internet }))
+    })
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => { document.title = text } } })
+  })
+  await openMasterTable(page)
+  await page.getByRole('button', { name: 'Convidar jogadores' }).click()
+  const invitation = page.getByRole('dialog', { name: 'Convidar jogadores' })
+  const code = await invitation.getByText(/^[A-Z0-9]{6}$/).innerText()
+  await invitation.getByRole('button', { name: 'Abrir para a internet' }).click()
+  await expect(invitation.getByText('de qualquer lugar')).toBeVisible()
+  await invitation.getByRole('button', { name: 'Copiar link' }).click()
+  await expect(page).toHaveTitle(`${address}/player.html?code=${code}`)
+  await invitation.getByRole('button', { name: 'Fechar para a internet' }).click()
+  await expect(invitation.getByText('no mesmo Wi-Fi')).toBeVisible()
+})
+
 test('o tema e a cor escolhidos continuam depois de recarregar', async ({ page }) => {
   await openMasterTable(page)
   await openTool(page, 'Sessão', 'Configurações')

@@ -1,20 +1,16 @@
 import express from 'express'
 import type { NextFunction, Request, Response } from 'express'
-import { isLocalRequest } from './localAccess.ts'
+import type { Access } from './access.ts'
 import { campaignBackupSchema, campaignChangesSchema, replaceCampaignSchema } from '../protocol/campaign.ts'
 import { CampaignConflict, openCampaignStore } from './campaignStore.ts'
 
 const MAX_CAMPAIGN = '500mb'
 
-export function createCampaignRoutes(folder: string, masterPassword: string | null) {
+export function createCampaignRoutes(folder: string, access: Access) {
   const store = openCampaignStore(folder)
   const routes = express.Router()
 
-  routes.use((req, res, next) => {
-    const knowsPassword = masterPassword !== null && req.headers['x-master-password'] === encodeURIComponent(masterPassword)
-    if (isLocalRequest(req) || knowsPassword) return next()
-    return res.status(403).json({ error: 'Só o Mestre pode abrir a campanha.' })
-  })
+  routes.use(access.requireMaster)
   routes.use(express.json({ limit: MAX_CAMPAIGN }))
 
   routes.get('/token', (_req, res) => { res.json({ token: store.token() }) })

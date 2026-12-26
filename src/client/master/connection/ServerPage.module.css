@@ -68,6 +68,14 @@
   margin-top: 18px;
 }
 
+.internet {
+  margin-top: 22px;
+}
+
+.internet h3 {
+  font-size: 1.15rem;
+}
+
 .players {
   display: flex;
   flex-wrap: wrap;

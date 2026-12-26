@@ -42,8 +42,8 @@ function findFreePort(): Promise<number> {
   })
 }
 
-async function connect() {
-  const ws = new WebSocket(url)
+async function connect(from?: string) {
+  const ws = new WebSocket(url, from ? { headers: { 'X-Forwarded-For': from } } : {})
   const inbox: Message[] = []
   let wake = () => {}
   ws.on('message', raw => {
@@ -134,12 +134,69 @@ describe('mesa no servidor', () => {
   })
 
   it('deixa o jogador voltar por cima de uma conexão velha', async () => {
-    const { code } = await openTable()
+    const { master, code } = await openTable()
     const first = await join(code)
     const { resumeToken, playerId } = await first.next('welcome')
     const duplicate = await join(code)
     expect((await duplicate.next('error')).code).toBe('already_online')
     const resumed = await join(code, { resumeToken })
     expect((await resumed.next('welcome')).playerId).toBe(playerId)
+    resumed.ws.close()
+    await master.next('player_left')
+  })
+
+  it('barra quem tenta adivinhar a senha e deixa entrar quem está em outro lugar', async () => {
+    const { master, code } = await openTable()
+    const guesser = await connect('198.51.100.1')
+    const guess = (characterPassword: string) => {
+      guesser.send({ type: 'join', campaignCode: code, playerName: 'Ana', characterId: 'ana', characterPassword })
+      return guesser.next('error')
+    }
+    for (let count = 0; count < 5; count++) expect((await guess(String(count))).code).toBe('wrong_password')
+    expect((await guess('1234')).code).toBe('too_many_attempts')
+    const owner = await join(code)
+    expect((await owner.next('welcome')).characterId).toBe('ana')
+    owner.ws.close()
+    await master.next('player_left')
+  })
+
+  it('barra quem tenta adivinhar o código da mesa', async () => {
+    const guesser = await connect('198.51.100.2')
+    const codes: (string | undefined)[] = []
+    for (let count = 0; count < 21; count++) {
+      guesser.send({ type: 'get_characters', campaignCode: `X${count}` })
+      codes.push((await guesser.next('error')).code)
+    }
+    expect(codes.slice(0, 20)).toEqual(Array(20).fill('invalid_code'))
+    expect(codes[20]).toBe('too_many_attempts')
+  })
+
+  it('só grava registros de quem está na mesa ou do Mestre', async () => {
+    const { code } = await openTable()
+    const base = url.replace('ws', 'http')
+    const post = (path: string, body: object, headers = {}) => fetch(`${base}${path}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
+    }).then(({ status }) => status)
+    const far = { 'X-Forwarded-For': '198.51.100.3' }
+    const dice = { session_code: code, author: 'Ana', dice_type: 'd20', result: 9, bonus: 0, total: 9 }
+    const errors = [{ message: 'teste', timestamp: '' }]
+    expect(await post('/api/engine/db/log-dice', dice, far)).toBe(403)
+    expect(await post('/api/engine/db/log-dice', dice)).toBe(200)
+    expect(await post('/api/save-error-log', { errors }, far)).toBe(403)
+    expect(await post('/api/save-error-log', { code, errors }, far)).toBe(200)
+  })
+
+  it('não abre para a internet a pedido de um jogador ou de quem ainda está na porta', async () => {
+    const { master, code } = await openTable()
+    const player = await join(code)
+    await player.next('welcome')
+    const stranger = await connect('198.51.100.4')
+    for (const guest of [player, stranger]) {
+      guest.send({ type: 'internet_open' })
+      expect((await guest.next('error')).code).toBe('invalid_message')
+    }
+    master.ws.close()
+    expect((await openTable()).welcome.internet).toEqual({ state: 'closed' })
+    player.ws.close()
   })
 })

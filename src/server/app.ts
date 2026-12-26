@@ -2,12 +2,15 @@ import { existsSync } from 'node:fs'
 import http from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import compression from 'compression'
 import express from 'express'
+import { createAccess } from './access.ts'
 import { createCampaignRoutes } from './campaignRoutes.ts'
 import { loadCatalog } from './catalog.ts'
 import { acceptConnections } from './connections.ts'
 import { createEngineRoutes } from './engineRoutes.ts'
 import { createErrorReports } from './errorReports.ts'
+import { createInternet } from './internet.ts'
 import { isLocalRequest, listLocalAddresses } from './localAccess.ts'
 import { describeError, log, logFatal, openLog } from './log.ts'
 import { answerMapImage } from './mapImage.ts'
@@ -27,17 +30,19 @@ process.on('uncaughtException', error => {
 })
 process.on('unhandledRejection', reason => log('error', describeError(reason)))
 
+const access = createAccess(MASTER_PASSWORD)
 const room = createRoom({
-  masterPassword: MASTER_PASSWORD,
+  access,
+  openInternet: onChange => createInternet({ port: PORT, folder: join(DATA, 'tunel'), onChange }),
   catalog: loadCatalog(),
   notes: createPlayerNotes(join(DATA, 'anotacoes'), join(ROOT, 'database', 'saves')),
 })
 
 const app = express()
-app.use('/api/campaign', createCampaignRoutes(DATA, MASTER_PASSWORD))
+app.use('/api/campaign', createCampaignRoutes(DATA, access))
 app.use(express.json({ limit: '1mb' }))
-app.use('/api/engine', createEngineRoutes(ROOT, DATA))
-app.use('/api/save-error-log', createErrorReports())
+app.use('/api/engine', createEngineRoutes(ROOT, DATA, access))
+app.use('/api/save-error-log', createErrorReports({ access, code: () => room.code }))
 app.get('/api/map-image/:id', answerMapImage(room.sync.findImage))
 app.get('/api/status', (req, res) => {
   res.json({
@@ -48,6 +53,7 @@ app.get('/api/status', (req, res) => {
 })
 
 if (existsSync(PAGES)) {
+  app.use(compression())
   app.use(express.static(PAGES))
   app.get(/^(?!\/api).*/, (_req, res) => { res.sendFile(join(PAGES, 'index.html')) })
 }
@@ -69,6 +75,7 @@ server.listen(PORT, '0.0.0.0', () => {
 
 function close() {
   log('info', 'Mesa fechada.')
+  room.internet.close()
   for (const { ws } of room.clients) ws.terminate()
   server.close(() => process.exit(0))
   server.closeAllConnections()
@@ -76,3 +83,4 @@ function close() {
 
 process.once('SIGINT', close)
 process.once('SIGTERM', close)
+process.once('SIGHUP', close)

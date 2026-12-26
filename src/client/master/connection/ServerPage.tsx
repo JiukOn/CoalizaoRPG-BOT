@@ -64,7 +64,7 @@ export default function ServerPage() {
         <Section title="Precisa de ajuda para conectar?" open={!isOnline}>
           <ul className={styles.help}>
             <li>A mesa precisa do servidor ligado. Na pasta do projeto, rode <code>npm start</code>.</li>
-            <li>Para jogar com alguém de fora da sua rede, use Hamachi, ZeroTier ou Tailscale.</li>
+            <li>Para jogar com alguém de fora da sua rede, clique em Abrir para a internet e mande o link novo. Se ele não funcionar, use Tailscale, ZeroTier ou Hamachi.</li>
             <li>Também dá para hospedar o VTT na internet, com senha de Mestre. O README explica como.</li>
           </ul>
         </Section>

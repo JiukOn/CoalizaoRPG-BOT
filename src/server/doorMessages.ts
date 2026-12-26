@@ -8,9 +8,14 @@ import type { Client, Room } from './room.ts'
 type MessageOf<Type extends DoorMessage['type']> = Extract<DoorMessage, { type: Type }>
 
 const MAX_PLAYERS = 8
+const TOO_MANY = 'Muitas tentativas. Espere um minuto e tente de novo.'
 
-function findHostRefusal({ masterPassword }: Room, { isLocal }: Client, password: string | undefined): string {
-  if (masterPassword !== null) return password === masterPassword ? '' : 'Senha do Mestre incorreta.'
+function findHostRefusal({ access }: Room, { isLocal, origin }: Client, password: string | undefined): string {
+  if (access.hasMasterPassword) {
+    const verdict = access.tryMasterPassword(origin, password)
+    if (verdict === 'blocked') return TOO_MANY
+    return verdict === 'ok' ? '' : 'Senha do Mestre incorreta.'
+  }
   return isLocal ? '' : 'Para conectar o Mestre por outra máquina, inicie o servidor com MASTER_PASSWORD.'
 }
 
@@ -28,6 +33,7 @@ function welcomeHost(room: Room, client: Client, { sessionCode, masterPassword }
     type: 'host_welcome',
     sessionCode: room.code,
     ips: listLocalAddresses(),
+    internet: room.internet.status(),
     players: room.players().map(({ playerId, playerName }) => ({ id: playerId, name: playerName })),
   })
 }
@@ -44,9 +50,13 @@ function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
   }
 
   const hero = findHero(room.roster, room.gameState, { characterId, playerName })
-  if (hero && !checkHeroPassword(hero, characterPassword)) {
-    log('warn', `Senha errada para ${playerName}.`)
-    return refuse('wrong_password', 'Senha incorreta para este personagem.')
+  if (hero) {
+    const verdict = room.access.tryHeroPassword(client.origin, String(hero.id), checkHeroPassword(hero, characterPassword))
+    if (verdict === 'blocked') return refuse('too_many_attempts', TOO_MANY)
+    if (verdict === 'wrong') {
+      log('warn', `Senha errada para ${playerName}.`)
+      return refuse('wrong_password', 'Senha incorreta para este personagem.')
+    }
   }
 
   const heroId = hero?.id ?? null
@@ -89,13 +99,17 @@ export function answerAtDoor(room: Room, client: Client, message: DoorMessage) {
       welcomeHost(room, client, message)
       return
     case 'get_characters':
-    case 'join':
-      if (message.campaignCode !== room.code) {
+    case 'join': {
+      const verdict = room.access.tryCode(client.origin, message.campaignCode === room.code)
+      if (verdict === 'blocked') {
+        room.send(client, { type: 'error', code: 'too_many_attempts', message: TOO_MANY })
+      } else if (verdict === 'wrong') {
         room.send(client, { type: 'error', code: 'invalid_code', message: 'Código de campanha inválido.' })
       } else if (message.type === 'join') {
         welcomePlayer(room, client, message)
       } else {
         room.send(client, { type: 'character_list', characters: listHeroes(room.roster, room.gameState) })
       }
+    }
   }
 }

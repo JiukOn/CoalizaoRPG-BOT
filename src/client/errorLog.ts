@@ -13,6 +13,9 @@ const IGNORED = ['chrome-extension://', 'moz-extension://', 'spa-maker', 'cupono
 const LONGEST = { message: 4000, stack: 8000, source: 1000 }
 
 let reports: Report[] = []
+let tableCode = ''
+
+export const reportToTable = (code: string) => { tableCode = code }
 
 function keep() {
   try {
@@ -33,7 +36,7 @@ function add(message: string, stack?: string, source?: string) {
   keep()
 }
 
-const pack = () => new Blob([JSON.stringify({ errors: reports })], { type: 'application/json' })
+const pack = () => new Blob([JSON.stringify({ code: tableCode, errors: reports })], { type: 'application/json' })
 
 async function sendReports() {
   if (reports.length === 0) return

@@ -23,8 +23,9 @@ Depois de baixar uma atualização, rode `npm install` antes de abrir a mesa.
 
 ### Jogar com quem está longe
 
-Um servidor só atende a casa e a internet. Há dois caminhos:
+Um servidor só atende a casa e a internet. Há três caminhos:
 
+- **Link temporário:** clique em Convidar e em **Abrir para a internet**. O VTT cria um link da Cloudflare, sem conta, e os jogadores não instalam nada. O link muda a cada vez e deixa de valer quando você fecha a mesa. O botão só aparece no computador que roda o servidor. A Cloudflare não garante esse serviço o tempo todo, então vale ter a rede virtual como reserva.
 - **Rede virtual:** todo mundo instala Tailscale, ZeroTier ou Hamachi e entra com o link do botão Convidar.
 - **Hospedagem:** publique o projeto em um serviço que aceite Docker, defina `MASTER_PASSWORD` e guarde a pasta `/app/data` em um disco permanente. Depois abra o endereço do serviço, digite a senha em Servidor e mande o link do botão Convidar.
 

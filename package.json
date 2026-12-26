@@ -22,6 +22,7 @@
   "dependencies": {
     "@fontsource/alegreya-sans": "^6.0.0",
     "@fontsource/grenze-gotisch": "^6.0.0",
+    "compression": "^1.8.2",
     "dexie": "^4.4.2",
     "express": "^5.2.1",
     "qrcode-generator": "^2.0.4",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.4",
     "@playwright/test": "1.63.0",
+    "@types/compression": "^1.8.1",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/react": "^19.2.14",

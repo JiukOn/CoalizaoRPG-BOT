@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import express from 'express'
 import type { Response } from 'express'
 import type { ZodType } from 'zod'
+import type { Access } from './access.ts'
 import { requireLocal } from './localAccess.ts'
 import { createBackups } from './backups.ts'
 import { CombatEntrySchema, DiceEntrySchema, openSessionLog } from './sessionLog.ts'
@@ -13,11 +14,12 @@ function record<T>(schema: ZodType<T>, body: unknown, res: Response, save: (entr
   return res.json({ success: true })
 }
 
-export function createEngineRoutes(root: string, dataFolder: string) {
+export function createEngineRoutes(root: string, dataFolder: string, access: Access) {
   const log = openSessionLog(join(dataFolder, 'sessoes.db'), join(root, 'database', 'coalizao.db'))
   const backups = createBackups(root)
   const routes = express.Router()
 
+  routes.use('/db', access.requireMaster)
   routes.post('/db/log-combat', (req, res) => { record(CombatEntrySchema, req.body, res, log.logCombat) })
   routes.post('/db/log-dice', (req, res) => { record(DiceEntrySchema, req.body, res, log.logDice) })
   routes.get('/db/stats/:code', (req, res) => { res.json(log.stats(req.params.code)) })

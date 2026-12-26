@@ -57,6 +57,8 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
   ping,
   hostHello,
   z.object({ type: z.literal('new_code_request') }),
+  z.object({ type: z.literal('internet_open') }),
+  z.object({ type: z.literal('internet_close') }),
   z.object({ type: z.literal('game_state_update'), data: z.object({ ...turn, entityMap: z.record(z.string(), entity) }) }),
   z.object({ type: z.literal('map_update'), data: content }),
   z.object({ type: z.literal('map_patch'), data: z.object({ fields: content, revealed: z.array(z.string()), hidden: z.array(z.string()) }) }),

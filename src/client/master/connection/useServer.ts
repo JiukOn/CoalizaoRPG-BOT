@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { InternetStatus } from '../../../protocol/internet.ts'
 
 export type ServerStatus = 'closed' | 'connecting' | 'online' | 'failed' | 'refused'
 
@@ -21,6 +22,9 @@ export interface Server {
   close: () => void
   enter: (password: string) => void
   renewCode: () => void
+  internet: InternetStatus
+  openInternet: () => void
+  closeInternet: () => void
   broadcast: Broadcast
 }
 

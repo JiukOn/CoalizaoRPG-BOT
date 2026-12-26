@@ -3,7 +3,7 @@ import { WebSocketServer, type WebSocket } from 'ws'
 import { doorMessageSchema, hostMessageSchema, playerMessageSchema } from '../protocol/messages.ts'
 import { answerAtDoor } from './doorMessages.ts'
 import { answerHost } from './hostMessages.ts'
-import { isLocalRequest } from './localAccess.ts'
+import { isLocalRequest, originOf } from './localAccess.ts'
 import { describeError, log } from './log.ts'
 import { answerPlayer } from './playerMessages.ts'
 import type { Client, Room } from './room.ts'
@@ -49,7 +49,7 @@ export function acceptConnections(server: Server, room: Room) {
   sockets.on('close', () => clearInterval(heartbeat))
 
   sockets.on('connection', (ws, request) => {
-    const client: Client = { ws, role: 'unknown', isLocal: isLocalRequest(request), playerName: '', playerId: '', characterId: null, resumeToken: '' }
+    const client: Client = { ws, role: 'unknown', isLocal: isLocalRequest(request), origin: originOf(request), playerName: '', playerId: '', characterId: null, resumeToken: '' }
     room.clients.add(client)
     alive.add(ws)
     ws.on('pong', () => { alive.add(ws) })
