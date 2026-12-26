@@ -348,7 +348,7 @@ function App() {
   const onMap = activeTab === 'mapa'
 
   if (isTvMode) {
-    return <TvDisplayPage onExitTvMode={() => setIsTvMode(false)} />
+    return <TvDisplayPage tableEntities={tableEntities} onExitTvMode={() => setIsTvMode(false)} />
   }
 
   return (

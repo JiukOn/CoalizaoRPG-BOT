@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { calculateRouteDistance } from '@shared/utils/lightingUtils.js'
 import { computeLitCells, computeSight } from '@rules/vision.ts'
 
-describe('Dynamic Lighting & Route Calculations', () => {
+describe('Dynamic Lighting', () => {
   describe('computeLitCells', () => {
     it('illuminates cells around a light source within radius', () => {
       const lights = [{ x: 100, y: 100, radius: 2, color: '#FBBF24' }]
@@ -35,22 +34,6 @@ describe('Dynamic Lighting & Route Calculations', () => {
       const visible = computeSight({ mapX: 75, mapY: 75, visionRadius: 1 }, { gridConfig: { size: 50 } }, lightCells)
       expect(visible.has('1,1')).toBe(true)
       expect(visible.has('5,5')).toBe(true)
-    })
-  })
-
-  describe('calculateRouteDistance', () => {
-    it('calculates orthogonal distance correctly', () => {
-      const result = calculateRouteDistance(0, 0, 4, 0, 1.5)
-      expect(result.distanceCells).toBe(4)
-      expect(result.distanceMeters).toBe(6)
-      expect(result.formatted).toBe('6m (4q)')
-    })
-
-    it('calculates diagonal distance correctly', () => {
-      const result = calculateRouteDistance(0, 0, 3, 4, 1.5)
-      // 3-4-5 triangle -> 5 cells * 1.5 = 7.5m
-      expect(result.distanceCells).toBe(5)
-      expect(result.distanceMeters).toBe(7.5)
     })
   })
 })

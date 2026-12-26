@@ -157,7 +157,7 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
 
     // ── Map Ping (Host to Players) ──────────────────────────────────────────
     case 'map_ping': {
-      if (client.role !== 'host') return true;
+      if (client.role !== 'host') return false;
       ctx.broadcastToRole('player', { type: 'map_ping', data: msg.data });
       return true;
     }
@@ -228,7 +228,7 @@ export function handleMasterMessage(ctx, clientId, ws, msg) {
 
     // ── Chat Messages ─────────────────────────────────────────────────────────
     case 'chat_message': {
-      if (client.role !== 'host') return true;
+      if (client.role !== 'host') return false;
       const text = msg.text || msg.data?.text || '';
       const sender = msg.sender || msg.data?.sender || 'Mestre';
       const target = msg.target || msg.data?.target;

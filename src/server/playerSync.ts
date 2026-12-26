@@ -1,5 +1,6 @@
 import { viewEntityChanges, viewGameState, viewMapPatch, viewMapState, viewTurnChange, visibleKeysFor } from '../../shared/utils/sessionRules.js'
 import type { MapPatch, MapState } from '../rules/mapPatch.ts'
+import { createMapImage } from './mapImage.ts'
 
 type Entity = Record<string, unknown>
 
@@ -27,6 +28,18 @@ export type PlayerSync = ReturnType<typeof createPlayerSync>
 
 export function createPlayerSync({ players, gameState, mapState }: Table) {
   const lastSeen = new WeakMap<object, string>()
+  const mapImage = createMapImage()
+
+  const linkImage = (fields: Entity): Entity => {
+    if (!('imageData' in fields)) return fields
+    const { imageData, ...others } = fields
+    return { ...others, image: mapImage.publish(imageData) }
+  }
+
+  const viewMap = () => {
+    const map = viewMapState(mapState())
+    return map && linkImage(map)
+  }
 
   const send = (player: Player, payload: object) => {
     if (player.ws.readyState === OPEN) player.ws.send(JSON.stringify(payload))
@@ -51,20 +64,23 @@ export function createPlayerSync({ players, gameState, mapState }: Table) {
   }
 
   return {
-    snapshot: (player: Player) => ({ gameState: viewState(player), mapState: viewMapState(mapState()) }),
+    snapshot: (player: Player) => ({ gameState: viewState(player), mapState: viewMap() }),
+
+    findImage: mapImage.find,
 
     sendState() {
       for (const player of players()) send(player, { type: 'game_state', data: viewState(player) })
     },
 
     sendMap() {
-      const payload = { type: 'map_update', data: viewMapState(mapState()) }
+      const payload = { type: 'map_update', data: viewMap() }
       for (const player of players()) send(player, payload)
       refreshAll()
     },
 
     sendMapPatch(patch: MapPatch) {
-      const payload = { type: 'map_patch', data: viewMapPatch(patch) }
+      const visible = viewMapPatch(patch)
+      const payload = { type: 'map_patch', data: { ...visible, fields: linkImage(visible.fields) } }
       for (const player of players()) send(player, payload)
       refreshAll()
     },

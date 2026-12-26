@@ -14,7 +14,8 @@ import { DockButton, Panel, PanelsProvider, usePanels } from '@shared/components
 import { withVitals } from '@shared/utils/vitals.js'
 import { getClassName } from '@shared/utils/catalogNames.js'
 import TurnStrip, { EntityMark } from '@shared/components/TurnStrip.jsx'
-import PlayerMap from '../components/map/PlayerMap.jsx'
+import PlayerMap from '@client/player/map/PlayerMap.tsx'
+import { fileUrl } from '@client/serverAddress.ts'
 import ActionBar from '../components/hud/ActionBar.jsx'
 import RollCard from '@shared/components/RollCard.jsx'
 import DiceThrowOverlay from '@shared/components/DiceThrowOverlay.jsx'
@@ -393,6 +394,7 @@ function PlayerTable({ session, onDisconnect }) {
         <ErrorBoundary>
           <PlayerMap
             mapData={mapData}
+            imageAddress={mapData?.image ? fileUrl(mapData.image, session.wsUrl) : null}
             myEntity={myEntity}
             wsSend={wsSend}
             entityMap={entityMap}

@@ -31,6 +31,7 @@ import { applyMapPatch } from '../../src/rules/mapPatch.ts'
 import { playerActionMessageSchema } from '../../src/protocol/playerActions.ts'
 import { loadCatalog } from '../../src/server/catalog.ts'
 import { awardXp, runPlayerAction } from '../../src/server/playerActions.ts'
+import { answerMapImage } from '../../src/server/mapImage.ts'
 import { createPlayerSync } from '../../src/server/playerSync.ts'
 
 const catalog = loadCatalog()
@@ -112,6 +113,14 @@ app.get('/api/room/:code', (req, res) => {
     players: [...room.players.values()].map(p => ({ name: p.playerName, id: p.playerId })),
   })
 })
+
+app.get('/api/map-image/:id', answerMapImage((id) => {
+  for (const room of rooms.values()) {
+    const image = room.sync.findImage(id)
+    if (image) return image
+  }
+  return null
+}))
 
 // ── WebSocket ─────────────────────────────────────────────────────────────────
 // Tracks all active connections: clientId → { ws, roomCode?, role? }

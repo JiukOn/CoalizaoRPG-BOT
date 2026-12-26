@@ -50,6 +50,21 @@ describe('o que cada jogador recebe', () => {
     expect(JSON.stringify(inbox.pop())).not.toContain('Emboscada')
   })
 
+  it('manda o endereço da imagem do mapa, não a imagem', () => {
+    const { sync, player, inbox, patchMap } = openTable()
+    const picture = `data:image/png;base64,${Buffer.from('mapa da taverna').toString('base64')}`
+    patchMap({ fields: { imageData: picture }, revealed: [], hidden: [] })
+    const { fields } = inbox.find(m => m.type === 'map_patch')!.data
+    expect(fields).toEqual({ image: expect.stringMatching(/^\/api\/map-image\/\w{64}$/) })
+    expect(sync.snapshot(player).mapState).toMatchObject(fields)
+    expect(JSON.stringify(sync.snapshot(player))).not.toContain('base64')
+    const id = String(fields.image).split('/').at(-1)!
+    expect(sync.findImage(id)?.bytes.toString()).toBe('mapa da taverna')
+    patchMap({ fields: { imageData: null }, revealed: [], hidden: [] })
+    expect(sync.snapshot(player).mapState).toMatchObject({ image: null })
+    expect(sync.findImage('outra')).toBeNull()
+  })
+
   it('mostra o inimigo quando o Mestre revela o lugar ou desliga a névoa', () => {
     const { sync, player, inbox, patchMap } = openTable()
     sync.snapshot(player)

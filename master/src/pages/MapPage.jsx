@@ -2,9 +2,13 @@
 import { getAttributeBonus, getCurrentHp, getMaxHp } from '@rules/attributes.ts'
 import { clearNearDeathOnHeal } from '@rules/nearDeath.ts'
 import DialogLayer from '@shared/components/DialogLayer.jsx'
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import Token from '../components/map/Token.jsx'
+import FogCover from '@client/master/map/FogCover.tsx'
+import Drawings from '@client/master/map/Drawings.tsx'
+import Intent from '@client/master/map/Intent.tsx'
+import { middleOf, zoomAround } from '@client/map/view.ts'
 import AreaAttack from '@client/master/AreaAttack.tsx'
 import { saveGridSize } from '@client/master/grid.ts'
 import { distanceToLeave } from '@rules/area.ts'
@@ -20,16 +24,15 @@ import PhysicalTVModal from '../components/map/PhysicalTVModal.jsx'
 import { MARKER_TYPES } from '@shared/utils/mapMarkers.js'
 import { findRoute } from '@rules/pathfinding.ts'
 import { getCellsInBrushRadius, applyRevealBrush, applyHideBrush } from '@shared/utils/fogUtils.js'
-import { Sliders, Zap, Glyph, drawGlyph } from '@shared/icons/index.jsx'
+import { Sliders, Zap, Glyph } from '@shared/icons/index.jsx'
 import { db } from '../services/database.js'
 import { useServer } from '../context/ServerContext.jsx'
-import { MAP_WIDTH, MAP_HEIGHT, computeVisionCells } from '@rules/vision.ts'
+import { MAP_WIDTH, MAP_HEIGHT } from '@rules/vision.ts'
 import { diffMap } from '@rules/mapPatch.ts'
 import {
   getTokensInCircleAoE,
   getTokensInConeAoE,
   getTokensInLineAoE,
-  calculatePathDistance,
 } from '@shared/utils/aoeTargeting.js'
 import {
   canEntityMount,
@@ -39,6 +42,7 @@ import {
 } from '@shared/utils/mountCoupling.js'
 
 const METERS_PER_SQUARE = 1.5
+const START_VIEW = { x: 0, y: 0, zoom: 1 }
 
 // Snap world pos to nearest grid cell center
 function snapPos(x, y, size, offX, offY) {
@@ -78,33 +82,14 @@ function wallEndSnapped(start, current) {
   return { x: start.x + Math.cos(angle) * len, y: start.y + Math.sin(angle) * len }
 }
 
-// Compute if a point is within an active AoE spell template
-function isPointInAoe(px, py, aoe, size) {
-  if (!aoe) return false
-  const radiusPx = (aoe.radiusMeters / METERS_PER_SQUARE) * size
-  const dx = px - aoe.x
-  const dy = py - aoe.y
-  const dist = Math.hypot(dx, dy)
+const limitZoom = zoom => Math.max(0.15, Math.min(5, zoom))
 
-  if (aoe.shape === 'circle') {
-    return dist <= radiusPx
-  }
-  if (aoe.shape === 'cone') {
-    if (dist > radiusPx || dist === 0) return false
-    const angle = Math.atan2(dy, dx)
-    let diff = Math.abs(angle - (aoe.angle || 0))
-    if (diff > Math.PI) diff = 2 * Math.PI - diff
-    return diff <= Math.PI / 4 // 90° total cone (+- 45°)
-  }
-  if (aoe.shape === 'line') {
-    const halfWidth = size / 2
-    const len = radiusPx
-    const ang = aoe.angle || 0
-    const rx = Math.cos(-ang) * dx - Math.sin(-ang) * dy
-    const ry = Math.sin(-ang) * dx + Math.cos(-ang) * dy
-    return rx >= 0 && rx <= len && Math.abs(ry) <= halfWidth
-  }
-  return false
+function tokensInArea({ shape, x, y, radiusMeters, angle = 0 }, tokens, gridSize) {
+  const radiusPx = (radiusMeters / METERS_PER_SQUARE) * gridSize
+  if (shape === 'circle') return getTokensInCircleAoE({ x, y }, radiusPx, tokens, gridSize)
+  if (shape === 'cone') return getTokensInConeAoE({ x, y }, radiusPx, angle, 90, tokens, gridSize)
+  const end = { x: x + Math.cos(angle) * radiusPx, y: y + Math.sin(angle) * radiusPx }
+  return getTokensInLineAoE({ x, y }, end, gridSize, tokens, gridSize)
 }
 
 // Default empty map data
@@ -257,15 +242,17 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
   // ── Per-map data (active map) ─────────────────────────────────────────────
   const [mapData, setMapData] = useState(emptyMapData())
   const sentMapRef = useRef(null)
+  const savedMapRef = useRef(null)
   const mapDataRef = useRef(mapData)  // for saving before switch without stale closure
 
   // ── Save current map state to DB ──────────────────────────────────────────
   useEffect(() => saveGridSize(mapData.gridConfig.size), [mapData.gridConfig.size])
 
   const saveCurrentMap = useCallback(async (id, data) => {
-    if (!id) return
+    if (!id || savedMapRef.current === data) return
     try {
       await db.maps.update(id, serializeMap(data))
+      savedMapRef.current = data
     } catch (err) {
       console.error('[MapPage] Failed to save map:', err)
     }
@@ -302,8 +289,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
   const setMapField = (key, val) => setMapData(prev => ({ ...prev, [key]: val }))
 
   // ── Viewport ──────────────────────────────────────────────────────────────
-  const [scale, setScale]   = useState(1)
-  const [offset, setOffset] = useState({ x: 0, y: 0 })
+  const [view, setView] = useState(START_VIEW)
+  const { zoom: scale } = view
   const [mapMenuOpen, setMapMenuOpen] = useState(false)
   const [hintDismissed, setHintDismissed] = useState(false)
 
@@ -350,7 +337,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
   const [currentWeather, setCurrentWeather]     = useState('none') // { shape, x, y, radiusMeters, color, angle }
 
   const handleApplyTVMode = ({ scale: newScale, hidePlayerTokens: shouldHide }) => {
-    setScale(newScale)
+    setView(current => ({ ...current, zoom: newScale }))
     setHidePlayerTokens(shouldHide)
     setTvModeActive(true)
   }
@@ -364,8 +351,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
       const width = Math.max(...xs) - Math.min(...xs)
       const height = Math.max(...ys) - Math.min(...ys)
       const fit = Math.max(0.15, Math.min(1, view.width / (width + 400), view.height / (height + 600)))
-      setScale(fit)
-      setOffset({
+      setView({
+        zoom: fit,
         x: view.width / 2 - (Math.min(...xs) + width / 2) * fit,
         y: view.height / 2 - (Math.min(...ys) + height / 2) * fit,
       })
@@ -420,7 +407,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
   useEffect(() => {
     if (pings.length === 0) return
     const timer = setInterval(() => {
-      setPings(prev => prev.filter(p => Date.now() - p.startTime < 2500))
+      setPings(prev => (prev.some(p => Date.now() - p.startTime >= 2500) ? prev.filter(p => Date.now() - p.startTime < 2500) : prev))
     }, 100)
     return () => clearInterval(timer)
   }, [pings.length])
@@ -431,27 +418,13 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
   // Entity sheet modal — opened on token double-click
 
   const containerRef = useRef(null)
-  const canvasRef    = useRef(null)
-  const mapImageRef  = useRef(null)
-  const renderCanvasRef = useRef()
 
-  useEffect(() => {
-    if (!mapImage) {
-      mapImageRef.current = null
-      renderCanvasRef.current?.()
-      return
-    }
-    let active = true
-    const img = new Image()
-    img.onload = () => {
-      if (active) {
-        mapImageRef.current = img
-        renderCanvasRef.current?.()
-      }
-    }
-    img.src = mapImage
-    return () => { active = false }
-  }, [mapImage])
+  const showMap = useCallback((record) => {
+    const data = deserializeMap(record)
+    savedMapRef.current = data
+    setMapData(data)
+    setActiveMapId(record.id)
+  }, [])
 
   // ── Load maps from DB on mount ────────────────────────────────────────────
   useEffect(() => {
@@ -463,11 +436,10 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
         return db.maps.toArray()
       })
       setMaps(list.map(m => ({ id: m.id, name: m.name })))
-      setMapData(deserializeMap(list[0]))
-      setActiveMapId(list[0].id)
+      showMap(list[0])
     }
     load()
-  }, [])
+  }, [showMap])
 
   useEffect(() => {
     if (!setTableEntities || !tableEntities.some(e => e.mapX == null || e.mapY == null)) return
@@ -493,9 +465,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     if (newId === activeMapId) return
     await saveCurrentMap(activeMapId, mapDataRef.current)
     const record = await db.maps.get(newId)
-    setMapData(deserializeMap(record))
-    setActiveMapId(newId)
-    setScale(1); setOffset({ x: 0, y: 0 })
+    showMap(record)
+    setView(START_VIEW)
     setActiveTool('select')
     setMeasurePts({ start: null, end: null })
     setWallStart(null); setWallPreview(null)
@@ -508,9 +479,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     const id = await db.maps.add({ name, campaignId: 'coalizao', createdAt: new Date().toISOString(), ...serializeMap(emptyMapData()) })
     setMaps(prev => [...prev, { id, name }])
     const record = await db.maps.get(id)
-    setMapData(deserializeMap(record))
-    setActiveMapId(id)
-    setScale(1); setOffset({ x: 0, y: 0 })
+    showMap(record)
+    setView(START_VIEW)
   }
 
   // ── Delete map ────────────────────────────────────────────────────────────
@@ -521,8 +491,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     setMaps(remaining)
     if (activeMapId === id) {
       const record = await db.maps.get(remaining[0].id)
-      setMapData(deserializeMap(record))
-      setActiveMapId(remaining[0].id)
+      showMap(record)
     }
   }
 
@@ -534,340 +503,32 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     setRenamingId(null)
   }
 
-  // ── Canvas render ─────────────────────────────────────────────────────────
-  const renderCanvas = useCallback(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
+  const caught = useMemo(
+    () => (activeAoe ? tokensInArea(activeAoe, tableEntities, gridConfig.size) : []),
+    [activeAoe, tableEntities, gridConfig.size],
+  )
+  const caughtPlaces = useMemo(() => caught.map(({ mapX, mapY }) => ({ x: mapX ?? 0, y: mapY ?? 0 })), [caught])
 
-    // Fog of War — combine manually revealed cells with dynamic token vision
-    if (fogEnabled) {
-      // Compute dynamic vision from all tokens that have visionRadius
-      const dynamicCells = new Set(revealedCells)
-      tableEntities.forEach(entity => {
-        if (entity.visionRadius) {
-          const cells = computeVisionCells(entity, gridConfig, wallSegments)
-          cells.forEach(k => dynamicCells.add(k))
-        }
-      })
+  const targetLine = useMemo(() => {
+    const [from, to] = [selectedTokenId, targetedTokenId].map(id => tableEntities.find(entity => entity.tableId === id))
+    if (!from || !to || from === to) return null
+    return [from, to].map(({ mapX, mapY }) => ({ x: mapX ?? 0, y: mapY ?? 0 }))
+  }, [selectedTokenId, targetedTokenId, tableEntities])
 
-      ctx.save()
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.85)'
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.globalCompositeOperation = 'destination-out'
-      const { size, offsetX: ox, offsetY: oy } = gridConfig
-      dynamicCells.forEach(key => {
-        const [c, r] = key.split(',').map(Number)
-        ctx.fillRect(c * size + ox, r * size + oy, size, size)
-      })
-      ctx.restore()
-    }
+  const movement = useMemo(() => {
+    if (!activeTokenId || dragWaypoints.length < 2) return null
+    const mover = tableEntities.find(entity => entity.tableId === activeTokenId)
+    return { points: dragWaypoints, range: movementRange(getAttributeBonus(mover, 'dex')) }
+  }, [activeTokenId, dragWaypoints, tableEntities])
 
-    // Draw saved freehand paths
-    const renderPath = (path) => {
-      if (path.points.length < 2) return
-      ctx.save()
-      ctx.beginPath()
-      ctx.moveTo(path.points[0].x, path.points[0].y)
-      for (let i = 1; i < path.points.length; i++) ctx.lineTo(path.points[i].x, path.points[i].y)
-      ctx.strokeStyle = path.color; ctx.lineWidth = path.size
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round'
-      ctx.stroke(); ctx.restore()
-    }
-    drawPaths.forEach(renderPath)
-    if (currentPath) renderPath(currentPath)
-
-    // Draw wall segments (with door visual distinction)
-    const allWalls = [...wallSegments, ...(wallPreview ? [wallPreview] : [])]
-    allWalls.forEach(w => {
-      ctx.save()
-      ctx.beginPath()
-      ctx.moveTo(w.x1, w.y1)
-      ctx.lineTo(w.x2, w.y2)
-
-      if (w.isDoor) {
-        const doorColors = { open: '#9bbf74', closed: '#CD853F', locked: '#e4573d' }
-        const color = doorColors[w.doorState] || '#CD853F'
-        ctx.strokeStyle = color
-        ctx.lineWidth = w.width || 4
-        ctx.lineCap = 'round'
-        ctx.shadowColor = color
-        ctx.shadowBlur = 6
-        if (w.doorState === 'open') {
-          ctx.setLineDash([6, 8])
-          ctx.globalAlpha = 0.5
-        }
-        ctx.stroke()
-
-        // Draw door icon marker at midpoint
-        ctx.shadowBlur = 0
-        ctx.globalAlpha = 1
-        const mx = (w.x1 + w.x2) / 2
-        const my = (w.y1 + w.y2) / 2
-        drawGlyph(ctx, w.doorState === 'locked' ? 'cadeado' : 'porta', mx, my, 18, '#efe6d4')
-      } else if (w.isWindow || w.wallType === 'window') {
-        ctx.strokeStyle = '#7cc2ab'
-        ctx.lineWidth = w.width || 3.5
-        ctx.lineCap = 'round'
-        ctx.shadowColor = '#7cc2ab'
-        ctx.shadowBlur = 8
-        ctx.setLineDash([8, 4])
-        ctx.stroke()
-
-        const mx = (w.x1 + w.x2) / 2
-        const my = (w.y1 + w.y2) / 2
-        ctx.shadowBlur = 0
-        drawGlyph(ctx, 'janela', mx, my, 16, '#efe6d4')
-      } else if (w.isOneWay || w.wallType === 'cliff') {
-        ctx.strokeStyle = '#b98ba6'
-        ctx.lineWidth = w.width || 4
-        ctx.lineCap = 'round'
-        ctx.shadowColor = '#b98ba6'
-        ctx.shadowBlur = 6
-        ctx.setLineDash([12, 4])
-        ctx.stroke()
-
-        const mx = (w.x1 + w.x2) / 2
-        const my = (w.y1 + w.y2) / 2
-        ctx.shadowBlur = 0
-        drawGlyph(ctx, 'camadas', mx, my, 16, '#efe6d4')
-      } else {
-        ctx.strokeStyle = w.color || '#dcb765'
-        ctx.lineWidth = w.width || 3
-        ctx.lineCap = 'round'
-        ctx.shadowColor = w.color || '#dcb765'
-        ctx.shadowBlur = 4
-        ctx.stroke()
-      }
-      ctx.restore()
-    })
-
-    // Measure line
-    if (measurePts.start && measurePts.end) {
-      const { start: s, end: e } = measurePts
-      ctx.save()
-      ctx.setLineDash([6, 5])
-      ctx.strokeStyle = '#b98ba6'; ctx.lineWidth = 2.5
-      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); ctx.stroke()
-      ctx.fillStyle = '#b98ba6'
-      ;[s, e].forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill() })
-      ctx.restore()
-    }
-
-    if (measureRoute && measureRoute.path.length > 1) {
-      ctx.save()
-      ctx.strokeStyle = '#9bbf74'
-      ctx.lineWidth = 4
-      ctx.lineJoin = 'round'
-      ctx.beginPath()
-      measureRoute.path.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)))
-      ctx.stroke()
-      ctx.restore()
-    }
-
-    // Tactical Target Line (between selected token and targeted token)
-    if (selectedTokenId && targetedTokenId && selectedTokenId !== targetedTokenId) {
-      const source = tableEntities.find(en => en.tableId === selectedTokenId)
-      const target = tableEntities.find(en => en.tableId === targetedTokenId)
-      if (source && target) {
-        const sDef = defaultPos(tableEntities.indexOf(source), gridConfig.size)
-        const tDef = defaultPos(tableEntities.indexOf(target), gridConfig.size)
-        const sx = source.mapX ?? sDef.x
-        const sy = source.mapY ?? sDef.y
-        const tx = target.mapX ?? tDef.x
-        const ty = target.mapY ?? tDef.y
-
-        const distPx = Math.hypot(tx - sx, ty - sy)
-        const distSquares = distPx / gridConfig.size
-        const distMeters = distSquares * METERS_PER_SQUARE
-
-        const rangeColor = distMeters <= 1.5 ? '#9bbf74' : distMeters <= 15 ? '#dcb765' : '#e4573d'
-
-        ctx.save()
-        ctx.setLineDash([6, 6])
-        ctx.strokeStyle = rangeColor
-        ctx.lineWidth = 2.5
-        ctx.shadowColor = rangeColor
-        ctx.shadowBlur = 6
-        ctx.beginPath()
-        ctx.moveTo(sx, sy)
-        ctx.lineTo(tx, ty)
-        ctx.stroke()
-        ctx.restore()
-
-        // Distance Badge
-        ctx.save()
-        const mx = (sx + tx) / 2
-        const my = (sy + ty) / 2
-        const badgeText = `${distMeters.toFixed(1)}m`
-        ctx.font = 'bold 13px sans-serif'
-        const textW = ctx.measureText(badgeText).width
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.85)'
-        ctx.strokeStyle = rangeColor
-        ctx.lineWidth = 1.5
-        ctx.beginPath()
-        ctx.roundRect(mx - textW / 2 - 8, my - 11, textW + 16, 22, 5)
-        ctx.fill()
-        ctx.stroke()
-        ctx.fillStyle = rangeColor
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText(badgeText, mx, my)
-        ctx.restore()
-
-        // Target Crosshair on target
-        ctx.save()
-        ctx.translate(tx, ty)
-        ctx.strokeStyle = '#e4573d'
-        ctx.lineWidth = 2.5
-        ctx.shadowColor = '#e4573d'
-        ctx.shadowBlur = 8
-        const tSize = gridConfig.size / 2 + 8
-        ctx.beginPath()
-        ctx.arc(0, 0, tSize, 0, Math.PI * 2)
-        ctx.stroke()
-        ctx.beginPath()
-        ctx.moveTo(0, -(tSize + 6)); ctx.lineTo(0, -(tSize - 4))
-        ctx.moveTo(0, tSize - 4); ctx.lineTo(0, tSize + 6)
-        ctx.moveTo(-(tSize + 6), 0); ctx.lineTo(-(tSize - 4), 0)
-        ctx.moveTo(tSize - 4, 0); ctx.lineTo(tSize + 6, 0)
-        ctx.stroke()
-        ctx.restore()
-      }
-    }
-
-    // AoE Spell Template
-    if (activeAoe) {
-      const { shape, x, y, radiusMeters, color, angle = 0 } = activeAoe
-      const radiusPx = (radiusMeters / METERS_PER_SQUARE) * gridConfig.size
-
-      ctx.save()
-      ctx.translate(x, y)
-
-      if (shape === 'circle') {
-        // Fill
-        ctx.beginPath()
-        ctx.arc(0, 0, radiusPx, 0, Math.PI * 2)
-        ctx.fillStyle = `${color}33`
-        ctx.fill()
-        // Border
-        ctx.setLineDash([8, 6])
-        ctx.strokeStyle = color
-        ctx.lineWidth = 2.5
-        ctx.shadowColor = color
-        ctx.shadowBlur = 10
-        ctx.stroke()
-      } else if (shape === 'cone') {
-        const halfAngle = Math.PI / 4 // 90° cone
-        ctx.beginPath()
-        ctx.moveTo(0, 0)
-        ctx.arc(0, 0, radiusPx, angle - halfAngle, angle + halfAngle)
-        ctx.closePath()
-        ctx.fillStyle = `${color}33`
-        ctx.fill()
-        ctx.setLineDash([8, 6])
-        ctx.strokeStyle = color
-        ctx.lineWidth = 2.5
-        ctx.shadowColor = color
-        ctx.shadowBlur = 10
-        ctx.stroke()
-      } else if (shape === 'line') {
-        const halfWidth = gridConfig.size / 2
-        ctx.rotate(angle)
-        ctx.beginPath()
-        ctx.rect(0, -halfWidth, radiusPx, gridConfig.size)
-        ctx.fillStyle = `${color}33`
-        ctx.fill()
-        ctx.setLineDash([8, 6])
-        ctx.strokeStyle = color
-        ctx.lineWidth = 2.5
-        ctx.shadowColor = color
-        ctx.shadowBlur = 10
-        ctx.stroke()
-      }
-      ctx.restore()
-
-      // Highlight all tokens caught in AoE
-      tableEntities.forEach((entity, index) => {
-        const defPos = defaultPos(index, gridConfig.size)
-        const ex = entity.mapX ?? defPos.x
-        const ey = entity.mapY ?? defPos.y
-        if (isPointInAoe(ex, ey, activeAoe, gridConfig.size)) {
-          ctx.save()
-          ctx.translate(ex, ey)
-          ctx.beginPath()
-          ctx.arc(0, 0, gridConfig.size / 2 + 6, 0, Math.PI * 2)
-          ctx.strokeStyle = color
-          ctx.lineWidth = 3
-          ctx.shadowColor = color
-          ctx.shadowBlur = 12
-          ctx.stroke()
-          ctx.restore()
-        }
-      })
-    }
-
-    // ── Tactical Movement Trajectory & Waypoints ─────────────────────────────
-    if (dragWaypoints.length > 1 && activeTokenId) {
-      const activeEntity = tableEntities.find(en => en.tableId === activeTokenId)
-      const maxMove = movementRange(getAttributeBonus(activeEntity, 'dex'))
-      const pathDist = calculatePathDistance(dragWaypoints, gridConfig.size, METERS_PER_SQUARE)
-
-      const trajColor = pathDist.totalMeters <= maxMove.sureMeters
-        ? '#9bbf74'
-        : pathDist.totalMeters <= maxMove.bestMeters
-        ? '#dcb765'
-        : '#e4573d'
-
-      ctx.save()
-      ctx.beginPath()
-      ctx.moveTo(dragWaypoints[0].x, dragWaypoints[0].y)
-      for (let i = 1; i < dragWaypoints.length; i++) {
-        ctx.lineTo(dragWaypoints[i].x, dragWaypoints[i].y)
-      }
-      ctx.setLineDash([6, 4])
-      ctx.strokeStyle = trajColor
-      ctx.lineWidth = 3
-      ctx.shadowColor = trajColor
-      ctx.shadowBlur = 8
-      ctx.stroke()
-
-      // Draw waypoints anchors
-      dragWaypoints.forEach((wp, idx) => {
-        ctx.beginPath()
-        ctx.arc(wp.x, wp.y, idx === 0 || idx === dragWaypoints.length - 1 ? 5 : 3.5, 0, Math.PI * 2)
-        ctx.fillStyle = trajColor
-        ctx.fill()
-      })
-
-      // Draw floating distance badge at current endpoint
-      const lastPt = dragWaypoints[dragWaypoints.length - 1]
-      const label = `${pathDist.totalMeters}m (${pathDist.totalSquares}q)`
-      ctx.font = 'bold 12px sans-serif'
-      const textWidth = ctx.measureText(label).width
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.85)'
-      ctx.fillRect(lastPt.x - textWidth / 2 - 6, lastPt.y - 30, textWidth + 12, 20)
-      ctx.strokeStyle = trajColor
-      ctx.lineWidth = 1.5
-      ctx.strokeRect(lastPt.x - textWidth / 2 - 6, lastPt.y - 30, textWidth + 12, 20)
-      ctx.fillStyle = '#FFFFFF'
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillText(label, lastPt.x, lastPt.y - 20)
-      ctx.restore()
-    }
-
-    if (mapImageRef.current) {
-      ctx.save()
-      ctx.globalCompositeOperation = 'destination-over'
-      const img = mapImageRef.current; const imgRatio = img.width / img.height; const canvasRatio = canvas.width / canvas.height; let drawW, drawH, drawX, drawY; if (imgRatio > canvasRatio) { drawH = canvas.height; drawW = img.width * (canvas.height / img.height); drawX = (canvas.width - drawW) / 2; drawY = 0; } else { drawW = canvas.width; drawH = img.height * (canvas.width / img.width); drawX = 0; drawY = (canvas.height - drawH) / 2; } ctx.drawImage(img, drawX, drawY, drawW, drawH);
-      ctx.restore()
-    }
-  }, [fogEnabled, revealedCells, drawPaths, currentPath, wallSegments, wallPreview, measurePts, measureRoute, gridConfig, tableEntities, selectedTokenId, targetedTokenId, activeAoe, dragWaypoints, activeTokenId])
-
-  useEffect(() => { renderCanvasRef.current = renderCanvas }, [renderCanvas])
-  useEffect(() => { renderCanvas() }, [renderCanvas])
+  const measureLine = useMemo(() => (measurePts.start && measurePts.end ? [measurePts.start, measurePts.end] : null), [measurePts])
+  const zoomTo = useCallback((next, point) => {
+    setView(current => zoomAround(current, point, limitZoom(next(current.zoom))))
+  }, [])
+  const zoomFromMiddle = (next) => {
+    const { width, height } = containerRef.current.getBoundingClientRect()
+    zoomTo(next, middleOf({ width, height }))
+  }
 
   // ── Keyboard Waypoint Placement ────────────────────────────────────────────
   useEffect(() => {
@@ -902,20 +563,21 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     if (!el) return
     const handler = (e) => {
       e.preventDefault()
-      setScale(s => Math.max(0.15, Math.min(5, s - e.deltaY * 0.001)))
+      const box = el.getBoundingClientRect()
+      zoomTo(zoom => zoom * Math.exp(-e.deltaY * 0.001), { x: e.clientX - box.left, y: e.clientY - box.top })
     }
     el.addEventListener('wheel', handler, { passive: false })
     return () => el.removeEventListener('wheel', handler)
-  }, [])
+  }, [zoomTo])
 
   // ── World position helper ─────────────────────────────────────────────────
   const toWorld = useCallback((clientX, clientY) => {
     const rect = containerRef.current.getBoundingClientRect()
     return {
-      x: (clientX - rect.left - offset.x) / scale,
-      y: (clientY - rect.top  - offset.y) / scale,
+      x: (clientX - rect.left - view.x) / scale,
+      y: (clientY - rect.top  - view.y) / scale,
     }
-  }, [offset, scale])
+  }, [view, scale])
 
   // ── Fog helpers ───────────────────────────────────────────────────────────
   const toggleFogCell = (wx, wy, reveal = true) => {
@@ -981,8 +643,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     const mx = entity?.mapX ?? defaultPos(tableEntities.indexOf(entity), gridConfig.size).x
     const my = entity?.mapY ?? defaultPos(tableEntities.indexOf(entity), gridConfig.size).y
     setDragStart({
-      x: e.clientX - rect.left - mx * scale - offset.x,
-      y: e.clientY - rect.top  - my * scale - offset.y,
+      x: e.clientX - rect.left - mx * scale - view.x,
+      y: e.clientY - rect.top  - my * scale - view.y,
     })
     setDragWaypoints([{ x: mx, y: my }])
   }
@@ -1118,7 +780,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
         }
       }
       setInteractionKind('pan')
-      setDragStart({ x: e.clientX - offset.x, y: e.clientY - offset.y })
+      setDragStart({ x: e.clientX - view.x, y: e.clientY - view.y })
       setSelectedTokenId(null)
       return
     }
@@ -1220,13 +882,13 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
     }
 
     if (interactionKind === 'pan') {
-      setOffset({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y })
+      setView(current => ({ ...current, x: e.clientX - dragStart.x, y: e.clientY - dragStart.y }))
     } else if (interactionKind === 'fog_brush') {
       applyFogBrush(world.x, world.y, activeTool === 'fog_reveal')
     } else if (interactionKind === 'token' && activeTokenId) {
       const rect = containerRef.current.getBoundingClientRect()
-      let nx = (e.clientX - rect.left - offset.x - dragStart.x) / scale
-      let ny = (e.clientY - rect.top  - offset.y - dragStart.y) / scale
+      let nx = (e.clientX - rect.left - view.x - dragStart.x) / scale
+      let ny = (e.clientY - rect.top  - view.y - dragStart.y) / scale
       if (snapEnabled) {
         const s = snapPos(nx, ny, gridConfig.size, gridConfig.offsetX, gridConfig.offsetY)
         nx = s.x; ny = s.y
@@ -1253,7 +915,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
       toggleFogCell(world.x, world.y, true)
     } else if (interactionKind === 'wall' && wallStart) {
       const end = wallEndSnapped(wallStart, world)
-      setWallPreview({ x1: wallStart.x, y1: wallStart.y, x2: end.x, y2: end.y, color: '#dcb765', width: 3 })
+      setWallPreview(prev => ({ ...prev, x2: end.x, y2: end.y }))
     }
   }
 
@@ -1414,9 +1076,9 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
             onDrawColorChange={setDrawColor}
             onDrawSizeChange={setDrawSize}
             scale={scale}
-            onZoomIn={() => setScale(s => Math.min(5, +(s + 0.1).toFixed(2)))}
-            onZoomOut={() => setScale(s => Math.max(0.15, +(s - 0.1).toFixed(2)))}
-            onResetView={() => { setScale(1); setOffset({ x: 0, y: 0 }) }}
+            onZoomIn={() => zoomFromMiddle(zoom => zoom + 0.1)}
+            onZoomOut={() => zoomFromMiddle(zoom => zoom - 0.1)}
+            onResetView={() => { setView(START_VIEW) }}
             aoeConfig={aoeConfig}
             onAoeConfigChange={setAoeConfig}
             onClearAoe={() => setActiveAoe(null)}
@@ -1484,7 +1146,7 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
           style={{
             position: 'absolute', top: 0, left: 0,
             width: MAP_WIDTH, height: MAP_HEIGHT,
-            transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
+            transform: `translate(${view.x}px, ${view.y}px) scale(${scale})`,
             transformOrigin: '0 0',
             backgroundImage: mapImage ? `url(${mapImage})` : 'none',
             backgroundSize: 'cover', backgroundPosition: 'center',
@@ -1495,9 +1157,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
           {gridConfig.show && <div style={gridStyle} />}
           {gridConfig.show && gridConfig.showCoords && renderCoords()}
 
-          {/* Canvas: fog + draw + walls + measure */}
-          <canvas ref={canvasRef} width={MAP_WIDTH} height={MAP_HEIGHT}
-            style={{ position:'absolute', top:0, left:0, pointerEvents:'none' }} />
+          {fogEnabled && <FogCover grid={gridConfig} walls={wallSegments} revealed={revealedCells} tokens={tableEntities} />}
+          {(drawPaths.length > 0 || wallSegments.length > 0) && <Drawings paths={drawPaths} walls={wallSegments} />}
 
           {/* Text labels */}
           {textLabels.map((label, i) => (
@@ -1607,6 +1268,20 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
           })}
         </div>
 
+        <Intent
+          surfaceRef={containerRef}
+          view={view}
+          gridSize={gridConfig.size}
+          path={currentPath}
+          wall={wallPreview}
+          measure={measureLine}
+          route={measureRoute?.path.length > 1 ? measureRoute.path : null}
+          target={targetLine}
+          area={activeAoe}
+          caught={caughtPlaces}
+          movement={movement}
+        />
+
         {/* Measure HUD */}
         {measurePts.start && measurePts.end && (
           <div style={{
@@ -1712,8 +1387,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
 
         {/* Ping indicators */}
         {pings.map(ping => {
-          const screenX = ping.x * scale + offset.x
-          const screenY = ping.y * scale + offset.y
+          const screenX = ping.x * scale + view.x
+          const screenY = ping.y * scale + view.y
           return (
             <div key={ping.id} style={{
               position: 'absolute',
@@ -1771,8 +1446,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
           <div
             style={{
               position: 'absolute',
-              left: brushHoverPos.x * scale + offset.x,
-              top: brushHoverPos.y * scale + offset.y,
+              left: brushHoverPos.x * scale + view.x,
+              top: brushHoverPos.y * scale + view.y,
               width: fogBrushSize * gridConfig.size * scale,
               height: fogBrushSize * gridConfig.size * scale,
               transform: 'translate(-50%, -50%)',
@@ -1791,17 +1466,8 @@ export default function MapPage({ tableEntities = [], setTableEntities, headerSl
             className="btn btn-sm btn-primary"
             onMouseDown={e => e.stopPropagation()}
             onClick={() => {
-              const { shape, x, y, radiusMeters, angle = 0 } = activeAoe
-              const radiusPx = (radiusMeters / METERS_PER_SQUARE) * gridConfig.size
-              let captured = []
-              if (shape === 'circle') captured = getTokensInCircleAoE({ x, y }, radiusPx, tableEntities, gridConfig.size)
-              else if (shape === 'cone') captured = getTokensInConeAoE({ x, y }, radiusPx, angle, 90, tableEntities, gridConfig.size)
-              else if (shape === 'line') {
-                const end = { x: x + Math.cos(angle) * radiusPx, y: y + Math.sin(angle) * radiusPx }
-                captured = getTokensInLineAoE({ x, y }, end, gridConfig.size, tableEntities, gridConfig.size)
-              }
-              const area = { ...activeAoe, radiusPx }
-              setAoeCapturedTargets(captured.map(entity => ({
+              const area = { ...activeAoe, radiusPx: (activeAoe.radiusMeters / METERS_PER_SQUARE) * gridConfig.size }
+              setAoeCapturedTargets(caught.map(entity => ({
                 entity,
                 metersToLeave: distanceToLeave(area, { x: entity.mapX ?? 0, y: entity.mapY ?? 0 }, gridConfig.size),
               })))

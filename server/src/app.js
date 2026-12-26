@@ -34,6 +34,7 @@ import { isLocalRequest, requireLocal } from './localAccess.js'
 import { createCampaignRoutes } from '../../src/server/campaignRoutes.ts'
 import { createEngineRoutes } from '../../src/server/engineRoutes.ts'
 import { loadCatalog } from '../../src/server/catalog.ts'
+import { answerMapImage } from '../../src/server/mapImage.ts'
 import { createPlayerSync } from '../../src/server/playerSync.ts'
 import { initAutoSave, saveSnapshot } from './autoSave.js'
 
@@ -222,6 +223,8 @@ const sync = createPlayerSync({
   gameState: () => cachedGameState,
   mapState: () => cachedMapState,
 })
+
+app.get('/api/map-image/:id', answerMapImage(sync.findImage))
 
 // ── Shared context for handlers ───────────────────────────────────────────────
 

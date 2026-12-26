@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findServer, socketUrl } from './serverAddress.ts'
+import { fileUrl, findServer, socketUrl } from './serverAddress.ts'
 
 const address = (protocol: string, hostname: string, port: string) => socketUrl(findServer({ protocol, hostname, port }))
 
@@ -18,5 +18,11 @@ describe('endereço do servidor da mesa', () => {
 
   it('procura o servidor na própria máquina quando a página está no GitHub', () => {
     expect(address('https:', 'jiukon.github.io', '')).toBe('ws://localhost:3001')
+  })
+
+  it('busca a imagem do mapa no mesmo servidor da mesa', () => {
+    expect(fileUrl('/api/map-image/a1', 'ws://192.168.0.10:3001')).toBe('http://192.168.0.10:3001/api/map-image/a1')
+    expect(fileUrl('/api/map-image/a1', 'wss://mesa.exemplo.com/')).toBe('https://mesa.exemplo.com/api/map-image/a1')
+    expect(fileUrl('data:image/svg+xml,abc', 'ws://localhost:3001')).toBe('data:image/svg+xml,abc')
   })
 })

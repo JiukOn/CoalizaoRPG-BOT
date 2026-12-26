@@ -1,17 +1,16 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Maximize2, Minimize2, ArrowLeft, Layers } from '@shared/icons/index.jsx'
 import { db } from '@services/database.js'
-import PlayerMap from '@player/components/map/PlayerMap.jsx'
+import PlayerMap from '@client/player/map/PlayerMap.tsx'
+import { getEntityKind } from '@rules/entity.ts'
 
-export default function TvDisplayPage({ onExitTvMode }) {
+export default function TvDisplayPage({ tableEntities, onExitTvMode }) {
   const [maps, setMaps] = useState([])
   const [selectedMapId, setSelectedMapId] = useState(null)
-  const [characters, setCharacters] = useState([])
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [showControls, setShowControls] = useState(false)
   const hideControlsTimer = useRef(null)
 
-  // Load maps and characters
   useEffect(() => {
     async function loadData() {
       try {
@@ -20,8 +19,6 @@ export default function TvDisplayPage({ onExitTvMode }) {
         if (allMaps.length > 0) {
           setSelectedMapId(allMaps[0].id)
         }
-        const allChars = await db.characters.toArray()
-        setCharacters(allChars)
       } catch (err) {
         console.error('Error loading TV display data:', err)
       }
@@ -52,22 +49,8 @@ export default function TvDisplayPage({ onExitTvMode }) {
     }
   }
 
-  // Build entity map from characters
-  const entityMap = characters.reduce((acc, char) => {
-    acc[char.id] = {
-      id: char.id,
-      tableId: char.id,
-      name: char.name,
-      mapX: char.mapX ?? 100,
-      mapY: char.mapY ?? 100,
-      avatar: char.avatar,
-      hp: char.hp,
-      maxHp: char.maxHp,
-      enr: char.enr,
-      ac: char.ac,
-    }
-    return acc
-  }, {})
+  const entityMap = useMemo(() => Object.fromEntries(tableEntities.map(entity => [entity.tableId, entity])), [tableEntities])
+  const party = useMemo(() => tableEntities.filter(entity => getEntityKind(entity) === 'hero'), [tableEntities])
 
   return (
     <div
@@ -82,14 +65,11 @@ export default function TvDisplayPage({ onExitTvMode }) {
         cursor: showControls ? 'default' : 'none',
       }}
     >
-      {/* Map Surface */}
       <PlayerMap
         mapData={currentMap}
-        myEntity={null}
-        wsSend={() => {}}
+        imageAddress={currentMap?.imageData ?? null}
+        party={party}
         entityMap={entityMap}
-        pings={[]}
-        playerName="Telão"
       />
 
       {/* Floating Minimalist Control Bar (auto-hiding) */}
