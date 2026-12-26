@@ -87,7 +87,7 @@ describe('evolução de classe', () => {
   })
 
   it('não inventa evolução para quem não tem uma nos arquivos', () => {
-    for (const classId of ['bard', 'sales_person', 'monk', 'defender']) expect(listEvolutions({ classId, level: 5 }, classes), classId).toEqual([])
+    for (const classId of ['bard', 'sales_person', 'monk', 'defender', 'cultist']) expect(listEvolutions({ classId, level: 5 }, classes), classId).toEqual([])
   })
 
   it('não repete o Legado quando a classe nova usa o mesmo', () => {

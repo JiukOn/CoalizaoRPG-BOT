@@ -21,9 +21,7 @@
   "legacyAbilityId": null,
   "evolved_class": {
     "isevolved": true,
-    "class_base_id": [
-      "cultist"
-    ]
+    "class_base_id": []
   },
   "isCustom": false
 }
