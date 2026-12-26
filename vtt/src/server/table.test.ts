@@ -238,6 +238,25 @@ describe('mesa no servidor', () => {
     await back.master.next('player_left')
   })
 
+  it('o teste pedido esconde a dificuldade do jogador e conta o resultado ao Mestre', async () => {
+    const { master, code } = await openTable()
+    await master.next('roll_requests')
+    const player = await join(code)
+    await player.next('welcome')
+    expect((await player.next('roll_requests')).requests).toEqual([])
+    master.send({ type: 'roll_request', data: { playerIds: [], attribute: 'frc', mode: 'normal', reason: 'Abrir a porta', difficulty: 60 } })
+    const { requests: [asked] } = await player.next('roll_requests') as unknown as { requests: { id: string }[] }
+    expect(asked).toEqual({ id: expect.any(String), attribute: 'frc', mode: 'normal', reason: 'Abrir a porta' })
+    await master.next('roll_requests')
+    player.send({ type: 'roll_request_answer', id: asked!.id })
+    expect(JSON.stringify(await player.next('action_result'))).toContain('Abrir a porta')
+    expect((await player.next('roll_requests')).requests).toEqual([])
+    const { requests } = await master.next('roll_requests') as unknown as { requests: { difficulty: number, heroes: { name: string, total: number, isSuccess: boolean }[] }[] }
+    expect(requests[0]).toMatchObject({ difficulty: 60, heroes: [{ name: 'Ana', total: expect.any(Number), isSuccess: expect.any(Boolean) }] })
+    player.send({ type: 'roll_request_answer', id: asked!.id })
+    expect((await player.next('roll_requests')).requests).toEqual([])
+  })
+
   it('recusa um bot sem a chave da ligação', async () => {
     const { master } = await openTable()
     const intruder = await joinAsBot(novaChave())

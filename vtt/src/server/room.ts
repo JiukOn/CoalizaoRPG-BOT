@@ -1,7 +1,8 @@
 import { randomInt } from 'node:crypto'
-import type { FichasDoBot, MensagemDaMesa } from '@coalizao/compartilhado/mensagens.ts'
+import type { CatalogoDoBot, FichasDoBot, MensagemDaMesa } from '@coalizao/compartilhado/mensagens.ts'
 import type { WebSocket } from 'ws'
 import type { InternetStatus } from '../protocol/internet.ts'
+import type { RollRequest } from '../protocol/rollRequests.ts'
 import type { MapState } from '../rules/mapPatch.ts'
 import type { Access } from './access.ts'
 import type { Questions } from './botCommands.ts'
@@ -77,6 +78,8 @@ export function createRoom(setup: Setup) {
     roster: [] as TableEntity[],
     quests: [] as object[],
     questions: new Map() as Questions,
+    rollRequests: [] as RollRequest[],
+    catalogNames: null as CatalogoDoBot | null,
     sheets: null as FichasDoBot | null,
 
     players: () => inRole('player'),
@@ -113,6 +116,11 @@ export function createRoom(setup: Setup) {
         jogadores: inRole('player').map(({ playerName }) => playerName),
       } satisfies MensagemDaMesa
       for (const bot of inRole('bot')) send(bot, state)
+    },
+
+    showCatalog(reader?: Client) {
+      const message = { type: 'bot_catalogo', nomes: room.catalogNames }
+      for (const client of reader ? [reader] : [...inRole('host'), ...inRole('player')]) send(client, message)
     },
 
     showSheets(host?: Client) {

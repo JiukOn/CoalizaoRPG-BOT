@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { generateUUID } from '../uuid.ts'
 import type { BotAnswer } from '../../protocol/discord.ts'
+import type { NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts'
+import type { AskedRoll } from '../../protocol/rollRequests.ts'
 import type { ActionReport, PlayerActionInput, RestReport } from '../../protocol/playerActions.ts'
 import type { Dialogue } from '../dialogue.ts'
 import { ambience, type Theme } from '../sound/ambience.ts'
@@ -51,6 +53,8 @@ type ServerMessage =
   | { type: 'npc_dialogue', data?: Dialogue } & Partial<Dialogue>
   | { type: 'pong' }
   | BotAnswer
+  | { type: 'bot_catalogo', nomes: NomesDoCatalogo | null }
+  | { type: 'roll_requests', requests: AskedRoll[] }
   | { type: 'chat_message', sender: string, text: string, isWhisper?: boolean, target?: string }
 
 type NewEntry = LogEntry extends infer Entry ? Entry extends LogEntry ? Omit<Entry, 'id' | 'time'> : never : never
@@ -68,6 +72,9 @@ export function useTable(session: PlayerSession) {
   const [diceThrow, setDiceThrow] = useState<Throw | null>(null)
   const [attackResult, setAttackResult] = useState<AttackResult | null>(null)
   const [restReport, setRestReport] = useState<RestReport | null>(null)
+  const [catalog, setCatalog] = useState<NomesDoCatalogo | null>(null)
+  const [askedRolls, setAskedRolls] = useState<AskedRoll[]>([])
+  const askedCount = useRef(0)
   const [latency, setLatency] = useState<number | null>(null)
   const pingedAt = useRef(0)
 
@@ -166,6 +173,14 @@ export function useTable(session: PlayerSession) {
       case 'pong':
         setLatency(Date.now() - pingedAt.current)
         break
+      case 'bot_catalogo':
+        setCatalog(message.nomes)
+        break
+      case 'roll_requests':
+        if (message.requests.length > askedCount.current) playSound('turn_alert')
+        askedCount.current = message.requests.length
+        setAskedRolls(message.requests)
+        break
       case 'bot_resposta':
         write({ kind: 'bot', answer: message })
         playSound('notification')
@@ -191,7 +206,7 @@ export function useTable(session: PlayerSession) {
   }, [measureLatency])
 
   return {
-    table, status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
+    catalog, askedRolls, table, status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
     send, act, report, leave, measureLatency, setPings, setHandout, setScene, setDialogue, setDiceThrow, setAttackResult, setRestReport,
     clearLog: () => setLog([]),
   }

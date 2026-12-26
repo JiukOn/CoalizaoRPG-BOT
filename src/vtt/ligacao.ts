@@ -17,6 +17,7 @@ import {
   type EstadoDaMesa,
   type FichaDaMesa,
   type MensagemDoBot,
+  type NomesDoCatalogo,
   type RespostaDoBot,
 } from '@coalizao/compartilhado/mensagens.ts';
 import WebSocket from 'ws';
@@ -38,6 +39,7 @@ export interface OpcoesLigacao {
   aoMudar?(aberta: MesaAberta | null): void;
   aoReceberFicha?(m: FichaDaMesa): void;
   atender?: Atender;
+  nomes?: NomesDoCatalogo;
   buscar?: Buscar;
   conferirMs?: number;
   enderecoValido?: (endereco: string) => boolean;
@@ -190,7 +192,10 @@ export class LigacaoVtt {
         }
         if (!conferida) return;
         if (m.type === 'bot_mesa') {
-          if (!this.aberta) log.info('mesa do VTT ligada', { mesa: mesa.mesa });
+          if (!this.aberta) {
+            log.info('mesa do VTT ligada', { mesa: mesa.mesa });
+            if (this.o.nomes) this.enviar({ type: 'bot_catalogo', ...this.o.nomes });
+          }
           const { codigo, mestre, jogadores } = m;
           this.aberta = { endereco, codigo, mestre, jogadores };
           this.o.aoMudar?.(this.aberta);

@@ -5,6 +5,7 @@ import { checkHeroPassword, findHero, listHeroes } from './heroes.ts'
 import { listLocalAddresses } from './localAccess.ts'
 import { log } from './log.ts'
 import type { Client, Room } from './room.ts'
+import { showRollRequests, tellRollRequests } from './rollRequests.ts'
 import { getI18nText } from '../rules/text.ts'
 
 type MessageOf<Type extends DoorMessage['type']> = Extract<DoorMessage, { type: Type }>
@@ -43,6 +44,8 @@ function welcomeHost(room: Room, client: Client, { sessionCode, masterPassword }
   room.tellMissed(client)
   room.tellBots()
   room.showSheets(client)
+  room.showCatalog(client)
+  showRollRequests(room)
 }
 
 function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
@@ -104,6 +107,8 @@ function welcomePlayer(room: Room, client: Client, message: MessageOf<'join'>) {
     quests: room.quests,
     notes: room.notes.load(playerName),
   })
+  room.showCatalog(client)
+  tellRollRequests(room, client)
   room.toHost({ type: 'player_joined', playerName, playerId: client.playerId })
   room.tellBots()
 }

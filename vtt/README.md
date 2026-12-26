@@ -48,6 +48,12 @@ Um servidor só atende a casa e a internet. Há três caminhos:
 
 Com o bot na mesa, o chat aceita `/oraculo`, `/ficha`, `/item`, `/habilidade`, `/efeito`, `/lista` e `/ia`. Só quem pediu vê a resposta. Para mostrar à mesa, escreva `todos` depois do comando, como em `/oraculo todos Quem fundou a guilda?`; nesse caso a ficha e o conteúdo secreto do Mestre não vão junto. O Oráculo usa a chave de IA de quem pergunta, cadastrada no Discord com `/ia chave`, e por isso o jogador precisa ter entrado com `/mesa entrar`. O Mestre pergunta com a conta que usou `/mesa conectar`.
 
+Ao digitar `/` no chat, aparecem os comandos e as opções de cada um. Setas escolhem, Tab ou Enter completam, Esc fecha. O botão **Oráculo** abre a pergunta sem precisar do comando.
+
+### Pedir um teste
+
+Em **Dados**, na aba **Pedir teste**, o Mestre escolhe quem rola, o atributo, o motivo e a dificuldade. O jogador vê um botão para rolar, sem a dificuldade, e o Mestre vê quem passou. A rolagem é pública.
+
 ### Fichas da planilha
 
 Com o bot na mesa, a aba **Servidor** mostra **Fichas da planilha**. Escolha o herói, a aba dele e clique em **Ligar ficha**. No começo, o VTT mostra o que está diferente, e você escolhe qual lado vale. A planilha não muda antes disso.

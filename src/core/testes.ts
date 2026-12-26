@@ -1,3 +1,4 @@
+import { venceDificuldade } from '@coalizao/compartilhado/d20.ts';
 import type { Atributo } from './atributos.ts';
 import { classificarD20, type FaixaD20 } from './classificacao.ts';
 import { rngPadrao, rolarD20, type Modo, type Rng, type RolagemD20 } from './dados.ts';
@@ -50,8 +51,7 @@ export function testeAtributo(entrada: EntradaTeste, rng: Rng = rngPadrao): Resu
   const rolagem = rolarD20(entrada.modo ?? 'normal', rng);
   const total = rolagem.natural + entrada.bonus + modificador;
   const faixa = classificarD20(rolagem.natural);
-  const sucesso =
-    faixa.classe === 'critico' || (faixa.classe !== 'desastre' && total >= entrada.dificuldade);
+  const sucesso = venceDificuldade(faixa.classe, total, entrada.dificuldade);
   return {
     rolagem,
     bonus: entrada.bonus,

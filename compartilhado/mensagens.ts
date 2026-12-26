@@ -27,6 +27,16 @@ export const respostaDoBotSchema = z.object({
   falhou: z.boolean().optional(),
 });
 
+const nomes = z.array(texto).max(2000);
+
+export const catalogoDoBotSchema = z.object({
+  type: z.literal('bot_catalogo'),
+  listas: nomes,
+  itens: nomes,
+  habilidades: nomes,
+  efeitos: nomes,
+});
+
 const comando = {
   comando: z.enum(COMANDOS_DO_BOT),
   texto: z.string().max(MAX_TEXTO_DO_COMANDO),
@@ -69,6 +79,7 @@ export const mensagemDoBotSchema = z.discriminatedUnion('type', [
   fichasDoBotSchema,
   mudancaDoBotSchema,
   respostaDoBotSchema,
+  catalogoDoBotSchema,
 ]);
 
 export const fichaDaMesaSchema = z.discriminatedUnion('type', [
@@ -121,6 +132,8 @@ export type EstadoDaMesa = Omit<Extract<MensagemDaMesa, { type: 'bot_mesa' }>, '
 export type Bilhete = Extract<MensagemDaMesa, { type: 'bot_bilhete' }>;
 export type ComandoDaMesa = Extract<MensagemDaMesa, { type: 'bot_comando' }>;
 export type RespostaDoBot = z.infer<typeof respostaDoBotSchema>;
+export type CatalogoDoBot = z.infer<typeof catalogoDoBotSchema>;
+export type NomesDoCatalogo = Omit<CatalogoDoBot, 'type'>;
 export type FichaDaMesa = z.infer<typeof fichaDaMesaSchema>;
 export type FichasDoBot = z.infer<typeof fichasDoBotSchema>;
 export type FichaLigada = FichasDoBot['ligadas'][number];

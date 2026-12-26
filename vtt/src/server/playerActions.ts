@@ -3,7 +3,7 @@ import { canAct } from '../rules/effects.ts'
 import { isUnconscious } from '../rules/nearDeath.ts'
 import { withVitals } from '../rules/tableEntity.ts'
 import { applyEntityChanges, findOwnHero, tableIdOf, type GameState } from './gameState.ts'
-import type { ActionOf, Context, Hero, Player, Resolution, Table } from './actionContext.ts'
+import type { ActionOf, Context, Hero, Outcome, Player, Resolution, Table } from './actionContext.ts'
 import {
   rollAttack, rollAttribute, rollDispute, rollFreely, rollHiding, rollInvestigation, rollMove, rollRest, rollTravel, useItem,
 } from './playerRolls.ts'
@@ -86,12 +86,12 @@ export function awardXp(announcer: Announcer, players: Iterable<Player>, amount:
   }
 }
 
-export function runPlayerAction<Actor extends Player>(channel: Channel<Actor>, player: Actor, action: PlayerAction) {
+export function runPlayerAction<Actor extends Player>(channel: Channel<Actor>, player: Actor, action: PlayerAction): Outcome | null {
   const { toHost, toPlayers, send, tellRoll } = channel
   const outcome = resolvePlayerAction(channel, player, action)
   if ('refusal' in outcome) {
     send(player, { type: 'error', code: 'action_refused', message: outcome.refusal })
-    return
+    return null
   }
 
   const { playerName, playerId } = player
@@ -105,7 +105,7 @@ export function runPlayerAction<Actor extends Player>(channel: Channel<Actor>, p
   const say = (text: string) => ({ type: 'chat_message', sender: playerName, text, isWhisper: false, timestamp: new Date().toISOString() })
   if (secret) {
     toHost({ ...say(secret), isWhisper: true, target: 'Mestre' })
-    return
+    return outcome
   }
 
   const notices = [
@@ -120,4 +120,5 @@ export function runPlayerAction<Actor extends Player>(channel: Channel<Actor>, p
     toHost(notice)
     if (!masterOnly) toPlayers(notice, player)
   }
+  return outcome
 }

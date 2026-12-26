@@ -5,6 +5,7 @@ import { relayChat } from './chat.ts'
 import { answerAtDoor } from './doorMessages.ts'
 import { applyEntityChanges } from './gameState.ts'
 import { awardXp } from './playerActions.ts'
+import { cancelRollRequest, requestRoll } from './rollRequests.ts'
 import type { Client, Room } from './room.ts'
 
 export function answerHost(room: Room, client: Client, message: HostMessage) {
@@ -33,6 +34,12 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
       break
     case 'discord_opens_internet':
       if (client.isLocal) room.discord.setOpensInternet(message.isOn)
+      break
+    case 'roll_request':
+      requestRoll(room, message.data)
+      break
+    case 'roll_request_cancel':
+      cancelRollRequest(room, message.data.id)
       break
     case 'bot_perguntar':
       askBot(room, client, message)

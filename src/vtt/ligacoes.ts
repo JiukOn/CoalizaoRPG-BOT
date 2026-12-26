@@ -1,4 +1,4 @@
-import type { ComandoDaMesa } from '@coalizao/compartilhado/mensagens.ts';
+import type { ComandoDaMesa, NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts';
 import type { Buscar } from '@coalizao/compartilhado/ligacao.ts';
 import type { Log } from '../core/log.ts';
 import type { RepositorioFichas } from '../sheets/repositorio.ts';
@@ -25,6 +25,7 @@ interface Opcoes {
   juntarMs?: number;
   fichas?: OpcoesFichas;
   atender?: (mesa: MesaVtt, m: ComandoDaMesa) => ReturnType<Atender>;
+  nomes?: NomesDoCatalogo;
   enderecoValido?: (endereco: string) => boolean;
 }
 

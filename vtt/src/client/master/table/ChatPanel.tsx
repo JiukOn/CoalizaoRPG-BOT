@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import ChatInput from '../../chat/ChatInput.tsx'
+import type { ChatContext } from '../../chat/suggestions.ts'
 import BotAnswer from '../../ui/BotAnswer.tsx'
 import RichText from '../../ui/RichText.tsx'
 import { Glyph } from '../../ui/Glyph.tsx'
@@ -9,11 +11,13 @@ import styles from './Table.module.css'
 interface Props {
   messages: ChatMessage[]
   names: string[]
+  catalog: ChatContext['catalog']
+  tabs: string[]
   onSubmit: (text: string, target: string | null) => boolean
   onClear: () => void
 }
 
-export default function ChatPanel({ messages, names, onSubmit, onClear }: Props) {
+export default function ChatPanel({ messages, names, catalog, tabs, onSubmit, onClear }: Props) {
   const [draft, setDraft] = useState('')
   const [chosen, setChosen] = useState('')
   const target = names.includes(chosen) ? chosen : null
@@ -47,7 +51,7 @@ export default function ChatPanel({ messages, names, onSubmit, onClear }: Props)
         </ol>
       </div>
       <form className={chat.form} onSubmit={submit}>
-        <input className="input" value={draft} onChange={event => setDraft(event.target.value)} aria-label="Mensagem" placeholder={target ? `Sussurrar para ${target}` : 'Escreva ou role com /r 1d20'} />
+        <ChatInput value={draft} onChange={setDraft} context={{ isMaster: true, names, catalog, tabs }} placeholder={target ? `Sussurrar para ${target}` : 'Escreva, ou / para comandos'} />
         <button type="submit" className="btn btn-primary" disabled={!draft.trim()}>Enviar</button>
       </form>
     </div>

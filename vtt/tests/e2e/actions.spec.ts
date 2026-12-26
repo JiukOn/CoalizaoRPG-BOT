@@ -39,13 +39,13 @@ test('o jogador gasta uma flecha por ataque e investiga com a tendência, e o se
   await player.evaluate(() => { Math.random = () => 0.999 })
   const rolls = 12
   for (let i = 0; i < rolls; i++) {
-    await player.getByPlaceholder('Escreva ou role com /r 1d20').fill('/r 1d20 [Sorte]')
+    await player.getByLabel('Mensagem').fill('/r 1d20 [Sorte]')
     await player.getByRole('button', { name: 'Enviar' }).click()
   }
   const luck = player.getByText('Sorte', { exact: true })
   await expect(luck).toHaveCount(rolls)
   expect(await player.getByText(/Crítico!/).count()).toBeLessThan(rolls)
-  await player.getByPlaceholder('Escreva ou role com /r 1d20').fill('/oposto Ravi +2 vs Guarda +1')
+  await player.getByLabel('Mensagem').fill('/oposto Ravi +2 vs Guarda +1')
   await player.getByRole('button', { name: 'Enviar' }).click()
   await expect(player.getByText(/contra Guarda: /).first()).toBeVisible()
 

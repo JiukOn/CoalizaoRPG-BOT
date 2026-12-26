@@ -65,6 +65,8 @@ export function acceptConnections(server: Server, room: Room) {
       if (client.role === 'bot') {
         if (room.bots().length === 0) {
           room.sheets = null
+          room.catalogNames = null
+          room.showCatalog()
           dropQuestions(room)
         }
         return room.tellDiscord()

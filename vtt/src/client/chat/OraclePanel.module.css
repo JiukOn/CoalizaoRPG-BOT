@@ -1,0 +1,22 @@
+.oracle,
+.oracle form {
+  display: grid;
+  gap: 12px;
+}
+
+.oracle textarea {
+  resize: vertical;
+}
+
+.oracle label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.answer {
+  padding: 12px;
+  background: var(--bg-tertiary);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

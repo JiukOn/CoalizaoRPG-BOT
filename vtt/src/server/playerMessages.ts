@@ -6,6 +6,7 @@ import { applyEntityChanges, filterMovement, findEntityKey, ownsEntity, tableIdO
 import { describeError, log } from './log.ts'
 import { runPlayerAction } from './playerActions.ts'
 import { applyPlayerDamage, resolvePlayerAttack } from './playerCombat.ts'
+import { answerRollRequest } from './rollRequests.ts'
 import type { Client, Room } from './room.ts'
 
 type DataOf<Type extends PlayerMessage['type']> = Extract<PlayerMessage, { type: Type, data: unknown }>['data']
@@ -84,6 +85,9 @@ export function answerPlayer(room: Room, client: Client, message: PlayerMessage)
       room.toPlayers(ping, client)
       break
     }
+    case 'roll_request_answer':
+      answerRollRequest(room, client, message.id, message.tendency)
+      break
     case 'bot_perguntar':
       askBot(room, client, message)
       break

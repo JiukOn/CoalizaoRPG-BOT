@@ -1,4 +1,4 @@
-import type { FichaDaMesa, FichasDoBot } from '@coalizao/compartilhado/mensagens.ts'
+import type { FichaDaMesa, FichasDoBot, NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts'
 import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DiscordStatus } from '../../../protocol/discord.ts'
@@ -9,9 +9,10 @@ import { useWakeLock } from '../../useWakeLock.ts'
 import { findServer, socketUrl } from '../../serverAddress.ts'
 import { keepMasterPassword, readMasterPassword } from './masterPassword.ts'
 import { connect, type Connection, type ServerMessage, type SocketStatus } from './socket.ts'
-import { ServerContext, type Broadcast, type ConnectedPlayer, type Server, type ServerStatus } from './useServer.ts'
+import { ServerContext, type Broadcast, type ConnectedPlayer, type RollRequests, type Server, type ServerStatus } from './useServer.ts'
 
 const CLOSED = 0
+const NO_REQUESTS: RollRequests = { requests: [], problem: '' }
 const NO_INTERNET: InternetStatus = { state: 'closed' }
 const NO_DISCORD: DiscordStatus = { isPaired: false, isBotHere: false, opensInternet: false }
 const TABLE_EVENTS = new Set(['dice_roll', 'token_move', 'combat_event', 'chat_message', 'map_ping', 'bot_ficha_mudar', 'bot_resposta'])
@@ -35,6 +36,8 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
   const [internet, setInternet] = useState(NO_INTERNET)
   const [discord, setDiscord] = useState(NO_DISCORD)
   const [sheets, setSheets] = useState<FichasDoBot | null>(null)
+  const [catalog, setCatalog] = useState<NomesDoCatalogo | null>(null)
+  const [rollRequests, setRollRequests] = useState(NO_REQUESTS)
   const connection = useRef<Connection | null>(null)
   const code = useRef('')
   const lastMap = useRef<MapState | null>(null)
@@ -75,6 +78,10 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
       if (!next.isBotHere) setSheets(null)
     } else if (type === 'bot_fichas') {
       setSheets(message as unknown as FichasDoBot)
+    } else if (type === 'bot_catalogo') {
+      setCatalog(message.nomes as NomesDoCatalogo | null)
+    } else if (type === 'roll_requests') {
+      setRollRequests(message as unknown as RollRequests)
     } else if (type === 'player_joined') {
       const joined = { id: String(message.playerId), name: String(message.playerName) }
       setPlayers(current => [...current.filter(({ id }) => id !== joined.id), joined])
@@ -96,6 +103,8 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
       setPlayers([])
       setInternet(NO_INTERNET)
       setSheets(null)
+      setCatalog(null)
+      setRollRequests(NO_REQUESTS)
     }
     queueMicrotask(() => {
       if (!isCurrent) return
@@ -163,9 +172,11 @@ export default function ServerProvider({ children }: { children: ReactNode }) {
     setDiscordOpensInternet: isOn => { connection.current?.send('discord_opens_internet', { isOn }) },
     sheets,
     sendSheet,
+    catalog,
+    rollRequests,
     sendCommand,
     broadcast,
-  }), [status, sessionCode, addresses, players, refusal, internet, discord, sheets, sendSheet, sendCommand, broadcast, introduce])
+  }), [status, sessionCode, addresses, players, refusal, internet, discord, sheets, catalog, rollRequests, sendSheet, sendCommand, broadcast, introduce])
 
   return <ServerContext.Provider value={server}>{children}</ServerContext.Provider>
 }

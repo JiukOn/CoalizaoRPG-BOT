@@ -22,6 +22,8 @@ import type { BattleControls } from '../combat/useBattle.ts'
 import { useServer } from '../connection/useServer.ts'
 import { recordDice } from '../metrics/tableLog.ts'
 import type { TableBeing, UpdateBeing } from './being.ts'
+import OraclePanel from '../../chat/OraclePanel.tsx'
+import RollRequests from './RollRequests.tsx'
 import ChatPanel from './ChatPanel.tsx'
 import DicePanel from './DicePanel.tsx'
 import { clock, MASTER } from './messages.ts'
@@ -47,9 +49,10 @@ const TOAST_MS = 4500
 
 export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: Props) {
   const { mapOnly, setMapOnly, open } = usePanels()
-  const { sessionCode, isOnline, players, broadcast, sendCommand } = useServer()
+  const { sessionCode, isOnline, players, broadcast, sendCommand, sheets, catalog, rollRequests } = useServer()
   const { battle, next } = controls
   const [log, setLog] = useState<LogEntry[]>([])
+  const [isAsking, setIsAsking] = useState(false)
   const [lastRoll, setLastRoll] = useState<{ value: number, label: string } | null>(null)
   const toast = useRef<ReturnType<typeof setTimeout>>(undefined)
   const names = players.map(({ name }) => name)
@@ -93,6 +96,8 @@ export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: P
 
   const chosen = beings.find(({ tableId }) => String(tableId) === String(focusedId))
   const focused = chosen && withVitals(chosen)
+
+  const lastOracle = chat.messages.findLast(({ answer }) => answer?.comando === 'oraculo' && answer.quem === MASTER)?.answer ?? null
 
   const runShortcut = (command: string) => {
     if (chat.run(command)) open('conversa')
@@ -150,10 +155,19 @@ export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: P
         )}
       </Panel>
       <Panel id="dados" title="Dados" icon="d20" width={400} height={460} keepMounted>
-        <DicePanel sessionCode={sessionCode} onLog={writeLog} />
+        <div className="segmented" style={{ marginBottom: 14, flexShrink: 0 }}>
+          <button type="button" className={isAsking ? '' : 'is-on'} aria-pressed={!isAsking} onClick={() => setIsAsking(false)}>Rolar</button>
+          <button type="button" className={isAsking ? 'is-on' : ''} aria-pressed={isAsking} onClick={() => setIsAsking(true)}>Pedir teste</button>
+        </div>
+        {isAsking
+          ? <RollRequests {...rollRequests} players={players} onRequest={request => broadcast('roll_request', request)} onCancel={id => broadcast('roll_request_cancel', { id })} />
+          : <DicePanel sessionCode={sessionCode} onLog={writeLog} />}
       </Panel>
       <Panel id="conversa" title="Conversa" icon="conversa" width={400} height={480} keepMounted>
-        <ChatPanel messages={chat.messages} names={names} onSubmit={chat.run} onClear={chat.clear} />
+        <ChatPanel messages={chat.messages} names={names} catalog={catalog} tabs={sheets?.abas ?? []} onSubmit={chat.run} onClear={chat.clear} />
+      </Panel>
+      <Panel id="oraculo" title="Oráculo" icon="mente" width={400}>
+        <OraclePanel isBotHere={catalog !== null} lastAnswer={lastOracle} onAsk={sendCommand} />
       </Panel>
       <Panel id="registro" title="Registro" icon="pergaminho" width={400}>
         {log.length === 0 && <p className="text-muted">Nada aconteceu ainda. Role um dado para começar a história.</p>}
@@ -172,6 +186,7 @@ export default function Dock({ onMap, beings, controls, focusedId, onUpdate }: P
             <DockButton id="iniciativa" icon="iniciativa" label="Iniciativa" badge={battle.order.length} />
             <DockButton id="combate" icon="corpo" label="Combate" />
             <DockButton id="habilidades" icon="magia" label="Habilidades" />
+            <DockButton id="oraculo" icon="mente" label="Oráculo" />
           </div>
           <button type="button" className="die-button" onClick={rollD20} aria-label="Rolar 1d20" title="Rolar 1d20"><Glyph name="d20" size={38} />Rolar</button>
           <div className="plate dock-side">

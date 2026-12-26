@@ -113,3 +113,24 @@
   gap: 4px;
   margin-top: 8px;
 }
+
+.requests {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requests li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--bg-tertiary);
+}
+
+.requests li > span {
+  display: grid;
+  gap: 2px;
+}

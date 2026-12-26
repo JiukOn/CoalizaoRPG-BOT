@@ -27,7 +27,7 @@ export const playerActionSchema = z.discriminatedUnion('kind', [
     mode,
     secret: z.boolean().default(false),
   }),
-  z.object({ kind: z.literal('attribute'), attribute, ...test }),
+  z.object({ kind: z.literal('attribute'), attribute, reason: z.string().trim().max(60).optional(), ...test }),
   z.object({ kind: z.literal('investigate'), id, attribute, ...test }),
   z.object({ kind: z.literal('stealth'), id, ...test }),
   z.object({

@@ -1,0 +1,28 @@
+.asked {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  z-index: 120;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+  width: max-content;
+  max-width: min(560px, 92vw);
+  padding: 14px 18px;
+  transform: translateX(-50%);
+}
+
+.asked p {
+  margin: 0;
+}
+
+.asked small {
+  display: block;
+  color: var(--text-muted);
+}
+
+.asked select {
+  width: auto;
+}

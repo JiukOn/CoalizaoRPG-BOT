@@ -7,3 +7,7 @@ export function classeDoD20(natural: number): ClasseD20 {
   if (natural >= 2) return 'ruim';
   return 'desastre';
 }
+
+export function venceDificuldade(classe: ClasseD20, total: number, dificuldade: number): boolean {
+  return classe === 'critico' || (classe !== 'desastre' && total >= dificuldade);
+}

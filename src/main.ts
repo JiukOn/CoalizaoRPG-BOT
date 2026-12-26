@@ -11,7 +11,7 @@ import {
 import { COMANDOS } from './bot/comandos/index.ts';
 import { esperarDiscord } from './bot/conexao.ts';
 import { registrarComandos } from './bot/registro.ts';
-import { atenderMesa } from './bot/comandosDaMesa.ts';
+import { atenderMesa, nomesDoCatalogo } from './bot/comandosDaMesa.ts';
 import { papel } from './bot/comando.ts';
 import { criarRoteador } from './bot/roteador.ts';
 import type { Papel } from './bot/permissoes.ts';
@@ -84,6 +84,7 @@ const mesasVtt = new LigacoesVtt({
     auditoria: dados.auditoria,
     repositorio: (guildId) => servicos.fichas(guildId),
   },
+  nomes: nomesDoCatalogo(catalogo),
   atender: (mesa, m) => atender(mesa, m),
 });
 const servicos: Servicos = criarServicos({ env, log, catalogo, dados, oraculo, mesasVtt });

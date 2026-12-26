@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import ChatInput from '../chat/ChatInput.tsx'
+import type { ChatContext } from '../chat/suggestions.ts'
 import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
 import BotAnswer from '../ui/BotAnswer.tsx'
 import RichText from '../ui/RichText.tsx'
@@ -17,6 +19,7 @@ interface Props {
   entity: TableEntity | null
   playerName: string
   names: string[]
+  catalog: ChatContext['catalog']
   onAction: (action: PlayerActionInput) => void
   onSay: (text: string, target?: string) => void
   onAsk: (command: ComandoDoBot) => void
@@ -31,7 +34,7 @@ function signature({ sender, target, isWhisper }: Extract<LogEntry, { kind: 'cha
   return sender === playerName ? `Sussurro para ${target}` : `Sussurro de ${sender}`
 }
 
-export default function Chat({ log, entity, playerName, names, onAction, onSay, onAsk, onNote, onClear, onMeasure, onDamage }: Props) {
+export default function Chat({ log, entity, playerName, names, catalog, onAction, onSay, onAsk, onNote, onClear, onMeasure, onDamage }: Props) {
   const [draft, setDraft] = useState('')
 
   const run = (text: string): boolean => {
@@ -102,7 +105,7 @@ export default function Chat({ log, entity, playerName, names, onAction, onSay, 
       </div>
       <Macros onPick={setDraft} />
       <form className={styles.form} onSubmit={submit}>
-        <input className="input" value={draft} onChange={event => setDraft(event.target.value)} aria-label="Mensagem" placeholder="Escreva ou role com /r 1d20" />
+        <ChatInput value={draft} onChange={setDraft} context={{ isMaster: false, names, catalog, tabs: [] }} placeholder="Escreva, ou / para comandos" />
         <button type="submit" className="btn btn-primary" disabled={!draft.trim()}>Enviar</button>
       </form>
     </div>

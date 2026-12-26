@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test'
+import { addToTable, goToSection, joinAsPlayer, openMasterTable } from './table.ts'
+
+test('o Mestre pede um teste, e o jogador rola pelo celular sem ver a dificuldade', async ({ page, browser, request }) => {
+  await openMasterTable(page)
+  await addToTable(page, 'Personagens', 'Aurelio Calopsittus')
+  const { sessionCode } = await (await request.get('/api/status')).json()
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true })
+  const player = await context.newPage()
+  await joinAsPlayer(player, sessionCode, /Aurelio/)
+  await goToSection(page, 'Mapa')
+  await page.getByRole('button', { name: 'Dados' }).click()
+  await page.getByRole('button', { name: 'Pedir teste' }).click()
+  await page.getByLabel(/^Motivo/).fill('Escalar o muro')
+  await page.getByRole('button', { name: 'Complexa 16' }).click()
+  await page.getByRole('button', { name: 'Pedir teste' }).last().click()
+
+  const card = player.getByRole('alert', { name: 'Teste pedido pelo Mestre' })
+  await expect(card).toContainText('Escalar o muro')
+  await expect(card).not.toContainText('16')
+  await player.reload()
+  await joinAsPlayer(player, sessionCode, /Aurelio/)
+  await expect(card).toBeVisible()
+  await player.screenshot({ path: test.info().outputPath('pedido.png') })
+  await card.getByRole('button', { name: /Rolar/ }).tap()
+  await expect(card).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Testes pedidos' })).toContainText(/\d+, (não )?passou/)
+  await page.screenshot({ path: test.info().outputPath('mestre.png') })
+
+  await player.getByRole('button', { name: 'Conversa' }).tap()
+  await player.getByLabel('Mensagem').fill('/r')
+  await player.getByRole('option', { name: /^\/r/ }).tap()
+  await player.screenshot({ path: test.info().outputPath('celular.png') })
+  await player.getByRole('option', { name: /1d20\+frc/ }).tap()
+  await expect(player.getByLabel('Mensagem')).toHaveValue('/r 1d20+frc')
+  await context.close()
+})

@@ -1,6 +1,6 @@
 import { cifrarAviso, textoDoAviso } from '@coalizao/compartilhado/ligacao.ts'
 import { expect, test } from '@playwright/test'
-import { atenderMesa } from '../../../src/bot/comandosDaMesa.ts'
+import { atenderMesa, nomesDoCatalogo } from '../../../src/bot/comandosDaMesa.ts'
 import { abrirArmazenamento } from '../../../src/storage/index.ts'
 import { LigacoesVtt } from '../../../src/vtt/ligacoes.ts'
 import { PlanilhaFalsa } from '../../../tests/planilhaFalsa.ts'
@@ -26,6 +26,7 @@ test('o Oráculo e a ficha respondem no chat da mesa, só para quem deve ver', a
     buscar: async () => Response.json({ content: notice }),
     conferirMs: 200,
     enderecoValido: () => true,
+    nomes: nomesDoCatalogo(servicos.catalogo),
     atender: atenderMesa(servicos, async (_guild, user) => user === 'mestre' ? 'mestre' : 'jogador'),
   })
   const contexts = [await browser.newContext({ serviceWorkers: 'block' }), await browser.newContext({ serviceWorkers: 'block' })]
@@ -67,6 +68,24 @@ test('o Oráculo e a ficha respondem no chat da mesa, só para quem deve ver', a
     await expect(other!.getByText('/mesa entrar')).toBeVisible()
     await ana!.screenshot({ path: test.info().outputPath('jogador.png') })
     await page.screenshot({ path: test.info().outputPath('mestre.png') })
+
+    await ana!.getByLabel('Mensagem').fill('/hab')
+    await ana!.keyboard.press('Enter')
+    await expect(ana!.getByLabel('Mensagem')).toHaveValue('/habilidade ')
+    await ana!.keyboard.press('ArrowDown')
+    await ana!.keyboard.press('ArrowDown')
+    await expect(ana!.getByRole('option', { selected: true })).toBeVisible()
+    await ana!.screenshot({ path: test.info().outputPath('sugestoes.png') })
+    await ana!.keyboard.press('Enter')
+    await ana!.keyboard.press('Enter')
+    await expect(ana!.getByLabel('Mensagem')).toHaveValue('')
+    await expect(ana!.getByText(/^\s*Habilidade (ativa|passiva)/)).toBeVisible()
+
+    await page.getByRole('button', { name: 'Oráculo', exact: true }).click()
+    await page.getByLabel('Pergunta ao Oráculo').fill('Onde fica o tesouro?')
+    await page.getByRole('button', { name: 'Perguntar' }).click()
+    await expect(page.getByRole('region', { name: 'Oráculo' }).getByText('Onde fica o tesouro?')).toBeVisible()
+    await expect(ana!.getByText('tesouro')).toHaveCount(0)
 
     await ana!.reload()
     await say(ana!, '/ficha')

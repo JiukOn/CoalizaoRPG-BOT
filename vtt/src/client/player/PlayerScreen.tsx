@@ -21,6 +21,8 @@ import { playSound } from '../sound/effects.ts'
 import ActionBar from './ActionBar.tsx'
 import AttackPanel from './AttackPanel.tsx'
 import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
+import OraclePanel from '../chat/OraclePanel.tsx'
+import AskedRolls from './AskedRolls.tsx'
 import Chat from './Chat.tsx'
 import HandoutView from './HandoutView.tsx'
 import ItemsTab from './ItemsTab.tsx'
@@ -49,7 +51,7 @@ interface Props {
 type Window = 'levelUp' | 'rest' | 'merchant' | 'workshop' | 'settings'
 type SheetSection = 'ficha' | 'missoes' | 'notas'
 
-const PANELS = ['ficha', 'itens', 'conversa', 'ataque', 'atalhos', 'habilidades']
+const PANELS = ['ficha', 'itens', 'conversa', 'oraculo', 'ataque', 'atalhos', 'habilidades']
 const SECTIONS: [SheetSection, string][] = [['ficha', 'Ficha'], ['missoes', 'Missões'], ['notas', 'Notas']]
 const STATUS_LABELS: Record<ConnectionStatus, string> = { connected: 'Conectado', reconnecting: 'Reconectando', error: 'Sem conexão' }
 const MAX_DAMAGE = 100
@@ -69,7 +71,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
   const { open: openPanel, close: closePanel, modeOf } = usePanels()
   const {
     table: { order, round, currentIndex, entityMap, mapData, quests },
-    status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
+    catalog, askedRolls, status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
     send, act, report, leave, measureLatency, setPings, setHandout, setScene, setDialogue, setDiceThrow, setAttackResult, setRestReport, clearLog,
   } = useTable(session)
   const [section, setSection] = useState<SheetSection>('ficha')
@@ -111,6 +113,13 @@ function PlayerTable({ session, onDisconnect }: Props) {
   const ask = (command: ComandoDoBot) => {
     const note = askBot(command, content => send('bot_perguntar', content))
     if (note) report(note)
+  }
+
+  const lastOracle = log.findLast(entry => entry.kind === 'bot' && entry.answer.comando === 'oraculo' && entry.answer.quem === playerName)
+
+  const rollAsked = (id: string, tendency: string | null) => {
+    if (send('roll_request_answer', { id, tendency })) playSound('dice_roll')
+    else report('Sem conexão com a mesa. Tente de novo quando ela voltar.')
   }
 
   const runShortcut = (command: string) => {
@@ -201,6 +210,8 @@ function PlayerTable({ session, onDisconnect }: Props) {
         </div>
       )}
 
+      {hero && <AskedRolls requests={askedRolls} hero={hero} onRoll={rollAsked} />}
+
       {hero ? (
         <ActionBar
           entity={hero}
@@ -256,6 +267,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
           entity={hero}
           playerName={playerName}
           names={['Mestre', ...others.map(({ name = '' }) => name)].filter(Boolean)}
+          catalog={catalog}
           onAction={act}
           onSay={say}
           onAsk={ask}
@@ -263,6 +275,14 @@ function PlayerTable({ session, onDisconnect }: Props) {
           onClear={clearLog}
           onMeasure={measureLatency}
           onDamage={applyDamage}
+        />
+      </Panel>
+
+      <Panel id="oraculo" title="Oráculo" icon="mente" width={400}>
+        <OraclePanel
+          isBotHere={catalog !== null}
+          lastAnswer={lastOracle?.kind === 'bot' ? lastOracle.answer : null}
+          onAsk={command => send('bot_perguntar', command)}
         />
       </Panel>
 
@@ -290,6 +310,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
         <DockButton id="ficha" icon="ficha" label="Ficha" />
         <DockButton id="itens" icon="mochila" label="Itens" />
         <DockButton id="conversa" icon="conversa" label="Conversa" />
+        <DockButton id="oraculo" icon="mente" label="Oráculo" />
       </nav>
 
       {diceThrow && <DiceThrow dice={diceThrow} onFinish={() => setDiceThrow(null)} />}

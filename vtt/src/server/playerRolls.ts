@@ -78,7 +78,7 @@ export function rollAttribute(context: Context, action: ActionOf<'attribute'>): 
   return {
     lines: [
       {
-        text: `Teste de ${bold(name)} (${action.attribute.toUpperCase()})${test.tag}: ${test.math()}`,
+        text: `Teste de ${bold(name)} (${action.attribute.toUpperCase()})${action.reason ? `, ${action.reason}` : ''}${test.tag}: ${test.math()}`,
         roll: {
           rollerName: context.playerName,
           diceType: `1d20${signed(test.bonus)} (${name})${MODE_TAGS[test.mode]}`,
@@ -86,6 +86,7 @@ export function rollAttribute(context: Context, action: ActionOf<'attribute'>): 
           raw: test.results,
           modifier: test.bonus,
           classification: test.classification,
+          ...(action.reason ? { note: action.reason } : {}),
         },
       },
       ...test.aftermath.lines,

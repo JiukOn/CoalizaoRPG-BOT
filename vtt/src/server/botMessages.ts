@@ -1,4 +1,4 @@
-import type { Bilhete, MensagemDaMesa, MensagemDoBot, MudancaDoBot, FichasDoBot, RespostaDoBot } from '@coalizao/compartilhado/mensagens.ts'
+import type { Bilhete, MensagemDaMesa, MensagemDoBot, MudancaDoBot, FichasDoBot, RespostaDoBot, CatalogoDoBot } from '@coalizao/compartilhado/mensagens.ts'
 import { novoDesafio, provaConfere, provar } from '@coalizao/compartilhado/ligacao.ts'
 import { deliverAnswer } from './botCommands.ts'
 import { findHeroByCharacter } from './heroes.ts'
@@ -40,7 +40,11 @@ export function answerBotAtDoor(room: Room, client: Client, message: MessageOf<'
   room.tellDiscord()
 }
 
-export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada'> | FichasDoBot | MudancaDoBot | RespostaDoBot) {
+export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada'> | FichasDoBot | MudancaDoBot | RespostaDoBot | CatalogoDoBot) {
+  if (message.type === 'bot_catalogo') {
+    room.catalogNames = message
+    return room.showCatalog()
+  }
   if (message.type === 'bot_resposta') return deliverAnswer(room, message)
   if (message.type === 'bot_fichas') {
     room.sheets = message

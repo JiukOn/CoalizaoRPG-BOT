@@ -1,6 +1,11 @@
 import { pedeMemoria, podeSerPublico } from '@coalizao/compartilhado/comandos.ts';
-import type { ComandoDaMesa, RespostaDoBot } from '@coalizao/compartilhado/mensagens.ts';
+import type {
+  ComandoDaMesa,
+  NomesDoCatalogo,
+  RespostaDoBot,
+} from '@coalizao/compartilhado/mensagens.ts';
 import type { EmbedBuilder } from 'discord.js';
+import type { Catalogo } from '../core/catalogo.ts';
 import type { Ficha } from '../core/ficha.ts';
 import { chaveBusca } from '../core/text.ts';
 import { ErroPlanilha } from '../sheets/cliente.ts';
@@ -101,6 +106,17 @@ function lerPaginaDaFicha(texto: string): { nome: string; pagina: Pagina } {
   return ehPagina(pagina)
     ? { nome: palavras.slice(0, -1).join(' '), pagina }
     : { nome: palavras.join(' '), pagina: 'resumo' };
+}
+
+export function nomesDoCatalogo(c: Catalogo): NomesDoCatalogo {
+  const nomes = (lista: readonly { nome: string }[]) =>
+    [...new Set(lista.map((x) => x.nome))].sort((a, b) => a.localeCompare(b, 'pt'));
+  return {
+    listas: Object.values(CATEGORIAS).map((x) => x.titulo),
+    itens: nomes(c.itens.todos),
+    habilidades: nomes(c.habilidades.todos),
+    efeitos: nomes(c.efeitos.todos),
+  };
 }
 
 export function atenderMesa(s: Servicos, papelNoServidor: PapelNoServidor) {
