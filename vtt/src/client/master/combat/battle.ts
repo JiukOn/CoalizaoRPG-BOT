@@ -51,12 +51,12 @@ function open(being: TableBeing | undefined): Omit<BattleStep, 'battle'> {
   }
 }
 
-function describeNearDeath(name: string, { turns, limit, atLimit, resisted }: NonNullable<ReturnType<typeof getNearDeath>>): string[] {
+function describeNearDeath(name: string, { turns, limit, atLimit, canExtend }: NonNullable<ReturnType<typeof getNearDeath>>): string[] {
   const count = `${name}: Quase Morte, turno ${turns} de ${limit}.`
   if (!atLimit) return [count]
-  return [count, resisted
-    ? `${name} chegou ao limite absoluto. Só uma habilidade ou algo assim salva.`
-    : `${name} chegou ao limite e pode morrer. A decisão é do Mestre.`]
+  return [count, canExtend
+    ? `${name} chegou ao limite e pode morrer. A decisão é do Mestre.`
+    : `${name} chegou ao limite absoluto. Só uma habilidade ou algo assim salva.`]
 }
 
 function close(being: TableBeing): { changes: Partial<TableBeing>, messages: string[] } {

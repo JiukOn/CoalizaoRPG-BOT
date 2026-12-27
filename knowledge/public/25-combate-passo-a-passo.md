@@ -1,6 +1,6 @@
 ---
 titulo: Combate passo a passo
-palavras: combate luta briga ataque atacar acertar defender defesa dano reduzir esquiva esquivar desviar turno iniciativa critico desastre desarmado soco area
+palavras: combate luta briga ataque atacar acertar defender defesa dano reduzir esquiva esquivar desviar turno iniciativa critico desastre desarmado soco area quase morte morrer morrendo inconsciente
 tags: regra, combate, testes
 ---
 
@@ -29,3 +29,7 @@ O alvo atingido reduz o dano com a sua Defesa: no máximo o bônus de FRC contra
 Desgaste dos itens no combate:
 
 Se o dado do ataque der Desastre (1), o item usado pode perder 1d4 de Durabilidade (DP). Se o atacante acertar uma vestimenta ou item de defesa com um Crítico (20), esse item também pode perder 1d4 de DP.
+
+Quase Morte:
+
+O personagem que chega a 0 de VIT entra em Quase Morte, que dura 2 turnos. Tirar 20 no dado do teste de Resistência (RES) aumenta esse limite em 1 turno, e receber cuidados dos aliados aumenta em mais 1. Com os dois, a Quase Morte dura até 4 turnos.

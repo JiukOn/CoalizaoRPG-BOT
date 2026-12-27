@@ -12,13 +12,11 @@ export interface NearDeathState {
 
 type MaybeEntity = Entity | null | undefined
 
-const LIMIT_WITHOUT_CARE = 2
-const LIMIT_WITH_CARE = 3
-const LIMIT_WITH_RESISTANCE = 4
+const BASE_LIMIT = 2
+const MAX_LIMIT = 4
 
 function limitOf({ cared, resisted }: NearDeathState): number {
-  if (resisted) return LIMIT_WITH_RESISTANCE
-  return cared ? LIMIT_WITH_CARE : LIMIT_WITHOUT_CARE
+  return BASE_LIMIT + Number(cared) + Number(resisted)
 }
 
 function toState({ turns, cared, resisted }: NearDeathState): NearDeathState {
@@ -33,13 +31,13 @@ export function getNearDeath(entity: MaybeEntity) {
   if (!isUnconscious(entity)) return null
   const state = { turns: 0, cared: false, resisted: false, ...entity?.nearDeath }
   const limit = limitOf(state)
-  return { ...state, limit, atLimit: state.turns >= limit }
+  return { ...state, limit, atLimit: state.turns >= limit, canExtend: limit < MAX_LIMIT }
 }
 
 export function passNearDeathTurn(entity: MaybeEntity): NearDeathState | null {
   const current = getNearDeath(entity)
   if (!current) return null
-  return toState({ ...current, turns: Math.min(LIMIT_WITH_RESISTANCE, current.turns + 1) })
+  return toState({ ...current, turns: Math.min(MAX_LIMIT, current.turns + 1) })
 }
 
 export function setNearDeathCare(entity: MaybeEntity, cared: boolean): NearDeathState | null {

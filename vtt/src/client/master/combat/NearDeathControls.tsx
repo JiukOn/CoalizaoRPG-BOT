@@ -23,7 +23,7 @@ export default function NearDeathControls({ being, onUpdate, onLog }: Props) {
     const test = rollNearDeathResistance(being)
     if (!test) return
     onUpdate(being.tableId, { nearDeath: test.nearDeath })
-    onLog(`${name}, teste de RES: ${test.roll} + ${test.bonus} = ${test.total}. ${test.resisted ? 'Aguenta até o 4º turno!' : 'Sem um 20, o limite não muda.'}`)
+    onLog(`${name}, teste de RES: ${test.roll} + ${test.bonus} = ${test.total}. ${test.resisted ? 'Aguenta mais 1 turno!' : 'Sem um 20, o limite não muda.'}`)
   }
 
   return (

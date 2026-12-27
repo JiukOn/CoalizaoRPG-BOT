@@ -30,14 +30,17 @@ describe('Quase Morte', () => {
     expect(getNearDeath(after(cared, 3))!.atLimit).toBe(true)
   })
 
-  it('extends to turn 4 only on a 20 in the RES test', () => {
+  it('adds one turn for a 20 in the RES test and another for care', () => {
     const spy = vi.spyOn(diceRoller, 'rollDice')
     spy.mockReturnValueOnce([19])
     expect(rollNearDeathResistance(fallen)!.resisted).toBe(false)
     spy.mockReturnValueOnce([20])
     const resisted = { ...fallen, nearDeath: rollNearDeathResistance(fallen)!.nearDeath }
-    expect(getNearDeath(after(resisted, 3))!.atLimit).toBe(false)
-    expect(getNearDeath(after(resisted, 9))).toMatchObject({ turns: 4, atLimit: true })
+    expect(getNearDeath(after(resisted, 2))!.atLimit).toBe(false)
+    expect(getNearDeath(after(resisted, 3))).toMatchObject({ limit: 3, atLimit: true, canExtend: true })
+    const both = { ...resisted, nearDeath: setNearDeathCare(resisted, true) }
+    expect(getNearDeath(after(both, 3))!.atLimit).toBe(false)
+    expect(getNearDeath(after(both, 9))).toMatchObject({ turns: 4, limit: 4, atLimit: true, canExtend: false })
   })
 
   it('ends when the hero recovers life', () => {
