@@ -6,6 +6,7 @@ export interface DiscordStatus {
   opensInternet: boolean
   name?: string
   problem?: string
+  copiedAt?: number
 }
 
 export interface BotAnswer {

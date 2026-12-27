@@ -2,12 +2,11 @@ import express from 'express'
 import type { NextFunction, Request, Response } from 'express'
 import type { Access } from './access.ts'
 import { campaignBackupSchema, campaignChangesSchema, replaceCampaignSchema } from '../protocol/campaign.ts'
-import { CampaignConflict, openCampaignStore } from './campaignStore.ts'
+import { CampaignConflict, type openCampaignStore } from './campaignStore.ts'
 
 const MAX_CAMPAIGN = '500mb'
 
-export function createCampaignRoutes(folder: string, access: Access) {
-  const store = openCampaignStore(folder)
+export function createCampaignRoutes(store: ReturnType<typeof openCampaignStore>, access: Access) {
   const routes = express.Router()
 
   routes.use(access.requireMaster)

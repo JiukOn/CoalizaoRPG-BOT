@@ -83,7 +83,12 @@ function chamar(
     listarPersonagens: () => Promise.resolve([]),
     ...o.fichas,
   };
-  const s = { dados, catalogo, fichas: () => fichas } as unknown as Servicos;
+  const s = {
+    dados,
+    catalogo,
+    fichas: () => fichas,
+    mesasVtt: { doCanal: () => undefined },
+  } as unknown as Servicos;
   return {
     respostas,
     ordem,

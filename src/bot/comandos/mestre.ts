@@ -33,6 +33,7 @@ import {
   type Autocompletar,
 } from '../comando.ts';
 import { ErroUsuario, mensagemDeErro } from '../erros.ts';
+import { mostrarNaMesa } from '../rolagemNaMesa.ts';
 import type { Servicos } from '../servicos.ts';
 import { COR, dadosD20, embed, linhaFaixa, seguro, sinal } from '../visual.ts';
 import { MODOS } from './dados.ts';
@@ -135,17 +136,14 @@ async function rolarTeste(i: Botao, s: Servicos): Promise<void> {
   const bonus = ficha.atributos[teste.atributo].bonus;
   const r = testeAtributo({ bonus, dificuldade: teste.dificuldade, modo: teste.modo });
   const nome = ficha.apelido ?? ficha.nome ?? ficha.aba;
-  const resposta = {
-    embeds: [
-      embed(
-        `${r.sucesso ? '✅ Sucesso' : '❌ Falha'} em ${NOME_ATRIBUTO[teste.atributo]} · ${seguro(nome)}`,
-        r.sucesso ? COR.sucesso : COR.falha,
-      ).setDescription(
-        `${dadosD20(r.rolagem)} ${sinal(bonus)} = **${r.total}**\n\n${linhaFaixa(r.faixa)}`,
-      ),
-    ],
-  };
-  await (i.deferred ? i.followUp(resposta) : i.reply(resposta));
+  const e = embed(
+    `${r.sucesso ? '✅ Sucesso' : '❌ Falha'} em ${NOME_ATRIBUTO[teste.atributo]} · ${seguro(nome)}`,
+    r.sucesso ? COR.sucesso : COR.falha,
+  ).setDescription(
+    `${dadosD20(r.rolagem)} ${sinal(bonus)} = **${r.total}**\n\n${linhaFaixa(r.faixa)}`,
+  );
+  await (i.deferred ? i.followUp({ embeds: [e] }) : i.reply({ embeds: [e] }));
+  mostrarNaMesa(i, s, e);
 }
 
 async function habilidade(i: Interacao, s: Servicos): Promise<void> {
@@ -208,6 +206,7 @@ async function recompensa(i: Interacao, s: Servicos): Promise<void> {
         alvo: aba,
         detalhes: { xp, dinheiro },
       });
+      s.mesasVtt.avisar(i.guildId, { type: 'bot_recompensa', personagem: aba, xp, dinheiro });
       const agora = [
         ...(r.xp ? [`XP ${r.xp.atual}${r.xp.proximo === null ? '' : `/${r.xp.proximo}`}`] : []),
         ...(r.dinheiro === null ? [] : [`dinheiro ${r.dinheiro}`]),

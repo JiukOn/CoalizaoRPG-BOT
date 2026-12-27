@@ -175,6 +175,8 @@ No portal: **Gerenciamento de Custos → Orçamentos → Adicionar**, escopo da 
 
 O bot copia o próprio banco uma vez por dia em `/var/lib/coalizao/backups` e guarda as 14 cópias mais recentes. Elas protegem contra erro ou dado corrompido, mas ficam no mesmo disco: para se proteger da perda da VM, guarde uma cópia fora dela de vez em quando.
 
+Com a mesa do VTT aberta, o bot também copia a campanha para `/var/lib/coalizao/campanhas/<servidor>`: uma por dia, até 5 por campanha e 10 por servidor. Só o mestre as vê, com `/mesa copias`. O bot não copia se restar menos de 1 GB livre no disco.
+
 Para ver a saúde do bot sem entrar na VM, rode o workflow Sessão com `diagnostico`: ele conta os avisos e erros das últimas 24 horas. O registro do GitHub é público, então só aparecem as mensagens fixas do código, sem nomes, textos nem identificadores.
 
 Quando a VM é ligada pelo workflow Sessão, ele confere se o bot ficou no ar. Se não ficou, a execução falha e o GitHub avisa por e-mail.

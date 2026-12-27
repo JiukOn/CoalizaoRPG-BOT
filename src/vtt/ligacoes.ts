@@ -1,4 +1,4 @@
-import type { CombateDaMesa, ComandoDaMesa, NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts';
+import type { MensagemDoBot, CombateDaMesa, ComandoDaMesa, NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts';
 import type { Buscar } from '@coalizao/compartilhado/ligacao.ts';
 import type { Log } from '../core/log.ts';
 import type { RepositorioFichas } from '../sheets/repositorio.ts';
@@ -6,6 +6,7 @@ import type { FichasVtt } from '../storage/fichasVtt.ts';
 import type { MesasVtt, MesaVtt } from '../storage/mesasVtt.ts';
 import type { SessoesVtt } from '../storage/sessoesVtt.ts';
 import type { Auditoria } from '../storage/registros.ts';
+import { CopiaDaMesa, type CopiasDaCampanha } from './copias.ts';
 import { FichasDaMesa } from './fichas.ts';
 import { LigacaoVtt, type Atender } from './ligacao.ts';
 import { Mural } from './mural.ts';
@@ -34,6 +35,7 @@ interface Opcoes {
   juntarMs?: number;
   fichas?: OpcoesFichas;
   sessao?: OpcoesSessoes;
+  copias?: { copias: CopiasDaCampanha; comecarMs?: number };
   atender?: (mesa: MesaVtt, m: ComandoDaMesa) => ReturnType<Atender>;
   nomes?: NomesDoCatalogo;
   desenhar?: (mesa: MesaVtt, ...p: Parameters<Desenhar>) => ReturnType<Desenhar>;
@@ -47,6 +49,7 @@ interface Ativa {
   painel: PainelDeCombate | null;
   fichas: FichasDaMesa | null;
   sessao: SessaoDaMesa | null;
+  copia: CopiaDaMesa | null;
 }
 
 export interface MesaDoCanal {
@@ -69,7 +72,7 @@ export class LigacoesVtt {
 
   ligar(mesa: MesaVtt): void {
     this.desligar(mesa.mesa);
-    const { mesas, fichas: opcoesFichas, sessao: opcoesSessao, atender, desenhar, ...comuns } = this.o;
+    const { mesas, fichas: opcoesFichas, sessao: opcoesSessao, copias: opcoesCopias, atender, desenhar, ...comuns } = this.o;
     const mural = new Mural({ mesa, ...comuns });
     const painel =
       desenhar &&
@@ -95,6 +98,17 @@ export class LigacoesVtt {
           mural.escrever(texto);
         },
       });
+    const copia =
+      opcoesCopias &&
+      new CopiaDaMesa({
+        ...opcoesCopias,
+        mesa,
+        log: comuns.log,
+        pedirSenha: () => ligacao.pedirSenhaDaCopia(),
+        contar: (em) => {
+          ligacao.enviar({ type: 'bot_copia_guardada', em });
+        },
+      });
     const ligacao: LigacaoVtt = new LigacaoVtt({
       mesa,
       ...comuns,
@@ -106,6 +120,7 @@ export class LigacoesVtt {
       aoMudar: (aberta) => {
         fichas?.mudar(aberta);
         sessao?.mudar(aberta);
+        copia?.mudar(aberta);
       },
       aoAcontecer: (a) => sessao?.receber(a),
       aoContar: (texto) => sessao?.contarAtual(texto),
@@ -122,6 +137,7 @@ export class LigacoesVtt {
       painel: painel ?? null,
       fichas: fichas ?? null,
       sessao: sessao ?? null,
+      copia: copia ?? null,
     });
     sessao?.iniciar();
     ligacao.iniciar();
@@ -134,6 +150,7 @@ export class LigacoesVtt {
     ativa?.painel?.parar();
     ativa?.fichas?.parar();
     ativa?.sessao?.parar();
+    ativa?.copia?.parar();
     this.ativas.delete(mesa);
   }
 
@@ -143,6 +160,16 @@ export class LigacoesVtt {
 
   sessaoDe(mesa: string): SessaoDaMesa | null {
     return this.ativas.get(mesa)?.sessao ?? null;
+  }
+
+  copiaDe(mesa: string): CopiaDaMesa | null {
+    return this.ativas.get(mesa)?.copia ?? null;
+  }
+
+  avisar(guildId: string, m: MensagemDoBot): void {
+    for (const { mesa, ligacao } of this.ativas.values()) {
+      if (mesa.guildId === guildId && ligacao.estado) ligacao.enviar(m);
+    }
   }
 
   doCanal(guildId: string, canalId: string): MesaDoCanal | undefined {

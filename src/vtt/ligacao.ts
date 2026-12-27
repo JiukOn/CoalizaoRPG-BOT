@@ -23,6 +23,7 @@ import {
   type NomesDoCatalogo,
   type OrdemDeCombate,
   type RespostaDoBot,
+  type SenhaDaCopia,
 } from '@coalizao/compartilhado/mensagens.ts';
 import WebSocket from 'ws';
 import type { Log } from '../core/log.ts';
@@ -33,6 +34,8 @@ const APRESENTAR_MS = 15_000;
 const SILENCIO_MS = 45_000;
 const PEDIDO_MS = 8_000;
 const MAX_MENSAGEM = 256 * 1024;
+
+type Resposta = Bilhete | CombateFeito | SenhaDaCopia;
 
 export type Atender = (m: ComandoDaMesa) => Promise<Omit<RespostaDoBot, 'type' | 'pedido'>>;
 
@@ -74,7 +77,7 @@ export function enderecoPublico(endereco: string): boolean {
 export class LigacaoVtt {
   private readonly o: OpcoesLigacao;
   private readonly fim = new AbortController();
-  private readonly pedidos = new Map<string, (b: Bilhete | CombateFeito | null) => void>();
+  private readonly pedidos = new Map<string, (b: Resposta | null) => void>();
   private ws: WebSocket | null = null;
   private aberta: MesaAberta | null = null;
   private ultimaTentativa = { endereco: '', em: 0 };
@@ -108,11 +111,16 @@ export class LigacaoVtt {
     return r?.type === 'bot_combate_feito' ? r : null;
   }
 
-  private pedir(montar: (pedido: string) => MensagemDoBot): Promise<Bilhete | CombateFeito | null> {
+  async pedirSenhaDaCopia(): Promise<SenhaDaCopia | null> {
+    const r = await this.pedir((pedido) => ({ type: 'bot_copia_pedir', pedido }));
+    return r?.type === 'bot_copia_senha' ? r : null;
+  }
+
+  private pedir(montar: (pedido: string) => MensagemDoBot): Promise<Resposta | null> {
     if (!this.aberta) return Promise.resolve(null);
     const pedido = randomUUID();
     return new Promise((resolver) => {
-      const concluir = (b: Bilhete | CombateFeito | null) => {
+      const concluir = (b: Resposta | null) => {
         clearTimeout(relogio);
         this.pedidos.delete(pedido);
         resolver(b);
@@ -224,7 +232,7 @@ export class LigacaoVtt {
           if (!this.aberta) return;
           this.combate = m.combate;
           this.o.aoMudarCombate?.(m.combate);
-        } else if (m.type === 'bot_bilhete' || m.type === 'bot_combate_feito') {
+        } else if (m.type === 'bot_bilhete' || m.type === 'bot_combate_feito' || m.type === 'bot_copia_senha') {
           this.pedidos.get(m.pedido)?.(m);
         } else if (m.type === 'bot_comando') {
           this.atender(m).catch((erro: unknown) => {

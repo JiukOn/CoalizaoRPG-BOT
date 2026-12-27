@@ -4,7 +4,9 @@ import { join } from 'node:path'
 import compression from 'compression'
 import express from 'express'
 import { createAccess } from './access.ts'
+import { createCampaignCopies } from './campaignCopies.ts'
 import { createCampaignRoutes } from './campaignRoutes.ts'
+import { openCampaignStore } from './campaignStore.ts'
 import { loadCatalog } from './catalog.ts'
 import { acceptConnections } from './connections.ts'
 import { createEngineRoutes } from './engineRoutes.ts'
@@ -32,8 +34,10 @@ process.on('uncaughtException', error => {
 process.on('unhandledRejection', reason => log('error', describeError(reason)))
 
 const access = createAccess(MASTER_PASSWORD)
+const campaign = openCampaignStore(DATA)
 const room = createRoom({
   access,
+  copies: createCampaignCopies({ store: campaign, folder: DATA }),
   openInternet: onChange => (process.send ? linkInternet(onChange) : createInternet({ port: PORT, folder: TUNNEL, onChange })),
   openDiscord: onChange => createDiscord({ file: PAIRING, onChange }),
   catalog: loadCatalog(),
@@ -41,7 +45,8 @@ const room = createRoom({
 })
 
 const app = express()
-app.use('/api/campaign', createCampaignRoutes(DATA, access))
+app.use('/api/campaign', createCampaignRoutes(campaign, access))
+app.use('/api/campaign-copy', room.copies.routes)
 app.use(express.json({ limit: '1mb' }))
 app.use('/api/engine', createEngineRoutes(ROOT, DATA, access))
 app.use('/api/save-error-log', createErrorReports({ access, code: () => room.code }))

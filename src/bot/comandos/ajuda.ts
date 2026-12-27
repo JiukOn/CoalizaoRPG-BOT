@@ -386,7 +386,7 @@ export const PAGINAS_AJUDA: Record<Assunto, Pagina> = {
       {
         nome: 'Ligar o VTT ao Discord',
         valor:
-          '`/mesa conectar`: dá um código para colar na aba Servidor do VTT, uma vez só. Depois, o bot encontra a mesa sozinho e publica as rolagens públicas no canal escolhido. Rolagens secretas ficam só no VTT. `/mesa desconectar` desfaz a ligação.\nQuando a sessão começa, o bot avisa no canal. No fim, publica quem jogou e o que você revelou. Em `/mesa resumo`, conte a história da sessão: ela vai para o canal, e o Oráculo passa a lembrar dela.\nNa mesma aba do VTT, em **Fichas da planilha**, dá para ligar cada herói à ficha dele. O que muda de um lado aparece no outro, e as mudanças vindas do VTT entram em `/ficha historico`.',
+          '`/mesa conectar`: dá um código para colar na aba Servidor do VTT, uma vez só. Depois, o bot encontra a mesa sozinho e publica as rolagens públicas no canal escolhido. Rolagens secretas ficam só no VTT. `/mesa desconectar` desfaz a ligação.\nQuando a sessão começa, o bot avisa no canal. No fim, publica quem jogou e o que você revelou. Em `/mesa resumo`, conte a história da sessão: ela vai para o canal, e o Oráculo passa a lembrar dela.\nCom a mesa aberta, o bot guarda cópias da campanha. `/mesa copias` mostra as datas e manda uma de volta ao VTT, se precisar.\nNa mesma aba do VTT, em **Fichas da planilha**, dá para ligar cada herói à ficha dele. O que muda de um lado aparece no outro, e as mudanças vindas do VTT entram em `/ficha historico`.',
       },
       {
         nome: 'Jogar como um personagem',

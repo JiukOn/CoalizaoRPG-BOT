@@ -18,6 +18,7 @@ import { papel } from './bot/comando.ts';
 import { criarRoteador } from './bot/roteador.ts';
 import type { Papel } from './bot/permissoes.ts';
 import { criarServicos, planilhaDoServidor, type Servicos } from './bot/servicos.ts';
+import { CopiasDaCampanha } from './vtt/copias.ts';
 import { LigacoesVtt } from './vtt/ligacoes.ts';
 import { carregarEnv } from './config/env.ts';
 import { carregarCatalogo } from './core/catalogo.ts';
@@ -25,7 +26,7 @@ import { criarLog } from './core/log.ts';
 import { Cofre, lerChaveMestra } from './oraculo/cofre.ts';
 import { carregarConhecimento } from './oraculo/conhecimento.ts';
 import { Oraculo } from './oraculo/index.ts';
-import { fazerBackup, pastaDeBackup } from './storage/backup.ts';
+import { fazerBackup, pastaDasCampanhas, pastaDeBackup } from './storage/backup.ts';
 import { abrirArmazenamento } from './storage/index.ts';
 
 const env = carregarEnv();
@@ -78,6 +79,7 @@ async function papelNoServidor(guildId: string, usuarioId: string): Promise<Pape
   }
 }
 
+const copias = new CopiasDaCampanha(pastaDasCampanhas(env.DATABASE_FILE));
 const mesasVtt = new LigacoesVtt({
   mesas: dados.mesas,
   log,
@@ -87,11 +89,12 @@ const mesasVtt = new LigacoesVtt({
     repositorio: (guildId) => servicos.fichas(guildId),
   },
   sessao: { sessoes: dados.sessoes, desenho: desenhoDaSessao },
+  copias: { copias },
   nomes: nomesDoCatalogo(catalogo),
   atender: (mesa, m) => atender(mesa, m),
   desenhar: (mesa, combate, o) => painelDaMesa(mesa, combate, dados.mesas, o),
 });
-const servicos: Servicos = criarServicos({ env, log, catalogo, dados, oraculo, mesasVtt });
+const servicos: Servicos = criarServicos({ env, log, catalogo, dados, oraculo, mesasVtt, copias });
 const atender = atenderMesa(servicos, papelNoServidor);
 const roteador = criarRoteador(COMANDOS, servicos);
 

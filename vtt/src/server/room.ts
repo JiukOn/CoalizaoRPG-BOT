@@ -6,6 +6,7 @@ import type { RollRequest } from '../protocol/rollRequests.ts'
 import type { MapState } from '../rules/mapPatch.ts'
 import type { Access } from './access.ts'
 import type { Questions } from './botCommands.ts'
+import type { CampaignCopies } from './campaignCopies.ts'
 import type { Catalog } from './catalog.ts'
 import type { Discord } from './discord.ts'
 import type { GameState, Id, TableEntity } from './gameState.ts'
@@ -32,6 +33,7 @@ export interface Client {
 
 interface Setup {
   access: Access
+  copies: CampaignCopies
   openInternet: (onChange: (status: InternetStatus) => void) => Internet
   openDiscord: (onChange: () => void) => Discord
   catalog: Catalog
@@ -88,6 +90,7 @@ export function createRoom(setup: Setup) {
     sheets: null as FichasDoBot | null,
     heroMarks: new Map() as HeroMarks,
     revealed: new Set<string>(),
+    copiedAt: null as number | null,
 
     players: () => inRole('player'),
     hosts: () => inRole('host'),
@@ -109,7 +112,7 @@ export function createRoom(setup: Setup) {
       for (const player of inRole('player')) if (player !== except) send(player, payload)
     },
 
-    discordStatus: () => ({ ...discord.status(), isBotHere: inRole('bot').length > 0 }),
+    discordStatus: () => ({ ...discord.status(), isBotHere: inRole('bot').length > 0, ...(room.copiedAt && { copiedAt: room.copiedAt }) }),
 
     tellDiscord() {
       room.toHost({ type: 'discord_status', discord: room.discordStatus() })

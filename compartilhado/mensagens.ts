@@ -134,6 +134,33 @@ const combateSchema = z.object({
     .max(200),
 });
 
+export const rolagemDoBotSchema = z.object({
+  type: z.literal('bot_rolou'),
+  quem: texto,
+  texto: z.string().min(1).max(2000),
+});
+
+export const recompensaDoBotSchema = z.object({
+  type: z.literal('bot_recompensa'),
+  personagem: texto,
+  xp: z.number().int(),
+  dinheiro: z.number(),
+});
+
+export const pedidoDeCopiaSchema = z.object({ type: z.literal('bot_copia_pedir'), pedido: texto });
+
+export const copiaGuardadaSchema = z.object({
+  type: z.literal('bot_copia_guardada'),
+  em: z.number().int().positive(),
+});
+
+const senhaDaCopiaSchema = z.object({
+  type: z.literal('bot_copia_senha'),
+  pedido: texto,
+  senha: texto,
+  versao: texto.nullable(),
+});
+
 export const mensagemDoBotSchema = z.discriminatedUnion('type', [
   pedidoDeEntradaSchema,
   fichasDoBotSchema,
@@ -141,6 +168,10 @@ export const mensagemDoBotSchema = z.discriminatedUnion('type', [
   respostaDoBotSchema,
   catalogoDoBotSchema,
   pedidoDeCombateSchema,
+  rolagemDoBotSchema,
+  recompensaDoBotSchema,
+  pedidoDeCopiaSchema,
+  copiaGuardadaSchema,
 ]);
 
 export const fichaDaMesaSchema = z.discriminatedUnion('type', [
@@ -201,6 +232,7 @@ export const mensagemDaMesaSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('bot_combate'), combate: combateSchema.nullable() }),
   combateFeitoSchema,
+  senhaDaCopiaSchema,
   z.object({
     type: z.literal('bot_acontecimento'),
     tipo: z.enum(TIPOS_DE_ACONTECIMENTO),
@@ -219,6 +251,7 @@ export type CombateDaMesa = z.infer<typeof combateSchema>;
 export type OrdemDeCombate = z.infer<typeof ordemDeCombateSchema>;
 export type PedidoDeCombate = z.infer<typeof pedidoDeCombateSchema>;
 export type CombateFeito = z.infer<typeof combateFeitoSchema>;
+export type SenhaDaCopia = z.infer<typeof senhaDaCopiaSchema>;
 export type Acontecimento = Omit<Extract<MensagemDaMesa, { type: 'bot_acontecimento' }>, 'type'>;
 export type RespostaDoBot = z.infer<typeof respostaDoBotSchema>;
 export type CatalogoDoBot = z.infer<typeof catalogoDoBotSchema>;

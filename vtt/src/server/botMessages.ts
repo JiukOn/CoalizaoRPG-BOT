@@ -42,7 +42,7 @@ export function answerBotAtDoor(room: Room, client: Client, message: MessageOf<'
   room.tellDiscord()
 }
 
-export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada'> | FichasDoBot | MudancaDoBot | RespostaDoBot | CatalogoDoBot | PedidoDeCombate) {
+export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada' | 'bot_rolou' | 'bot_recompensa' | 'bot_copia_pedir' | 'bot_copia_guardada'> | FichasDoBot | MudancaDoBot | RespostaDoBot | CatalogoDoBot | PedidoDeCombate) {
   if (message.type === 'bot_combate_pedir') return orderBattle(room, client, message)
   if (message.type === 'bot_catalogo') {
     room.catalogNames = message
@@ -56,6 +56,25 @@ export function answerBot(room: Room, client: Client, message: MessageOf<'bot_en
   if (message.type === 'bot_ficha_mudar') {
     const [host] = room.hosts()
     if (host) room.send(host, message)
+    return
+  }
+  if (message.type === 'bot_copia_pedir') {
+    return room.send(client, { type: 'bot_copia_senha', pedido: message.pedido, senha: room.copies.issuePass(), versao: room.copies.version() } satisfies MensagemDaMesa)
+  }
+  if (message.type === 'bot_copia_guardada') {
+    room.copiedAt = message.em
+    return room.tellDiscord()
+  }
+  if (message.type === 'bot_rolou') {
+    const roll = { type: 'chat_message', sender: `${message.quem} (Discord)`, text: message.texto, isWhisper: false, timestamp: new Date().toISOString() }
+    room.toHost(roll)
+    return room.toPlayers(roll)
+  }
+  if (message.type === 'bot_recompensa') {
+    const hero = findHeroByCharacter(room.roster, room.gameState, message.personagem)
+    for (const player of room.players()) {
+      if (hero?.id != null && String(player.characterId) === String(hero.id)) room.send(player, { type: 'sheet_reward', data: { xp: message.xp, money: message.dinheiro } })
+    }
     return
   }
   const { pedido, personagem, conta } = message

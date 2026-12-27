@@ -1,9 +1,10 @@
 import { spawn, type ChildProcess } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
+import { gunzipSync, gzipSync } from 'node:zlib'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { novaChave, provar } from '@coalizao/compartilhado/ligacao.ts'
 import WebSocket from 'ws'
@@ -114,6 +115,41 @@ afterAll(async () => {
 })
 
 describe('mesa no servidor', () => {
+  it('entrega e recebe a cópia da campanha só com a senha de uso único do bot', async () => {
+    const site = url.replace('ws', 'http')
+    const outsider = { 'X-Forwarded-For': '203.0.113.9' }
+    const backup = { app: 'vtt-coalizao', format: 2, exportedAt: '2026-12-26T00:00:00.000Z', tables: { notes: [{ id: 1, text: 'O traidor é o Aladin' }] }, storage: {} }
+    const current = await (await fetch(`${site}/api/campaign`)).json() as { token: string | null, backup: typeof backup | null }
+    if (!current.backup) {
+      const saved = await fetch(`${site}/api/campaign`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: null, backup }) })
+      expect(saved.status).toBe(200)
+    }
+
+    const bot = await joinAsBot()
+    const askPass = async () => {
+      bot.send({ type: 'bot_copia_pedir', pedido: 'p1' })
+      const { senha, versao } = await bot.next('bot_copia_senha')
+      expect(versao).toMatch(/^[\da-f-]{36}:\d+$/)
+      return { ...outsider, Authorization: `Bearer ${String(senha)}` }
+    }
+    const copy = `${site}/api/campaign-copy`
+    expect((await fetch(copy, { headers: outsider })).status).toBe(403)
+    const pass = await askPass()
+    const answer = await fetch(copy, { headers: pass })
+    expect(answer.headers.get('content-type')).toContain('application/gzip')
+    const zipped = Buffer.from(await answer.arrayBuffer())
+    expect(JSON.parse(gunzipSync(zipped).toString()).tables).toEqual(backup.tables)
+    expect((await fetch(copy, { headers: pass })).status).toBe(403)
+
+    const send = async (body: Buffer) => fetch(copy, { method: 'PUT', headers: { ...await askPass(), 'Content-Type': 'application/gzip' }, body: new Uint8Array(body) })
+    expect((await send(gzipSync('{"app":"outro"}'))).status).toBe(400)
+    expect((await send(Buffer.from('nada'))).status).toBe(400)
+    const { file } = await (await send(zipped)).json() as { file: string }
+    const copies = path.join(folder, 'copias')
+    expect(readdirSync(copies).filter(name => name.startsWith('da-nuvem'))).toEqual([file])
+    expect(JSON.parse(readFileSync(path.join(copies, file), 'utf8')).tables).toEqual(backup.tables)
+  })
+
   it('protege as fichas e só aceita o que o jogador pode pedir', async () => {
     const { master, code } = await openTable()
     const wrong = await join(code, { characterPassword: 'x' })
@@ -297,6 +333,21 @@ describe('mesa no servidor', () => {
     const back = await enter({ pass })
     expect((await back.next('welcome')).characterId).toBe('ana')
     back.ws.close()
+    await master.next('player_left')
+  })
+
+  it('mostra a todos a rolagem feita no Discord e a recompensa só a quem ganhou', async () => {
+    const { master, code } = await openTable()
+    const bot = await joinAsBot()
+    const player = await join(code)
+    await player.next('welcome')
+    bot.send({ type: 'bot_rolou', quem: 'Ana', texto: 'Rolou 1d20: 12' })
+    expect(await player.next('chat_message')).toMatchObject({ sender: 'Ana (Discord)', text: 'Rolou 1d20: 12' })
+    expect(await master.next('chat_message')).toMatchObject({ sender: 'Ana (Discord)' })
+    bot.send({ type: 'bot_recompensa', personagem: 'Outro', xp: 1, dinheiro: 0 })
+    bot.send({ type: 'bot_recompensa', personagem: 'ana', xp: 20, dinheiro: 50 })
+    expect((await player.next('sheet_reward')).data).toEqual({ xp: 20, money: 50 })
+    player.ws.close()
     await master.next('player_left')
   })
 

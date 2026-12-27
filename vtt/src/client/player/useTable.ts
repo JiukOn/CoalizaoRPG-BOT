@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { generateUUID } from '../uuid.ts'
 import type { BotAnswer } from '../../protocol/discord.ts'
 import type { NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts'
+import { describeReward } from './reward.ts'
 import type { AskedRoll } from '../../protocol/rollRequests.ts'
 import type { ActionReport, PlayerActionInput, RestReport } from '../../protocol/playerActions.ts'
 import type { Dialogue } from '../dialogue.ts'
@@ -50,6 +51,7 @@ type ServerMessage =
   | { type: 'handout_reveal', data: Handout }
   | { type: 'scene_reveal', data: Scene }
   | { type: 'award_xp', data: { amount: number, reason?: string } }
+  | { type: 'sheet_reward', data: { xp: number, money: number } }
   | { type: 'npc_dialogue', data?: Dialogue } & Partial<Dialogue>
   | { type: 'pong' }
   | BotAnswer
@@ -74,6 +76,7 @@ export function useTable(session: PlayerSession) {
   const [restReport, setRestReport] = useState<RestReport | null>(null)
   const [catalog, setCatalog] = useState<NomesDoCatalogo | null>(null)
   const [askedRolls, setAskedRolls] = useState<AskedRoll[]>([])
+  const [reward, setReward] = useState('')
   const askedCount = useRef(0)
   const [latency, setLatency] = useState<number | null>(null)
   const pingedAt = useRef(0)
@@ -159,9 +162,17 @@ export function useTable(session: PlayerSession) {
         playSound('turn_alert')
         break
       case 'award_xp':
+        setReward(`Você recebeu ${message.data.amount} de XP${message.data.reason ? ` (${message.data.reason})` : ''}.`)
         report(`Você recebeu **${message.data.amount} XP**${message.data.reason ? ` (${message.data.reason})` : ''}.`)
         playSound('turn_alert')
         break
+      case 'sheet_reward': {
+        const text = describeReward(message.data)
+        setReward(text)
+        report(text)
+        playSound('turn_alert')
+        break
+      }
       case 'npc_dialogue': {
         const { speakerName, text } = message.data ?? message
         if (!speakerName || !text) break
@@ -206,7 +217,7 @@ export function useTable(session: PlayerSession) {
   }, [measureLatency])
 
   return {
-    catalog, askedRolls, table, status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
+    catalog, askedRolls, reward, setReward, table, status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
     send, act, report, leave, measureLatency, setPings, setHandout, setScene, setDialogue, setDiceThrow, setAttackResult, setRestReport,
     clearLog: () => setLog([]),
   }

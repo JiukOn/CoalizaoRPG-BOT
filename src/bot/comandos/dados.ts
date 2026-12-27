@@ -31,11 +31,11 @@ import {
   exigirJogador,
   personagemAtivo,
   personagemEmUso,
-  responder,
   type Comando,
   type Interacao,
 } from '../comando.ts';
 import { ErroUsuario } from '../erros.ts';
+import { responderRolagem } from '../rolagemNaMesa.ts';
 import type { Servicos } from '../servicos.ts';
 import { combateDoCanal, combatenteOuErro, mesaDoCombate, sugerirCombatentes } from '../combate.ts';
 import { defesaNaMesa } from '../iniciativaDaMesa.ts';
@@ -73,7 +73,7 @@ export const rolarCmd: Comando = {
     .addBooleanOption((o) => o.setName('privado').setDescription('Mostra o resultado só para você'))
     .toJSON(),
 
-  async executar(i) {
+  async executar(i, s) {
     const texto = i.options.getString('dados', true);
     const expr = lerSoma(texto);
     if (!expr) {
@@ -94,7 +94,8 @@ export const rolarCmd: Comando = {
       .setDescription(`${valores}${mod}${mostraDados ? ' = ' : ''}**${r.total}**`)
       .setFooter({ text: `Rolado por ${i.member.displayName}` });
     if (motivo) e.setAuthor({ name: cortar(motivo, 100) });
-    await i.reply({ embeds: [e], ...(i.options.getBoolean('privado') ? EFEMERO : {}) });
+    if (i.options.getBoolean('privado')) await i.reply({ embeds: [e], ...EFEMERO });
+    else await responderRolagem(i, s, e);
   },
 };
 
@@ -227,7 +228,7 @@ export const testeCmd: Comando = {
       `${r.sucesso ? '✅ Sucesso' : '❌ Falha'} em ${NOME_ATRIBUTO[atributo]} · ${seguro(quem.nome)}`,
       r.sucesso ? COR.sucesso : COR.falha,
     ).setDescription(linhas.join('\n'));
-    await responder(i, { embeds: [e] });
+    await responderRolagem(i, s, e);
   },
 };
 
@@ -270,7 +271,7 @@ export const investigarCmd: Comando = {
       `${r.sucesso ? '✅' : '❌'} Investigação com ${NOME_ATRIBUTO[atributo]} · ${seguro(quem.nome)}`,
       r.sucesso ? (r.complicacao ? COR.aviso : COR.sucesso) : COR.falha,
     ).setDescription(linhas.join('\n'));
-    await responder(i, { embeds: [e] });
+    await responderRolagem(i, s, e);
   },
 };
 
@@ -327,16 +328,16 @@ export const furtividadeCmd: Comando = {
       if (t.falha) texto.push(`⚠️ ${FALHAS_FURTIVIDADE[t.falha]}`);
       const nota = notaNatural(t);
       if (nota) texto.push(nota);
-      await responder(i, {
-        embeds: [
-          embed(
-            `${t.sucesso ? '✅' : '❌'} Furtividade com ${NOME_ATRIBUTO[atributo]} · ${seguro(quem.nome)}`,
-            t.sucesso ? COR.sucesso : COR.falha,
-          )
-            .setDescription(texto.join('\n'))
-            .setFooter({ text: 'Em furtividade longa, repita o teste a cada 2 turnos.' }),
-        ],
-      });
+      await responderRolagem(
+        i,
+        s,
+        embed(
+          `${t.sucesso ? '✅' : '❌'} Furtividade com ${NOME_ATRIBUTO[atributo]} · ${seguro(quem.nome)}`,
+          t.sucesso ? COR.sucesso : COR.falha,
+        )
+          .setDescription(texto.join('\n'))
+          .setFooter({ text: 'Em furtividade longa, repita o teste a cada 2 turnos.' }),
+      );
       return;
     }
     const r = furtividade({
@@ -362,7 +363,7 @@ export const furtividadeCmd: Comando = {
       .setFooter({
         text: 'Você precisa superar quem observa; empate favorece o observador. Em furtividade longa, repita o teste a cada 2 turnos.',
       });
-    await responder(i, { embeds: [e] });
+    await responderRolagem(i, s, e);
   },
 };
 
@@ -467,7 +468,7 @@ export const atacarCmd: Comando = {
             : 'Agora role o dano da arma ou habilidade com /rolar. O mestre anota com /iniciativa dano.',
       });
     }
-    await responder(i, { embeds: [e] });
+    await responderRolagem(i, s, e);
   },
 
   autocompletar: sugerirCombatentes,
@@ -490,18 +491,18 @@ export const descansarCmd: Comando = {
     exigirJogador(i, s);
     const r = descansar(modo(i));
     const cor = { desastre: COR.falha, ruim: COR.aviso, normal: COR.neutro };
-    await i.reply({
-      embeds: [
-        embed(
-          `🛌 Descanso de ${seguro(personagemEmUso(i, s)?.aba ?? i.member.displayName)}`,
-          (cor as Partial<Record<string, number>>)[r.faixa.classe] ?? COR.sucesso,
-        )
-          .setDescription(`${dadosD20(r.rolagem)} · **${r.faixa.nome}**\n\n${r.efeito}`)
-          .setFooter({
-            text: 'Os negativos dos seus próprios itens e habilidades não mudam. O mestre ajusta a ficha.',
-          }),
-      ],
-    });
+    await responderRolagem(
+      i,
+      s,
+      embed(
+        `🛌 Descanso de ${seguro(personagemEmUso(i, s)?.aba ?? i.member.displayName)}`,
+        (cor as Partial<Record<string, number>>)[r.faixa.classe] ?? COR.sucesso,
+      )
+        .setDescription(`${dadosD20(r.rolagem)} · **${r.faixa.nome}**\n\n${r.efeito}`)
+        .setFooter({
+          text: 'Os negativos dos seus próprios itens e habilidades não mudam. O mestre ajusta a ficha.',
+        }),
+    );
   },
 };
 

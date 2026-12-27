@@ -18,6 +18,7 @@ import {
 } from 'discord.js';
 import type { MesaVtt } from '../../storage/mesasVtt.ts';
 import type { SessaoVtt } from '../../storage/sessoesVtt.ts';
+import { apelidoDaMesa } from '../../vtt/copias.ts';
 import type { MesaAberta } from '../../vtt/ligacao.ts';
 import {
   adiar,
@@ -48,6 +49,11 @@ const MAX_NOME = 40;
 const MAX_BOTOES = 5;
 const ROLAGENS_NO_HISTORICO = 15;
 const NOME_DO_WEBHOOK = 'Mesa Coalizão';
+const DATA_DA_COPIA = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'short',
+  timeStyle: 'short',
+  timeZone: 'America/Sao_Paulo',
+});
 const PERMISSOES = [
   PermissionFlagsBits.ViewChannel,
   PermissionFlagsBits.SendMessages,
@@ -370,6 +376,78 @@ async function resumo(i: Interacao, s: Servicos): Promise<void> {
   await i.showModal(formularioDaSessao(sessao));
 }
 
+async function copias(i: Interacao, s: Servicos): Promise<void> {
+  exigirMestre(i, s);
+  const lista = s.copias.listar(i.guildId);
+  if (!lista.length) {
+    throw new ErroUsuario(
+      'Ainda não há cópia de nenhuma campanha. O bot faz a primeira cerca de um minuto depois que a mesa abre ligada ao Discord.',
+    );
+  }
+  const linhas = lista.map(
+    (c) =>
+      `💾 <t:${Math.floor(c.em / 1000)}:f> · **${seguro(c.mesa)}** · ${(c.tamanho / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB\n`,
+  );
+  await responder(i, {
+    privado: true,
+    embeds: [
+      embed('💾 Cópias da campanha').setDescription(
+        `${linhas.join('')}\nA cópia é a campanha inteira, com os seus segredos. Se precisar recuperar, abra a mesa no VTT e escolha uma abaixo. Ela chega como um arquivo, e nada muda até você importar.`,
+      ),
+    ],
+    components: [
+      new ActionRowBuilder<ButtonBuilder>().addComponents(
+        lista.slice(0, MAX_BOTOES).map((c) =>
+          new ButtonBuilder()
+            .setCustomId([PREFIXO, 'copia', String(c.em)].join(SEP))
+            .setLabel(`Mandar a de ${DATA_DA_COPIA.format(c.em)}`)
+            .setStyle(ButtonStyle.Secondary),
+        ),
+      ),
+    ],
+  });
+}
+
+async function mandarCopia(i: Botao, s: Servicos, em: number): Promise<void> {
+  exigirMestre(i, s);
+  const copia = s.copias.listar(i.guildId).find((c) => c.em === em);
+  if (!copia) throw new ErroUsuario('Essa cópia não existe mais. Use `/mesa copias` de novo.');
+  const abertas = mesasAbertas(i.guildId, s);
+  const destino =
+    abertas.length > 1
+      ? abertas.find(({ mesa }) => apelidoDaMesa(mesa.nome) === copia.mesa)
+      : abertas[0];
+  const envio = destino && s.mesasVtt.copiaDe(destino.mesa.mesa);
+  if (!envio) {
+    throw new ErroUsuario(
+      'Abra no VTT a mesa que vai receber a cópia, ligada ao Discord e aberta para a internet, e tente de novo.',
+    );
+  }
+  await i.deferReply(EFEMERO);
+  s.dados.auditoria.registrar({
+    guildId: i.guildId,
+    usuarioId: i.user.id,
+    acao: 'mesa.copia',
+    alvo: destino.mesa.nome,
+  });
+  let arquivo: string;
+  try {
+    arquivo = await envio.enviar(copia);
+  } catch (erro) {
+    s.log.warn('não consegui mandar a cópia da campanha', { mesa: destino.mesa.mesa, erro });
+    throw new ErroUsuario(
+      'A cópia não chegou ao VTT. Confira se a mesa continua aberta e tente de novo.',
+    );
+  }
+  await responder(i, {
+    embeds: [
+      embed('💾 A cópia chegou ao VTT', COR.sucesso).setDescription(
+        `No computador do VTT, o arquivo está em \`vtt/data/copias/${arquivo}\`. Para usar, abra **Campanha** no VTT, clique em **Importar** e escolha esse arquivo.`,
+      ),
+    ],
+  });
+}
+
 function sessaoDoServidor(
   i: Botao | Formulario,
   s: Servicos,
@@ -418,6 +496,7 @@ const ACOES: Record<string, (i: Interacao, s: Servicos) => Promise<void>> = {
   entrar,
   historico,
   resumo,
+  copias,
   desconectar,
 };
 
@@ -467,6 +546,11 @@ export const mesaCmd: Comando = {
             .setMaxLength(MAX_NOME)
             .setAutocomplete(true),
         ),
+    )
+    .addSubcommand((sc) =>
+      sc
+        .setName('copias')
+        .setDescription('Só o mestre: mostra as cópias da campanha e manda uma de volta ao VTT'),
     )
     .addSubcommand((sc) =>
       sc
@@ -528,6 +612,10 @@ export const mesaCmd: Comando = {
       if (acao === 'resumo') {
         exigirMestre(i, s);
         await i.showModal(formularioDaSessao(sessaoDoServidor(i, s).sessao));
+        return;
+      }
+      if (acao === 'copia') {
+        await mandarCopia(i, s, Number(id));
         return;
       }
       exigirJogador(i, s);

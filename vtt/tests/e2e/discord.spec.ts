@@ -40,6 +40,11 @@ test('o link do Discord abre a mesa com o herói certo, e recarregar não derrub
   await expect(areas).toBeVisible()
   await player.reload()
   await expect(areas).toBeVisible()
+  bot.send({ type: 'bot_recompensa', personagem: 'Aurelio Calopsittus', xp: 20, dinheiro: 50 })
+  await expect(player.getByRole('status', { name: 'Recompensa' })).toContainText('20 de XP e 50 ₾')
+  await player.screenshot({ path: test.info().outputPath('recompensa.png') })
+  await player.getByRole('button', { name: 'Fechar recompensa' }).click()
+  await expect(player.getByRole('status', { name: 'Recompensa' })).toBeHidden()
   await context.close()
 
   const other = await browser.newContext({ serviceWorkers: 'block' })

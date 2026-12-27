@@ -1,4 +1,5 @@
 import { chmodSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { Banco } from './banco.ts';
 
@@ -7,6 +8,12 @@ const COPIAS = 14;
 
 export function pastaDeBackup(arquivoDoBanco: string): string {
   return join(dirname(arquivoDoBanco), 'backups');
+}
+
+export function pastaDasCampanhas(arquivoDoBanco: string): string {
+  return arquivoDoBanco === ':memory:'
+    ? join(tmpdir(), 'coalizao-campanhas')
+    : join(dirname(arquivoDoBanco), 'campanhas');
 }
 
 export function fazerBackup(

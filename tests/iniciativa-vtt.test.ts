@@ -71,6 +71,7 @@ async function usar(
     deferUpdate: () => Promise.resolve(),
   };
   const ligacao = {
+    enviar: () => undefined,
     mandarNoCombate: (ordem: OrdemDeCombate) => {
       ordens.push(ordem);
       return Promise.resolve({ texto: 'Feito.', valor: o.valor });

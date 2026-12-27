@@ -1,0 +1,17 @@
+.reward {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  z-index: 121;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(480px, 92vw);
+  padding: 10px 14px;
+  transform: translateX(-50%);
+}
+
+.reward p {
+  margin: 0;
+}

@@ -39,6 +39,7 @@ export default function DiscordLink() {
         <>
           <p>Ligada como <strong>{discord.name}</strong>.</p>
           <p role="status">{discord.problem ?? describeLink(discord, internet)}</p>
+          {discord.copiedAt && <p>Última cópia da campanha na nuvem: {new Date(discord.copiedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}. Para recuperar, use <strong>/mesa copias</strong> no Discord.</p>}
           <label className={styles.option}>
             <input type="checkbox" checked={discord.opensInternet} onChange={event => setDiscordOpensInternet(event.target.checked)} />
             Abrir para a internet sozinha quando eu ligar o VTT

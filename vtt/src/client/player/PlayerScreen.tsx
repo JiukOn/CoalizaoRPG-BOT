@@ -23,6 +23,7 @@ import AttackPanel from './AttackPanel.tsx'
 import type { ComandoDoBot } from '@coalizao/compartilhado/comandos.ts'
 import OraclePanel from '../chat/OraclePanel.tsx'
 import AskedRolls from './AskedRolls.tsx'
+import RewardNotice from './RewardNotice.tsx'
 import Chat from './Chat.tsx'
 import HandoutView from './HandoutView.tsx'
 import ItemsTab from './ItemsTab.tsx'
@@ -71,7 +72,7 @@ function PlayerTable({ session, onDisconnect }: Props) {
   const { open: openPanel, close: closePanel, modeOf } = usePanels()
   const {
     table: { order, round, currentIndex, entityMap, mapData, quests },
-    catalog, askedRolls, status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
+    catalog, askedRolls, reward, setReward, status, problem, retry, latency, log, pings, handouts, handout, scene, dialogue, diceThrow, attackResult, restReport,
     send, act, report, leave, measureLatency, setPings, setHandout, setScene, setDialogue, setDiceThrow, setAttackResult, setRestReport, clearLog,
   } = useTable(session)
   const [section, setSection] = useState<SheetSection>('ficha')
@@ -209,6 +210,8 @@ function PlayerTable({ session, onDisconnect }: Props) {
           {status === 'reconnecting' && <button type="button" className="btn btn-secondary btn-sm" onClick={retry}>Tentar agora</button>}
         </div>
       )}
+
+      {reward && <RewardNotice text={reward} onClose={() => setReward('')} />}
 
       {hero && <AskedRolls requests={askedRolls} hero={hero} onRoll={rollAsked} />}
 

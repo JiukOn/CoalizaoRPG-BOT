@@ -1,7 +1,8 @@
 import { lerComandoDoBot } from '@coalizao/compartilhado/comandos.ts';
 import type { ComandoDaMesa } from '@coalizao/compartilhado/mensagens.ts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { atenderMesa, paraOChat } from '../src/bot/comandosDaMesa.ts';
+import { atenderMesa } from '../src/bot/comandosDaMesa.ts';
+import { paraOChat } from '../src/bot/embedNoChat.ts';
 import type { Papel } from '../src/bot/permissoes.ts';
 import type { Servicos } from '../src/bot/servicos.ts';
 import { abrirArmazenamento, type Armazenamento } from '../src/storage/index.ts';

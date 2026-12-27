@@ -14,7 +14,7 @@ async function usar(cmd: typeof atacarCmd, opcoes: Opcoes): Promise<string> {
     reply: (m: unknown) => Promise.resolve(respostas.push(m)),
     editReply: (m: unknown) => Promise.resolve(respostas.push(m)),
   };
-  await cmd.executar(interacao as never, {} as never);
+  await cmd.executar(interacao as never, { mesasVtt: { doCanal: () => undefined } } as never);
   return JSON.stringify(respostas);
 }
 

@@ -104,6 +104,7 @@ function interagir(o: {
     catalogo,
     fichas: () => fichas,
     log: { warn: () => undefined },
+    mesasVtt: { doCanal: () => undefined },
   } as unknown as Servicos;
   return {
     respostas,
