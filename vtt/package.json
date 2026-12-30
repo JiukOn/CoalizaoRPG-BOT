@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@coalizao/compartilhado": "1.0.0",
-    "@fontsource/alegreya-sans": "^6.0.0",
+    "@fontsource/alegreya-sans": "^6.0.1",
     "@fontsource/grenze-gotisch": "^6.0.0",
     "compression": "^1.8.2",
     "dexie": "^4.4.2",
