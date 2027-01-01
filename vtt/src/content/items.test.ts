@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { ID_ALIASES } from '../client/master/database/idAliases.ts'
 import { getItemGroup } from '../rules/items.ts'
 
-const root = new URL('../../database/infodata', import.meta.url).pathname
+const root = fileURLToPath(new URL('../../database/infodata', import.meta.url))
 const load = (folder: string) => readdirSync(join(root, folder), { recursive: true, encoding: 'utf8' })
   .filter(file => file.endsWith('.json'))
   .map(file => ({ file, data: JSON.parse(readFileSync(join(root, folder, file), 'utf8')) }))

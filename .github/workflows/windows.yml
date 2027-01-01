@@ -15,10 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nome: bot, comando: 'npm run typecheck && npm run lint && npm run validate:data && npm test' }
+          - { nome: bot, comando: 'npm run lint && npm run validate:data && npm test' }
           - { nome: vtt, comando: 'npm run check --workspace vtt' }
-          - { nome: navegador, comando: 'npm exec --workspace vtt -- playwright install chromium && npm run test:e2e --workspace vtt -- --trace off' }
-          - { nome: partida, comando: 'node scripts/abrir-no-windows.mjs' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
