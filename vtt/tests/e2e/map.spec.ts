@@ -46,6 +46,7 @@ test('o jogador baixa a imagem uma vez, vê o mapa inteiro e move o herói', asy
   expect(downloads).toHaveLength(1)
   expect(frames.join('')).not.toContain('base64')
 
+  frames.length = 0
   const before = await heroSpot(page)
   const box = (await surface.boundingBox())!
   const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -54,6 +55,8 @@ test('o jogador baixa a imagem uma vez, vê o mapa inteiro e move o herói', asy
   await player.mouse.move(center.x + 150, center.y, { steps: 10 })
   await player.mouse.up()
   await expect.poll(async () => (await heroSpot(page)).x - before.x).toBeGreaterThan(100)
+  await expect.poll(() => frames.filter(frame => frame.includes('"entity_update"')).length).toBeGreaterThan(0)
+  expect(frames.filter(frame => frame.includes('"game_state"'))).toEqual([])
   expect(downloads).toHaveLength(1)
   await phone.close()
 })

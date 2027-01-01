@@ -199,13 +199,28 @@ describe('mudanças da ficha no servidor', () => {
     const { act, sent, hero, gameState } = setup({ catchphrase: { 'pt-br': 'Vamos!', attribute_id: 'frc', value: 1 } })
     act({ kind: 'catchphrase' })
     expect(sent.self.at(-1)!.code).toBe('action_refused')
+    gameState.order = [{ id: 1 }, { id: 2 }]
+    act({ kind: 'catchphrase' })
+    expect(sent.self.at(-1)!.code).toBe('action_refused')
     gameState.order = [{ id: 2 }, { id: 1 }]
+    gameState.isFighting = true
     gameState.currentIndex = 0
     act({ kind: 'catchphrase' })
     expect(sent.self.at(-1)!.code).toBe('action_refused')
     gameState.currentIndex = 1
     act({ kind: 'catchphrase' })
     expect(hero().effects).toMatchObject([{ id: 'catchphrase', turnsRemaining: 2 }])
+  })
+
+  it('deixa usar fora de combate o item que só funciona fora de combate', () => {
+    const { act, sent, hero, gameState } = setup({ inventory: [{ id: 'bati_fruit', name: 'Fruta Bati', type: 'consumable', quantity: 2 }] })
+    gameState.order = [{ id: 1 }, { id: 2 }]
+    gameState.isFighting = true
+    act({ kind: 'item', itemId: 'bati_fruit' })
+    expect(sent.self.at(-1)!.code).toBe('action_refused')
+    gameState.isFighting = false
+    act({ kind: 'item', itemId: 'bati_fruit' })
+    expect(hero().inventory[0]!.quantity).toBe(1)
   })
 
   it('veste, guarda e modifica a arma', () => {

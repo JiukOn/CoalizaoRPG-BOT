@@ -2,7 +2,7 @@ import { toInventoryList } from '../rules/items.ts'
 import type { MapPatch, MapState } from '../rules/mapPatch.ts'
 import { isHidden } from '../rules/stealth.ts'
 import { getI18nText } from '../rules/text.ts'
-import { computeSight, isTokenVisible, litCellsOnMap, type VisionMap } from '../rules/vision.ts'
+import { cellAt, computeSight, isTokenVisible, litCellsOnMap, type VisionMap } from '../rules/vision.ts'
 import { findEntityKey, findOwnHero, isHero, ownsEntity, tableIdOf, type GameState, type Id, type TableEntity } from './gameState.ts'
 
 type Viewer = Id | null | undefined
@@ -47,9 +47,12 @@ export function visibleKeysFor(gameState: GameState | null, mapState: MapState |
   const entries = Object.entries(gameState?.entityMap ?? {}).filter(([, entity]) => isHero(entity) || !isHidden(entity))
   const map = mapState as VisionMap | null
   if (!map?.fogEnabled) return new Set(entries.map(([key]) => key))
-  const lit = litCellsOnMap(map, entries.map(([, entity]) => entity))
-  const sight = computeSight(findOwnHero(gameState, viewer), map, lit)
+  const { gridConfig: grid } = map
   const revealed = new Set(map.revealedCells ?? [])
+  const occupied = grid ? entries.filter(([, entity]) => !isHero(entity)).map(([, { mapX, mapY }]) => cellAt(mapX ?? 0, mapY ?? 0, grid)) : []
+  const wanted = new Set(occupied.filter(cell => !revealed.has(cell)))
+  const lit = litCellsOnMap(map, entries.map(([, entity]) => entity), wanted)
+  const sight = computeSight(findOwnHero(gameState, viewer), map, lit, wanted)
   return new Set(entries.filter(([, entity]) => isHero(entity) || isTokenVisible(entity, map, sight, revealed)).map(([key]) => key))
 }
 

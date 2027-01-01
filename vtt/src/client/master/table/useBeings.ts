@@ -34,8 +34,7 @@ export function useBeings() {
     const hero = latest.current.find(being => isTarget(being) && being.id != null && getEntityKind(being) === 'hero')
     setBeings(current => current.map(being => (isTarget(being) ? { ...being, ...updates } : being)))
     if (hero?.id != null) getTable('characters').update(hero.id, updates).catch(error => console.error('Não consegui guardar a ficha:', error))
-    if (isOnline) broadcast('entity_update', { id: tableId, changes: updates })
-  }, [isOnline, broadcast, setBeings])
+  }, [setBeings])
 
   const add = async (record: Entity): Promise<MapBeing | null> => {
     const seated = getEntityKind(record) === 'hero' && latest.current.find(being => isSameRecord(being, record))

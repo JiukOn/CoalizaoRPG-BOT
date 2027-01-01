@@ -19,6 +19,7 @@ import { applyRest } from '../rules/rest.ts'
 import { rollStealth } from '../rules/stealth.ts'
 import { getModificationBonuses } from '../rules/weaponModifications.ts'
 import { bold, findTarget } from './actionContext.ts'
+import { isInBattle } from './gameState.ts'
 import type { ActionOf, Context, Hero, Outcome, Resolution } from './actionContext.ts'
 
 type TestAsk = Pick<ActionOf<'attribute'>, 'mode' | 'tendency'>
@@ -216,7 +217,7 @@ export function rollRest({ hero, playerName }: Context): Outcome {
 }
 
 export function useItem({ hero, playerName, catalog, gameState }: Context, { itemId }: ActionOf<'item'>): Resolution {
-  const result = consumeItem(hero, itemId, catalog.items, { inCombat: Boolean(gameState?.order?.length) })
+  const result = consumeItem(hero, itemId, catalog.items, { inCombat: isInBattle(gameState) })
   if (!result) return { refusal: 'Esse item não está mais na sua mochila.' }
   if ('refusal' in result) return result
   return { lines: [{ text: `${bold(playerName)} ${result.message}` }], changes: result.changes as Partial<Hero> }

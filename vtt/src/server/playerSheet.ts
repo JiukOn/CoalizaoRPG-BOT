@@ -10,6 +10,7 @@ import { listProjectiles } from '../rules/projectiles.ts'
 import { VISIBLE } from '../rules/stealth.ts'
 import { MODIFICATION_PRICE, applyWeaponModification, removeWeaponModification } from '../rules/weaponModifications.ts'
 import { bold, findTarget } from './actionContext.ts'
+import { isInBattle } from './gameState.ts'
 import type { ActionOf, Context, Hero, Outcome, Resolution } from './actionContext.ts'
 
 const VITALS = {
@@ -55,7 +56,7 @@ export function spendPoint(context: Context, { point }: ActionOf<'point'>): Reso
 
 export function sayCatchphrase(context: Context, { attribute }: ActionOf<'catchphrase'>): Resolution {
   const { hero, gameState } = context
-  const current = gameState?.order?.[gameState.currentIndex ?? 0]
+  const current = isInBattle(gameState) ? gameState?.order?.[gameState.currentIndex ?? 0] : undefined
   if (!current) return { refusal: 'A frase de efeito só vale em combate.' }
   if (String(current.id) !== String(hero.tableId ?? hero.id)) return { refusal: 'A frase de efeito só pode ser dita no seu turno.' }
   const { refusal, changes, message } = speak(hero, attribute)

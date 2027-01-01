@@ -142,6 +142,7 @@ export class CopiaDaMesa {
   private relogio: ReturnType<typeof setTimeout> | null = null;
   private aberta: MesaAberta | null = null;
   private copiando = false;
+  private proxima = REPETIR_MS;
 
   constructor(opcoes: OpcoesDaCopia) {
     this.o = opcoes;
@@ -225,21 +226,25 @@ export class CopiaDaMesa {
   }
 
   private async tentar(): Promise<void> {
-    if (!this.copiando) {
-      this.copiando = true;
-      try {
-        await this.copiar();
-      } catch (erro) {
-        if (!this.fim.signal.aborted) {
-          this.o.log.warn('não consegui copiar a campanha do VTT', {
-            mesa: this.o.mesa.mesa,
-            erro,
-          });
-        }
-      }
-      this.copiando = false;
+    if (this.copiando) {
+      this.proxima = this.o.comecarMs ?? SAIDA_MS;
+      return;
     }
-    if (this.aberta && !this.relogio && !this.fim.signal.aborted) this.agendar(REPETIR_MS);
+    this.copiando = true;
+    this.proxima = REPETIR_MS;
+    try {
+      await this.copiar();
+    } catch (erro) {
+      if (!this.fim.signal.aborted) {
+        this.o.log.warn('não consegui copiar a campanha do VTT', {
+          mesa: this.o.mesa.mesa,
+          erro,
+        });
+      }
+    }
+    this.copiando = false;
+    if (!this.aberta || this.relogio || this.fim.signal.aborted) return;
+    this.agendar(this.proxima);
   }
 
   private cancelar(): void {

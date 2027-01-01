@@ -102,6 +102,19 @@ export class MesasVtt {
     this.db.prepare('DELETE FROM mesas_vtt WHERE id = ?').run(mesa);
   }
 
+  painel(mesa: string): { id: string; vez: string } | null {
+    const linha = this.db
+      .prepare('SELECT painel_id AS id, painel_vez AS vez FROM mesas_vtt WHERE id = ?')
+      .get(mesa) as { id: string | null; vez: string | null } | undefined;
+    return linha?.id ? { id: linha.id, vez: linha.vez ?? '' } : null;
+  }
+
+  lembrarPainel(mesa: string, painel: { id: string; vez: string } | null): void {
+    this.db
+      .prepare('UPDATE mesas_vtt SET painel_id = ?, painel_vez = ? WHERE id = ?')
+      .run(painel?.id ?? null, painel?.vez ?? null, mesa);
+  }
+
   registrarRolagem(mesa: string, quem: string, texto: string): void {
     this.db
       .prepare('INSERT INTO rolagens_vtt (mesa_id, quem, texto, criado_em) VALUES (?, ?, ?, ?)')

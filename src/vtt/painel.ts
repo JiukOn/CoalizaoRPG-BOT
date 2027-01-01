@@ -19,6 +19,11 @@ export type Desenhar = (combate: CombateDaMesa | null, o: { chamar: boolean }) =
 const vezDe = ({ rodada, vez, participantes }: CombateDaMesa) =>
   [rodada, vez, participantes[vez]?.nome].join('|');
 
+export interface Painel {
+  id: string;
+  vez: string;
+}
+
 export class PainelDeCombate {
   private readonly mesa: Pareamento;
   private readonly log: Log;
@@ -26,7 +31,8 @@ export class PainelDeCombate {
   private readonly buscar: Buscar | undefined;
   private readonly juntarMs: number;
   private combate: CombateDaMesa | null = null;
-  private mensagem: { id: string; vez: string } | null = null;
+  private readonly lembrar: ((painel: Painel | null) => void) | undefined;
+  private mensagem: Painel | null;
   private relogio: ReturnType<typeof setTimeout> | null = null;
   private publicando = false;
   private mudou = false;
@@ -39,10 +45,14 @@ export class PainelDeCombate {
     desenhar: Desenhar;
     buscar?: Buscar;
     juntarMs?: number;
+    anterior?: Painel | null;
+    lembrar?: (painel: Painel | null) => void;
   }) {
     this.mesa = o.mesa;
     this.log = o.log;
     this.desenhar = o.desenhar;
+    this.mensagem = o.anterior ?? null;
+    this.lembrar = o.lembrar;
     this.buscar = o.buscar;
     this.juntarMs = o.juntarMs ?? JUNTAR_MS;
   }
@@ -89,8 +99,8 @@ export class PainelDeCombate {
   private async mostrar(combate: CombateDaMesa | null): Promise<void> {
     const antiga = this.mensagem;
     if (!combate) {
-      this.mensagem = null;
       if (antiga) await this.trocar(antiga.id, this.desenhar(null, { chamar: false }));
+      this.guardar(null);
       return;
     }
     const vez = vezDe(combate);
@@ -98,8 +108,14 @@ export class PainelDeCombate {
       if (await this.trocar(antiga.id, this.desenhar(combate, { chamar: false }))) return;
     }
     const corpo = this.desenhar(combate, { chamar: antiga?.vez !== vez });
-    this.mensagem = { id: await escreverNoCanal(this.mesa, corpo, this.buscar), vez };
+    this.guardar({ id: await escreverNoCanal(this.mesa, corpo, this.buscar), vez });
     if (antiga) await apagarDoCanal(this.mesa, antiga.id, this.buscar).catch(() => undefined);
+  }
+
+  private guardar(painel: Painel | null): void {
+    if (this.mensagem === painel) return;
+    this.mensagem = painel;
+    this.lembrar?.(painel);
   }
 
   private async trocar(id: string, corpo: object): Promise<boolean> {

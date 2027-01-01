@@ -178,4 +178,39 @@ describe('painel do combate no canal', () => {
     expect(chamadas[4]).toMatchObject({ metodo: 'PATCH', corpo: { components: [] } });
     painel.parar();
   });
+
+  it('continua na mesma mensagem depois que o bot reinicia', async () => {
+    const chamadas: string[] = [];
+    const buscar = ((_url: string, o: RequestInit) => {
+      chamadas.push(o.method ?? '');
+      return Promise.resolve(Response.json({ id: '77' }));
+    }) as typeof fetch;
+    const abrir = () =>
+      new PainelDeCombate({
+        mesa,
+        log: calado,
+        buscar,
+        juntarMs: 5,
+        desenhar: (c, o) => painelDaMesa(mesa, c, dados.mesas, o),
+        anterior: dados.mesas.painel(mesa.mesa),
+        lembrar: (p) => {
+          dados.mesas.lembrarPainel(mesa.mesa, p);
+        },
+      });
+    const mostrar = async (c: CombateDaMesa | null, esperado: string[]) => {
+      const painel = abrir();
+      painel.mudar(c);
+      await vi.waitFor(() => {
+        expect(chamadas).toEqual(esperado);
+      });
+      painel.parar();
+    };
+    await mostrar(combate, ['POST']);
+    expect(dados.mesas.painel(mesa.mesa)?.id).toBe('77');
+    await mostrar(combate, ['POST', 'PATCH']);
+    await mostrar(null, ['POST', 'PATCH', 'PATCH']);
+    await vi.waitFor(() => {
+      expect(dados.mesas.painel(mesa.mesa)).toBeNull();
+    });
+  });
 });

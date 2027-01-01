@@ -88,7 +88,7 @@ function cellCenter(col: number, row: number, { size, offsetX = 0, offsetY = 0 }
   return [col * size + offsetX + size / 2, row * size + offsetY + size / 2]
 }
 
-export function computeVisionCells(token: Token, grid: Grid, walls: Wall[] = []): Set<string> {
+export function computeVisionCells(token: Token, grid: Grid, walls: Wall[] = [], wanted?: Set<string>): Set<string> {
   const cells = new Set<string>()
   const radius = token.visionRadius
   if (!radius || radius <= 0) return cells
@@ -105,6 +105,7 @@ export function computeVisionCells(token: Token, grid: Grid, walls: Wall[] = [])
   for (let col = centerCol - span; col <= centerCol + span; col++) {
     for (let row = centerRow - span; row <= centerRow + span; row++) {
       if (col < 0 || row < 0 || col * size >= MAP_WIDTH || row * size >= MAP_HEIGHT) continue
+      if (wanted && !wanted.has(`${col},${row}`)) continue
       const [cx, cy] = cellCenter(col, row, grid)
       const distance = Math.hypot(cx - x, cy - y)
       let inRange = distance <= reach
@@ -118,7 +119,7 @@ export function computeVisionCells(token: Token, grid: Grid, walls: Wall[] = [])
   return cells
 }
 
-export function computeLitCells(lights: Light[], grid: Grid, walls: Wall[] = []): Map<string, LitCell> {
+export function computeLitCells(lights: Light[], grid: Grid, walls: Wall[] = [], wanted?: Set<string>): Map<string, LitCell> {
   const lit = new Map<string, LitCell>()
   const { size, offsetX = 0, offsetY = 0 } = grid
   for (const light of lights) {
@@ -131,10 +132,11 @@ export function computeLitCells(lights: Light[], grid: Grid, walls: Wall[] = [])
         const col = centerCol + dx
         const row = centerRow + dy
         if (distance > radius || col < 0 || row < 0) continue
+        const key = `${col},${row}`
+        if (wanted && !wanted.has(key)) continue
         const [cx, cy] = cellCenter(col, row, grid)
         if (isBlockedByWall(light.x, light.y, cx, cy, walls)) continue
         const intensity = Math.min(1, (1 - distance / radius) * (light.intensity ?? 1))
-        const key = `${col},${row}`
         const current = lit.get(key)
         if (!current || current.intensity < intensity) {
           lit.set(key, { intensity, color: light.color || DEFAULT_LIGHT_COLOR, distance })
@@ -145,21 +147,21 @@ export function computeLitCells(lights: Light[], grid: Grid, walls: Wall[] = [])
   return lit
 }
 
-export function litCellsOnMap(map: VisionMap | null | undefined, tokens: Token[]): Map<string, LitCell> {
+export function litCellsOnMap(map: VisionMap | null | undefined, tokens: Token[], wanted?: Set<string>): Map<string, LitCell> {
   if (!map?.gridConfig) return new Map()
   const lights = [...(map.lightSources || [])]
   for (const token of tokens) {
     if (!token.lightRadius || token.lightRadius <= 0) continue
     lights.push({ x: token.mapX ?? 0, y: token.mapY ?? 0, radius: token.lightRadius, color: token.lightColor || DEFAULT_LIGHT_COLOR })
   }
-  return computeLitCells(lights, map.gridConfig, map.wallSegments || [])
+  return computeLitCells(lights, map.gridConfig, map.wallSegments || [], wanted)
 }
 
-export function computeSight(viewer: Token | null | undefined, map: VisionMap | null | undefined, litCells: Map<string, LitCell>): Set<string> {
+export function computeSight(viewer: Token | null | undefined, map: VisionMap | null | undefined, litCells: Map<string, LitCell>, wanted?: Set<string>): Set<string> {
   if (!viewer || !map?.gridConfig) return new Set()
   const grid = map.gridConfig
   const walls = map.wallSegments || []
-  const sight = computeVisionCells(viewer, grid, walls)
+  const sight = computeVisionCells(viewer, grid, walls, wanted)
   const x = viewer.mapX ?? 0
   const y = viewer.mapY ?? 0
   for (const key of litCells.keys()) {

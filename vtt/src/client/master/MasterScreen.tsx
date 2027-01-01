@@ -23,11 +23,13 @@ import Header from './Header.tsx'
 import type { MapEntity } from '../player/map/scene.ts'
 import MapPage from './map/MapPage.tsx'
 import TellyScreen from './map/TellyScreen.tsx'
+import type { MapBeing } from './map/useMapTools.ts'
 import MetricsPage from './metrics/MetricsPage.tsx'
 import { useTableLog } from './metrics/useTableLog.ts'
 import { useSheetSync } from './sheets/useSheetSync.ts'
 import Dock from './table/Dock.tsx'
 import SheetPanel, { type Shown } from './table/SheetPanel.tsx'
+import { diffBeings, keyOf } from './table/diffBeings.ts'
 import { useBeings } from './table/useBeings.ts'
 import type { TabId } from './tabs.ts'
 
@@ -55,6 +57,7 @@ export default function MasterScreen() {
   const { battle } = controls
   const onMap = tab === 'mapa'
   const latestBattle = useRef(battle)
+  const sentBeings = useRef<MapBeing[] | null>(null)
 
   useTableLog(sessionCode, battle.round)
   useSheetSync()
@@ -67,15 +70,19 @@ export default function MasterScreen() {
   }, [battle, isOnline, broadcast])
 
   useEffect(() => {
-    if (!isOnline) return
-    const { order, ...rest } = latestBattle.current
-    const byInitiative = beings.toSorted((a, b) => (b.initiative ?? 0) - (a.initiative ?? 0))
-    broadcast('game_state_update', {
-      ...rest,
-      isFighting: order.length > 0,
-      order: order.length > 0 ? order : byInitiative,
-      entityMap: Object.fromEntries(beings.map(being => [being.tableId || being.id, being])),
-    })
+    if (!isOnline) {
+      sentBeings.current = null
+      return
+    }
+    const updates = sentBeings.current && diffBeings(sentBeings.current, beings)
+    const isSent = updates
+      ? updates.every(update => broadcast('entity_update', update))
+      : broadcast('game_state_update', {
+        ...latestBattle.current,
+        isFighting: latestBattle.current.order.length > 0,
+        entityMap: Object.fromEntries(beings.map(being => [keyOf(being), being])),
+      })
+    sentBeings.current = isSent ? beings : null
   }, [beings, isOnline, broadcast])
 
   const openSheet = (being: object) => {

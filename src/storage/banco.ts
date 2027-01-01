@@ -238,6 +238,10 @@ export const MIGRACOES: readonly string[] = [
   ) STRICT;
   CREATE INDEX acontecimentos_vtt_sessao ON acontecimentos_vtt (sessao_id);
   `,
+  `
+  ALTER TABLE mesas_vtt ADD COLUMN painel_id TEXT;
+  ALTER TABLE mesas_vtt ADD COLUMN painel_vez TEXT;
+  `,
 ];
 
 export type Banco = DatabaseSync;

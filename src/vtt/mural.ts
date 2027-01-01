@@ -20,6 +20,7 @@ export class Mural {
   private readonly juntarMs: number;
   private fila: string[] = [];
   private falhas = 0;
+  private parado = false;
   private relogio: ReturnType<typeof setTimeout> | null = null;
 
   constructor(o: { mesa: Pareamento; log: Log; buscar?: Buscar; juntarMs?: number }) {
@@ -35,6 +36,7 @@ export class Mural {
   }
 
   parar(): void {
+    this.parado = true;
     if (this.relogio) clearTimeout(this.relogio);
     this.fila = [];
   }
@@ -53,10 +55,10 @@ export class Mural {
       levar.push(texto);
       tamanho += texto.length + 1;
     }
+    this.fila = this.fila.slice(levar.length);
     let pausa = this.juntarMs;
     try {
       if (levar.length) await publicarNoCanal(this.mesa, levar.join('\n'), this.buscar);
-      this.fila.splice(0, levar.length);
       this.falhas = 0;
     } catch (erro) {
       this.falhas++;
@@ -66,9 +68,9 @@ export class Mural {
         this.log.warn('desisti de publicar rolagens do VTT', { mesa: this.mesa.mesa, erro });
         this.fila = [];
         this.falhas = 0;
-      }
+      } else this.fila = [...levar, ...this.fila].slice(-MAX_FILA);
     }
     this.relogio = null;
-    if (this.fila.length) this.agendar(pausa);
+    if (this.fila.length && !this.parado) this.agendar(pausa);
   }
 }

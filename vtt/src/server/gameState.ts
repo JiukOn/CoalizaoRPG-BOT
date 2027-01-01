@@ -19,6 +19,7 @@ type MaybeId = Id | null | undefined
 
 const MOVEMENT = ['mapX', 'mapY']
 
+export const isInBattle = (gameState: GameState | null) => Boolean(gameState?.isFighting)
 export const listEntities = (gameState: GameState | null) => Object.values(gameState?.entityMap ?? {})
 export const isHero = (entity: TableEntity) => getEntityKind(entity) === 'hero'
 export const tableIdOf = ({ tableId, id }: TableEntity) => tableId ?? id

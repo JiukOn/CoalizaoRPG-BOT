@@ -156,6 +156,31 @@ describe('cópias da campanha do VTT', () => {
     });
   });
 
+  it('copia de novo quando o mestre sai no meio de uma cópia', async () => {
+    let revisao = 1;
+    let soltar = () => {};
+    const { copia, contadas } = copiaDaMesa(() => `${CAMPANHA}:${revisao}`);
+    const guardarDeVerdade = copias.guardar.bind(copias);
+    const guardada = vi.spyOn(copias, 'guardar').mockImplementationOnce(async (...p) => {
+      await new Promise<void>((pronto) => {
+        soltar = pronto;
+      });
+      await guardarDeVerdade(...p);
+    });
+    copia.mudar(aberta());
+    await vi.waitFor(() => {
+      expect(guardada).toHaveBeenCalledTimes(1);
+    });
+    revisao = 2;
+    copia.mudar(aberta(false));
+    await new Promise((pronto) => setTimeout(pronto, 40));
+    soltar();
+    await vi.waitFor(() => {
+      expect(contadas.length).toBeGreaterThanOrEqual(2);
+      expect(copias.listar('g1')[0]).toMatchObject({ revisao: 2 });
+    });
+  });
+
   it('não guarda nada sem campanha ou com a mesa recusando', async () => {
     const vazia = copiaDaMesa(() => null);
     vazia.copia.mudar(aberta());

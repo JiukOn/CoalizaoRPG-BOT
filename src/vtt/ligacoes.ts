@@ -76,7 +76,12 @@ export class LigacoesVtt {
     const mural = new Mural({ mesa, ...comuns });
     const painel =
       desenhar &&
-      new PainelDeCombate({ mesa, ...comuns, desenhar: (...p) => desenhar(mesa, ...p) });
+      new PainelDeCombate({ mesa, ...comuns, desenhar: (...p) => desenhar(mesa, ...p),
+        anterior: mesas.painel(mesa.mesa),
+        lembrar: (painel) => {
+          mesas.lembrarPainel(mesa.mesa, painel);
+        },
+      });
     const fichas =
       opcoesFichas &&
       new FichasDaMesa({
