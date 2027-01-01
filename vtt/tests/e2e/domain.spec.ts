@@ -21,6 +21,5 @@ test('o líder entra em guerra e o domínio continua salvo', async ({ page }) =>
   await page.getByRole('button', { name: 'Pontos de Comando' }).click()
   await expect(page.getByLabel('Total de soldados')).toHaveValue('100')
   await expect(page.getByText('A guerra começou')).toBeVisible()
-  await page.screenshot({ path: '/tmp/d.png', fullPage: true })
   expect(errors).toEqual([])
 })

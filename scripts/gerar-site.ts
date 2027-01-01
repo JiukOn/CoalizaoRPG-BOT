@@ -4,6 +4,7 @@
  * Uso: npm run site:gerar
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { ApplicationCommandOptionType } from 'discord.js';
 import { COMANDOS } from '../src/bot/comandos/index.ts';
 import { carregarCatalogo } from '../src/core/catalogo.ts';
@@ -199,4 +200,4 @@ for (const p of lerRegras()) {
   escrever('comandos.md', 'Comandos', corpo);
 }
 
-console.log(`Referência gerada em ${SAIDA.pathname}`);
+console.log(`Referência gerada em ${fileURLToPath(SAIDA)}`);
