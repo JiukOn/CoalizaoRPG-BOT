@@ -30,8 +30,10 @@ describe('backup do banco', () => {
 
     const restaurado = abrirArmazenamento(copia ?? '');
     expect(restaurado.vinculos.ehDono('g', 'u', 'Ravi')).toBe(true);
-    fazerBackup(restaurado.db, destino, hoje + 2 * DIA, 2);
     restaurado.fechar();
+    const outro = abrirArmazenamento(':memory:');
+    fazerBackup(outro.db, destino, hoje + 2 * DIA, 2);
+    outro.fechar();
     expect(readdirSync(destino).filter((n) => n.endsWith('.db'))).toEqual([
       'coalizao-2026-12-26.db',
       'coalizao-2026-12-27.db',

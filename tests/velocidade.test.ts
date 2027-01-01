@@ -354,9 +354,10 @@ describe('respostas no Discord', () => {
       enviados.push(t);
     }, 30);
     for (const t of ['a', 'ab', 'abc']) previa.mostrar(t);
-    await esperar(80);
-    expect(enviados).toEqual(['a', 'abc']);
-    await esperar(30);
+    await vi.waitFor(() => {
+      expect(enviados).toEqual(['a', 'abc']);
+    });
+    await esperar(120);
     previa.mostrar('abcd');
     await previa.encerrar();
     expect(enviados).toEqual(['a', 'abc', 'abcd']);

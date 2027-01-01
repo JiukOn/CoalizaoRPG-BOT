@@ -96,7 +96,9 @@ describe('cópias da campanha do VTT', () => {
     const [copia] = copias.listar('g1');
     expect(copia).toMatchObject({ em: INICIO, mesa: 'mesa-de-quinta', campanha: 'abcdef01' });
     expect(readFileSync(copia?.arquivo ?? '', 'utf8')).toBe('conteúdo');
-    expect(statSync(copia?.arquivo ?? '').mode & 0o777).toBe(process.platform === 'win32' ? 0o666 : 0o600);
+    expect(statSync(copia?.arquivo ?? '').mode & 0o777).toBe(
+      process.platform === 'win32' ? 0o666 : 0o600,
+    );
     expect(readdirSync(join(raiz, 'g1'))).toHaveLength(1);
     expect(copias.listar('g2')).toEqual([]);
   });
