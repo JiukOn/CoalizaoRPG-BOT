@@ -74,7 +74,7 @@ test('um backup antigo soma à campanha sem apagar a mesa', async ({ page }) => 
   const old = {
     app: 'VTT Coalizao',
     version: '1.0.0',
-    data: { maps: [], characters: [{ id: 'heroi_antigo', name: 'Herói Antigo', campaignId: 'coalizao' }], quests: [{ id: 'q1', title: 'Resgate' }] },
+    data: { maps: [], characters: [{ id: 'heroi_antigo', name: 'Herói Antigo', campaignId: 'coalizao' }], quests: [{ id: 'q1', title: 'Resgate' }], domains: [{ id: 'field', name: 'Campo', type: 'Ecossistema', description: 'Aqui pastam os carneiros', isCustom: 1 }] },
   }
   await (await choosing).setFiles({
     name: 'antigo.coalizao',
@@ -88,4 +88,11 @@ test('um backup antigo soma à campanha sem apagar a mesa', async ({ page }) => 
   await goToSection(page, 'Personagens')
   await expect(page.getByText('Herói Antigo').first()).toBeVisible()
   await expect(page.getByText('Aurelio Calopsittus').first()).toBeVisible()
+
+  await page.evaluate(() => localStorage.setItem('vtp-seed-version', 'antiga'))
+  await page.reload()
+  await openMasterTable(page)
+  await goToSection(page, 'Domínios')
+  await expect(page.getByText('Aqui pastam os carneiros').first()).toBeVisible()
+  await expect(page.getByText('Deserto', { exact: true }).first()).toBeVisible()
 })

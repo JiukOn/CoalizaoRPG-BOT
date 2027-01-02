@@ -43,6 +43,12 @@ async function replaceAll(name: string, records: object[]) {
   await tableOf(name).bulkPut(records)
 }
 
+async function replaceUnedited(name: string, records: { id: string }[]) {
+  const edited = new Set((await tableOf(name).toArray() as SeedRecord[]).filter(({ isCustom }) => isCustom).map(({ id }) => String(id)))
+  await tableOf(name).filter(record => !edited.has(String((record as SeedRecord).id))).delete()
+  await tableOf(name).bulkPut(asOfficial(records.filter(({ id }) => !edited.has(id))))
+}
+
 async function replaceOfficial(name: string, records: object[]) {
   await tableOf(name).where('isCustom').equals(0).delete()
   await tableOf(name).bulkPut(asOfficial(records))
@@ -78,8 +84,8 @@ export async function seedDatabase() {
       await replaceOfficial('items', BASE_ITEMS)
       await replaceAll('modifications', BASE_MODIFICATIONS)
       await replaceAll('elements', asOfficial(BASE_ELEMENTS))
-      await replaceAll('domains', asOfficial(BASE_DOMAINS))
-      await replaceAll('ambients', asOfficial(BASE_DOMAINS.map(domain => ({ ...domain, ambientId: domain.id }))))
+      await replaceUnedited('domains', BASE_DOMAINS)
+      await replaceUnedited('ambients', BASE_DOMAINS.map(domain => ({ ...domain, ambientId: domain.id })))
       await replaceAll('classes', flag(CLASS_DATA.map(record => ({ ...record, classId: record.id }))))
       await replaceAll('species', flag(BASE_SPECIES.map(record => ({ ...record, speciesId: record.id }))))
       await replaceAll('auras', flag(BASE_AURAS.map(record => ({ ...record, auraId: record.id }))))

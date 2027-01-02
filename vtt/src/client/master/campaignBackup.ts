@@ -25,6 +25,7 @@ const LEGACY_STORAGE_KEYS = {
 const LEGACY_TABLES = [
   'campaigns', 'characters', 'npcs', 'creatures', 'abilities',
   'items', 'modifications', 'maps', 'encounters', 'sessionNotes',
+  'domains', 'ambients',
 ]
 
 export interface ParsedBackup {
