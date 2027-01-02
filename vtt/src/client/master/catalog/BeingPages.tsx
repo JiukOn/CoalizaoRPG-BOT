@@ -4,7 +4,7 @@ import Modal from '../../ui/Modal.tsx'
 import { EntityMark } from '../../ui/EntityMark.tsx'
 import { Glyph } from '../../ui/Glyph.tsx'
 import { getClassName, getPersonalityName } from '../../../content/names.ts'
-import { getI18nText } from '../../../rules/text.ts'
+import { getNpcRole, NPC_ROLES } from '../../../rules/npcRole.ts'
 import BeingForm from '../beings/BeingForm.tsx'
 import HeroForm from '../beings/HeroForm.tsx'
 import ClassEvolution, { canEvolve } from '../ClassEvolution.tsx'
@@ -33,10 +33,10 @@ const byLevel: Grouping = { id: 'nivel', label: 'Por nível', getGroup: record =
 const NPC_GROUPINGS: Grouping[] = [
   { id: 'lugar', label: 'Por lugar', getGroup: record => getPlaceName(record.location) },
   {
-    id: 'relacao',
-    label: 'Por relação',
-    getGroup: record => getI18nText(record.type) || 'Neutro',
-    order: ['Aliado', 'Neutro', 'Hostil', 'Comerciante', 'Guarda', 'Nobre'],
+    id: 'funcao',
+    label: 'Por função',
+    getGroup: record => getNpcRole(record.type) || 'Sem função',
+    order: NPC_ROLES,
   },
   byLevel,
 ]
@@ -145,8 +145,8 @@ export function NpcsPage({ onContextMenu, ...handlers }: BeingPageProps) {
         records={npcs}
         groupings={NPC_GROUPINGS}
         emptyText="Nenhum NPC cadastrado."
-        getSummary={record => joinText(record.type, getLevel(record))}
-        getSearchText={record => [record.type, getPlaceName(record.location), getPersonalityName(record.personality)]}
+        getSummary={record => joinText(getNpcRole(record.type), getLevel(record))}
+        getSearchText={record => [getNpcRole(record.type), getPlaceName(record.location), getPersonalityName(record.personality)]}
         renderMark={(record, size) => <EntityMark entity={record} name={record.name} size={size} />}
         renderActions={record => <BeingActions key={record.id} record={record} {...handlers} />}
         renderDetail={record => <Sheet entity={record} />}

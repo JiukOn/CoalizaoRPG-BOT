@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BASE_ELEMENTS } from '@data/elements/index.ts'
 import { getI18nText } from '../../../rules/text.ts'
+import { getNpcRole, NPC_ROLES } from '../../../rules/npcRole.ts'
 import { mapAttributes, type AttributeValues } from '../../../rules/attributes.ts'
 import { getDietName, getPlaceName, getSizeName, PLACE_OPTIONS } from '../catalog/labels.ts'
 import { getTable, type CatalogRecord } from '../catalog/records.ts'
@@ -19,7 +20,6 @@ interface Props {
   onCancel: () => void
 }
 
-const NPC_TYPES = ['Aliado', 'Neutro', 'Hostil', 'Comerciante', 'Nobre', 'Guarda', 'Outro']
 const SIZES = ['tiny', 'small', 'medium', 'large', 'huge', 'colossal', 'world']
 const CORES = ['pequeno', 'medio', 'grande', 'colossal']
 const DIETS = ['onívoro', 'herbívoro', 'carnívoro', 'energívoro', 'minerívoro']
@@ -29,6 +29,7 @@ const TEXTS = ['name', 'description', 'possibleBenefit', 'possibleHarm', 'notes'
 const nameOptions = (ids: string[], getName: (value: unknown) => string): Option[] => ids.map(id => ({ id, name: getName(id) }))
 const SIZE_OPTIONS = nameOptions(SIZES, getSizeName)
 const CORE_OPTIONS = nameOptions(CORES, getSizeName)
+const ROLE_OPTIONS = NPC_ROLES.map(role => ({ id: role, name: role }))
 const DIET_OPTIONS = nameOptions(DIETS, getDietName)
 
 type Texts = Record<(typeof TEXTS)[number], string>
@@ -42,7 +43,7 @@ function toDraft(being: StoredBeing | null | undefined) {
     tokenImage: (being?.tokenImage as string | null | undefined) ?? null,
     level: Number(being?.level ?? 1) || 0,
     age: Number(being?.age) || 0,
-    type: getI18nText(being?.type) || 'Neutro',
+    type: getNpcRole(being?.type),
     location: getI18nText(being?.location),
     species: toSpeciesId(being?.species),
     classId: String(being?.classId ?? ''),
@@ -116,12 +117,7 @@ export default function BeingForm({ kind, being, campaignId, onSave, onCancel }:
         <label><span className="input-label">Nível</span><input className="input" type="number" min={0} value={draft.level} onChange={event => change({ level: Math.max(0, Math.floor(Number(event.target.value)) || 0) })} /></label>
         {isNpc ? (
           <>
-            <label>
-              <span className="input-label">Relação com o grupo</span>
-              <select className="input select" value={draft.type} onChange={event => change({ type: event.target.value })}>
-                {NPC_TYPES.map(type => <option key={type}>{type}</option>)}
-              </select>
-            </label>
+            <Choice label="Função" value={draft.type} options={ROLE_OPTIONS} empty="Nenhuma" onChange={type => change({ type })} />
             <label>
               <span className="input-label">Lugar</span>
               <input

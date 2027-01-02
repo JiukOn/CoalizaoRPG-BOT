@@ -76,7 +76,6 @@ export function generateNpc(catalog: NpcCatalog, request: NpcRequest, random: Ra
 
   return {
     entityType: 'npc',
-    type: 'Neutro',
     name: `${chosenClass.name} (${species.name})`,
     level,
     classId: chosenClass.id,

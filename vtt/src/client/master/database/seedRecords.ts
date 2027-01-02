@@ -74,7 +74,7 @@ export function toNpc(npc: ContentRecord) {
     classId: npc.classId || '',
     species: npc.species1 || '',
     location: npc.locationId || '',
-    type: npc.type || 'Neutro',
+    type: npc.type || '',
     personality: npc.personalityId || '',
     possibleBenefit: npc.possibleBenefit || '',
     possibleHarm: npc.possibleHarm || '',

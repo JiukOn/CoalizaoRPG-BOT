@@ -2,6 +2,7 @@ import { BASE_MODIFICATIONS } from '@data/modifications/index.ts'
 import { Glyph } from '../../ui/Glyph.tsx'
 import { ABILITY_GROUPS, formatRequirements, getAbilityClassName } from '../../../content/abilities.ts'
 import { getAbilityGroup } from '../../../rules/skills.ts'
+import { getNpcRole } from '../../../rules/npcRole.ts'
 import { getEntityName, getI18nText } from '../../../rules/text.ts'
 import { getItemGroup } from '../../../rules/items.ts'
 import CommandBoard from './CommandBoard.tsx'
@@ -207,7 +208,7 @@ export function PlacesPage() {
               <Section title="Quem está por aqui" open>
                 <ul className={styles.lines}>
                   {residents.map(npc => (
-                    <li key={npc.id}><strong>{getEntityName(npc.name)}</strong><span>{joinText(npc.type, `Nível ${npc.level ?? 1}`)}</span></li>
+                    <li key={npc.id}><strong>{getEntityName(npc.name)}</strong><span>{joinText(getNpcRole(npc.type), `Nível ${npc.level ?? 1}`)}</span></li>
                   ))}
                 </ul>
               </Section>
