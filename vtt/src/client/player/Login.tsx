@@ -25,6 +25,13 @@ export default function Login({ entersAlone, onConnect }: Props) {
   const [password, setPassword] = useState('')
   const [isBusy, setIsBusy] = useState(Boolean(entry || ticket))
   const [error, setError] = useState('')
+  const [showsAddress, setShowsAddress] = useState(!invite.code)
+
+  const fail = (reason: unknown) => {
+    setError(messageOf(reason))
+    setShowsAddress(true)
+    setIsBusy(false)
+  }
 
   useEffect(() => {
     if (!entry && !ticket) return
@@ -40,8 +47,7 @@ export default function Login({ entersAlone, onConnect }: Props) {
       .catch(reason => {
         if (!isCurrent) return
         forgetEntry()
-        setError(messageOf(reason))
-        setIsBusy(false)
+        fail(reason)
       })
     return () => { isCurrent = false }
   }, [])
@@ -57,8 +63,7 @@ export default function Login({ entersAlone, onConnect }: Props) {
     try {
       onConnect(await joinTable(getTableUrl(address, page), code, { username: username.trim(), password }))
     } catch (reason) {
-      setError(messageOf(reason))
-      setIsBusy(false)
+      fail(reason)
     }
   }
 
@@ -86,7 +91,7 @@ export default function Login({ entersAlone, onConnect }: Props) {
             />
             {invite.code && <span className="text-muted">Veio pelo convite do Mestre.</span>}
           </label>
-          {(!invite.code || error) && <AddressFields address={address} onChange={changes => { setAddress(current => ({ ...current, ...changes })); setError('') }} />}
+          {showsAddress && <AddressFields address={address} onChange={changes => { setAddress(current => ({ ...current, ...changes })); setError('') }} />}
           <label>
             <span className="input-label">Usuário</span>
             <input className="input" name="username" value={username} onChange={event => setUsername(event.target.value)} placeholder="Nome da sua ficha" maxLength={TEXT_LIMIT} autoCapitalize="words" autoComplete="username" />
