@@ -26,7 +26,6 @@ export interface HeroDraft {
   alignments: string[]
   appearance: string
   history: string
-  password: string
   tokenImage: string | null
   catchphrase: string
   catchphraseAttribute: Attribute | ''
@@ -110,7 +109,6 @@ export function toHeroDraft(hero: StoredBeing | null, { toSpeciesId, toTendencie
     alignments: Array.isArray(hero?.alignments) ? hero.alignments.map(String) : [],
     appearance: getI18nText(hero?.appearance),
     history: getI18nText(hero?.history || hero?.backstory),
-    password: String(hero?.password ?? ''),
     tokenImage: (hero?.tokenImage as string | null | undefined) ?? null,
     catchphrase: phrase?.text ?? '',
     catchphraseAttribute: phrase?.attribute ?? '',

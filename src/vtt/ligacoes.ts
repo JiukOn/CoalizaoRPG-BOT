@@ -1,4 +1,4 @@
-import type { MensagemDoBot, CombateDaMesa, ComandoDaMesa, NomesDoCatalogo } from '@coalizao/compartilhado/mensagens.ts';
+import type { MensagemDoBot, CombateDaMesa, ComandoDaMesa, NomesDoCatalogo, PedidoDeLogin } from '@coalizao/compartilhado/mensagens.ts';
 import type { Buscar } from '@coalizao/compartilhado/ligacao.ts';
 import type { Log } from '../core/log.ts';
 import type { RepositorioFichas } from '../sheets/repositorio.ts';
@@ -8,7 +8,7 @@ import type { SessoesVtt } from '../storage/sessoesVtt.ts';
 import type { Auditoria } from '../storage/registros.ts';
 import { CopiaDaMesa, type CopiasDaCampanha } from './copias.ts';
 import { FichasDaMesa } from './fichas.ts';
-import { LigacaoVtt, type Atender } from './ligacao.ts';
+import { LigacaoVtt, type Atender, type Entrar } from './ligacao.ts';
 import { Mural } from './mural.ts';
 import { PainelDeCombate, type Desenhar } from './painel.ts';
 import { SessaoDaMesa, type DesenhoDaSessao } from './sessao.ts';
@@ -37,6 +37,7 @@ interface Opcoes {
   sessao?: OpcoesSessoes;
   copias?: { copias: CopiasDaCampanha; comecarMs?: number };
   atender?: (mesa: MesaVtt, m: ComandoDaMesa) => ReturnType<Atender>;
+  entrar?: (mesa: MesaVtt, m: PedidoDeLogin) => ReturnType<Entrar>;
   nomes?: NomesDoCatalogo;
   desenhar?: (mesa: MesaVtt, ...p: Parameters<Desenhar>) => ReturnType<Desenhar>;
   enderecoValido?: (endereco: string) => boolean;
@@ -72,7 +73,7 @@ export class LigacoesVtt {
 
   ligar(mesa: MesaVtt): void {
     this.desligar(mesa.mesa);
-    const { mesas, fichas: opcoesFichas, sessao: opcoesSessao, copias: opcoesCopias, atender, desenhar, ...comuns } = this.o;
+    const { mesas, fichas: opcoesFichas, sessao: opcoesSessao, copias: opcoesCopias, atender, entrar, desenhar, ...comuns } = this.o;
     const mural = new Mural({ mesa, ...comuns });
     const painel =
       desenhar &&
@@ -118,6 +119,7 @@ export class LigacoesVtt {
       mesa,
       ...comuns,
       ...(atender ? { atender: (m) => atender(mesa, m) } : {}),
+      ...(entrar ? { entrar: (m) => entrar(mesa, m) } : {}),
       aoRolar: (quem, texto) => {
         mesas.registrarRolagem(mesa.mesa, quem, texto);
         mural.escrever(texto);

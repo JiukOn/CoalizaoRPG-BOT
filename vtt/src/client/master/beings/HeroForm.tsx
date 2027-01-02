@@ -9,7 +9,6 @@ import { TENDENCY_OPTIONS, toTendencyList } from '../../../content/tendencies.ts
 import { ATTRIBUTES, type Attribute } from '../../../rules/attributes.ts'
 import { changeOutfit, EQUIPMENT_SLOTS, findItemSlot, normalizeEquipment, resolveItem, type Equipment, type Item, type Wearer } from '../../../rules/equipment.ts'
 import { MAX_LEVEL } from '../../../rules/level.ts'
-import { randomInt } from '../../../rules/random.ts'
 import { getTable, type CatalogRecord } from '../catalog/records.ts'
 import ImageField from '../story/ImageField.tsx'
 import Abilities from './Abilities.tsx'
@@ -182,10 +181,6 @@ export default function HeroForm({ campaignId, hero, onSave, onCancel }: Props) 
           <label><span className="input-label">Aparência</span><textarea className="input" rows={2} value={draft.appearance} onChange={event => change({ appearance: event.target.value })} /></label>
           <label><span className="input-label">História</span><textarea className="input" rows={3} value={draft.history} onChange={event => change({ history: event.target.value })} /></label>
           <ImageField label="Imagem no mapa" image={draft.tokenImage} maxWidth={512} maxHeight={512} onChange={tokenImage => change({ tokenImage })} />
-          <div className={styles.adding}>
-            <label><span className="input-label">Senha do jogador (opcional)</span><input className="input" value={draft.password} onChange={event => change({ password: event.target.value })} /></label>
-            <button type="button" className="btn btn-secondary" onClick={() => change({ password: String(randomInt(1000, 9999, Math.random)) })}>Sortear</button>
-          </div>
         </>
       )}
 

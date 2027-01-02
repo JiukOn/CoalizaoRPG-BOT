@@ -26,11 +26,13 @@ export function answerHost(room: Room, client: Client, message: HostMessage) {
       break
     case 'discord_pair':
       if (!room.discord.pair(message.code)) break
+      room.logins.clear()
       for (const bot of room.bots()) bot.ws.close()
       if (client.isLocal) void room.internet.open()
       break
     case 'discord_unpair':
       room.discord.unpair()
+      room.logins.clear()
       for (const bot of room.bots()) bot.ws.close()
       break
     case 'discord_opens_internet':

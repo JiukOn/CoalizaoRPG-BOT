@@ -12,6 +12,7 @@ import type { Discord } from './discord.ts'
 import type { GameState, Id, TableEntity } from './gameState.ts'
 import type { HeroMarks } from './highlights.ts'
 import type { Internet } from './internet.ts'
+import type { Logins } from './logins.ts'
 import { log } from './log.ts'
 import type { createPlayerNotes } from './playerNotes.ts'
 import { createPictures } from './pictures.ts'
@@ -33,6 +34,7 @@ export interface Client {
 
 interface Setup {
   access: Access
+  logins: Logins
   copies: CampaignCopies
   openInternet: (onChange: (status: InternetStatus) => void) => Internet
   openDiscord: (onChange: () => void) => Discord

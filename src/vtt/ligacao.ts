@@ -22,7 +22,9 @@ import {
   type MensagemDoBot,
   type NomesDoCatalogo,
   type OrdemDeCombate,
+  type PedidoDeLogin,
   type RespostaDoBot,
+  type RespostaDoLogin,
   type SenhaDaCopia,
 } from '@coalizao/compartilhado/mensagens.ts';
 import WebSocket from 'ws';
@@ -39,6 +41,8 @@ type Resposta = Bilhete | CombateFeito | SenhaDaCopia;
 
 export type Atender = (m: ComandoDaMesa) => Promise<Omit<RespostaDoBot, 'type' | 'pedido'>>;
 
+export type Entrar = (m: PedidoDeLogin) => Promise<Omit<RespostaDoLogin, 'type' | 'pedido'>>;
+
 export interface OpcoesLigacao {
   mesa: Pareamento;
   log: Log;
@@ -49,6 +53,7 @@ export interface OpcoesLigacao {
   aoAcontecer?(a: Acontecimento): void;
   aoContar?(texto: string): void;
   atender?: Atender;
+  entrar?: Entrar;
   nomes?: NomesDoCatalogo;
   buscar?: Buscar;
   conferirMs?: number;
@@ -140,6 +145,17 @@ export class LigacaoVtt {
   private async atender(m: ComandoDaMesa): Promise<void> {
     const resposta = await this.o.atender?.(m);
     if (resposta) this.enviar({ type: 'bot_resposta', pedido: m.pedido, ...resposta });
+  }
+
+  private async conferirLogin(m: PedidoDeLogin): Promise<void> {
+    const { entrar, log, mesa } = this.o;
+    const resposta = await (entrar?.(m) ?? Promise.resolve({ situacao: 'falhou' as const })).catch(
+      (erro: unknown) => {
+        log.error('falha ao conferir um login da mesa do VTT', { mesa: mesa.mesa, erro });
+        return { situacao: 'falhou' as const };
+      },
+    );
+    this.enviar({ type: 'bot_login_feito', pedido: m.pedido, ...resposta });
   }
 
   private async vigiar(): Promise<void> {
@@ -238,6 +254,8 @@ export class LigacaoVtt {
           this.atender(m).catch((erro: unknown) => {
             log.error('falha num comando vindo da mesa do VTT', { mesa: mesa.mesa, erro });
           });
+        } else if (m.type === 'bot_login') {
+          if (this.aberta) void this.conferirLogin(m);
         } else if (m.type === 'bot_acontecimento') {
           if (this.aberta) this.o.aoAcontecer?.(m);
         } else if (m.type === 'bot_resumo') {

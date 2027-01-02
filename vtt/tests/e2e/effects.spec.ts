@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addToTable, countTokens, goToSection, openMasterTable } from './table.ts'
+import { addToTable, countTokens, goToSection, joinAsPlayer, openMasterTable } from './table.ts'
 
 function readHero(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('vtp_tableEntities') ?? '[]')[0])
@@ -36,11 +36,7 @@ test('os efeitos agem no turno e o jogador fica furtivo', async ({ page, browser
   const phone = await browser.newContext({ viewport: { width: 412, height: 915 } })
   const player = await phone.newPage()
   player.on('pageerror', error => errors.push(error.message))
-  await player.goto('/#/player')
-  await player.getByLabel('Código da campanha').fill(status.sessionCode)
-  await player.getByRole('button', { name: 'Encontrar a mesa' }).click()
-  await player.getByRole('button', { name: /Ethan/ }).click()
-  await player.getByRole('button', { name: 'Entrar na mesa' }).click()
+  await joinAsPlayer(player, status.sessionCode, 'Ethan')
 
   await player.getByRole('button', { name: 'Mais', exact: true }).click()
   await expect(async () => {

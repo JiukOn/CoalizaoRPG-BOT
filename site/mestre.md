@@ -15,6 +15,7 @@ O mestre é quem pode gerenciar o servidor ou tem o cargo de mestre configurado 
 
 O jeito mais simples é o **código de acesso**: gere com `/vinculo codigo`, passe ao jogador em particular, e ele entra com `/personagem entrar`.
 
+- O mesmo código vale na mesa do VTT: o jogador entra com o nome da ficha e o código, e cai no herói dela. Ele não escolhe herói.
 - O código aparece uma única vez. O bot guarda só um resumo cifrado dele, então nem quem tiver acesso ao banco consegue ler.
 - Gerar outro código invalida o anterior (e qualquer senha), mas não desliga quem já entrou (para isso, `/vinculo remover`). É assim que se resolve um "esqueci a senha".
 - O jogador ligado ao personagem pode trocar o código por uma senha dele com `/personagem senha` (6 a 64 caracteres, com letra, número e caractere especial). As outras contas ligadas são avisadas, e a troca fica no registro.

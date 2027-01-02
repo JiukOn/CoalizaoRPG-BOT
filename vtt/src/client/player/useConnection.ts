@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { onWake, watchLiveness } from '../liveness.ts'
 import { holdMessages, readMessage } from './inbox.ts'
+import { keepPass } from './login.ts'
 import type { PlayerSession, TableSnapshot } from './session.ts'
 
 export type ConnectionStatus = 'connected' | 'reconnecting' | 'error'
@@ -10,7 +11,7 @@ const MAX_DELAY_MS = 15_000
 const ANSWER_LIMIT_MS = 10_000
 
 type Answer =
-  | { type: 'welcome', resumeToken?: string } & TableSnapshot
+  | { type: 'welcome', resumeToken?: string, pass?: string } & TableSnapshot
   | { type: 'error', code?: string, message?: string }
 
 export function useConnection(session: PlayerSession, onResync: (snapshot: TableSnapshot) => void) {
@@ -19,6 +20,7 @@ export function useConnection(session: PlayerSession, onResync: (snapshot: Table
   const [problem, setProblem] = useState('')
   const onResyncRef = useRef(onResync)
   const resumeTokenRef = useRef(session.resumeToken)
+  const passRef = useRef(session.pass)
   const leavingRef = useRef(false)
   const hurryRef = useRef(() => {})
 
@@ -57,12 +59,9 @@ export function useConnection(session: PlayerSession, onResync: (snapshot: Table
       current.onopen = () => {
         current.send(JSON.stringify({
           type: 'join',
-          playerName: session.playerName,
           campaignCode: session.campaignCode,
-          characterId: session.characterId ?? undefined,
-          characterPassword: session.characterPassword || undefined,
           resumeToken: resumeTokenRef.current || undefined,
-          pass: session.pass,
+          pass: passRef.current,
         }))
       }
       current.onmessage = ({ data }) => {
@@ -74,11 +73,15 @@ export function useConnection(session: PlayerSession, onResync: (snapshot: Table
           current.onmessage = current.onclose = null
           holdMessages(current)
           resumeTokenRef.current = message.resumeToken
+          if (message.pass) {
+            passRef.current = message.pass
+            keepPass(message.pass)
+          }
           setWs(current)
           setStatus('connected')
           setProblem('')
           onResyncRef.current(message)
-        } else if (message.type === 'error' && ['wrong_password', 'invalid_ticket'].includes(message.code ?? '')) {
+        } else if (message.type === 'error' && message.code === 'invalid_ticket') {
           isDone = true
           clearTimeout(limit)
           current.close()

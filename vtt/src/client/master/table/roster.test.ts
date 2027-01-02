@@ -12,8 +12,7 @@ describe('heróis da mesa', () => {
     expect(aladin).toBe(seated[1])
   })
 
-  it('conta ao servidor quem tem senha', () => {
-    expect(toRosterEntry({ tableId: 1, id: 7, name: { 'pt-br': 'Kalina' }, surname: 'Vell', password: ' ' })).toMatchObject({ name: 'Kalina Vell', level: 1, hasPassword: false })
-    expect(toRosterEntry({ tableId: 1, id: 7, name: 'Kalina', password: '123' })).toMatchObject({ hasPassword: true, password: '123' })
+  it('conta ao servidor o nome completo e o nível', () => {
+    expect(toRosterEntry({ tableId: 1, id: 7, name: { 'pt-br': 'Kalina' }, surname: 'Vell' })).toMatchObject({ id: 7, name: 'Kalina Vell', level: 1 })
   })
 })

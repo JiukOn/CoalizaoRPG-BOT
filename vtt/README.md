@@ -44,13 +44,24 @@ Um servidor só atende a casa e a internet. Há três caminhos:
 1. No Discord, o mestre usa `/mesa conectar` com o nome da mesa. O bot responde em particular com um código.
 2. No VTT, abra a mesa, vá em **Servidor**, cole o código em **Discord** e clique em **Ligar ao Discord**.
 
-É uma vez só. A mesa passa a abrir para a internet sozinha quando você liga o VTT (dá para desmarcar), e o bot a encontra mesmo quando o link muda. As rolagens públicas aparecem no canal escolhido, e cada jogador entra com `/mesa entrar`, direto no próprio herói. O nome do herói precisa ser igual ao da ficha. Rolagens secretas e sussurros não saem do VTT.
+Os jogadores só entram com a mesa ligada ao Discord, porque o login é o mesmo de lá.
+
+É uma vez só. A mesa passa a abrir para a internet sozinha quando você liga o VTT (dá para desmarcar), e o bot a encontra mesmo quando o link muda. As rolagens públicas aparecem no canal escolhido, e cada jogador entra com `/mesa entrar`, direto no próprio herói. Rolagens secretas e sussurros não saem do VTT.
 
 A iniciativa é uma só: quando o combate começa no VTT ou com `/iniciativa iniciar`, o bot mostra a ordem no canal da mesa, chama quem está na vez e aceita passar a vez, dano, cura e efeitos. Tudo acontece na tela do Mestre, que precisa estar aberta. Inimigos escondidos aparecem como "Oculto", e a vida deles só o mestre vê.
 
 Com o bot na mesa, o chat aceita `/oraculo`, `/ficha`, `/item`, `/habilidade`, `/efeito`, `/lista` e `/ia`. Só quem pediu vê a resposta. Para mostrar à mesa, escreva `todos` depois do comando, como em `/oraculo todos Quem fundou a guilda?`; nesse caso a ficha e o conteúdo secreto do Mestre não vão junto. O Oráculo usa a chave de IA de quem pergunta, cadastrada no Discord com `/ia chave`, e por isso o jogador precisa ter entrado com `/mesa entrar`. O Mestre pergunta com a conta que usou `/mesa conectar`.
 
 Ao digitar `/` no chat, aparecem os comandos e as opções de cada um. Setas escolhem, Tab ou Enter completam, Esc fecha. O botão **Oráculo** abre a pergunta sem precisar do comando.
+
+### Como o jogador entra
+
+- **Pelo Discord:** `/mesa entrar` manda um link pessoal, que abre direto no herói.
+- **Por qualquer outro link ou QR code:** o jogador digita usuário e senha, os mesmos de `/personagem entrar`. O usuário é o nome da ficha. A senha é o código de `/vinculo codigo` ou a que ele criou com `/personagem senha`.
+
+O jogador não vê a lista de heróis nem escolhe um. Quem decide é o Mestre: a ficha abre o herói ligado a ela em **Servidor > Fichas da planilha** ou, sem essa ligação, o herói de mesmo nome.
+
+Recarregar a página não pede a senha de novo. Com o bot fora da mesa, só entra quem já entrou com a mesma senha nos últimos 30 dias: o servidor guarda um resumo dela em `data/logins.json`.
 
 ### Pedir um teste
 

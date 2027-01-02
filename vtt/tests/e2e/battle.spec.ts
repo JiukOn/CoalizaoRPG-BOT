@@ -13,7 +13,7 @@ test('o Mestre conduz o combate, e a ordem continua depois de recarregar', async
   const { sessionCode } = await (await request.get('/api/status')).json()
   const phone = await browser.newContext({ viewport: { width: 412, height: 915 } })
   const player = await phone.newPage()
-  await joinAsPlayer(player, sessionCode, /Aurelio/)
+  await joinAsPlayer(player, sessionCode, 'Aurelio Calopsittus')
 
   const dock = page.getByRole('toolbar', { name: 'Painéis da mesa' })
   const initiative = page.getByRole('region', { name: 'Iniciativa' })

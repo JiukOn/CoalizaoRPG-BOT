@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { getEntityKind, isSameRecord } from '../rules/entity.ts'
 import { filterMovement, findEntityKey, ownsEntity, type GameState, type TableEntity } from './gameState.ts'
-import { checkHeroPassword, findHero, listHeroes } from './heroes.ts'
+import { findHeroOfPlayer } from './heroes.ts'
 import { applyPlayerDamage, resolvePlayerAttack } from './playerCombat.ts'
 import { viewEntityChanges, viewGameState, viewMapState } from './playerView.ts'
 
@@ -39,23 +39,16 @@ describe('o que o jogador vê e pode fazer', () => {
     expect(ownsEntity(null, ravi)).toBe(false)
   })
 
-  it('checks the password of the requested character', () => {
-    const hero = findHero([ravi, ana], null, { characterId: 'ana', playerName: 'Ravi' })!
-    expect(hero.id).toBe('ana')
-    expect(checkHeroPassword(hero, '4321')).toBe(false)
-    expect(checkHeroPassword(hero, 'abc')).toBe(true)
+  it('acha o herói da conta pela ficha ligada e, sem ligação, pelo nome', () => {
+    const sheet = { heroi: 'ravi', nome: 'Ravi', aba: 'Ravizinho', duvidas: [], recusas: [] }
+    const sheets = { type: 'bot_fichas' as const, recomecar: true, abas: ['Ravizinho'], ligadas: [sheet] }
+    expect(findHeroOfPlayer({ roster: [ravi, ana], gameState: null, sheets }, 'ravizinho')?.id).toBe('ravi')
+    expect(findHeroOfPlayer({ roster: [ravi, ana], gameState: null, sheets: null }, 'ÁNA')?.id).toBe('ana')
+    expect(findHeroOfPlayer({ roster: [ravi, ana], gameState: null, sheets: null }, 'Ravizinho')).toBeNull()
   })
 
   it('drops fields a player cannot edit', () => {
     expect(filterMovement({ mapX: 3, mapY: 'x', hp: 99, xp: 500, password: 'x' }, ravi)).toEqual({ mapX: 3 })
-  })
-
-  it('lists only heroes at the door while the roster has not arrived', () => {
-    const gameState = makeState()
-    gameState.entityMap[4.5] = { ...ravi, tableId: 4.5, level: 3 }
-    expect(listHeroes([], gameState)).toMatchObject([{ id: 'ravi', level: 3, hasPassword: true }, { id: 'ana', hasPassword: true }])
-    expect(JSON.stringify(listHeroes([ravi], null))).not.toContain('4321')
-    expect(listHeroes([], null)).toEqual([])
   })
 
   it('finds entities by table id or record id', () => {

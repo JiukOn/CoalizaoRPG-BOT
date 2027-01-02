@@ -13,7 +13,7 @@ test('o herói fala a frase, chega ao nível 5 e evolui de classe', async ({ pag
   const phone = await browser.newContext({ viewport: { width: 412, height: 915 } })
   const player = await phone.newPage()
   player.on('pageerror', error => errors.push(error.message))
-  await joinAsPlayer(player, sessionCode, /Aurelio/)
+  await joinAsPlayer(player, sessionCode, 'Aurelio Calopsittus')
 
   await goToSection(page, 'Mapa')
   await page.getByRole('button', { name: 'Iniciativa' }).click()

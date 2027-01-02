@@ -5,10 +5,9 @@ const accepts = (schema: typeof doorMessageSchema | typeof hostMessageSchema | t
 
 describe('mensagens da mesa', () => {
   it('na porta, só deixa entrar', () => {
-    const join = { type: 'join', campaignCode: 'ABC123', playerName: 'Ana' }
+    const join = { type: 'join', campaignCode: 'ABC123', username: 'Ana', password: 'x' }
     expect(accepts(doorMessageSchema, join)).toBe(true)
-    expect(accepts(doorMessageSchema, { ...join, characterId: 7, characterPassword: 'x' })).toBe(true)
-    expect(accepts(doorMessageSchema, { ...join, playerName: '  ' })).toBe(false)
+    expect(accepts(doorMessageSchema, { ...join, username: '  ' })).toBe(false)
     expect(accepts(doorMessageSchema, { type: 'game_state_update', data: { entityMap: {} } })).toBe(false)
     expect(accepts(doorMessageSchema, { type: 'player_action', data: { kind: 'roll', sides: 20 } })).toBe(false)
   })
@@ -22,7 +21,7 @@ describe('mensagens da mesa', () => {
       { type: 'handout_reveal', data: { id: 'doc', title: 'Carta', content: '', image: null } },
       { type: 'award_xp', data: { amount: 250, reason: 'Golem' } },
       { type: 'quest_update', data: { quests: [{ id: 'q', title: 'Resgate', objectives: [] }] } },
-      { type: 'roster_update', characters: [{ id: 1, name: 'Aurelio', password: '123' }] },
+      { type: 'roster_update', characters: [{ id: 1, name: 'Aurelio' }] },
     ]
     expect(messages.filter(message => !accepts(hostMessageSchema, message))).toEqual([])
     expect(accepts(hostMessageSchema, { type: 'game_state_update' })).toBe(false)

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addToTable, countTokens, goToSection, openMasterTable } from './table.ts'
+import { addToTable, countTokens, goToSection, joinAsPlayer, openMasterTable } from './table.ts'
 
 test('a névoa chega em pedaços e esconde quem está sob ela', async ({ page, browser, request }) => {
   await openMasterTable(page)
@@ -13,11 +13,7 @@ test('a névoa chega em pedaços e esconde quem está sob ela', async ({ page, b
   const player = await phone.newPage()
   const frames: string[] = []
   player.on('websocket', socket => socket.on('framereceived', ({ payload }) => frames.push(String(payload))))
-  await player.goto('/#/player')
-  await player.getByLabel('Código da campanha').fill(status.sessionCode)
-  await player.getByRole('button', { name: 'Encontrar a mesa' }).click()
-  await player.getByRole('button', { name: /Aurelio Calopsittus/ }).click()
-  await player.getByRole('button', { name: 'Entrar na mesa' }).click()
+  await joinAsPlayer(player, status.sessionCode, 'Aurelio Calopsittus')
   await expect(player.getByRole('navigation', { name: 'Áreas do jogador' })).toBeVisible()
   const lastState = () => frames.findLast(frame => frame.includes('"entityMap"')) ?? ''
   expect(lastState()).toContain('Aladin')

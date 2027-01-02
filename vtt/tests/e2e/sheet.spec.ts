@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addToTable, countTokens, goToSection, joinAsPlayer, openMasterTable } from './table.ts'
+import { joinAsBot } from './fakeBot.ts'
+import { addToTable, countTokens, goToSection, joinAsPlayer, openMasterTable, signIn } from './table.ts'
 
 function readHero(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('vtp_tableEntities') ?? '[]')[0])
@@ -30,11 +31,7 @@ test('o jogador descansa, troca a arma, vende e gasta um ponto, e o Mestre ativa
   const phone = await browser.newContext({ viewport: { width: 412, height: 915 } })
   const player = await phone.newPage()
   player.on('pageerror', error => errors.push(error.message))
-  await player.goto('/#/player')
-  await player.getByLabel('Código da campanha').fill(status.sessionCode)
-  await player.getByRole('button', { name: 'Encontrar a mesa' }).click()
-  await player.getByRole('button', { name: /Ling Tạw Nìm/ }).click()
-  await player.getByRole('button', { name: 'Entrar na mesa' }).click()
+  await joinAsPlayer(player, status.sessionCode, 'Ling Tạw Nìm')
 
   await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Ficha' }).click()
   await player.getByRole('button', { name: 'Usar Ponto de Estilo' }).click()
@@ -80,7 +77,7 @@ test('as anotações voltam quando o jogador recarrega a página', async ({ page
   const phone = await browser.newContext()
   const player = await phone.newPage()
   const openNotes = async () => {
-    await joinAsPlayer(player, sessionCode, /Aurelio Calopsittus/)
+    await joinAsPlayer(player, sessionCode, 'Aurelio Calopsittus')
     await player.getByRole('button', { name: 'Ficha', exact: true }).first().click()
     await player.getByRole('button', { name: 'Notas' }).click()
     return player.getByLabel('Anotações')
@@ -88,23 +85,43 @@ test('as anotações voltam quando o jogador recarrega a página', async ({ page
   await (await openNotes()).fill('O prefeito mentiu.')
   await expect(player.getByText('Guardando...')).toHaveCount(0)
   await player.reload()
-  await expect(await openNotes()).toHaveValue('O prefeito mentiu.')
+  await player.getByRole('button', { name: 'Ficha', exact: true }).first().click()
+  await player.getByRole('button', { name: 'Notas' }).click()
+  await expect(player.getByLabel('Anotações')).toHaveValue('O prefeito mentiu.')
   await phone.close()
 })
 
-test('o convite leva o jogador direto aos heróis, e um convite errado explica o motivo', async ({ page, browser, request }) => {
+test('o jogador entra só com usuário e senha, recarrega sem digitar de novo e sai de verdade', async ({ page, browser, request }) => {
   await openMasterTable(page)
   await addToTable(page, 'Personagens', 'Aurelio Calopsittus')
   const { sessionCode } = await (await request.get('/api/status')).json()
-  const phone = await browser.newContext()
+  const phone = await browser.newContext({ viewport: { width: 412, height: 915 } })
   const player = await phone.newPage()
+  const areas = player.getByRole('navigation', { name: 'Áreas do jogador' })
   await player.goto(`/player.html?code=${sessionCode}`)
-  await player.getByRole('button', { name: 'Entrar na mesa' }).click()
-  await expect(player.getByRole('navigation', { name: 'Áreas do jogador' })).toBeVisible()
+  await expect(player.getByLabel('Senha')).toBeVisible()
+  await expect(player.getByText(/Aurelio|Ravi/)).toHaveCount(0)
+  await player.screenshot({ path: test.info().outputPath('entrada.png') })
+
+  const bot = await joinAsBot()
+  await signIn(player, sessionCode, 'Aurelio Calopsittus', 'errada')
+  bot.send({ type: 'bot_login_feito', pedido: (await bot.next('bot_login')).pedido, situacao: 'errado' })
+  await expect(player.getByRole('alert')).toContainText('Usuário ou senha incorretos')
+  bot.ws.close()
+
+  await joinAsPlayer(player, sessionCode, 'Aurelio Calopsittus')
+  await player.reload()
+  await expect(areas).toBeVisible()
+  await player.getByRole('button', { name: 'Sair da sessão' }).click()
+  await expect(player.getByLabel('Usuário')).toHaveValue('Aurelio Calopsittus')
+  await player.reload()
+  await expect(player.getByLabel('Senha')).toHaveValue('')
+  await expect(areas).toHaveCount(0)
 
   await player.goto('/player.html?code=AAAAAA')
-  await expect(player.getByRole('alert')).toBeVisible()
-  await expect(player.getByRole('button', { name: 'Encontrar a mesa' })).toBeEnabled()
+  await player.getByLabel('Senha').fill('x')
+  await player.getByRole('button', { name: 'Entrar na mesa' }).click()
+  await expect(player.getByRole('alert')).toContainText('Código de campanha inválido')
   await phone.close()
 })
 
@@ -116,7 +133,7 @@ test('o jogador sobe de nível e guarda um item na mochila', async ({ page, brow
   const { sessionCode } = await (await request.get('/api/status')).json()
   const phone = await browser.newContext({ viewport: { width: 412, height: 915 } })
   const player = await phone.newPage()
-  await joinAsPlayer(player, sessionCode, /Aurelio/)
+  await joinAsPlayer(player, sessionCode, 'Aurelio Calopsittus')
   await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Itens' }).click()
   const bag = player.getByRole('region', { name: 'Itens' })
   await bag.getByRole('button', { name: 'Adicionar item' }).click()

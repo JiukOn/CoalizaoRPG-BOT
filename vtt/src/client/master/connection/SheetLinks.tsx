@@ -123,7 +123,7 @@ export default function SheetLinks() {
       <h2>Fichas da planilha</h2>
       {!sheets ? <p>As fichas aparecem aqui quando o bot entrar na mesa.</p> : (
         <>
-          <p>Ligue cada herói à aba dele. Depois disso, o que mudar na planilha, no Discord ou no VTT aparece nos outros em alguns segundos. A planilha só muda depois que você ligar a ficha e decidir as diferenças do começo.</p>
+          <p>Ligue cada herói à aba dele. É assim que você decide qual herói cada conta do Discord usa quando os nomes são diferentes. Depois disso, o que mudar na planilha, no Discord ou no VTT aparece nos outros em alguns segundos. A planilha só muda depois que você ligar a ficha e decidir as diferenças do começo.</p>
           {sheets.ligadas.length > 0 && <ul className={styles.sheets}>{sheets.ligadas.map(sheet => <LinkedSheet key={sheet.heroi} sheet={sheet} />)}</ul>}
           <LinkForm sheets={sheets} />
         </>

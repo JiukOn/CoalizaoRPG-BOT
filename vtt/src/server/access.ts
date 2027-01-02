@@ -3,8 +3,8 @@ import { createAttemptLimit } from './attempts.ts'
 import { isLocalRequest, originOf } from './localAccess.ts'
 
 const MAX_CODES = 20
-const MAX_HERO_PASSWORDS = 5
-const MAX_HERO_PASSWORDS_FROM_ALL = 20
+const MAX_LOGINS = 5
+const MAX_LOGINS_FROM_ALL = 20
 const MAX_MASTER_PASSWORDS = 10
 
 type Verdict = 'ok' | 'wrong' | 'blocked'
@@ -13,8 +13,8 @@ export type Access = ReturnType<typeof createAccess>
 
 export function createAccess(masterPassword: string | null) {
   const codes = createAttemptLimit(MAX_CODES)
-  const heroPasswords = createAttemptLimit(MAX_HERO_PASSWORDS)
-  const heroPasswordsFromAll = createAttemptLimit(MAX_HERO_PASSWORDS_FROM_ALL)
+  const logins = createAttemptLimit(MAX_LOGINS)
+  const loginsFromAll = createAttemptLimit(MAX_LOGINS_FROM_ALL)
   const masterPasswords = createAttemptLimit(MAX_MASTER_PASSWORDS)
 
   const judge = (isRight: boolean, checks: [typeof codes, string][]): Verdict => {
@@ -29,10 +29,12 @@ export function createAccess(masterPassword: string | null) {
 
     tryCode: (origin: string, isRight: boolean) => judge(isRight, [[codes, origin]]),
 
-    tryHeroPassword: (origin: string, heroId: string, isRight: boolean) => judge(isRight, [
-      [heroPasswords, `${origin} ${heroId}`],
-      [heroPasswordsFromAll, heroId],
-    ]),
+    isLoginBlocked: (origin: string, user: string) => logins.isBlocked(`${origin} ${user}`) || loginsFromAll.isBlocked(user),
+
+    failLogin(origin: string, user: string) {
+      logins.fail(`${origin} ${user}`)
+      loginsFromAll.fail(user)
+    },
 
     tryMasterPassword(origin: string, password: string | undefined): Verdict {
       if (masterPassword === null || !password) return 'wrong'

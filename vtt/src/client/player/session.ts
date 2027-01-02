@@ -60,7 +60,6 @@ export interface PlayerSession extends TableSnapshot {
   playerId: string
   playerName: string
   characterId: string | number | null
-  characterPassword?: string
   resumeToken?: string
   pass?: string
   campaignCode: string

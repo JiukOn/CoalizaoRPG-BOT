@@ -27,6 +27,22 @@ export const respostaDoBotSchema = z.object({
   falhou: z.boolean().optional(),
 });
 
+export const pedidoDeLoginSchema = z.object({
+  type: z.literal('bot_login'),
+  pedido: texto,
+  usuario: texto,
+  senha: texto,
+  origem: texto,
+});
+
+export const respostaDoLoginSchema = z.object({
+  type: z.literal('bot_login_feito'),
+  pedido: texto,
+  situacao: z.enum(['certo', 'errado', 'travado', 'falhou']),
+  personagem: texto.optional(),
+  conta: texto.optional(),
+});
+
 const nomes = z.array(texto).max(2000);
 
 export const catalogoDoBotSchema = z.object({
@@ -163,6 +179,7 @@ const senhaDaCopiaSchema = z.object({
 
 export const mensagemDoBotSchema = z.discriminatedUnion('type', [
   pedidoDeEntradaSchema,
+  respostaDoLoginSchema,
   fichasDoBotSchema,
   mudancaDoBotSchema,
   respostaDoBotSchema,
@@ -230,6 +247,7 @@ export const mensagemDaMesaSchema = z.discriminatedUnion('type', [
     conta: texto.optional(),
     ...comando,
   }),
+  pedidoDeLoginSchema,
   z.object({ type: z.literal('bot_combate'), combate: combateSchema.nullable() }),
   combateFeitoSchema,
   senhaDaCopiaSchema,
@@ -247,6 +265,8 @@ export type MensagemDaMesa = z.infer<typeof mensagemDaMesaSchema>;
 export type EstadoDaMesa = Omit<Extract<MensagemDaMesa, { type: 'bot_mesa' }>, 'type'>;
 export type Bilhete = Extract<MensagemDaMesa, { type: 'bot_bilhete' }>;
 export type ComandoDaMesa = Extract<MensagemDaMesa, { type: 'bot_comando' }>;
+export type PedidoDeLogin = z.infer<typeof pedidoDeLoginSchema>;
+export type RespostaDoLogin = z.infer<typeof respostaDoLoginSchema>;
 export type CombateDaMesa = z.infer<typeof combateSchema>;
 export type OrdemDeCombate = z.infer<typeof ordemDeCombateSchema>;
 export type PedidoDeCombate = z.infer<typeof pedidoDeCombateSchema>;

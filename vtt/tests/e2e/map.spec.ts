@@ -33,7 +33,7 @@ test('o jogador baixa a imagem uma vez, vê o mapa inteiro e move o herói', asy
   const downloads: string[] = []
   player.on('websocket', socket => socket.on('framereceived', ({ payload }) => frames.push(String(payload))))
   player.on('request', download => { if (download.url().includes('/api/map-image/')) downloads.push(download.url()) })
-  await joinAsPlayer(player, sessionCode, /Aurelio Calopsittus/)
+  await joinAsPlayer(player, sessionCode, 'Aurelio Calopsittus')
 
   const surface = player.getByTestId('player-map')
   const cornerColor = () => surface.locator('canvas').first().evaluate((canvas: HTMLCanvasElement) => (
@@ -71,7 +71,7 @@ test('porta desenhada continua porta, e o aviso e a conversa do jogador chegam a
   const player = await phone.newPage()
   const frames: string[] = []
   player.on('websocket', socket => socket.on('framereceived', ({ payload }) => frames.push(String(payload))))
-  await joinAsPlayer(player, sessionCode, /Aurelio Calopsittus/)
+  await joinAsPlayer(player, sessionCode, 'Aurelio Calopsittus')
 
   await page.getByRole('button', { name: /^Parede/ }).click()
   await page.getByRole('button', { name: /^Porta/ }).click()
@@ -127,7 +127,7 @@ test('o mapa aberto continua o mesmo ao trocar de aba, e o clima chega a quem en
   const { sessionCode } = await (await request.get('/api/status')).json()
   const phone = await browser.newContext()
   const player = await phone.newPage()
-  await joinAsPlayer(player, sessionCode, /Aurelio Calopsittus/)
+  await joinAsPlayer(player, sessionCode, 'Aurelio Calopsittus')
   await expect(player.getByTestId('player-map').locator('canvas')).toHaveCount(3)
   await phone.close()
 })

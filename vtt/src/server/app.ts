@@ -16,7 +16,8 @@ import { createInternet } from './internet.ts'
 import { linkInternet } from './internetLink.ts'
 import { isLocalRequest, listLocalAddresses } from './localAccess.ts'
 import { describeError, log, logFatal, openLog } from './log.ts'
-import { DATA, LOGS, PAIRING, ROOT, TUNNEL } from './paths.ts'
+import { createLogins } from './logins.ts'
+import { DATA, LOGINS, LOGS, PAIRING, ROOT, TUNNEL } from './paths.ts'
 import { answerPicture } from './pictures.ts'
 import { createPlayerNotes } from './playerNotes.ts'
 import { createRoom } from './room.ts'
@@ -37,6 +38,7 @@ const access = createAccess(MASTER_PASSWORD)
 const campaign = openCampaignStore(DATA)
 const room = createRoom({
   access,
+  logins: createLogins(LOGINS),
   copies: createCampaignCopies({ store: campaign, folder: DATA }),
   openInternet: onChange => (process.send ? linkInternet(onChange) : createInternet({ port: PORT, folder: TUNNEL, onChange })),
   openDiscord: onChange => createDiscord({ file: PAIRING, onChange }),

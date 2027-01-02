@@ -15,6 +15,7 @@ import { painelDaMesa } from './bot/iniciativaDaMesa.ts';
 import { desenhoDaSessao } from './bot/sessaoDaMesa.ts';
 import { atenderMesa, nomesDoCatalogo } from './bot/comandosDaMesa.ts';
 import { papel } from './bot/comando.ts';
+import { entrarPelaMesa } from './bot/login.ts';
 import { criarRoteador } from './bot/roteador.ts';
 import type { Papel } from './bot/permissoes.ts';
 import { criarServicos, planilhaDoServidor, type Servicos } from './bot/servicos.ts';
@@ -92,6 +93,7 @@ const mesasVtt = new LigacoesVtt({
   copias: { copias },
   nomes: nomesDoCatalogo(catalogo),
   atender: (mesa, m) => atender(mesa, m),
+  entrar: (mesa, m) => entrarPelaMesa(servicos, mesa, m),
   desenhar: (mesa, combate, o) => painelDaMesa(mesa, combate, dados.mesas, o),
 });
 const servicos: Servicos = criarServicos({ env, log, catalogo, dados, oraculo, mesasVtt, copias });

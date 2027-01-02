@@ -9,45 +9,54 @@ export interface TableAddress {
   online: string
 }
 
-export interface HeroChoice {
-  id: string | number
-  name: string
-  level?: number
-  hasPassword?: boolean
-}
-
 export interface Invite {
   code: string
-  name: string
   server: string
   ticket: string
 }
 
 interface Welcome extends TableSnapshot {
   type: 'welcome'
-  playerName?: string
+  playerName: string
   pass?: string
   playerId: string
-  characterId?: string | number | null
+  characterId: string | number
   resumeToken?: string
 }
 
-type Answer =
-  | Welcome
-  | { type: 'character_list', characters?: (HeroChoice | string)[] }
-  | { type: 'error', message?: string }
+type Answer = Welcome | { type: 'error', message?: string }
 
-export const CODE_LENGTH = 6
-const WAIT_MS = 8000
-const TICKET_NAME = 'Discord'
-const PASS_KEY = 'vtp_discordPass'
+type Credential = { username: string, password: string } | { ticket: string } | { pass: string }
 
-function readPass(ticket: string): string | undefined {
-  const [owner, pass] = (sessionStorage.getItem(PASS_KEY) ?? '').split(' ')
-  return owner === ticket ? pass : undefined
+export interface Entry {
+  url: string
+  code: string
+  pass: string
+  ticket: string
 }
 
-const keepPass = (ticket: string, pass: string) => sessionStorage.setItem(PASS_KEY, `${ticket} ${pass}`)
+export const CODE_LENGTH = 6
+const WAIT_MS = 15_000
+const ENTRY_KEY = 'vtp_entry'
+const USER_KEY = 'vtp_username'
+
+export const readUsername = () => localStorage.getItem(USER_KEY) ?? ''
+
+export function readEntry({ code, ticket }: Pick<Invite, 'code' | 'ticket'>): Entry | null {
+  try {
+    const entry = JSON.parse(sessionStorage.getItem(ENTRY_KEY) ?? 'null') as Entry | null
+    return entry && (!code || entry.code === code) && (!ticket || entry.ticket === ticket) ? entry : null
+  } catch {
+    return null
+  }
+}
+
+export const forgetEntry = () => sessionStorage.removeItem(ENTRY_KEY)
+
+export function keepPass(pass: string) {
+  const entry = readEntry({ code: '', ticket: '' })
+  if (entry) sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ ...entry, pass }))
+}
 
 export const cleanCode = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LENGTH)
 
@@ -55,7 +64,6 @@ export function readInvite({ search, hash }: Pick<Location, 'search' | 'hash'>):
   const params = new URLSearchParams(search || hash.split('?')[1] || '')
   return {
     code: cleanCode(params.get('code') ?? params.get('room') ?? ''),
-    name: params.get('name') ?? '',
     server: params.get('server') ?? '',
     ticket: /(?:^#|&)entrada=([\w-]+)/.exec(hash)?.[1] ?? '',
   }
@@ -79,8 +87,8 @@ export function getTableUrl({ host, port, isOnline, online }: TableAddress, page
   return `${url.protocol}//${url.host}`
 }
 
-function ask<Type extends 'welcome' | 'character_list'>(url: string, question: object, expected: Type) {
-  return new Promise<{ ws: WebSocket, answer: Extract<Answer, { type: Type }> }>((resolve, reject) => {
+function ask(url: string, question: object) {
+  return new Promise<{ ws: WebSocket, answer: Welcome }>((resolve, reject) => {
     const ws = new WebSocket(url)
     const finish = () => {
       clearTimeout(timer)
@@ -105,53 +113,18 @@ function ask<Type extends 'welcome' | 'character_list'>(url: string, question: o
         return
       }
       if (answer.type === 'error') fail(answer.message || 'O servidor recusou a entrada.')
-      if (answer.type !== expected) return
+      if (answer.type !== 'welcome') return
       finish()
-      if (answer.type === 'welcome') holdMessages(ws)
-      resolve({ ws, answer: answer as Extract<Answer, { type: Type }> })
+      holdMessages(ws)
+      resolve({ ws, answer })
     }
   })
 }
 
-export async function findHeroes(url: string, campaignCode: string): Promise<HeroChoice[]> {
-  const { ws, answer } = await ask(url, { type: 'get_characters', campaignCode }, 'character_list')
-  ws.close()
-  return (answer.characters ?? []).map(hero => (typeof hero === 'string' ? { id: hero, name: hero } : hero))
-}
-
-export async function joinWithTicket(url: string, campaignCode: string, ticket: string): Promise<PlayerSession> {
-  const pass = readPass(ticket)
-  const session = await joinTable(url, campaignCode, { id: null, name: TICKET_NAME }, '', pass ? { pass } : { ticket })
-  if (session.pass) keepPass(ticket, session.pass)
-  return session
-}
-
-export async function joinTable(
-  url: string, campaignCode: string, hero: { id: string | number | null, name: string }, password: string, credential: { ticket?: string, pass?: string } = {},
-): Promise<PlayerSession> {
-  const playerName = hero.name.trim()
-  const { ws, answer } = await ask(url, {
-    type: 'join',
-    playerName,
-    campaignCode,
-    characterId: hero.id ?? undefined,
-    characterPassword: password || undefined,
-    ...credential,
-  }, 'welcome')
-  const { playerId, characterId, resumeToken, pass, gameState, mapState, quests, notes } = answer
-  return {
-    ws,
-    wsUrl: url,
-    playerId,
-    playerName: answer.playerName ?? playerName,
-    characterId: characterId ?? hero.id,
-    characterPassword: password,
-    resumeToken,
-    pass,
-    campaignCode,
-    gameState,
-    mapState,
-    quests,
-    notes,
-  }
+export async function joinTable(url: string, campaignCode: string, credential: Credential, ticket = ''): Promise<PlayerSession> {
+  const { ws, answer } = await ask(url, { type: 'join', campaignCode, ...credential })
+  const { playerId, playerName, characterId, resumeToken, pass, gameState, mapState, quests, notes } = answer
+  if ('username' in credential) localStorage.setItem(USER_KEY, credential.username)
+  if (pass) sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ url, code: campaignCode, pass, ticket } satisfies Entry))
+  return { ws, wsUrl: url, playerId, playerName, characterId, resumeToken, pass, campaignCode, gameState, mapState, quests, notes }
 }

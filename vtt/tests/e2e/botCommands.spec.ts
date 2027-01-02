@@ -1,12 +1,13 @@
 import { cifrarAviso, textoDoAviso } from '@coalizao/compartilhado/ligacao.ts'
 import { expect, test } from '@playwright/test'
 import { atenderMesa, nomesDoCatalogo } from '../../../src/bot/comandosDaMesa.ts'
+import { entrarPelaMesa } from '../../../src/bot/login.ts'
 import { abrirArmazenamento } from '../../../src/storage/index.ts'
 import { LigacoesVtt } from '../../../src/vtt/ligacoes.ts'
 import { PlanilhaFalsa } from '../../../tests/planilhaFalsa.ts'
 import { calado, servicosFalsos } from '../../../tests/servicosFalsos.ts'
 import { DISCORD_LINK } from './discordLink.ts'
-import { addToTable, goToSection, joinAsPlayer, openMasterTable } from './table.ts'
+import { addToTable, goToSection, openMasterTable, signIn } from './table.ts'
 
 const HERO = 'Aurelio Calopsittus'
 
@@ -14,9 +15,10 @@ test('o Oráculo e a ficha respondem no chat da mesa, só para quem deve ver', a
   const data = abrirArmazenamento(':memory:')
   const table = { ...DISCORD_LINK, guildId: 'g1', canalId: 'c', criadoPor: 'mestre' }
   data.mesas.guardar(table)
+  data.acessos.definirSenha('g1', 'Ravi', 'lua#2027', 'mestre')
   data.vinculos.aprovar('g1', 'ana', HERO, 'mestre')
   data.mesas.registrarEntrada(table.mesa, 'ana', HERO, 'conta')
-  const { servicos } = servicosFalsos(data, new PlanilhaFalsa().criar(HERO, { E5: 4321 }), '## Aura\nVem da alma.')
+  const { servicos } = servicosFalsos(data, new PlanilhaFalsa().criar(HERO, { E5: 4321 }).criar('Ravi'), '## Aura\nVem da alma.')
   servicos.oraculo.guardarChave('ana', 'google', { chave: 'a' })
   servicos.oraculo.guardarChave('mestre', 'google', { chave: 'm' })
   const notice = textoDoAviso(table.nome, cifrarAviso(table, 'http://localhost:3001'))
@@ -27,6 +29,7 @@ test('o Oráculo e a ficha respondem no chat da mesa, só para quem deve ver', a
     conferirMs: 200,
     enderecoValido: () => true,
     nomes: nomesDoCatalogo(servicos.catalogo),
+    entrar: (mesa, m) => entrarPelaMesa(servicos, mesa, m),
     atender: atenderMesa(servicos, async (_guild, user) => user === 'mestre' ? 'mestre' : 'jogador'),
   })
   const contexts = [await browser.newContext({ serviceWorkers: 'block' }), await browser.newContext({ serviceWorkers: 'block' })]
@@ -41,7 +44,7 @@ test('o Oráculo e a ficha respondem no chat da mesa, só para quem deve ver', a
 
     const [ana, other] = await Promise.all(contexts.map(context => context.newPage()))
     await ana!.goto(`/player.html?code=${codigo}#entrada=${ticket!.bilhete}`)
-    await joinAsPlayer(other!, codigo, /Ravi/)
+    await signIn(other!, codigo, 'ravi', 'lua#2027')
     for (const player of [ana!, other!]) {
       await player.getByRole('navigation', { name: 'Áreas do jogador' }).getByRole('button', { name: 'Conversa' }).click()
     }

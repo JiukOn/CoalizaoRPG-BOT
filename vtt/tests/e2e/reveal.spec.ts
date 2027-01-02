@@ -12,7 +12,7 @@ test('o que o Mestre revela chega ao jogador', async ({ page, browser, request }
   const { sessionCode } = await (await request.get('/api/status')).json()
   const phone = await browser.newContext({ viewport: { width: 412, height: 915 } })
   const player = await phone.newPage()
-  await joinAsPlayer(player, sessionCode, /Ethan/)
+  await joinAsPlayer(player, sessionCode, 'Ethan')
 
   await openTool(page, 'Narrativa', 'Documentos e pistas')
   const documents = page.getByRole('dialog', { name: 'Documentos e pistas' })

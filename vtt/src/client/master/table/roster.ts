@@ -2,18 +2,15 @@ import { getEntityName } from '../../../rules/text.ts'
 import { getEntityKind } from '../../../rules/entity.ts'
 import type { MapBeing } from '../map/useMapTools.ts'
 
-type StoredHero = MapBeing & { surname?: string, password?: string, tokenImage?: string }
+type StoredHero = MapBeing & { surname?: string, tokenImage?: string }
 
 export function toRosterEntry(hero: StoredHero) {
-  const password = hero.password ?? ''
   return {
     id: hero.id,
     name: [getEntityName(hero.name), hero.surname].filter(Boolean).join(' '),
     classId: hero.classId ?? '',
     level: hero.level || 1,
     avatar: hero.tokenImage || hero.avatar || '',
-    hasPassword: password.trim().length > 0,
-    password,
   }
 }
 

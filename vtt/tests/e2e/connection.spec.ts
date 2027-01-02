@@ -12,7 +12,7 @@ test('o Mestre recarrega a página e ainda vê quem está na mesa', async ({ pag
 
   const context = await browser.newContext({ serviceWorkers: 'block' })
   const player = await context.newPage()
-  await joinAsPlayer(player, code, /Aurelio/)
+  await joinAsPlayer(player, code, 'Aurelio Calopsittus')
 
   await page.reload()
   await goToSection(page, 'Servidor')
@@ -75,7 +75,7 @@ test('o jogador é avisado da queda e volta sozinho para a mesa', async ({ page,
     socket.connectToServer()
     drop = () => socket.close()
   })
-  await joinAsPlayer(player, code, /Aurelio/)
+  await joinAsPlayer(player, code, 'Aurelio Calopsittus')
   isDown = true
   await drop()
   const notice = player.getByText('A conexão com a mesa caiu')

@@ -1,7 +1,7 @@
 import type { Bilhete, MensagemDaMesa, MensagemDoBot, MudancaDoBot, FichasDoBot, RespostaDoBot, CatalogoDoBot, PedidoDeCombate } from '@coalizao/compartilhado/mensagens.ts'
 import { novoDesafio, provaConfere, provar } from '@coalizao/compartilhado/ligacao.ts'
 import { deliverAnswer } from './botCommands.ts'
-import { findHeroByCharacter } from './heroes.ts'
+import { findHeroOfPlayer } from './heroes.ts'
 import { log } from './log.ts'
 import { orderBattle } from './publicBattle.ts'
 import type { Client, Room } from './room.ts'
@@ -42,12 +42,13 @@ export function answerBotAtDoor(room: Room, client: Client, message: MessageOf<'
   room.tellDiscord()
 }
 
-export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada' | 'bot_rolou' | 'bot_recompensa' | 'bot_copia_pedir' | 'bot_copia_guardada'> | FichasDoBot | MudancaDoBot | RespostaDoBot | CatalogoDoBot | PedidoDeCombate) {
+export function answerBot(room: Room, client: Client, message: MessageOf<'bot_entrada' | 'bot_login_feito' | 'bot_rolou' | 'bot_recompensa' | 'bot_copia_pedir' | 'bot_copia_guardada'> | FichasDoBot | MudancaDoBot | RespostaDoBot | CatalogoDoBot | PedidoDeCombate) {
   if (message.type === 'bot_combate_pedir') return orderBattle(room, client, message)
   if (message.type === 'bot_catalogo') {
     room.catalogNames = message
     return room.showCatalog()
   }
+  if (message.type === 'bot_login_feito') return room.logins.answer(message)
   if (message.type === 'bot_resposta') return deliverAnswer(room, message)
   if (message.type === 'bot_fichas') {
     room.sheets = message
@@ -71,7 +72,7 @@ export function answerBot(room: Room, client: Client, message: MessageOf<'bot_en
     return room.toPlayers(roll)
   }
   if (message.type === 'bot_recompensa') {
-    const hero = findHeroByCharacter(room.roster, room.gameState, message.personagem)
+    const hero = findHeroOfPlayer(room, message.personagem)
     for (const player of room.players()) {
       if (hero?.id != null && String(player.characterId) === String(hero.id)) room.send(player, { type: 'sheet_reward', data: { xp: message.xp, money: message.dinheiro } })
     }
@@ -80,7 +81,7 @@ export function answerBot(room: Room, client: Client, message: MessageOf<'bot_en
   const { pedido, personagem, conta } = message
   const answer = (result: Omit<Bilhete, 'type' | 'pedido'>) => room.send(client, { type: 'bot_bilhete', pedido, ...result } satisfies Bilhete)
   if (room.hosts().length === 0 && room.roster.length === 0) return answer({ situacao: 'sem_mestre' })
-  const hero = findHeroByCharacter(room.roster, room.gameState, personagem)
+  const hero = findHeroOfPlayer(room, personagem)
   if (hero?.id == null) return answer({ situacao: 'sem_heroi' })
   return answer({ situacao: 'pronto', heroi: hero.name.slice(0, 200), bilhete: room.tickets.issue(hero.id, conta) })
 }

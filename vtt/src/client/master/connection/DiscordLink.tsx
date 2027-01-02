@@ -5,7 +5,7 @@ import styles from './ServerPage.module.css'
 import { useServer } from './useServer.ts'
 
 function describeLink({ isBotHere }: DiscordStatus, { state }: InternetStatus): string {
-  if (isBotHere) return 'O bot está na mesa. As rolagens públicas aparecem no Discord, e os jogadores entram com /mesa entrar.'
+  if (isBotHere) return 'O bot está na mesa. As rolagens públicas aparecem no Discord, e os jogadores entram com /mesa entrar ou com o usuário e a senha da ficha.'
   if (state === 'open') return 'O endereço da mesa já foi enviado. O bot costuma chegar em menos de um minuto, se estiver ligado.'
   return 'O bot chega sozinho quando a mesa estiver aberta para a internet.'
 }
@@ -16,7 +16,7 @@ function PairForm() {
 
   return (
     <>
-      <p>No Discord, use <strong>/mesa conectar</strong> e cole aqui o código que o bot mostrar. É uma vez só, e a mesa abre para a internet em seguida.</p>
+      <p>Os jogadores só entram com a mesa ligada ao Discord, porque o usuário e a senha são os mesmos de lá. Use <strong>/mesa conectar</strong> e cole aqui o código que o bot mostrar. É uma vez só, e a mesa abre para a internet em seguida.</p>
       <form className={styles.password} onSubmit={event => { event.preventDefault(); pairDiscord(code) }}>
         <label>
           <span className="input-label">Código do Discord</span>

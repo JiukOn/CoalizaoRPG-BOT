@@ -302,15 +302,15 @@ async function entregarLink(i: Interacao | Botao, s: Servicos, mesa: MesaVtt): P
 
 function motivoSemBilhete(personagem: string | undefined, situacao: string | undefined): string {
   if (!personagem) {
-    return 'Você ainda não joga com nenhum personagem aqui no Discord. Use `/personagem entrar` para a mesa abrir direto nele. Por enquanto, este link leva à escolha de herói.';
+    return 'Você ainda não joga com nenhum personagem aqui no Discord. Use `/personagem entrar` para a mesa abrir direto nele. Este link leva à tela de usuário e senha: são o nome da ficha e o código que o mestre passou.';
   }
   if (situacao === 'sem_heroi') {
-    return `Não achei um herói chamado **${seguro(personagem)}** no VTT. Peça ao mestre para deixar o nome igual ao da ficha. Por enquanto, este link leva à escolha de herói.`;
+    return `Não achei um herói chamado **${seguro(personagem)}** no VTT. Peça ao mestre para deixar o nome igual ao da ficha ou ligar os dois em Servidor, no VTT. Depois entre por este link, com o nome da ficha e a sua senha.`;
   }
   if (situacao === 'sem_mestre') {
     return 'A mesa está aberta, mas o mestre ainda não chegou. Tente de novo em alguns minutos.';
   }
-  return 'A mesa demorou para responder. Tente de novo, ou use este link para escolher o herói na tela.';
+  return 'A mesa demorou para responder. Tente de novo, ou use este link e entre com o nome da ficha e a sua senha.';
 }
 
 function botaoDeLink(rotulo: string, url: string): ActionRowBuilder<ButtonBuilder> {

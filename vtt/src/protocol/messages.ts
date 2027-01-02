@@ -43,20 +43,17 @@ const hostHello = z.object({
   masterPassword: z.string().optional(),
 })
 
-const getCharacters = z.object({ type: z.literal('get_characters'), campaignCode: z.string() })
-
 const join = z.object({
   type: z.literal('join'),
   campaignCode: z.string(),
-  playerName: z.string().trim().min(1).max(50),
-  characterId: id.optional(),
-  characterPassword: z.string().optional(),
+  username: z.string().trim().min(1).max(100).optional(),
+  password: z.string().min(1).max(100).optional(),
   resumeToken: z.string().optional(),
   ticket: z.string().max(100).optional(),
   pass: z.string().max(500).optional(),
 })
 
-export const doorMessageSchema = z.discriminatedUnion('type', [ping, hostHello, getCharacters, join, olaDoBotSchema, provaDoBotSchema])
+export const doorMessageSchema = z.discriminatedUnion('type', [ping, hostHello, join, olaDoBotSchema, provaDoBotSchema])
 
 export const hostMessageSchema = z.discriminatedUnion('type', [
   ping,
@@ -92,7 +89,6 @@ export const hostMessageSchema = z.discriminatedUnion('type', [
 
 export const playerMessageSchema = z.discriminatedUnion('type', [
   ping,
-  getCharacters,
   join,
   playerActionMessageSchema,
   rollRequestAnswerSchema,

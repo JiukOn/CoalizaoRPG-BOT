@@ -65,7 +65,6 @@ function saveNotes(room: Room, { playerName }: Client, notes: string) {
 export function answerPlayer(room: Room, client: Client, message: PlayerMessage) {
   switch (message.type) {
     case 'ping':
-    case 'get_characters':
     case 'join':
       answerAtDoor(room, client, message)
       break

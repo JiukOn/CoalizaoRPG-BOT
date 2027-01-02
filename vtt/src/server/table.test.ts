@@ -8,6 +8,7 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { novaChave, provar } from '@coalizao/compartilhado/ligacao.ts'
 import WebSocket from 'ws'
+import { createTickets } from './tickets.ts'
 
 interface Message {
   type: string
@@ -75,10 +76,14 @@ async function openTable() {
   return { master, welcome, code: welcome.sessionCode as string }
 }
 
-async function join(campaignCode: string, extra = {}) {
-  const player = await connect()
-  player.send({ type: 'join', campaignCode, playerName: 'Ana', characterId: 'ana', characterPassword: '1234', ...extra })
+async function enterWith(campaignCode: string, credential: object, from?: string) {
+  const player = await connect(from)
+  player.send({ type: 'join', campaignCode, ...credential })
   return player
+}
+
+async function join(campaignCode: string, extra = {}) {
+  return enterWith(campaignCode, { pass: createTickets(() => link.chave).createPass({ heroId: 'ana' }), ...extra })
 }
 
 async function joinAsBot(key = link.chave) {
@@ -152,8 +157,8 @@ describe('mesa no servidor', () => {
 
   it('protege as fichas e só aceita o que o jogador pode pedir', async () => {
     const { master, code } = await openTable()
-    const wrong = await join(code, { characterPassword: 'x' })
-    expect((await wrong.next('error')).code).toBe('wrong_password')
+    const wrong = await join(code, { pass: 'x.y' })
+    expect((await wrong.next('error')).code).toBe('invalid_ticket')
 
     const player = await join(code)
     const welcome = await player.next('welcome')
@@ -203,16 +208,54 @@ describe('mesa no servidor', () => {
     await master.next('player_left')
   })
 
+  it('confere usuário e senha com o bot, nunca mostra os heróis e deixa voltar com o bot fora', async () => {
+    const { master, code } = await openTable()
+    const login = { username: 'ana', password: 'lua#2027' }
+    const offline = await enterWith(code, login, '198.51.100.20')
+    expect((await offline.next('error')).code).toBe('bot_offline')
+
+    const bot = await joinAsBot()
+    await bot.next('bot_mesa')
+    const player = await enterWith(code, { ...login, characterId: 'boss', playerName: 'Chefe' }, '198.51.100.20')
+    const asked = await bot.next('bot_login')
+    expect(asked).toMatchObject({ usuario: 'ana', senha: 'lua#2027' })
+    expect(JSON.stringify(asked)).not.toContain('198.51')
+    bot.send({ type: 'bot_login_feito', pedido: asked.pedido, situacao: 'certo', personagem: 'Ana', conta: 'c1' })
+    expect(await player.next('welcome')).toMatchObject({ characterId: 'ana', playerName: 'Ana' })
+    player.ws.close()
+    await master.next('player_left')
+
+    const unlinked = await enterWith(code, { username: 'bruno', password: 'sol#2027' }, '198.51.100.21')
+    bot.send({ type: 'bot_login_feito', pedido: (await bot.next('bot_login')).pedido, situacao: 'certo', personagem: 'Bruno' })
+    expect((await unlinked.next('error')).code).toBe('hero_missing')
+
+    bot.ws.close()
+    await expect.poll(async () => ((await master.next('discord_status')).discord as { isBotHere: boolean }).isBotHere).toBe(false)
+    const back = await enterWith(code, login, '198.51.100.20')
+    expect((await back.next('welcome')).characterId).toBe('ana')
+    back.ws.close()
+    await master.next('player_left')
+
+    const list = await connect()
+    list.send({ type: 'get_characters', campaignCode: code })
+    expect((await list.next('error')).code).toBe('invalid_message')
+  })
+
   it('barra quem tenta adivinhar a senha e deixa entrar quem está em outro lugar', async () => {
     const { master, code } = await openTable()
+    const bot = await joinAsBot()
+    await bot.next('bot_mesa')
     const guesser = await connect('198.51.100.1')
-    const guess = (characterPassword: string) => {
-      guesser.send({ type: 'join', campaignCode: code, playerName: 'Ana', characterId: 'ana', characterPassword })
-      return guesser.next('error')
+    const guess = (password: string) => guesser.send({ type: 'join', campaignCode: code, username: 'Ana', password })
+    for (let count = 0; count < 5; count++) {
+      guess(String(count))
+      bot.send({ type: 'bot_login_feito', pedido: (await bot.next('bot_login')).pedido, situacao: 'errado' })
+      expect((await guesser.next('error')).code).toBe('wrong_password')
     }
-    for (let count = 0; count < 5; count++) expect((await guess(String(count))).code).toBe('wrong_password')
-    expect((await guess('1234')).code).toBe('too_many_attempts')
-    const owner = await join(code)
+    guess('lua#2027')
+    expect((await guesser.next('error')).code).toBe('too_many_attempts')
+    const owner = await enterWith(code, { username: 'Ana', password: 'lua#2027' }, '198.51.100.22')
+    bot.send({ type: 'bot_login_feito', pedido: (await bot.next('bot_login')).pedido, situacao: 'certo', personagem: 'Ana' })
     expect((await owner.next('welcome')).characterId).toBe('ana')
     owner.ws.close()
     await master.next('player_left')
@@ -222,7 +265,7 @@ describe('mesa no servidor', () => {
     const guesser = await connect('198.51.100.2')
     const codes: (string | undefined)[] = []
     for (let count = 0; count < 21; count++) {
-      guesser.send({ type: 'get_characters', campaignCode: `X${count}` })
+      guesser.send({ type: 'join', campaignCode: `X${count}` })
       codes.push((await guesser.next('error')).code)
     }
     expect(codes.slice(0, 20)).toEqual(Array(20).fill('invalid_code'))
@@ -313,7 +356,7 @@ describe('mesa no servidor', () => {
 
     const enter = async (credential: object) => {
       const player = await connect('198.51.100.7')
-      player.send({ type: 'join', campaignCode: code, playerName: 'Discord', ...credential })
+      player.send({ type: 'join', campaignCode: code, ...credential })
       return player
     }
     const player = await enter({ ticket, characterId: 'boss' })

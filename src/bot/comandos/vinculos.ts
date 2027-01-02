@@ -31,6 +31,7 @@ import {
 import { ErroUsuario } from '../erros.ts';
 import { caberNaMensagem, COR, embed, paginarLinhas, seguro } from '../visual.ts';
 import { avisarPessoa } from '../avisos.ts';
+import { conferirLogin } from '../login.ts';
 import { pedirPersonagem } from '../pedidos.ts';
 import { sugerirPersonagens } from './ficha.ts';
 import type { Servicos } from '../servicos.ts';
@@ -242,45 +243,31 @@ async function aoEnviarFormulario(i: Formulario, s: Servicos): Promise<void> {
     return;
   }
   await i.deferReply(EFEMERO);
-  const acessos = s.dados.acessos;
-  const espera = acessos.bloqueio(i.guildId, i.user.id);
-  if (espera > 0) {
+  const login = await conferirLogin(s, {
+    guildId: i.guildId,
+    quem: i.user.id,
+    personagem: i.fields.getTextInputValue(CAMPO_PERSONAGEM),
+    credencial: i.fields.getTextInputValue(CAMPO_CODIGO),
+  });
+  if (login.situacao === 'conta_travada') {
     throw new ErroUsuario(
-      `Foram muitas tentativas erradas. Espere ${minutos(espera)} e tente de novo.`,
+      `Foram muitas tentativas erradas. Espere ${minutos(login.espera)} e tente de novo.`,
     );
   }
-  const nome = i.fields.getTextInputValue(CAMPO_PERSONAGEM).trim();
-  const codigo = i.fields.getTextInputValue(CAMPO_CODIGO);
-  const aba = nome ? await s.fichas(i.guildId).encontrarAba(nome) : null;
-  if (aba && acessos.bloqueioDaFicha(i.guildId, aba) > 0) {
+  if (login.situacao === 'ficha_travada') {
     throw new ErroUsuario(
-      `O acesso a **${seguro(aba)}** foi travado depois de muitas tentativas erradas. Tente mais tarde ou fale com o mestre.`,
+      `O acesso a **${seguro(login.aba)}** foi travado depois de muitas tentativas erradas. Tente mais tarde ou fale com o mestre.`,
     );
   }
-  // Confere sempre (mesmo sem ficha) para a resposta não revelar quais fichas existem.
-  const certo = acessos.conferir(i.guildId, aba ?? nome, codigo);
-  if (!aba || !certo) {
-    const restam = acessos.falhou(i.guildId, i.user.id, aba);
-    if (aba && acessos.bloqueioDaFicha(i.guildId, aba) > 0) {
-      s.dados.auditoria.registrar({
-        guildId: i.guildId,
-        usuarioId: i.user.id,
-        acao: 'vinculo.travado',
-        alvo: aba,
-      });
-      s.log.warn('login de personagem travado por excesso de tentativas', {
-        guild: i.guildId,
-        aba,
-      });
-    }
+  if (login.situacao === 'errado') {
+    const { restam } = login;
     throw new ErroUsuario(
       restam > 0
         ? `Personagem ou código incorretos. Você ainda tem ${restam === 1 ? '1 tentativa' : `${restam} tentativas`} nos próximos 15 minutos.`
         : 'Personagem ou código incorretos. Suas tentativas acabaram; espere 15 minutos.',
     );
   }
-  acessos.acertou(i.guildId, i.user.id);
-  await concluirEntrada(i, s, aba);
+  await concluirEntrada(i, s, login.aba);
 }
 
 async function aoClicar(i: Botao, s: Servicos): Promise<void> {
@@ -740,7 +727,7 @@ export const vinculoCmd: Comando = {
         embeds: [
           embed('🔑 Código de acesso', COR.principal)
             .setDescription(
-              `Envie este código ao jogador **em particular**. Ele usa \`/personagem entrar\` e preenche o nome do personagem e o código.\n\n• Até ${MAX_CONTAS_POR_FICHA} contas podem usar a mesma ficha.\n• Depois de entrar, o jogador pode criar uma senha própria com \`/personagem senha\`.\n• Gerar outro código anula este e qualquer senha da ficha. Quem já entrou continua ligado.\n• Este código não será mostrado de novo.`,
+              `Envie este código ao jogador **em particular**. Ele usa \`/personagem entrar\` e preenche o nome do personagem e o código.\n\n• O nome da ficha e este código também servem de usuário e senha na mesa do VTT.\n• Até ${MAX_CONTAS_POR_FICHA} contas podem usar a mesma ficha.\n• Depois de entrar, o jogador pode criar uma senha própria com \`/personagem senha\`.\n• Gerar outro código anula este e qualquer senha da ficha. Quem já entrou continua ligado.\n• Este código não será mostrado de novo.`,
             )
             .addFields(
               { name: 'Personagem', value: seguro(aba), inline: true },
