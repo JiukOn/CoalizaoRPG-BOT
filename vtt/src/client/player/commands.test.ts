@@ -8,7 +8,7 @@ describe('comandos da conversa', () => {
     ['/roll d4', { kind: 'roll', count: 1, sides: 4, modifier: 0, label: '', secret: false }],
     ['/r 99d4', { kind: 'roll', count: 10, sides: 4, modifier: 0, label: '', secret: false }],
     ['/gmroll 1d20-2 Furtividade', { kind: 'roll', count: 1, sides: 20, modifier: -2, label: 'Furtividade', secret: true }],
-    ['/oposto Ling Tạw Nìm +3 vs Mutante', { kind: 'opposed', attackerName: 'Ling Tạw Nìm', attackerBonus: 3, defenderName: 'Mutante', defenderBonus: 0 }],
+    ['/oposto Ling Tạw Nìm +3 vs Lobo', { kind: 'opposed', attackerName: 'Ling Tạw Nìm', attackerBonus: 3, defenderName: 'Lobo', defenderBonus: 0 }],
   ])('entende %s', (text, expected) => {
     const action = parseActionCommand(text)
     expect(action).toEqual(expected)

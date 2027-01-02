@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Modal from '../../ui/Modal.tsx'
 import { Glyph } from '../../ui/Glyph.tsx'
-import { BIOMES, WEATHERS, type Biome } from './biomes.ts'
+import { BIOMES, WEATHERS } from './biomes.ts'
 import styles from './Map.module.css'
 
 interface Props {
@@ -12,11 +12,10 @@ interface Props {
 }
 
 export default function WeatherWindow({ weather, onWeather, onAnnounce, onClose }: Props) {
-  const [biome, setBiome] = useState<Biome | null>(null)
+  const [biome, setBiome] = useState('')
 
-  const announce = ({ name, weather: next, description }: Biome) => {
-    onWeather(next)
-    onAnnounce(`O grupo chegou: **${name}**.\n${description}`)
+  const announce = () => {
+    onAnnounce(`O grupo chegou: **${biome}**.`)
     onClose()
   }
 
@@ -34,15 +33,14 @@ export default function WeatherWindow({ weather, onWeather, onAnnounce, onClose 
         <div>
           <span className="input-label">Bioma da cena</span>
           <div className={styles.choices}>
-            {BIOMES.map(option => (
-              <button key={option.id} type="button" className={`rail-choice ${biome === option ? 'is-on' : ''}`} aria-pressed={biome === option} onClick={() => setBiome(option)}><Glyph name={option.icon} size={20} /> {option.name}</button>
+            {BIOMES.map(({ id, name }) => (
+              <button key={id} type="button" className={`rail-choice ${biome === name ? 'is-on' : ''}`} aria-pressed={biome === name} onClick={() => setBiome(name)}>{name}</button>
             ))}
           </div>
         </div>
-        {biome && <p>{biome.description}</p>}
         <div className={styles.buttons}>
           <button type="button" className="btn btn-ghost" onClick={onClose}>Fechar</button>
-          <button type="button" className="btn btn-primary" disabled={!biome} onClick={() => { if (biome) announce(biome) }}>Anunciar bioma</button>
+          <button type="button" className="btn btn-primary" disabled={!biome} onClick={announce}>Anunciar bioma</button>
         </div>
       </div>
     </Modal>

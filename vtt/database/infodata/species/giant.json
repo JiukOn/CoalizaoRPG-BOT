@@ -5,14 +5,8 @@
     "en-us": "Giant"
   },
   "description": {
-    "pt-br": "Seres de estatura e massa corporal muito superiores aos humanos. Possuem força e vitalidade excepcionais, mas sua grande estrutura os torna mais lentos e dificulta movimentos precisos.",
-    "en-us": "Beings of stature and body mass far superior to humans. They possess exceptional strength and vitality, but their large frame makes them slower and hinders precise movements."
-  },
-  "attributeModifiers": {
-    "vit": 2,
-    "frc": 2,
-    "dex": -1,
-    "pre": -1
+    "pt-br": "Os gigantes são notavelmente altos e fortes, eles são um pouco mais lentos, mas compensam com sua resiliencia e força",
+    "en-us": "Giants are notably tall and strong. They are a little slower, but make up for it with their resilience and strength."
   },
   "isCustom": false
 }

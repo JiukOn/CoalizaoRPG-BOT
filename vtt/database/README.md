@@ -7,7 +7,7 @@ Tudo o que o VTT sabe do sistema está em `infodata/`, em arquivos JSON. As past
 | `classes/`, `species/`, `auras/`, `elements/` | Classes, espécies, auras e elementos |
 | `skills/`, `effects/`, `tendencies/`, `personalities/` | Habilidades, efeitos, tendências e personalidades |
 | `items/`, `modifications/` | Itens e modificações da oficina |
-| `biomes/`, `ambients/`, `locations/` | Lugares e climas |
+| `ambients/`, `locations/` | Lugares e climas |
 | `heroes/`, `npcs/`, `creatures/` | Fichas de heróis, NPCs e criaturas |
 | `sessions/` | Atas das sessões |
 | `Template/` | Modelos para criar registros novos |

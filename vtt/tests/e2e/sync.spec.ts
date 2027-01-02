@@ -39,3 +39,20 @@ test('a campanha vive no servidor e abre em qualquer navegador', async ({ page, 
   await expect(page.getByPlaceholder(/Anotações secretas/)).toHaveValue('Segredo do Mestre')
   await otherBrowser.close()
 })
+
+test('o NPC do gerador antigo sai da mesa e da campanha salva, e o herói fica', async ({ page, request }) => {
+  await openSavedTable(page)
+  await expect.poll(() => isSaved(page), { timeout: 15_000 }).toBe(true)
+  const tableNames = async () => {
+    const { backup } = await (await request.get('/api/campaign')).json()
+    return JSON.parse(backup.storage.vtp_tableEntities ?? '[]').map(({ name }: { name: unknown }) => name)
+  }
+  const hero = { id: 'heroi', tableId: 'heroi', type: 'character', name: 'Herói da mesa' }
+  const intruder = { id: 'velho', tableId: 'velho', type: 'creature', name: 'Corvus', notes: 'Gerado automaticamente pelo Arquétipo: Tecnomago Renegado' }
+
+  await page.evaluate(beings => localStorage.setItem('vtp_tableEntities', JSON.stringify(beings)), [hero, intruder])
+  await page.reload()
+  await expect(page.getByRole('toolbar', { name: 'Painéis da mesa' })).toBeVisible()
+  await expect.poll(() => countTokens(page)).toBe(1)
+  await expect.poll(tableNames, { timeout: 15_000 }).toEqual(['Herói da mesa'])
+})

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import ErrorBoundary from './client/ui/ErrorBoundary.tsx'
 import PanelsProvider from './client/ui/PanelsProvider.tsx'
 import { db } from './client/master/database/database.ts'
+import { removeGeneratedBeings } from './client/master/database/oldGenerator.ts'
 import { seedDatabase } from './client/master/database/seed.ts'
 import { watchErrors } from './client/errorLog.ts'
 import './client/styles/index.css'
@@ -68,6 +69,7 @@ async function prepareMaster(): Promise<boolean> {
     return false
   }
   const saver = keepCampaignSaved(db)
+  removeGeneratedBeings(localStorage)
   await seedDatabase()
   saver.start(sendAll)
   return true
