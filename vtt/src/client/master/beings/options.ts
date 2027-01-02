@@ -18,7 +18,7 @@ export const PERSONALITY_OPTIONS = toOptions(BASE_PERSONALITIES)
 export const SPECIES_OPTIONS = toOptions(BASE_SPECIES)
 
 const PRIMARY = ['human', 'elf', 'dwarf', 'giant', 'kobold', 'goblin', 'yomunkai', 'demon', 'angel']
-const MIXED = [...PRIMARY.filter(id => id !== 'angel'), 'plant', 'gran', 'monster', 'bom']
+const MIXED = [...PRIMARY.filter(id => id !== 'angel'), 'plant', 'gran', 'monster']
 
 export const PURE_SPECIES = 'angel'
 
