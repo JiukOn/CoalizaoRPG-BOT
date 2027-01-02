@@ -5,15 +5,15 @@
     "en-us": "Abyss"
   },
   "description": {
-    "pt-br": "Uma entidade do abismo profundo, feita de escuridao e energia do vazio. Sua simples presenca corrompeo pensamento das criaturas ao redor, induzindo terror e desorientacao. Ataca atraves de manipulacao psiquica e projecoes de energia sombria.",
-    "en-us": "An entity from the deep abyss, made of darkness and void energy. Its mere presence corrupts the thoughts of surrounding creatures, inducing terror and disorientation. It attacks through psychic manipulation and shadow energy projections."
+    "pt-br": "",
+    "en-us": ""
   },
   "element": "void",
   "size": "huge",
   "coreSize": "grande",
   "diet": "energivoro",
   "imagePath": "",
-  "level": 10,
+  "level": 9,
   "attributes": {
     "VIT": 20,
     "DEX": 8,

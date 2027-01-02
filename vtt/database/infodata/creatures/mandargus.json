@@ -5,15 +5,15 @@
     "en-us": "Mandargus"
   },
   "description": {
-    "pt-br": "Uma criatura colossal de rocha viva e ira primordial. O Mandargus destroi tudo em seu caminho com forca devastadora, criando terremotos ao andar. Sua pele e feita de granito denso e seus golpes podem partir montanhas.",
-    "en-us": "A colossal creature of living rock and primordial fury. The Mandargus destroys everything in its path with devastating force, creating earthquakes as it walks. Its skin is made of dense granite and its strikes can split mountains."
+    "pt-br": "",
+    "en-us": ""
   },
   "element": "earth",
   "size": "huge",
   "coreSize": "grande",
   "diet": "minerivoro",
   "imagePath": "",
-  "level": 9,
+  "level": 11,
   "attributes": {
     "VIT": 22,
     "DEX": 5,

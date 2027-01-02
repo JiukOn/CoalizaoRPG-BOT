@@ -5,15 +5,15 @@
     "en-us": "Guardian"
   },
   "description": {
-    "pt-br": "Uma criatura criada ou designada para guardar um local ou artefato sagrado. O Guardiao possui resistencia sobre-humana a danos e nao recua diante de nada que ameace seu territorio. Sua estrutura corporal foi reforçada por energias ancestrais.",
-    "en-us": "A creature created or designated to guard a sacred location or artifact. The Guardian possesses superhuman damage resistance and does not retreat before anything that threatens its territory. Its physical structure was reinforced by ancestral energies."
+    "pt-br": "",
+    "en-us": ""
   },
   "element": "",
   "size": "huge",
   "coreSize": "grande",
   "diet": "energivoro",
   "imagePath": "",
-  "level": 9,
+  "level": 7,
   "attributes": {
     "VIT": 22,
     "DEX": 6,

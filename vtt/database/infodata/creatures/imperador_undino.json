@@ -5,15 +5,15 @@
     "en-us": "Emperor Undino"
   },
   "description": {
-    "pt-br": "O soberano supremo dos Undinos, uma criatura aquatica de poder e autoridade absolutas. O Imperador Undino controla correntes de agua com precisao cirurgica e pode invocar tempestades submarinas. Sua pele e quase impenetravel e seu rugido ressoa por quilometros.",
-    "en-us": "The supreme sovereign of the Undinos, an aquatic creature of absolute power and authority. The Undino Emperor controls water currents with surgical precision and can summon underwater storms. Its skin is nearly impenetrable and its roar resonates for kilometers."
+    "pt-br": "",
+    "en-us": ""
   },
   "element": "water",
   "size": "colossal",
   "coreSize": "colossal",
   "diet": "carnivoro",
   "imagePath": "",
-  "level": 12,
+  "level": 6,
   "attributes": {
     "VIT": 30,
     "DEX": 10,

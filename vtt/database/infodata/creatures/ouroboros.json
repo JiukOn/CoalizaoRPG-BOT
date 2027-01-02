@@ -5,15 +5,15 @@
     "en-us": "Ouroboros"
   },
   "description": {
-    "pt-br": "Entidade serpentina mitica que representa o ciclo eterno. O Ouroboros e considerado uma das criaturas mais poderosas do mundo de Coalizao, se nao a mais poderosa. Sua existencia desafia as leis da fisica e da energia. Atacar o Ouroboros e arriscar a propria existencia.",
-    "en-us": "A mythic serpentine entity representing the eternal cycle. The Ouroboros is considered one of the most powerful creatures in the Coalizao world, if not the most powerful. Its existence defies the laws of physics and energy. Attacking the Ouroboros is risking one's own existence."
+    "pt-br": "",
+    "en-us": ""
   },
   "element": "void",
   "size": "colossal",
   "coreSize": "colossal",
   "diet": "energivoro",
   "imagePath": "",
-  "level": 15,
+  "level": 6,
   "attributes": {
     "VIT": 40,
     "DEX": 15,

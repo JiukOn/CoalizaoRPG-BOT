@@ -5,15 +5,15 @@
     "en-us": "Lamenter"
   },
   "description": {
-    "pt-br": "Uma criatura do vazio associada ao sofrimento e ao lamento. O Lamentador alimenta-se da energia emocional negativa das criaturas ao redor, amplificando o desespero e o medo. Seu lamento ativa efeitos psicologicos em todos que o ouvem.",
-    "en-us": "A void creature associated with suffering and lament. The Lamenter feeds on the negative emotional energy of surrounding creatures, amplifying despair and fear. Its wail activates psychological effects in all who hear it."
+    "pt-br": "",
+    "en-us": ""
   },
   "element": "void",
   "size": "large",
   "coreSize": "medio",
   "diet": "energivoro",
   "imagePath": "",
-  "level": 8,
+  "level": 5,
   "attributes": {
     "VIT": 14,
     "DEX": 7,

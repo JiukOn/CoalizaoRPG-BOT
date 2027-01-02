@@ -5,15 +5,15 @@
     "en-us": "Reaper"
   },
   "description": {
-    "pt-br": "A forma mais poderosa da linhagem Moriu. O Ceifeiro e uma ave draconiana com asas de fogo e garras capazes de atravessar armaduras pesadas. Seus ataques sao rapidos e mortais, e o calor emanado de suas asas pode incendiar o campo ao redor.",
-    "en-us": "The most powerful form of the Moriu lineage. The Reaper is a draconian bird with wings of fire and claws capable of piercing heavy armor. Its attacks are swift and lethal, and the heat emanating from its wings can set the surrounding field ablaze."
+    "pt-br": "",
+    "en-us": ""
   },
   "element": "fire",
   "size": "huge",
   "coreSize": "grande",
   "diet": "carnivoro",
   "imagePath": "",
-  "level": 8,
+  "level": 10,
   "attributes": {
     "VIT": 18,
     "DEX": 10,

@@ -5,15 +5,15 @@
     "en-us": "Anthea"
   },
   "description": {
-    "pt-br": "Uma criatura floral de inteligencia elevada que governa uma floresta encantada. Anthea manipula plantas e fungos como extensoes do seu corpo, criando armadilhas vivas e curando aliados com pollen magico. Defensiva por natureza, mas letal quando provocada.",
-    "en-us": "A highly intelligent floral creature that governs an enchanted forest. Anthea manipulates plants and fungi as extensions of her body, creating living traps and healing allies with magical pollen. Defensive by nature, but lethal when provoked."
+    "pt-br": "",
+    "en-us": ""
   },
   "element": "wood",
   "size": "large",
   "coreSize": "grande",
   "diet": "herbivoro",
   "imagePath": "",
-  "level": 7,
+  "level": 5,
   "attributes": {
     "VIT": 14,
     "DEX": 6,

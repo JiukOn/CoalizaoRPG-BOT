@@ -5,15 +5,15 @@
     "en-us": "Amaru"
   },
   "description": {
-    "pt-br": "Uma cobra colossal de origem mitica, com escamas que refletem a luz de forma irreal. O Amaru e adorado por certas tribos como divindade serpentina. Possui forca bruta devastadora e pode engolir adversarios de tamanho medio em um unico golpe.",
-    "en-us": "A colossal mythic serpent with scales that reflect light in an unreal manner. The Amaru is worshipped by certain tribes as a serpentine deity. It possesses devastating brute strength and can swallow medium-sized opponents in a single strike."
+    "pt-br": "",
+    "en-us": ""
   },
   "element": "",
   "size": "huge",
   "coreSize": "grande",
   "diet": "carnivoro",
   "imagePath": "",
-  "level": 9,
+  "level": 7,
   "attributes": {
     "VIT": 22,
     "DEX": 7,
