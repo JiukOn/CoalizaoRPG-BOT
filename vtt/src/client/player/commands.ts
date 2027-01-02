@@ -8,7 +8,7 @@ export const COMMAND_HELP = [
   '**Comandos da conversa**',
   '**/r 1d20+3 [Percepção]** rola dados, de 1 a 10 por vez, só d20 e d4.',
   '**/gmroll 1d20+3 Percepção** rola em segredo, e só o Mestre vê o resultado.',
-  '**/oposto Aurelio +3 vs Mutante +1** compara dois testes.',
+  '**/oposto Aurelio +3 vs Lobo +1** compara dois testes.',
   '**/w Mestre Achei a chave** manda um sussurro.',
   '**/clear** limpa o seu histórico, e **/ping** mede a conexão.',
   AJUDA_DOS_COMANDOS_DO_BOT,

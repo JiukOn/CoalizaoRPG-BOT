@@ -5,12 +5,8 @@
     "en-us": "Elf"
   },
   "description": {
-    "pt-br": "Seres graciosos com sentidos aguçados e uma conexão profunda com a magia e a natureza. Sua elegância natural se traduz em destreza elevada e mente perspicaz.",
-    "en-us": "Graceful beings with sharp senses and a deep connection to magic and nature. Their natural elegance translates into high dexterity and a keen mind."
-  },
-  "attributeModifiers": {
-    "dex": 1,
-    "int": 1
+    "pt-br": "Os elfos são seres de longevidade e graça, profundamente conectados à natureza e à magia. Eles se destacam em arcos e flechas, magias elementais e têm uma percepção aguçada do ambiente.",
+    "en-us": "Elves are beings of longevity and grace, deeply connected to nature and magic. They excel with bows and arrows and elemental magic, and have a keen perception of their surroundings."
   },
   "isCustom": false
 }

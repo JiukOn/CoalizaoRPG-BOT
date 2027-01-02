@@ -5,12 +5,8 @@
     "en-us": "Yomunkai"
   },
   "description": {
-    "pt-br": "Seres disciplinados de origem oriental com uma postura guerreira refinada. Sua resiliência mental e precisão nos atos os tornam adversários formidáveis e aliados confiáveis.",
-    "en-us": "Disciplined beings of eastern origin with a refined warrior posture. Their mental resilience and precision in action make them formidable adversaries and reliable allies."
-  },
-  "attributeModifiers": {
-    "res": 1,
-    "pre": 1
+    "pt-br": "Uma espécie rara e mística, os Yomunkai são seres que se parecem com repteis, mas com um corpo humanoide, e com uma forte conexão com o subsolo. Eles são amarelos e belos.",
+    "en-us": "A rare and mystical species, the Yomunkai look like reptiles but have a humanoid body, and a strong connection with the underground. They are yellow and beautiful."
   },
   "isCustom": false
 }

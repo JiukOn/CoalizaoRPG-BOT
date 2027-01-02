@@ -5,12 +5,8 @@
     "en-us": "Dwarf"
   },
   "description": {
-    "pt-br": "Seres de baixa estatura mas incrivelmente resistentes, forjados nas profundezas da terra. Sua constituição robusta lhes confere vitalidade e força superiores à média.",
-    "en-us": "Short-statured but incredibly resilient beings, forged in the depths of the earth. Their robust constitution grants them vitality and strength above average."
-  },
-  "attributeModifiers": {
-    "vit": 1,
-    "frc": 1
+    "pt-br": "Eles herdam a barba e a força de seus pais, têm uma resistência elevada e são ótimos mineradores. Eles também são incansáveis, podendo trabalhar por horas seguidas.",
+    "en-us": "They inherit their parents' beard and strength, have high resistance and are great miners. They are also tireless, able to work for hours on end."
   },
   "isCustom": false
 }

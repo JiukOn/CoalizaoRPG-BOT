@@ -5,9 +5,8 @@
     "en-us": "Human"
   },
   "description": {
-    "pt-br": "A espécie mais comum e adaptável do mundo de Coalizão. Humanos não possuem bônus naturais extremos, mas sua versatilidade e resiliência os tornam aptos para qualquer classe ou caminho.",
-    "en-us": "The most common and adaptable species in the world of Coalition. Humans have no extreme natural bonuses, but their versatility and resilience make them suited for any class or path."
+    "pt-br": "Os humanos são a espécie mais numerosa e adaptável, conhecidos por sua diversidade cultural e engenhosidade. Eles não possuem habilidades inatas especiais, mas compensam com sua resiliência e a capacidade de se destacar em qualquer área.",
+    "en-us": "Humans are the most numerous and adaptable species, known for their cultural diversity and ingenuity. They have no special innate abilities, but make up for it with resilience and the capacity to stand out in any field."
   },
-  "attributeModifiers": {},
   "isCustom": false
 }
