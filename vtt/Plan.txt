@@ -350,7 +350,7 @@ O programa deve ser LEVE, BONITO, COMPLETO e FÁCIL DE DISTRIBUIR.
   • Seleção de lista configurável (Mestre pode adicionar/remover)
   • Exemplos: Botânica, Estratégia, Forja, Alquimia, Culinária, Música,
     Religião, Artes Marciais, Caça, Furtividade, Diplomacia, Comércio,
-    Medicina, Navegação, Herbalismo, História, Engenharia
+    Medicina, Navegação, História
 
   ── CLASSE E HABILIDADES INICIAIS (REVISADO) ──────────────────────────────
   SELEÇÃO DE CLASSE:
@@ -802,7 +802,7 @@ O programa deve ser LEVE, BONITO, COMPLETO e FÁCIL DE DISTRIBUIR.
   TENDÊNCIAS: lista configurável (Mestre pode adicionar/remover)
   Padrão: Botânica | Estratégia | Forja | Alquimia | Culinária | Música |
   Religião | Artes Marciais | Caça | Furtividade | Diplomacia | Comércio |
-  Medicina | Navegação | Herbalismo | História | Engenharia
+  Medicina | Navegação | História
 
 
 ────────────────────────────────────────────────────────────────────────────────
